@@ -579,7 +579,17 @@ impl<'tcx, N: Namer<'tcx>> Lower<'_, 'tcx, N> {
                 Exp::unit()
             }
             Literal::String(ref string) => Constant::String(string.clone()).into(),
-            Literal::Bytes(ref _bytes) => todo!(),
+            Literal::Bytes(ref bytes) => {
+                let seq_exp = if bytes.is_empty() {
+                    Exp::qvar(name::seq_empty())
+                } else {
+                    let byte_exps: Box<[Exp]> =
+                        bytes.iter().map(|&b| Exp::uint(b as u128)).collect();
+                    Exp::qvar(name::seq_create())
+                        .app([Exp::int(bytes.len() as i128), Exp::FunLiteral(byte_exps)])
+                };
+                Exp::qvar(self.names.in_pre(PreMod::Slice, "of_seq")).app([seq_exp])
+            }
         }
     }
 }
