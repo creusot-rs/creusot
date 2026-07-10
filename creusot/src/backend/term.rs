@@ -583,8 +583,11 @@ impl<'tcx, N: Namer<'tcx>> Lower<'_, 'tcx, N> {
                 let seq_exp = if bytes.is_empty() {
                     Exp::qvar(name::seq_empty())
                 } else {
+                    let u8_ty = Type::qconstructor(
+                        self.names.in_pre(PreMod::U(rustc_middle::ty::UintTy::U8), "t"),
+                    );
                     let byte_exps: Box<[Exp]> =
-                        bytes.iter().map(|&b| Exp::uint(b as u128)).collect();
+                        bytes.iter().map(|&b| Exp::uint(b as u128).ascribe(u8_ty.clone())).collect();
                     Exp::qvar(name::seq_create())
                         .app([Exp::int(bytes.len() as i128), Exp::FunLiteral(byte_exps)])
                 };
