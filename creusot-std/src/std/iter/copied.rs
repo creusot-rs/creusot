@@ -1,6 +1,6 @@
-#[cfg(creusot)]
-use crate::resolve::structural_resolve;
 use crate::{invariant::*, prelude::*, std::iter::ExactSizeIteratorSpec};
+#[cfg(creusot)]
+use crate::{mode::Mode, resolve::structural_resolve};
 use core::iter::Copied;
 
 pub trait CopiedExt<I> {
@@ -62,7 +62,7 @@ impl<'a, I: IteratorSpec<Item = &'a T>, T: Copy + 'a> IteratorSpec for Copied<I>
 
 extern_spec! {
     impl<'a, I: Iterator<Item = &'a T>, T: Copy + 'a> Iterator for Copied<I> {
-        #[ensures(I::size_hint.postcondition((&self.iter(),), result))]
+        #[ensures(I::size_hint.postcondition((&self.iter(),), result, mode!()))]
         fn size_hint(&self) -> (usize, Option<usize>);
     }
 }

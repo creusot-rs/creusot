@@ -1,3 +1,5 @@
+#[cfg(creusot)]
+use crate::mode::Mode;
 use crate::{
     prelude::*,
     std::iter::{Empty, ExactSizeIteratorSpec},

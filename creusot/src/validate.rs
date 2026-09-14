@@ -6,6 +6,7 @@ mod incorrect_attributes;
 mod opacity;
 mod purity;
 mod recursive_types;
+mod safety;
 mod terminates;
 mod tokens_new;
 mod traits;
@@ -33,14 +34,14 @@ use crate::{
     ctx::TranslationCtx,
     validate::{
         erasure::validate_erasures, recursive_types::validate_recursive_types,
-        tokens_new::validate_tokens_new,
+        safety::validate_safety, tokens_new::validate_tokens_new,
     },
 };
 use rustc_hir::HirId;
 use rustc_middle::ty::{Ty, TyCtxt, TyKind};
 use rustc_span::Symbol;
 
-fn is_ghost_block(tcx: TyCtxt, id: HirId) -> bool {
+pub fn is_ghost_block(tcx: TyCtxt, id: HirId) -> bool {
     let attrs = tcx.hir_attrs(id);
     attrs.iter().any(|a| tool_attr_path_matches(a, &["creusot", "ghost_block"]))
 }
@@ -77,6 +78,7 @@ pub(crate) fn validate(ctx: &TranslationCtx) {
             validate_opacity(ctx, def_id);
         }
     }
+    validate_safety(ctx);
     validate_traits(ctx);
     validate_impls(ctx);
     validate_recursive_types(ctx);

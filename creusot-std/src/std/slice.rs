@@ -1,4 +1,6 @@
 #[cfg(creusot)]
+use crate::mode::Mode;
+#[cfg(creusot)]
 use crate::resolve::structural_resolve;
 use crate::{
     ghost::perm::Perm, invariant::*, logic::ops::IndexLogic, prelude::*,
@@ -681,13 +683,13 @@ extern_spec! {
 
         // FIXME: inherit ghost/terminates from clone
         #[ensures(result@.len() == self@.len())]
-        #[ensures(forall<i> 0 <= i && i < self@.len() ==> <T as Clone>::clone.postcondition((&self@[i],), result@[i]))]
+        #[ensures(forall<i> 0 <= i && i < self@.len() ==> <T as Clone>::clone.postcondition((&self@[i],), result@[i], mode!()))]
         fn to_vec(&self) -> Vec<T> where T: Clone;
     }
 
     impl<T: Clone, A: Allocator + Clone> Clone for Box<[T], A> {
         #[ensures(forall<i> 0 <= i && i < self@.len() ==>
-            T::clone.postcondition((&self@[i],), result@[i]))]
+            T::clone.postcondition((&self@[i],), result@[i], mode!()))]
         fn clone(&self) -> Box<[T], A>;
     }
 }

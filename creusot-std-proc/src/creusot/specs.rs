@@ -8,7 +8,7 @@ use crate::{
         pretyping,
     },
 };
-use pearlite_syn::{EnsuresTerm, Term, TermPath, TermWithTriggers};
+use pearlite_syn::{ContractTerm, Term, TermPath, TermWithTriggers};
 use proc_macro::TokenStream as TS1;
 use proc_macro2::{Span, TokenStream};
 use quote::{quote, quote_spanned};
@@ -132,10 +132,7 @@ fn ensures_inner(attr: TS1, tokens: TS1, has_logic_alias: Option<bool>) -> TS1 {
                 }),
             )
         }
-        EnsuresTerm::TermWithTriggers(term) => {
-            let result = ident_to_pat(Ident::new("result", Span::call_site()));
-            (result, pretyping::encode_term_with_triggers(&term))
-        }
+        None => ident_to_pat(Ident::new("result", Span::call_site())),
     };
 
     let ens_name = crate::creusot::generate_unique_ident(&item.name(), Span::call_site());
@@ -419,6 +416,7 @@ pub(crate) fn fn_spec_item(
     fn_spec_body: TokenStream,
 ) -> TokenStream {
     let name_tag = tag.to_string();
+
     let unify_ty_result = if let FnSpecResultKind::Unified(result, res) = &reskind {
         // Tell type inference that res and result have the same type
         quote! { ::creusot_std::__stubs::closure_result(#res, #result); }

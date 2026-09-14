@@ -1,3 +1,5 @@
+#[cfg(creusot)]
+use crate::mode::Mode;
 use crate::{invariant::*, prelude::*, std::iter::ExactSizeIteratorSpec};
 use core::iter::Zip;
 
@@ -62,8 +64,8 @@ impl<A: IteratorSpec, B: IteratorSpec> IteratorSpec for Zip<A, B> {
 extern_spec! {
     impl<A: Iterator, B: Iterator> Iterator for Zip<A, B> {
         #[ensures(exists<ra, rb>
-            A::size_hint.postcondition((&self.iter_a(),), ra) &&
-            B::size_hint.postcondition((&self.iter_b(),), rb) &&
+            A::size_hint.postcondition((&self.iter_a(),), ra, mode!()) &&
+            B::size_hint.postcondition((&self.iter_b(),), rb, mode!()) &&
             (ra.0@ <= rb.0@ ==> result.0 == ra.0) &&
             (ra.0@ >= rb.0@ ==> result.0 == rb.0) &&
             match (ra.1, rb.1) {

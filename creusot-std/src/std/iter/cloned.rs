@@ -1,6 +1,6 @@
-#[cfg(creusot)]
-use crate::resolve::structural_resolve;
 use crate::{invariant::*, prelude::*, std::iter::ExactSizeIteratorSpec};
+#[cfg(creusot)]
+use crate::{mode::Mode, resolve::structural_resolve};
 use core::iter::Cloned;
 
 pub trait ClonedExt<I> {
@@ -49,7 +49,7 @@ impl<'a, I: IteratorSpec<Item = &'a T>, T: Clone + 'a> IteratorSpec for Cloned<I
             exists<s: Seq<&'a T>>
                    self.iter().produces(s, o.iter())
                 && visited.len() == s.len()
-                && forall<i> 0 <= i && i < s.len() ==> T::clone.postcondition((s[i],), visited[i])
+                && forall<i> 0 <= i && i < s.len() ==> T::clone.postcondition((s[i],), visited[i], Mode::program_mode())
         }
     }
 
@@ -62,7 +62,7 @@ impl<'a, I: IteratorSpec<Item = &'a T>, T: Clone + 'a> IteratorSpec for Cloned<I
 
 extern_spec! {
     impl<'a, I: Iterator<Item = &'a T>, T: Clone + 'a> Iterator for Cloned<I> {
-        #[ensures(I::size_hint.postcondition((&self.iter(),), result))]
+        #[ensures(I::size_hint.postcondition((&self.iter(),), result, mode!()))]
         fn size_hint(&self) -> (usize, Option<usize>);
     }
 }

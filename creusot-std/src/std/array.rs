@@ -1,6 +1,8 @@
 use crate::{invariant::*, logic::ops::IndexLogic, prelude::*, std::iter::ExactSizeIteratorSpec};
 #[cfg(creusot)]
 use crate::{resolve::structural_resolve, std::slice::SliceIndexSpec};
+#[cfg(creusot)]
+use crate::{mode::Mode, resolve::structural_resolve};
 use core::array::*;
 #[cfg(creusot)]
 use core::ops::{Index, IndexMut};
@@ -151,7 +153,7 @@ extern_spec! {
 
     impl<T: Clone, const N: usize> Clone for [T; N] {
         #[ensures(forall<i> 0 <= i && i < self@.len() ==>
-            T::clone.postcondition((&self@[i],), result@[i]))]
+            T::clone.postcondition((&self@[i],), result@[i], mode!()))]
         fn clone(&self) -> [T; N];
     }
 

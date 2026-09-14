@@ -1,5 +1,5 @@
 #[cfg(creusot)]
-use crate::{logic::such_that, resolve::structural_resolve};
+use crate::{logic::such_that, mode::Mode, resolve::structural_resolve};
 use crate::{prelude::*, std::iter::ExactSizeIteratorSpec};
 use core::iter::Map;
 
@@ -70,7 +70,7 @@ impl<I: IteratorSpec, B, F: FnMut(I::Item) -> B> IteratorSpec for Map<I, F> {
             && if visited.is_empty() { self.func() == succ.func() }
                else { *fs[0] == self.func() &&  ^fs[visited.len() - 1] == succ.func() }
             && forall<i> 0 <= i && i < visited.len() ==>
-                 self.func().hist_inv(*fs[i]) && (*fs[i]).postcondition_mut((s[i],), ^fs[i], visited[i])
+                 self.func().hist_inv(*fs[i]) && (*fs[i]).postcondition_mut((s[i],), ^fs[i], visited[i], Mode::program_mode())
         }
     }
 
@@ -91,14 +91,14 @@ impl<I: IteratorSpec, B, F: FnMut(I::Item) -> B> IteratorSpec for Map<I, F> {
                else { *fs[0] == a.func() &&  ^fs[ac.len() - 1] == c.func() }
             && forall<i> 0 <= i && i < ac.len() ==>
                  a.func().hist_inv(*fs[i])
-                 && (*fs[i]).postcondition_mut((s[i],), ^fs[i], ac[i])
+                 && (*fs[i]).postcondition_mut((s[i],), ^fs[i], ac[i], Mode::program_mode())
         }
     }
 }
 
 extern_spec! {
     impl<I: Iterator, B, F: FnMut(I::Item) -> B> Iterator for Map<I, F> {
-        #[ensures(I::size_hint.postcondition((&self.iter(),), result))]
+        #[ensures(I::size_hint.postcondition((&self.iter(),), result, mode!()))]
         fn size_hint(&self) -> (usize, Option<usize>);
     }
 }
@@ -120,7 +120,7 @@ impl<I: ExactSizeIteratorSpec, B, F: FnMut(I::Item) -> B> ExactSizeIteratorSpec 
        else { *result.0[0] == this.func() &&  ^result.0[visited.len() - 1] == succ.func() }
     && forall<i> 0 <= i && i < visited.len() ==>
          this.func().hist_inv(*result.0[i])
-         && (*result.0[i]).postcondition_mut((result.1[i],), ^result.0[i], visited[i])
+         && (*result.0[i]).postcondition_mut((result.1[i],), ^result.0[i], visited[i], Mode::program_mode())
 )]
 fn produces_instantiate_existential<'a, I: IteratorSpec, B, F: FnMut(I::Item) -> B>(
     this: Map<I, F>,
@@ -136,7 +136,7 @@ fn produces_instantiate_existential<'a, I: IteratorSpec, B, F: FnMut(I::Item) ->
                else { *fs[0] == this.func() &&  ^fs[visited.len() - 1] == succ.func() }
             && forall<i> 0 <= i && i < visited.len() ==>
                  this.func().hist_inv(*fs[i])
-                 && (*fs[i]).postcondition_mut((s[i],), ^fs[i], visited[i])
+                 && (*fs[i]).postcondition_mut((s[i],), ^fs[i], visited[i], Mode::program_mode())
 
         }
     })
@@ -147,8 +147,8 @@ pub fn next_precondition<I: IteratorSpec, B, F: FnMut(I::Item) -> B>(iter: I, fu
     pearlite! {
         forall<e: I::Item, i: I>
             #[trigger(iter.produces(Seq::singleton(e), i))]
-            inv(e) && iter.produces(Seq::singleton(e), i) ==>
-            func.precondition((e,))
+            inv(e) && iter.produces(Seq::singleton(e), i)
+            ==> forall<mode: Mode> func.precondition((e,), mode)
     }
 }
 
@@ -160,8 +160,8 @@ pub fn preservation<I: IteratorSpec, B, F: FnMut(I::Item) -> B>(iter: I, func: F
             func.hist_inv(*f) ==>
             inv(s) && inv(e1) && inv(e2) && inv(f) ==>
             iter.produces(s.snoc(e1).snoc(e2), i) ==>
-            (*f).postcondition_mut((e1,), ^f, b) ==>
-            (^f).precondition((e2, ))
+            (*f).postcondition_mut((e1,), ^f, b, Mode::program_mode()) ==>
+            (^f).precondition((e2,), Mode::program_mode())
     }
 }
 
@@ -169,6 +169,8 @@ pub fn preservation<I: IteratorSpec, B, F: FnMut(I::Item) -> B>(iter: I, func: F
 pub fn reinitialize<I: IteratorSpec, B, F: FnMut(I::Item) -> B>() -> bool {
     pearlite! {
         forall<iter: &mut I, func: F>
-            iter.completed() ==> next_precondition(^iter, func) && preservation(^iter, func)
+            iter.completed()
+            ==> next_precondition(^iter, func)
+                && preservation(^iter, func)
     }
 }

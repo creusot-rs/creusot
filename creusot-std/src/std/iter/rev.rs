@@ -1,3 +1,5 @@
+#[cfg(creusot)]
+use crate::mode::Mode;
 use crate::{
     prelude::*,
     std::iter::{ExactSizeIteratorSpec, Rev},
@@ -73,13 +75,21 @@ impl<I: DoubleEndedIteratorSpec> DoubleEndedIteratorSpec for Rev<I> {
 
 extern_spec! {
     impl<I: DoubleEndedIterator> Iterator for Rev<I> {
-        #[ensures(I::size_hint.postcondition((&self.iter(),), result))]
+        #[ensures(I::size_hint.postcondition((&self.iter(),), result, mode!()))]
         fn size_hint(&self) -> (usize, Option<usize>);
     }
 }
 
 impl<I: ExactSizeIteratorSpec + DoubleEndedIteratorSpec> ExactSizeIteratorSpec for Rev<I> {
     #[logic(law)]
+    fn size_hint_exact(&self, r: (usize, Option<usize>)) {
+        self.iter().size_hint_exact(r)
+    }
+}
+impl<I: ExactSizeIteratorSpec + DoubleEndedIteratorSpec> ExactSizeIteratorSpec for Rev<I> {
+    #[logic(law)]
+    #[requires(exists<mode: Mode> Self::size_hint.postcondition((self,), r, mode))]
+    #[ensures(r.1 == Some(r.0))]
     fn size_hint_exact(&self, r: (usize, Option<usize>)) {
         self.iter().size_hint_exact(r)
     }

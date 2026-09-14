@@ -58,6 +58,7 @@ pub enum PreMod {
     Slice,
     Opaque,
     Any,
+    Mode,
 }
 
 /// Implementors of this trait provide a way to give Coma names to Rust objects. They record
@@ -193,6 +194,7 @@ pub(crate) trait Namer<'tcx> {
                 &["creusot", "slice", &format!("Slice{}BW", self.tcx().sess.target.pointer_width)]
             }
             (PreMod::Any, _) => &["creusot", "prelude", "Any"],
+            (PreMod::Mode, _) => &["creusot", "prelude", "Mode"],
         };
         name.into_iter().copied().map(Symbol::intern).collect()
     }
@@ -712,8 +714,8 @@ impl Setters {
         self.0.is_empty()
     }
 
-    pub fn call_setters(self, mut body: why3::coma::Expr) -> why3::coma::Expr {
-        for setter in self.0.into_iter() {
+    pub fn call_setters(&self, mut body: why3::coma::Expr) -> why3::coma::Expr {
+        for setter in self.0.iter().cloned() {
             body = why3::coma::Expr::var(setter).app([why3::coma::Arg::Cont(body)]);
         }
         body

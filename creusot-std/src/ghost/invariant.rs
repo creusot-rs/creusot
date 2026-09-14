@@ -301,8 +301,8 @@ impl<T: Protocol> AtomicInvariantSC<T> {
 
     /// Gives the actual invariant held by the `AtomicInvariantSC`.
     #[trusted]
-    #[ensures(result.public() == self.public() && result.protocol())]
     #[check(ghost)]
+    #[ensures(result.public() == self.public() && result.protocol())]
     pub fn into_inner(self) -> T {
         panic!("Should not be called outside ghost code")
     }
@@ -315,14 +315,14 @@ impl<T: Protocol> AtomicInvariantSC<T> {
     /// NOTE: This function can only be called from ghost code, because atomic
     /// invariants are always wrapped in `Ghost`. This guarantees atomicity.
     #[trusted]
+    #[check(ghost)]
     #[requires(tokens.contains(self.namespace()))]
     #[requires(forall<t: &mut T> t.public() == self.public() && t.protocol() && inv(t) ==>
-        f.precondition((t,)) &&
+        f.precondition((t,), mode!()) &&
         // f must restore the invariant
-        (forall<res: A> f.postcondition_once((t,), res) ==> (^t).public() == self.public() && (^t).protocol()))]
+        (forall<res: A> f.postcondition_once((t,), res, mode!()) ==> (^t).public() == self.public() && (^t).protocol()))]
     #[ensures(exists<t: &mut T> t.public() == self.public() && t.protocol() && inv(t) &&
-        f.postcondition_once((t,), result))]
-    #[check(ghost)]
+        f.postcondition_once((t,), result, mode!()))]
     pub fn open<A>(&self, tokens: Tokens, f: impl FnGhost + for<'a> FnOnce(&'a mut T) -> A) -> A {
         panic!("Should not be called outside ghost code")
     }
@@ -396,8 +396,8 @@ impl<T: Protocol> AtomicInvariant<T> {
 
     /// Gives the actual invariant held by the `AtomicInvariant`.
     #[trusted]
-    #[ensures(result.public() == self.public() && result.protocol())]
     #[check(ghost)]
+    #[ensures(result.public() == self.public() && result.protocol())]
     pub fn into_inner(self) -> T {
         panic!("Should not be called outside ghost code")
     }
@@ -410,14 +410,14 @@ impl<T: Protocol> AtomicInvariant<T> {
     /// NOTE: This function can only be called from ghost code, because atomic
     /// invariants are always wrapped in `Ghost`. This guarantees atomicity.
     #[trusted]
+    #[check(ghost)]
     #[requires(tokens.contains(self.namespace()))]
     #[requires(forall<t: &mut T> t.public() == self.public() && t.protocol() && inv(t) ==>
-        f.precondition((t,)) &&
+        f.precondition((t,), mode!()) &&
         // f must restore the invariant
-        (forall<res: A> f.postcondition_once((t,), res) ==> (^t).public() == self.public() && (^t).protocol()))]
+        (forall<res: A> f.postcondition_once((t,), res, mode!()) ==> (^t).public() == self.public() && (^t).protocol()))]
     #[ensures(exists<t: &mut T> t.public() == self.public() && t.protocol() && inv(t) &&
-        f.postcondition_once((t,), result))]
-    #[check(ghost)]
+        f.postcondition_once((t,), result, mode!()))]
     pub fn open<A>(&self, tokens: Tokens, f: impl FnGhost + for<'a> FnOnce(&'a mut T) -> A) -> A {
         panic!("Should not be called outside ghost code")
     }

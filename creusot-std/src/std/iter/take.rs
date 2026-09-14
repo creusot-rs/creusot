@@ -1,6 +1,6 @@
-#[cfg(creusot)]
-use crate::resolve::structural_resolve;
 use crate::{invariant::*, prelude::*, std::iter::ExactSizeIteratorSpec};
+#[cfg(creusot)]
+use crate::{mode::Mode, resolve::structural_resolve};
 use core::iter::Take;
 
 pub trait TakeExt<I> {
@@ -79,7 +79,7 @@ impl<I: IteratorSpec> IteratorSpec for Take<I> {
 extern_spec! {
     impl<I: Iterator> Iterator for Take<I> {
         #[ensures(self.n() > 0usize ==> exists<r>
-            I::size_hint.postcondition((&self.iter(),), r) &&
+            I::size_hint.postcondition((&self.iter(),), r, mode!()) &&
             (r.0 <= self.n() ==> result.0 == r.0) &&
             (r.0 >= self.n() ==> result.0 == self.n()) &&
             match r.1 {

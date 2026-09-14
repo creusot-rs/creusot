@@ -1,7 +1,7 @@
 #[cfg(feature = "nightly")]
 use crate::std::iter::ExactSizeIteratorSpec;
 #[cfg(creusot)]
-use crate::{invariant::inv, resolve::structural_resolve, std::slice::SliceIndexSpec};
+use crate::{invariant::inv, mode::Mode, resolve::structural_resolve, std::slice::SliceIndexSpec};
 use crate::{logic::ops::IndexLogic, prelude::*};
 #[cfg(feature = "nightly")]
 use std::alloc::Allocator;
@@ -181,10 +181,10 @@ extern_spec! {
     }
 
     impl<T, A: Allocator> Extend<T> for Vec<T, A> {
-        #[requires(I::into_iter.precondition((iter,)))]
+        #[requires(I::into_iter.precondition((iter,), mode!()))]
         #[ensures(exists<start_: I::IntoIter, done: &mut I::IntoIter, prod: Seq<T>>
             inv(start_) && inv(done) && inv(prod) &&
-            I::into_iter.postcondition((iter,), start_) &&
+            I::into_iter.postcondition((iter,), start_, mode!()) &&
             done.completed() && start_.produces(prod, *done) && (^self)@ == self@.concat(prod)
         )]
         fn extend<I: IntoIterator<Item = T, IntoIter: IteratorSpec>>(&mut self, iter: I);
@@ -250,14 +250,14 @@ extern_spec! {
         #[check(terminates)]
         #[ensures(self@.len() == result@.len())]
         #[ensures(forall<i> 0 <= i && i < self@.len() ==>
-            T::clone.postcondition((&self@[i],), result@[i]))]
+            T::clone.postcondition((&self@[i],), result@[i], mode!()))]
         fn clone(&self) -> Vec<T, A>;
     }
 
     impl<T> FromIterator<T> for Vec<T> {
-        #[requires(I::into_iter.precondition((iter,)))]
+        #[requires(I::into_iter.precondition((iter,), mode!()))]
         #[ensures(exists<into_iter: I::IntoIter, done: &mut I::IntoIter>
-            I::into_iter.postcondition((iter,), into_iter) &&
+            I::into_iter.postcondition((iter,), into_iter, mode!()) &&
             into_iter.produces(result@, *done) && done.completed() && resolve(^done))]
         fn from_iter<I: IntoIterator<Item = T, IntoIter: IteratorSpec>>(iter: I) -> Self;
     }

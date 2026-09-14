@@ -62,8 +62,8 @@ extern_spec! {
 /// Creusot wrapper around [`std::thread::spawn`].
 ///
 /// The only difference is that the closure gives access to a fresh token object
-#[requires(forall<t: Ghost<Tokens>> (forall<ns> t.contains(ns)) ==> f.precondition((t,)))]
-#[ensures(exists<t: Ghost<Tokens>> (forall<ns> t.contains(ns)) && forall<r> result.valid_result(r) ==> f.postcondition_once((t,), r))]
+#[requires(forall<t: Ghost<Tokens>> (forall<ns> t.contains(ns)) ==> f.precondition((t,), mode!()))]
+#[ensures(exists<t: Ghost<Tokens>> (forall<ns> t.contains(ns)) && forall<r> result.valid_result(r) ==> f.postcondition_once((t,), r, mode!()))]
 #[trusted]
 pub fn spawn<F, T>(f: F) -> JoinHandle<T>
 where
@@ -79,8 +79,8 @@ pub struct Scope<'scope, 'env: 'scope> {
 }
 
 impl<'scope, 'env: 'scope> Scope<'scope, 'env> {
-    #[requires(forall<t: Ghost<Tokens>> (forall<ns> t.contains(ns)) ==> f.precondition((t,)))]
-    #[ensures(exists<t: Ghost<Tokens>> (forall<ns> t.contains(ns)) && forall<r> result.valid_result(r) ==> f.postcondition_once((t,), r))]
+    #[requires(forall<t: Ghost<Tokens>> (forall<ns> t.contains(ns)) ==> f.precondition((t,), mode!()))]
+    #[ensures(exists<t: Ghost<Tokens>> (forall<ns> t.contains(ns)) && forall<r> result.valid_result(r) ==> f.postcondition_once((t,), r, mode!()))]
     #[trusted]
     #[erasure(std::thread::Scope::spawn::<ErasedScope<F, T>, T>)]
     pub fn spawn<F, T>(&self, f: F) -> ScopedJoinHandle<'scope, T>
@@ -93,8 +93,8 @@ impl<'scope, 'env: 'scope> Scope<'scope, 'env> {
 }
 
 /// Creusot wrapper around [`std::thread::scope`].
-#[requires(forall<s> inv(s) ==> f.precondition((s,)))]
-#[ensures(exists<s> inv(s) && f.postcondition_once((s,),result))]
+#[requires(forall<s> inv(s) ==> f.precondition((s,), mode!()))]
+#[ensures(exists<s> inv(s) && f.postcondition_once((s,), result, mode!()))]
 #[trusted]
 #[erasure(std::thread::scope::<'env, ErasedScope<'env, F, T>,T>)]
 pub fn scope<'env, F, T>(f: F) -> T

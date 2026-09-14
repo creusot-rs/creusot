@@ -1,8 +1,8 @@
 use crate::{
     backend::closures::ClosSubst,
     contracts_items::{
-        Intrinsic, creusot_clause_attrs, get_builtin, has_logic_alias, is_check_ghost,
-        is_check_terminates, is_logic, is_trusted_ghost, is_trusted_terminates, is_unspecified,
+        Intrinsic, creusot_clause_attrs, get_builtin, has_logic_alias, is_check_ghost, is_check_terminates, is_logic,
+        is_trusted_ghost, is_trusted_terminates, is_unspecified,
     },
     ctx::*,
     lints::{Diagnostics, RESULT_PARAM},
@@ -10,7 +10,7 @@ use crate::{
     translation::{
         external::ExternSpec,
         pearlite::{
-            Ident, NormalizeError, PIdent, Subst, Substable, Term, TermKind, TermSort,
+            Ident, InProgram, NormalizeError, PIdent, Subst, Substable, Term, TermKind, TermSort,
             TermWithTriggers, Trigger, try_normalize,
         },
     },
@@ -239,11 +239,14 @@ impl ContractClauses {
         ctx: &TranslationCtx<'tcx>,
         fn_name: &str,
         inputs: &[(PIdent, Span, Ty<'tcx>)],
+        in_program: bool,
     ) -> EarlyBinder<'tcx, PreContract<'tcx>> {
         let has_user_contract =
             !self.requires.is_empty() || !self.ensures.is_empty() || self.variant.is_some();
         let source = ContractSource::Basic { has_user_contract };
         let sort = TermSort::Contract(inputs);
+        let in_program =
+            if in_program { InProgram::Yes { in_ghost: false } } else { InProgram::No };
         let n_requires = self.requires.len();
         let mut alias = None;
         let requires = self
@@ -256,7 +259,7 @@ impl ContractClauses {
                 if n_requires > 1 {
                     expl.push_str(&format!(" #{i}"))
                 }
-                let term = *ctx.term(req_id, sort).no_triggers();
+                let term = *ctx.term(req_id, sort, in_program).no_triggers();
                 Condition { term, expl }
             })
             .collect();
@@ -272,7 +275,7 @@ impl ContractClauses {
                     expl.push_str(&format!(" #{i}"))
                 }
 
-                let TermWithTriggers { term: deref!(term), triggers } = ctx.term(ens_id, sort);
+                let TermWithTriggers { term: deref!(term), triggers } = ctx.term(ens_id, sort, in_program);
 
                 if let Some((aspan, aid, proph)) = self.alias
                     && aid == ens_id
@@ -289,7 +292,7 @@ impl ContractClauses {
             .collect();
         let variant = self.variant.map(|var_id| {
             log::trace!("variant clause {:?}", var_id);
-            *ctx.term(var_id, sort).no_triggers()
+            *ctx.term(var_id, sort, in_program).no_triggers()
         });
         let indirect_trig = self
             .indirect_trig
@@ -476,7 +479,7 @@ pub(crate) fn contract_of<'tcx>(ctx: &TranslationCtx<'tcx>, def_id: DefId) -> Pr
     let subst = erased_identity_for_item(ctx.tcx, def_id);
     let mut contract = contract_clauses_of(ctx, def_id)
         .unwrap()
-        .get_pre(ctx, fn_name, &inputs)
+        .get_pre(ctx, fn_name, &inputs, !is_logic(ctx.tcx, def_id))
         .instantiate(ctx.tcx, subst)
         .skip_normalization();
     let has_user_contract = contract.has_user_contract();
@@ -603,6 +606,14 @@ impl<'tcx> PreSignature<'tcx> {
             .tcx
             .normalize_erasing_regions(typing_env, Unnormalized::new((sig.inputs, sig.output)));
         sig
+    }
+
+    pub(crate) fn terminates(&self) -> bool {
+        use ProgramPurity::*;
+        match self.contract.purity {
+            Terminates | Ghost => true,
+            Impure => false,
+        }
     }
 }
 
@@ -734,10 +745,11 @@ pub fn inputs_and_output<'tcx>(
                 DefKind::Ctor(..) => &vec![None; sig.inputs().len()],
                 _ => tcx.fn_arg_idents(def_id),
             };
-            let result_index = match tcx.intrinsic(def_id) {
-                Intrinsic::Postcondition | Intrinsic::PostconditionOnce => Some(3),
-                Intrinsic::PostconditionMut => Some(4),
-                _ => None,
+            let (result_index, mode_index) = match tcx.intrinsic(def_id) {
+                Intrinsic::Postcondition | Intrinsic::PostconditionOnce => (Some(3), Some(4)),
+                Intrinsic::PostconditionMut => (Some(4), Some(5)),
+                Intrinsic::Precondition => (None, Some(3)),
+                _ => (None, None),
             };
             let inputs = idents
                 .iter()
@@ -745,7 +757,11 @@ pub fn inputs_and_output<'tcx>(
                 .zip(sig.inputs().iter().cloned())
                 .zip(1..) // We start numbering from 1 to match locals numbering (_0 is the return value)
                 .map(|((ident, ty), ix)| match ident {
-                    _ if result_index == Some(ix) => (name::result().into(), DUMMY_SP, ty),
+                    _ if Some(ix) == result_index => (name::result().into(), DUMMY_SP, ty),
+                    _ if Some(ix) == mode_index => {
+                        assert_eq!(ty, tcx.mode_ty());
+                        (name::mode().into(), DUMMY_SP, ty)
+                    }
                     Some(rustc_span::Ident { name, span }) => {
                         let name = name.as_str();
                         let ident = if name.is_empty() || name == "_" {

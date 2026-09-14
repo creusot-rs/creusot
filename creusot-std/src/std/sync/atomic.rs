@@ -127,13 +127,13 @@ macro_rules! impl_atomic {
                 !c.shot_store() ==> c.ward() == *self ==>
                 c.val_load().deep_model() == current.deep_model() ==>
                 c.val_store() == new ==>
-                f.precondition((Ok(c),)) && (f.postcondition_once((Ok(c),), ()) ==> (^c).shot_store())
+                f.precondition((Ok(c),), mode!().into_ghost()) && (f.postcondition_once((Ok(c),), (), mode!().into_ghost()) ==> (^c).shot_store())
             )]
             #[requires(forall<c: &Committer<Self, $type, _, _>>
                 !c.shot_store() ==> c.ward() == *self ==>
                 // NOTE: This following line is not present for `weak`
                 c.val_load().deep_model() != current.deep_model() ==>
-                f.precondition((Err(c),))
+                f.precondition((Err(c),), mode!().into_ghost())
             )]
             #[ensures(
                 (exists<c: &mut Committer<Self, $type, _, _>>
@@ -141,13 +141,13 @@ macro_rules! impl_atomic {
                     c.val_load().deep_model() == current.deep_model() &&
                     c.val_store() == new &&
                     result == Ok(c.val_load()) &&
-                    f.postcondition_once((Ok(c),), ())) ||
+                    f.postcondition_once((Ok(c),), (), mode!().into_ghost())) ||
                 (exists<c: &Committer<Self, $type, _, _>>
                     !c.shot_store() && c.ward() == *self &&
                     // NOTE: This following line is not present for `weak`
                     c.val_load().deep_model() != current.deep_model() &&
                     result == Err(c.val_load()) &&
-                    f.postcondition_once((Err(c),), ())
+                    f.postcondition_once((Err(c),), (), mode!().into_ghost())
                 )
             )]
             #[inline(always)]
@@ -177,11 +177,11 @@ macro_rules! impl_atomic {
                 !c.shot_store() ==> c.ward() == *self ==>
                 c.val_load().deep_model() == current.deep_model() ==>
                 c.val_store() == new ==>
-                f.precondition((Ok(c),)) && (f.postcondition_once((Ok(c),), ()) ==> (^c).shot_store())
+                f.precondition((Ok(c),), mode!().into_ghost()) && (f.postcondition_once((Ok(c),), (), mode!().into_ghost()) ==> (^c).shot_store())
             )]
             #[requires(forall<c: &Committer<Self, $type, _, _>>
                 !c.shot_store() ==> c.ward() == *self ==>
-                f.precondition((Err(c),))
+                f.precondition((Err(c),), mode!().into_ghost())
             )]
             #[ensures(
                 (exists<c: &mut Committer<Self, $type, _, _>>
@@ -189,11 +189,11 @@ macro_rules! impl_atomic {
                     c.val_load().deep_model() == current.deep_model() &&
                     c.val_store() == new &&
                     result == Ok(c.val_load()) &&
-                    f.postcondition_once((Ok(c),), ())) ||
+                    f.postcondition_once((Ok(c),), (), mode!().into_ghost())) ||
                 (exists<c: &Committer<Self, $type, _, _>>
                     !c.shot_store() && c.ward() == *self &&
                     result == Err(c.val_load()) &&
-                    f.postcondition_once((Err(c),), ())
+                    f.postcondition_once((Err(c),), (), mode!().into_ghost())
                 )
             )]
             #[inline(always)]
@@ -218,10 +218,10 @@ macro_rules! impl_atomic {
             #[doc = concat!("Wrapper for [`std::sync::atomic::", stringify!($atomic_type), "::load`].")]
             #[requires(order == Load::ORDERING)]
             #[requires(forall<c: &Committer<Self, $type, Load, ()>>
-                !c.shot_store() ==> c.ward() == *self ==> f.precondition((c,))
+                !c.shot_store() ==> c.ward() == *self ==> f.precondition((c,), mode!().into_ghost())
             )]
             #[ensures(exists<c: &Committer<Self, $type, Load, ()>>
-                !c.shot_store() && c.ward() == *self && c.val_load() == result && f.postcondition_once((c,), ())
+                !c.shot_store() && c.ward() == *self && c.val_load() == result && f.postcondition_once((c,), (), mode!().into_ghost())
             )]
             #[inline(always)]
             #[trusted]
@@ -237,11 +237,11 @@ macro_rules! impl_atomic {
             #[requires(order == Store::ORDERING)]
             #[requires(forall<c: &mut Committer<Self, $type, (), Store>>
                 !c.shot_store() ==> c.ward() == *self ==> c.val_store() == val ==>
-                f.precondition((c,)) && (f.postcondition_once((c,), ()) ==> (^c).shot_store())
+                f.precondition((c,), mode!().into_ghost()) && (f.postcondition_once((c,), (), mode!().into_ghost()) ==> (^c).shot_store())
             )]
             #[ensures(exists<c: &mut Committer<Self, $type, (), Store>>
                 !c.shot_store() && c.ward() == *self && c.val_store() == val &&
-                f.postcondition_once((c,), ())
+                f.postcondition_once((c,), (), mode!().into_ghost())
             )]
             #[inline(always)]
             #[trusted]
@@ -270,11 +270,11 @@ macro_rules! impl_atomic_int {
             #[requires(order == Ord::ORDERING)]
             #[requires(forall<c: &mut Committer<Self, $int_type, Ord::Load, Ord::Store>>
                 !c.shot_store() ==> c.ward() == *self ==> c.val_store() == val + c.val_load() ==>
-                f.precondition((c,)) && (f.postcondition_once((c,), ()) ==> (^c).shot_store())
+                f.precondition((c,), mode!().into_ghost()) && (f.postcondition_once((c,), (), mode!().into_ghost()) ==> (^c).shot_store())
             )]
             #[ensures(exists<c: &mut Committer<Self, $int_type, Ord::Load, Ord::Store>>
                 !c.shot_store() && c.ward() == *self && c.val_store() == val + c.val_load() &&
-                c.val_load() == result && f.postcondition_once((c,), ())
+                c.val_load() == result && f.postcondition_once((c,), (), mode!().into_ghost())
             )]
             #[inline(always)]
             #[trusted]
