@@ -83,7 +83,7 @@ where
     }
 
     #[ensures(exists<r>
-        I::size_hint.postcondition((&self.iter,), r) &&
+        I::size_hint.postcondition((&self.iter,), r, mode!()) &&
         (r.0@ <= self.n@ ==> result.0 == 0usize) &&
         (r.0@ >= self.n@ ==> result.0 == r.0 - self.n) &&
         match r.1 {

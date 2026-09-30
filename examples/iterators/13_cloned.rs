@@ -1,11 +1,32 @@
 extern crate creusot_std;
-use creusot_std::prelude::*;
+use creusot_std::{mode::Mode, prelude::*};
 
 pub mod common;
 pub use common::{ExactSizeIterator, Iterator};
 
 pub struct Cloned<I: Iterator> {
     pub iter: I,
+}
+
+impl<'a, I: Iterator<Item = &'a T>, T: Clone + 'a> Invariant for Cloned<I> {
+    #[logic(prophetic)]
+    fn invariant(self) -> bool {
+        modeless_clone::<T>()
+    }
+}
+
+#[logic(open, prophetic)]
+pub fn modeless_clone<T: Clone>() -> bool {
+    pearlite! {
+        (forall<x, mode> T::clone.precondition((x,), mode))
+        && (forall<x, y, mode> T::clone.postcondition((x,), y, mode) ==> T::clone.postcondition((x,), y, Mode::program_mode()))
+    }
+}
+
+#[requires(modeless_clone::<T>())]
+#[ensures(result.iter == iter)]
+pub fn cloned<'a, I: Iterator<Item = &'a T>, T: Clone + 'a>(iter: I) -> Cloned<I> {
+    Cloned { iter }
 }
 
 impl<'a, I: Iterator<Item = &'a T>, T: Clone + 'a> Iterator for Cloned<I> {
@@ -22,7 +43,7 @@ impl<'a, I: Iterator<Item = &'a T>, T: Clone + 'a> Iterator for Cloned<I> {
             exists<s: Seq<&'a T>>
                    self.iter.produces(s, o.iter)
                 && visited.len() == s.len()
-                && forall<i> 0 <= i && i < s.len() ==> T::clone.postcondition((s[i],), visited[i])
+                && forall<i> 0 <= i && i < s.len() ==> T::clone.postcondition((s[i],), visited[i], Mode::program_mode())
         }
     }
 
@@ -36,7 +57,7 @@ impl<'a, I: Iterator<Item = &'a T>, T: Clone + 'a> Iterator for Cloned<I> {
         self.iter.next().cloned()
     }
 
-    #[ensures(I::size_hint.postcondition((&self.iter,), result))]
+    #[ensures(I::size_hint.postcondition((&self.iter,), result, mode!()))]
     fn size_hint(&self) -> (usize, Option<usize>) {
         self.iter.size_hint()
     }

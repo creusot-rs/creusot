@@ -253,6 +253,124 @@ impl DoubleEndedIterator for RangeInclusive {
     }
 }
 
+impl ExactSizeIterator for Range {
+    #[logic(law)]
+    #[requires(exists<mode> Self::size_hint.postcondition((self,), r, mode))]
+    #[ensures(r.1 == Some(r.0))]
+    #[allow(unused_variables)]
+    fn size_hint_exact(&self, r: (usize, Option<usize>)) {}
+}
+
+impl DoubleEndedIterator for Range {
+    #[logic(open)]
+    fn produces_back(self, visited: Seq<Self::Item>, o: Self) -> bool {
+        pearlite! {
+            self.start == o.start && self.end >= o.end
+            && (visited.len() > 0 ==> o.end >= o.start)
+            && visited.len() == self.end@ - o.end@
+            && forall<i> 0 <= i && i < visited.len() ==> visited[i]@ == self.end@ - i - 1
+        }
+    }
+
+    #[logic(open, prophetic)]
+    fn completed_back(&mut self) -> bool {
+        self.completed()
+    }
+
+    #[logic(law)]
+    #[ensures(self.produces_back(Seq::empty(), self))]
+    fn produces_back_refl(self) {}
+
+    #[logic(law)]
+    #[requires(a.produces_back(ab, b))]
+    #[requires(b.produces_back(bc, c))]
+    #[ensures(a.produces_back(ab.concat(bc), c))]
+    fn produces_back_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
+
+    #[logic(law)]
+    #[requires(exists<mode> Self::size_hint.postcondition((self,), r, mode))]
+    #[ensures(forall<s: Seq<Self::Item>, i: &mut Self>
+        self.produces_back(s, *i) && i.completed_back() ==> r.0@ <= s.len())]
+    #[ensures(match r.1 {
+        Some(r) => {
+            forall<s: Seq<Self::Item>, i: Self> self.produces_back(s, i) ==> s.len() <= r@
+        }
+        None => true
+    })]
+    fn size_hint_back_spec(&self, r: (usize, Option<usize>)) {}
+
+    fn next_back(&mut self) -> Option<isize> {
+        if self.start >= self.end {
+            None
+        } else {
+            self.end -= 1;
+            Some(self.end)
+        }
+    }
+}
+
+impl ExactSizeIterator for RangeInclusive {
+    #[logic(law)]
+    #[requires(exists<mode> Self::size_hint.postcondition((self,), r, mode))]
+    #[ensures(r.1 == Some(r.0))]
+    #[allow(unused_variables)]
+    fn size_hint_exact(&self, r: (usize, Option<usize>)) {}
+}
+
+impl DoubleEndedIterator for RangeInclusive {
+    #[logic(open)]
+    fn produces_back(self, visited: Seq<Self::Item>, o: Self) -> bool {
+        pearlite! {
+            visited.len() == self.len_log() - o.len_log() &&
+            (self.is_empty_log() ==> o.is_empty_log()) &&
+            (o.is_empty_log() || self.start == o.start) &&
+            forall<i> 0 <= i && i < visited.len() ==> visited[i]@ == self.end@ - i
+        }
+    }
+
+    #[logic(open, prophetic)]
+    fn completed_back(&mut self) -> bool {
+        self.completed()
+    }
+
+    #[logic(law)]
+    #[ensures(self.produces_back(Seq::empty(), self))]
+    fn produces_back_refl(self) {}
+
+    #[logic(law)]
+    #[requires(a.produces_back(ab, b))]
+    #[requires(b.produces_back(bc, c))]
+    #[ensures(a.produces_back(ab.concat(bc), c))]
+    fn produces_back_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
+
+    #[logic(law)]
+    #[requires(exists<mode> Self::size_hint.postcondition((self,), r, mode))]
+    #[ensures(forall<s: Seq<Self::Item>, i: &mut Self>
+        self.produces_back(s, *i) && i.completed_back() ==> r.0@ <= s.len())]
+    #[ensures(match r.1 {
+        Some(r) => {
+            forall<s: Seq<Self::Item>, i: Self> self.produces_back(s, i) ==> s.len() <= r@
+        }
+        None => true
+    })]
+    fn size_hint_back_spec(&self, r: (usize, Option<usize>)) {}
+
+    fn next_back(&mut self) -> Option<i32> {
+        if self.is_empty() {
+            return None;
+        }
+        let is_iterating = self.start < self.end;
+        Some(if is_iterating {
+            let r = self.end;
+            self.end -= 1;
+            r
+        } else {
+            self.exhausted = true;
+            self.end
+        })
+    }
+}
+
 impl RangeInclusive {
     #[ensures(result == self)]
     pub fn into_iter(self) -> Self {

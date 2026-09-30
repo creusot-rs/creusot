@@ -1,7 +1,7 @@
 // WHY3PROVE
 #![feature(unboxed_closures)]
 extern crate creusot_std;
-use creusot_std::{invariant::Invariant, prelude::*};
+use creusot_std::{invariant::Invariant, mode::Mode, prelude::*};
 
 pub mod common;
 use common::{ExactSizeIterator, Iterator};
@@ -43,7 +43,7 @@ impl<I: Iterator, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Iterator fo
                else { *fs[0] == self.func &&  ^fs[visited.len() - 1] == succ.func }
             && forall<i> 0 <= i && i < visited.len() ==>
                  self.func.hist_inv(*fs[i])
-                 && (*fs[i]).postcondition_mut((s[i], Snapshot::new(self.produced.concat(s.subsequence(0, i)))), ^fs[i], visited[i])
+                 && (*fs[i]).postcondition_mut((s[i], Snapshot::new(self.produced.concat(s.subsequence(0, i)))), ^fs[i], visited[i], Mode::program_mode())
         }
     }
 
@@ -54,7 +54,7 @@ impl<I: Iterator, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Iterator fo
     fn next(&mut self) -> Option<Self::Item> {
         match self.iter.next() {
             Some(v) => {
-                proof_assert! { self.func.precondition((v, self.produced)) };
+                proof_assert! { self.func.precondition((v, self.produced), mode!()) };
                 let produced = snapshot! { self.produced.snoc(v) };
                 let r = (self.func)(v, self.produced);
                 self.produced = produced;
@@ -68,7 +68,7 @@ impl<I: Iterator, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Iterator fo
         }
     }
 
-    #[ensures(I::size_hint.postcondition((&self.iter,), result))]
+    #[ensures(I::size_hint.postcondition((&self.iter,), result, mode!()))]
     fn size_hint(&self) -> (usize, Option<usize>) {
         self.iter.size_hint()
     }
@@ -98,7 +98,7 @@ impl<I: Iterator, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Map<I, F> {
             forall<e: I::Item, i: I>
                 #[trigger(iter.produces(Seq::singleton(e), i))]
                 inv(e) && iter.produces(Seq::singleton(e), i) ==>
-                func.precondition((e, Snapshot::new(produced)))
+                forall<mode> func.precondition((e, Snapshot::new(produced)), mode)
         }
     }
 
@@ -111,8 +111,8 @@ impl<I: Iterator, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Map<I, F> {
                 inv(s) && inv(e1) && inv(e2) && inv(f) ==>
                 func.hist_inv(*f) ==>
                 iter.produces(s.snoc(e1).snoc(e2), i) ==>
-                (*f).postcondition_mut((e1, Snapshot::new(produced.concat(s))), ^f, b) ==>
-                (^f).precondition((e2, Snapshot::new(produced.concat(s).snoc(e1))))
+                (*f).postcondition_mut((e1, Snapshot::new(produced.concat(s))), ^f, b, Mode::program_mode()) ==>
+                forall<mode> (^f).precondition((e2, Snapshot::new(produced.concat(s).snoc(e1))), mode)
         }
     }
 
@@ -123,8 +123,8 @@ impl<I: Iterator, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Map<I, F> {
                 inv(s) && inv(e1) && inv(e2) && inv(f) ==>
                 func.hist_inv(*f) ==>
                 iter.produces(s.snoc(e1).snoc(e2), i) ==>
-                (*f).postcondition_mut((e1, Snapshot::new(s)), ^f, b) ==>
-                (^f).precondition((e2, Snapshot::new(s.snoc(e1))))
+                (*f).postcondition_mut((e1, Snapshot::new(s)), ^f, b, Mode::program_mode()) ==>
+                forall<mode> (^f).precondition((e2, Snapshot::new(s.snoc(e1))), mode)
         }
     }
 
@@ -143,7 +143,7 @@ impl<I: Iterator, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Map<I, F> {
     #[requires(self.invariant())]
     #[requires(self.iter.produces(Seq::singleton(e), iter))]
     #[requires(*f == self.func)]
-    #[requires((*f).postcondition_mut((e, self.produced), ^f, r) )]
+    #[requires((*f).postcondition_mut((e, self.produced), ^f, r, Mode::program_mode()))]
     #[ensures(Self::preservation_inv(iter, ^f, self.produced.snoc(e)))]
     #[ensures(Self::next_precondition(iter, ^f, self.produced.snoc(e)))]
     fn produces_one_invariant(self, e: I::Item, r: B, f: &mut F, iter: I) {
@@ -159,11 +159,11 @@ impl<I: Iterator, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Map<I, F> {
     pub fn produces_one(self, visited: B, succ: Self) -> bool {
         pearlite! {
             exists<f: &mut F, e: I::Item>
-                #[trigger((*f).postcondition_mut((e, self.produced), ^f, visited))]
+                #[trigger((*f).postcondition_mut((e, self.produced), ^f, visited, Mode::program_mode()))]
                 *f == self.func && ^f == succ.func
                 && self.iter.produces(Seq::singleton(e), succ.iter)
                 && succ.produced.inner() == self.produced.snoc(e)
-                && (*f).postcondition_mut((e, self.produced), ^f, visited)
+                && (*f).postcondition_mut((e, self.produced), ^f, visited, Mode::program_mode())
         }
     }
 }
@@ -172,18 +172,20 @@ impl<I: Iterator, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Invariant f
     #[logic(prophetic)]
     fn invariant(self) -> bool {
         pearlite! {
-            Self::reinitialize() &&
-            Self::preservation_inv(self.iter, self.func, *self.produced) &&
-            Self::next_precondition(self.iter, self.func, *self.produced)
+            Self::reinitialize()
+            && Self::preservation_inv(self.iter, self.func, *self.produced)
+            && Self::next_precondition(self.iter, self.func, *self.produced)
+            && creusot_std::std::iter::modeless(self.func)
         }
     }
 }
 
-#[requires(forall<e: I::Item, i2: I>
+#[requires(forall<e: I::Item, i2: I, mode>
                 iter.produces(Seq::singleton(e), i2) && inv(e) ==>
-                func.precondition((e, Snapshot::new(Seq::empty()))))]
+                func.precondition((e, Snapshot::new(Seq::empty())), mode))]
 #[requires(Map::<I, F>::reinitialize())]
 #[requires(Map::<I, F>::preservation(iter, func))]
+#[requires(creusot_std::std::iter::modeless(func))]
 #[ensures(result == Map { iter, func, produced: Snapshot::new(Seq::empty()) })]
 pub fn map<I: Iterator, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B>(
     iter: I,

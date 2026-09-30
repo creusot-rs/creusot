@@ -57,8 +57,8 @@ impl<A: Iterator, B: Iterator> Iterator for Zip<A, B> {
     }
 
     #[ensures(exists<ra, rb>
-        A::size_hint.postcondition((&self.a,), ra) &&
-        B::size_hint.postcondition((&self.b,), rb) &&
+        A::size_hint.postcondition((&self.a,), ra, mode!()) &&
+        B::size_hint.postcondition((&self.b,), rb, mode!()) &&
         (ra.0@ <= rb.0@ ==> result.0 == ra.0) &&
         (ra.0@ >= rb.0@ ==> result.0 == rb.0) &&
         match (ra.1, rb.1) {

@@ -51,7 +51,7 @@ impl<I: Iterator> Iterator for Fuse<I> {
     fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 
     #[ensures(match self.iter {
-        Some(s) => I::size_hint.postcondition((&s,), result),
+        Some(s) => I::size_hint.postcondition((&s,), result, mode!()),
         None => result == (0usize, Some(0usize))
     })]
     fn size_hint(&self) -> (usize, Option<usize>) {

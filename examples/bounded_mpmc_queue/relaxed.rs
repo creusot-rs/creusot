@@ -772,15 +772,16 @@ impl<T> Queue<T> {
         (queue, perm_queue)
     }
 
+    #[allow(creusot::unchecked_unsafe)]
     #[requires(tokens.contains(BOUNDED_MPMC_QUEUE()))]
     #[requires(forall<c: &mut QueueCommitter<T>>
         inv(c) ==> !c.shot ==> *c.ward == *self ==>
         *c.new_seq == c.old_seq.snoc(item) ==>
-        f.precondition((c,)) && (f.postcondition_once((c,),()) ==> (^c).shot && (*c).hist_inv(^c))
+        f.precondition((c,), mode!().into_ghost()) && (f.postcondition_once((c,), (), mode!().into_ghost()) ==> (^c).shot && (*c).hist_inv(^c))
     )]
     #[ensures(result ==> exists<c: &mut QueueCommitter<T>>
         !c.shot && *c.ward == *self &&
-        *c.new_seq == c.old_seq.snoc(item) && f.postcondition_once((c,),())
+        *c.new_seq == c.old_seq.snoc(item) && f.postcondition_once((c,), (), mode!().into_ghost())
     )]
     #[ensures(!result ==> resolve(f))]
     pub fn try_enqueue<F>(&self, item: T, mut tokens: Ghost<Tokens>, f: Ghost<F>) -> bool
@@ -914,17 +915,189 @@ impl<T> Queue<T> {
         true
     }
 
+    #[check(ghost)]
+    // Invariant requires/ensures
+    #[requires((*inv).protocol())]
+    #[requires(self.inv.public() == (*inv).public())]
+    #[ensures((^inv).protocol())]
+    #[ensures(self.inv.public() == (^inv).public())]
+    // Committer
+    #[requires(!c.shot_store())]
+    #[requires(c.ward() == *inv.head_own.ward())]
+    #[requires(c.val_store()@ == c.val_load()@ + 1)]
+    #[ensures((^c).shot_store())]
+    // Invariant
+    #[requires(witness.id() == inv.statuses_mono_auth[inv.mod_len(c.val_load()@)].id())]
+    #[requires(StatusWithView { status: 2 * c.val_load()@, view: *view } <= witness.val())]
+    #[ensures(result.0.id() == inv.tokens_auth.id())]
+    #[ensures(result.0.val() == *item)]
+    #[ensures(result.0.index() == c.val_load()@)]
+    #[ensures(*result.1.ward() == inv.cells[inv.mod_len(result.0.index())].item)]
+    // User committer
+    #[requires(forall<c: &mut QueueCommitter<T>>
+        !c.shot ==> *c.ward == *self ==>
+        *c.new_seq == c.old_seq.push_back(*item) ==>
+            f.precondition((c,), mode!().into_ghost()) && (f.postcondition_once((c,), (), mode!().into_ghost()) ==> (^c).shot && (*c).hist_inv(^c))
+    )]
+    #[ensures(exists<c: &mut QueueCommitter<T>>
+        !c.shot && *c.ward == *self &&
+        *c.new_seq == c.old_seq.push_back(*item) && f.postcondition_once((c,), (), mode!().into_ghost())
+    )]
+    fn try_enqueue_cas_inv<F>(
+        &self,
+        mut inv: Ghost<&mut QueueInv<T>>,
+        mut c: Ghost<&mut Committer<AtomicUsize, usize, Relaxed, Relaxed>>,
+        item: Snapshot<T>,
+        f: Ghost<F>,
+        witness: statuses::Fragment,
+        mut view: Ghost<SyncView>,
+    ) -> Ghost<(tokens::TokenW<T>, PermPCell<T>)>
+    where
+        F: FnGhost + FnOnce(&mut QueueCommitter<T>),
+    {
+        ghost! {
+            let inv = &mut **inv;
+            let head = snapshot!(inv.head());
+            let head_mod = *snapshot!(inv.mod_len(*head)).into_ghost();
+
+            c.shoot_load(&inv.head_own, &mut view);
+            c.shoot_store(
+                &mut inv.head_own,
+                &mut view,
+                *ReleaseSyncView::new(),
+            );
+            inv.head_last_ts += 1int;
+            proof_assert!(c.val_load()@ == *head);
+
+            inv.statuses_mono_auth[head_mod].frag_lemma(&witness);
+
+            proof_assert!(inv.tokens_auth.val(*head) == tokens::State::None);
+            proof_assert!(inv.tokens_auth.val(*head - inv.len()) == tokens::State::None);
+            proof_assert!(*head < inv.tail() + inv.len());
+
+            let old_seq = snapshot!(inv.seq());
+            let new_seq = snapshot!(old_seq.push_back(*item));
+            let budget = *snapshot!(inv.values_auth.budget()).into_ghost();
+            f.into_inner()(&mut QueueCommitter {
+                auth: &mut inv.values_auth,
+                ward: snapshot!(*self),
+                old_seq,
+                new_seq,
+                shot: false,
+                budget
+            });
+
+            let cell_own = inv.cells_own[head_mod].take().unwrap().sync(*view);
+
+            let token = tokens::TokenW::alloc(
+                Ghost::new(&mut inv.tokens_auth),
+                *head.into_ghost(),
+                item,
+            );
+
+            (token.into_inner(), cell_own)
+        }
+    }
+
+    #[check(ghost)]
+    // Invariant requires/ensures
+    #[requires((*inv).protocol())]
+    #[requires(self.inv.public() == (*inv).public())]
+    #[ensures((^inv).protocol())]
+    #[ensures(self.inv.public() == (^inv).public())]
+    // Committer
+    #[requires(!c.shot_store())]
+    #[requires(c.ward() == *inv.tail_own.ward())]
+    #[requires(c.val_store()@ == c.val_load()@ + 1)]
+    #[ensures((^c).shot_store())]
+    // Invariant
+    #[requires(witness.id() == inv.statuses_mono_auth[inv.mod_len(c.val_load()@)].id())]
+    #[requires(StatusWithView { status: 2 * c.val_load()@ + 1, view: *view } <= witness.val())]
+    #[ensures(result.0.id() == inv.tokens_auth.id())]
+    #[ensures(result.0.index() == c.val_load()@ + inv.len())]
+    #[ensures(*result.1.ward() == inv.cells[inv.mod_len(result.0.index())].item)]
+    #[ensures(inv.mod_len(result.0.index()) == inv.mod_len(c.val_load()@))]
+    // User committer
+    #[requires(forall<c: &mut QueueCommitter<T>>
+        !c.shot ==> *c.ward == *self ==>
+        c.old_seq.len() > 0 && *c.new_seq == c.old_seq.pop_front() ==>
+        f.precondition((c,), mode!().into_ghost()) && (f.postcondition_once((c,), (), mode!().into_ghost()) ==> (^c).shot && (*c).hist_inv(^c))
+    )]
+    #[ensures(exists<c: &mut QueueCommitter<T>>
+        !c.shot && *c.ward == *self &&
+        c.old_seq.len() > 0 && *c.new_seq == c.old_seq.pop_front() &&
+        f.postcondition_once((c,), (), mode!().into_ghost()) &&
+        result.1.val()@ == Some(c.old_seq[0])
+    )]
+    #[ensures(2 * (c.val_load()@ + inv.len()) < usize::MAX@)]
+    fn try_dequeue_cas_inv<F>(
+        &self,
+        mut inv: Ghost<&mut QueueInv<T>>,
+        mut c: Ghost<&mut Committer<AtomicUsize, usize, Relaxed, Relaxed>>,
+        f: Ghost<F>,
+        witness: statuses::Fragment,
+        mut view: Ghost<SyncView>,
+    ) -> Ghost<(tokens::TokenR<T>, PermPCell<T>)>
+    where
+        F: FnGhost + FnOnce(&mut QueueCommitter<T>),
+    {
+        ghost! {
+            let inv = &mut **inv;
+            let tail = snapshot!(inv.tail());
+            let tail_plus_len = snapshot!(*tail + inv.len());
+            let tail_mod = *snapshot!(inv.mod_len(*tail)).into_ghost();
+            let _ = snapshot!(QueueInv::<T>::mod_len_wrap);
+            proof_assert!(tail_mod == inv.mod_len(*tail_plus_len));
+
+            c.shoot_load(&inv.tail_own, &mut view);
+            c.shoot_store(
+                &mut inv.tail_own,
+                &mut view,
+                *ReleaseSyncView::new(),
+            );
+            inv.tail_last_ts += 1int;
+            proof_assert!(c.val_load()@ == *tail);
+
+            inv.statuses_mono_auth[tail_mod].frag_lemma(&witness);
+
+            proof_assert!(inv.tokens_auth.val(*tail) == tokens::State::None);
+            proof_assert!(*tail < inv.head());
+
+            let old_seq = snapshot!(inv.seq());
+            let new_seq = snapshot!(old_seq.pop_front());
+            let budget = *snapshot!(inv.values_auth.budget()).into_ghost();
+            f.into_inner()(&mut QueueCommitter {
+                auth: &mut inv.values_auth,
+                ward: snapshot!(*self),
+                old_seq,
+                new_seq,
+                shot: false,
+                budget
+            });
+
+            let cell_own = inv.cells_own[tail_mod].take().unwrap().sync(*view);
+
+            let token = tokens::TokenR::alloc(
+                Ghost::new(&mut inv.tokens_auth),
+                *tail_plus_len.into_ghost(),
+            );
+
+            (token.into_inner(), cell_own)
+        }
+    }
+
+    #[allow(creusot::unchecked_unsafe)]
     #[requires(tokens.contains(BOUNDED_MPMC_QUEUE()))]
     #[requires(forall<c: &mut QueueCommitter<T>>
         inv(c) ==> !c.shot ==> *c.ward == *self ==>
         c.old_seq.len() > 0 && *c.new_seq == c.old_seq.tail() ==>
-        f.precondition((c,)) && (f.postcondition_once((c,),()) ==> (^c).shot && (*c).hist_inv(^c))
+        f.precondition((c,), mode!().into_ghost()) && (f.postcondition_once((c,), (), mode!().into_ghost()) ==> (^c).shot && (*c).hist_inv(^c))
     )]
     #[ensures(match result {
         Some(result) => exists<c: &mut QueueCommitter<T>>
             !c.shot && *c.ward == *self &&
             c.old_seq.len() > 0 && *c.new_seq == c.old_seq.tail() &&
-            f.postcondition_once((c,),()) &&
+            f.postcondition_once((c,), (), mode!().into_ghost()) &&
             result == c.old_seq[0],
         None => resolve(f)
     })]

@@ -39,12 +39,12 @@ impl<T> Protocol for PCellNAInv<T> {
 
 impl<T> CellInv<T> {
     #[requires(tokens.contains(PERMCELL()))]
-    pub fn read<'a>(&'a self, tokens: Ghost<&'a Tokens<'a>>) -> &'a T {
+    pub unsafe fn read<'a>(&'a self, tokens: Ghost<&'a Tokens<'a>>) -> &'a T {
         unsafe { self.data.borrow(ghost!(&self.permission.open_const(tokens.into_inner()).0)) }
     }
 
     #[requires(tokens.contains(PERMCELL()))]
-    pub fn write(&self, x: T, tokens: Ghost<Tokens>) {
+    pub unsafe fn write(&self, x: T, tokens: Ghost<Tokens>) {
         ghost_let!(perm = &mut self.permission.open(tokens.into_inner()).inner.0);
         unsafe { *self.data.borrow_mut(perm) = x }
     }
