@@ -38,7 +38,7 @@ impl<T: ?Sized> Deref for Snapshot<T> {
     type Target = T;
 
     #[check(ghost)]
-    #[requires(false)]
+    #[unspecified]
     #[logic_alias(self.deref_logic())]
     fn deref(&self) -> &Self::Target {
         panic!("Snapshot values cannot be dereferenced in program")
@@ -48,7 +48,7 @@ impl<T: ?Sized> Deref for Snapshot<T> {
 #[cfg(creusot)]
 impl<T: ?Sized> DerefMut for Snapshot<T> {
     #[check(ghost)]
-    #[requires(false)]
+    #[unspecified]
     #[logic_alias(self.deref_mut_logic())]
     fn deref_mut(&mut self) -> &mut Self::Target {
         panic!("Snapshot values cannot be dereferenced in program")
