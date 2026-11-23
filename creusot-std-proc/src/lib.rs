@@ -67,6 +67,7 @@ proc_macro_attributes! {
     constant
     logic_alias
     prophetic_alias
+    unspecified
 }
 
 macro_rules! proc_macros {

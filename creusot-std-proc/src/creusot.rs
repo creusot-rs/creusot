@@ -198,6 +198,14 @@ pub fn intrinsic(params: TS1, tokens: TS1) -> TS1 {
     })
 }
 
+pub fn unspecified(_: TS1, tokens: TS1) -> TS1 {
+    let tokens = TokenStream::from(tokens);
+    TS1::from(quote! {
+        #[creusot::spec::unspecified]
+        #tokens
+    })
+}
+
 pub fn declare_namespace(namespace: TS1) -> TS1 {
     let ident = parse_macro_input!(namespace as Ident);
     quote! {
