@@ -475,7 +475,7 @@ impl<'a, 'tcx> Analysis<'a, 'tcx> {
                             let var = adt_def.variant(vid);
                             for (fi, fd) in var.fields.iter_enumerated() {
                                 let ty = tcx
-                                    .normalize_erasing_regions(self.typing_env, fd.ty(tcx, subst));
+                                    .normalize_erasing_regions(self.typing_env, fd.ty(tcx, *subst));
                                 res_partial.push(All(tcx.mk_place_field(pl, fi, ty)));
                             }
                         } else {
@@ -496,7 +496,7 @@ impl<'a, 'tcx> Analysis<'a, 'tcx> {
                                 .field_is_transparent_from(fd, self.body().source.def_id())
                             {
                                 let ty = tcx
-                                    .normalize_erasing_regions(self.typing_env, fd.ty(tcx, subst));
+                                    .normalize_erasing_regions(self.typing_env, fd.ty(tcx, *subst));
                                 res_partial.push(All(tcx.mk_place_field(pl, fi, ty)));
                             } else {
                                 has_priv = true;
@@ -545,7 +545,8 @@ impl<'a, 'tcx> Analysis<'a, 'tcx> {
                 | Coroutine(_, _)
                 | CoroutineWitness(_, _)
                 | Never
-                | UnsafeBinder(_) => unreachable!("{}", ty.ty),
+                | UnsafeBinder(_)
+                | View(..) => unreachable!("{}", ty.ty),
             }
         }
 
@@ -653,7 +654,7 @@ impl<'a, 'tcx> Analysis<'a, 'tcx> {
                 self.analyze_statement(statement, loc);
                 loc = loc.successor_within_block();
             }
-            self.analyze_terminator(bbd.terminator(), loc);
+            self.analyze_terminator(&bbd.terminator, loc);
         }
     }
 
@@ -1022,7 +1023,7 @@ pub fn debug<'tcx>(tcx: TyCtxt<'tcx>, body: &mir::Body<'tcx>) {
 
         println!(
             "{:<45} uninit={:?} -> {:?} live={:?} <- {:?}",
-            format!("{:?}", bbd.terminator().kind),
+            format!("{:?}", bbd.terminator.kind),
             uninit.get().iter().collect::<Vec<_>>(),
             uninit2.get().iter().collect::<Vec<_>>(),
             live.get().iter().collect::<Vec<_>>(),

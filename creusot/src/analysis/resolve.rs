@@ -337,7 +337,7 @@ impl<'a, 'tcx> Resolver<'a, 'tcx> {
             let frozen2 = self.frozen_of_borrows(&state2.borrows).iter().collect::<Vec<_>>();
             let resolved2 = self.resolved_places(&state2);
 
-            eprintln!("  {:?} {need_resolve1:?} -> {resolved2:?}", bbd.terminator().kind);
+            eprintln!("  {:?} {need_resolve1:?} -> {resolved2:?}", bbd.terminator.kind);
             eprintln!(
                 "    live={live1:?} -> {live2:?} frozen={frozen1:?} -> {frozen2:?} uninit={uninit1:?} -> {uninit2:?}",
             );

@@ -72,7 +72,8 @@ impl HProjectionElem {
             | Subslice { .. }
             | OpaqueCast(_)
             | UnwrapUnsafeBinder(_)
-            | PhantomDeref => None,
+            | PhantomDeref
+            | Wrap(_) => None,
         }
     }
 }

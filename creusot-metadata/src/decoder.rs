@@ -100,7 +100,7 @@ impl BlobDecoder for MetadataDecoder<'_, '_> {
         panic!("trying to decode `DefIndex` outside the context of a `DefId`")
     }
     fn decode_local_def_id(&mut self) -> LocalDefId {
-        unimplemented!()
+        LocalDefId { local_def_index: self.decode_def_id().index }
     }
 }
 

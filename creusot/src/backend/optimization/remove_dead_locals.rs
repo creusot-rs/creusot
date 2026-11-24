@@ -148,7 +148,8 @@ impl<'tcx> FmirVisitor<'tcx> for PurityVisitor<'_, 'tcx> {
                 | Subslice { .. }
                 | OpaqueCast(_)
                 | UnwrapUnsafeBinder(_)
-                | PhantomDeref => {
+                | PhantomDeref
+                | Wrap(_) => {
                     self.ctx.dcx().span_bug(self.span, format!("Unsupported projection {elem:?}"))
                 }
             }

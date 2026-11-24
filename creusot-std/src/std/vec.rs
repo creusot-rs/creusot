@@ -96,7 +96,7 @@ extern_spec! {
             // One of the elements may be `elem` (rather than the result of `clone`) but we don't specify which.
             #[ensures(result@.len() == n@)]
             #[ensures(forall<i> 0 <= i && i < n@ ==> result[i] == elem || T::clone.postcondition((&elem,), result[i]))]
-            fn from_elem<T: Clone>(elem: T, n: usize) -> Vec<T>;
+            fn from_elem_global<T: Clone>(elem: T, n: usize) -> Vec<T>;
         }
     }
 
@@ -390,7 +390,7 @@ macro_rules! vec {
         ::std::vec::Vec::new()
     );
     ($elem:expr; $n:expr) => (
-        ::std::vec::from_elem($elem, $n)
+        ::std::vec![$elem; $n]
     );
     ($($x:expr),*) => (
         <[_]>::into_vec(::std::boxed::Box::new([$($x),*]))
