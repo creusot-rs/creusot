@@ -1,5 +1,6 @@
+#[cfg(feature = "nightly")]
+use crate::logic::FMap;
 use crate::{
-    logic::FMap,
     prelude::*,
     std::iter::{ExactSizeIteratorSpec, IteratorSpec},
 };
