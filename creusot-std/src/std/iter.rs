@@ -1,5 +1,7 @@
 use crate::prelude::*;
 use core::iter::*;
+#[cfg(feature = "nightly")]
+use core::num::NonZero;
 
 mod chain;
 mod cloned;
@@ -301,5 +303,174 @@ impl<I: ExactSizeIteratorSpec + ?Sized> ExactSizeIteratorSpec for &mut I {
     #[logic(law)]
     fn size_hint_exact(&self, r: (usize, Option<usize>)) {
         (**self).size_hint_exact(r)
+    }
+}
+
+#[cfg(feature = "nightly")]
+pub trait StepSpec: Step + DeepModel<DeepModelTy: OrdLogic> {
+    /// This is a relation rather than a function to support infinite iterators.
+    #[logic]
+    fn steps(self, count: Int, other: Self) -> bool;
+
+    #[logic(law)]
+    #[requires(a.deep_model() == b.deep_model())]
+    #[ensures(a == b)]
+    fn injective_deep_model(a: Self, b: Self);
+
+    #[logic(law)]
+    #[requires(self.steps(count1, other))]
+    #[requires(self.steps(count2, other))]
+    #[ensures(count1 == count2)]
+    fn steps_unique(self, count1: Int, count2: Int, other: Self);
+
+    #[logic(law)]
+    #[ensures(self.steps(0, self))]
+    fn steps_refl(self);
+
+    #[logic(law)]
+    #[requires(a.steps(ab, b))]
+    #[ensures(b.steps(-ab, a))]
+    fn steps_sym(a: Self, ab: Int, b: Self);
+
+    #[logic(law)]
+    #[requires(a.steps(ab, b))]
+    #[requires(b.steps(bc, c))]
+    #[ensures(a.steps(ab + bc, c))]
+    fn steps_trans(a: Self, ab: Int, b: Self, bc: Int, c: Self);
+
+    #[logic(law)]
+    #[requires(self.steps(count, other))]
+    #[ensures((self.deep_model() < other.deep_model()) == (0 < count))]
+    fn steps_up(self, count: Int, other: Self);
+}
+
+#[cfg(feature = "nightly")]
+macro_rules! step_spec_integer {
+    ($($t:ty)*) => {
+        $(impl StepSpec for $t {
+            #[logic(open, inline)]
+            fn steps(self, count: Int, other: Self) -> bool {
+                pearlite! { self@ + count == other@ }
+            }
+
+            #[logic]
+            fn injective_deep_model(_a: Self, _b: Self) {}
+
+            #[logic]
+            fn steps_unique(self, _count1: Int, _count2: Int, _other: Self) {}
+
+            #[logic]
+            fn steps_refl(self) {}
+
+            #[logic]
+            fn steps_sym(_a: Self, _ab: Int, _b: Self) {}
+
+            #[logic]
+            fn steps_trans(_a: Self, _ab: Int, _b: Self, _bc: Int, _c: Self) {}
+
+            #[logic]
+            fn steps_up(self, _count: Int, _other: Self) {}
+        })*
+    };
+}
+
+#[cfg(feature = "nightly")]
+step_spec_integer! {
+    NonZero<u8>
+    NonZero<u16>
+    NonZero<u32>
+    NonZero<u64>
+    NonZero<u128>
+    NonZero<usize>
+    i8
+    i16
+    i32
+    i64
+    i128
+    isize
+    u8
+    u16
+    u32
+    u64
+    u128
+    usize
+}
+
+#[cfg(feature = "nightly")]
+impl StepSpec for char {
+    #[logic(open, inline)]
+    fn steps(self, count: Int, other: Self) -> bool {
+        pearlite! {
+            (self@ < 0xD800 && other@ < 0xD800 || self@ >= 0xE000 && other@ >= 0xE000 ==> self@ + count == other@)
+            && (self@ < 0xD800 && 0xE000 <= other@ ==> self@ + count + 0x800 == other@)
+            && (other@ < 0xD800 && 0xE000 <= self@ ==> self@ + count - 0x800 == other@)
+        }
+    }
+
+    #[logic]
+    fn injective_deep_model(_a: Self, _b: Self) {}
+
+    #[logic]
+    fn steps_unique(self, _count1: Int, _count2: Int, _other: Self) {}
+
+    #[logic]
+    fn steps_refl(self) {}
+
+    #[logic]
+    fn steps_sym(_a: Self, _ab: Int, _b: Self) {}
+
+    #[logic]
+    fn steps_trans(_a: Self, _ab: Int, _b: Self, _bc: Int, _c: Self) {}
+
+    #[logic]
+    fn steps_up(self, _count: Int, _other: Self) {}
+}
+
+extern_spec! {
+    mod core {
+        mod iter {
+            trait Step: StepSpec {
+                #[ensures(forall<count: usize> start.steps(count@, *end) == (result.1 == Some(count)))]
+                #[ensures(result.1 != None ==> result.1 == Some(result.0))]
+                #[ensures(start.deep_model() <= end.deep_model() && (forall<count: usize> !start.steps(count@, *end))
+                    ==> result == (usize::MAX, None))]
+                #[ensures(start.deep_model() > end.deep_model() ==> result == (0usize, None))]
+                fn steps_between(start: &Self, end: &Self) -> (usize, Option<usize>);
+
+                #[ensures(match result {
+                    None => forall<end> !start.steps(count@, end),
+                    Some(end) => start.steps(count@, end),
+                })]
+                fn forward_checked(start: Self, count: usize) -> Option<Self>;
+
+                #[ensures(result.1 == start.steps(count@, result.0))]
+                fn forward_overflowing(start: Self, count: usize) -> (Self, bool);
+
+                #[ensures(match result {
+                    None => forall<end> !start.steps(-count@, end),
+                    Some(end) => start.steps(-count@, end),
+                })]
+                fn backward_checked(start: Self, count: usize) -> Option<Self>;
+
+                #[ensures(result.1 == start.steps(-count@, result.0))]
+                fn backward_overflowing(start: Self, count: usize) -> (Self, bool);
+
+                #[requires(exists<r> start.steps(count@, r))]
+                #[ensures(start.steps(count@, result))]
+                fn forward(start: Self, count: usize) -> Self;
+
+                #[requires(exists<r> start.steps(-count@, r))]
+                #[ensures(start.steps(-count@, result))]
+                fn backward(start: Self, count: usize) -> Self;
+
+                #[requires(exists<r> start.steps(count@, r))]
+                #[ensures(start.steps(count@, result))]
+                unsafe fn forward_unchecked(start: Self, count: usize) -> Self;
+
+                #[requires(exists<r> start.steps(-count@, r))]
+                #[ensures(start.steps(-count@, result))]
+                unsafe fn backward_unchecked(start: Self, count: usize) -> Self;
+            }
+        }
     }
 }
