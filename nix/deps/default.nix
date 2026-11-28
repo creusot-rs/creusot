@@ -1,9 +1,7 @@
 pins: final: prev: {
-  ocamlPackages = prev.ocamlPackages.overrideScope (
-    _: old: {
-      ocaml = final.callPackage ./ocaml.nix pins.ocaml;
-    }
-  );
+  ocamlPackages = final.callPackage ./ocaml-static.nix {
+    inherit (prev) lib ocamlPackages;
+  };
 
   creusot = prev.creusot or { } // {
     alt-ergo = final.callPackage ./alt-ergo.nix pins.alt-ergo;
