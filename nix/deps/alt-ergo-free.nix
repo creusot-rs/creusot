@@ -8,11 +8,13 @@
   fetchurl,
   lib,
   stdenv,
+  writeText,
 
   # Pins
   sha256,
   version,
 }:
+
 let
   ocplib-simplex_0_4 = stdenv.mkDerivation rec {
     pname = "ocplib-simplex";
@@ -47,24 +49,35 @@ ocamlPackages.buildDunePackage rec {
     hash = sha256;
   };
 
-  nativeBuildInputs = [ ocamlPackages.menhir ];
-
   sourceRoot = ".";
 
-  buildInputs = [
-    ocplib-simplex_0_4
-  ]
-  ++ (with ocamlPackages; [
-    cmdliner
+  nativeBuildInputs = [ ocamlPackages.menhir ];
+
+  buildInputs = with ocamlPackages; [
     camlzip
-    stdlib-shims
-    dune-configurator
+    cmdliner
     dune-build-info
+    dune-configurator
     num
+    ocplib-simplex_0_4
     psmt2-frontend
-    zarith
     seq
-  ]);
+    stdlib-shims
+    zarith
+  ];
+
+  configureFlags = lib.optional stdenv.hostPlatform.isStatic [ "--static" ];
+
+  postPatch = lib.optional stdenv.hostPlatform.isStatic ''
+    cp ${writeText "configure" ''
+      sed "1d" configure.ml > configure.compiled.ml
+      ocamlopt -I +unix unix.cmxa configure.compiled.ml -o configure.native
+      exec ./configure.native "$@"
+    ''} configure
+
+    sed -i 's/include Dynlink/include DummyDL/' src/lib/util/myDynlink.ml
+    sed -i '/FmSimplexPlugin.cmxs/d' src/plugins/fm-simplex/dune
+  '';
 
   meta = {
     description = "High-performance theorem prover and SMT solver";

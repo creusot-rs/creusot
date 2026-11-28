@@ -14,15 +14,15 @@
 }:
 let
   solvers =
-    with creusot;
-    (if isFree then [ alt-ergo-free ] else [ alt-ergo ])
+    with pkgsStatic.creusot;
+    (if isFree then [ alt-ergo-free ] else [ creusot.alt-ergo ])
     ++ [
-      colibri2
-      pkgsStatic.creusot.cvc4
-      pkgsStatic.creusot.cvc5
-      why3
-      why3find
-      pkgsStatic.creusot.z3
+      creusot.colibri2
+      cvc4
+      cvc5
+      creusot.why3
+      creusot.why3find
+      z3
     ];
 
   why3json = writeTextFile {
