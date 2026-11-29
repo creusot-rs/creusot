@@ -8,15 +8,16 @@
   stdenv,
 }:
 
+let
+  binutils = pkgsBuildBuild.binutils;
+  cc = pkgsBuildBuild.stdenv.cc;
+in
 ocamlPackages.overrideScope (
   _: prev:
   (lib.optionalAttrs (stdenv.hostPlatform != stdenv.targetPlatform) {
     # NOTE: We need a cross-compiled ocaml compiler.
     # cross-compiled because "host is not static" and "target is static"
-    ocaml = prev.ocaml.overrideAttrs (old: let
-      binutils = pkgsBuildBuild.binutils;
-      cc = pkgsBuildBuild.stdenv.cc;
-    in {
+    ocaml = prev.ocaml.overrideAttrs (old: {
       depsBuildBuild = (old.depsBuildBuild or [ ]) ++ [
         pkgsBuildBuild.ocaml
       ];
@@ -37,5 +38,11 @@ ocamlPackages.overrideScope (
     # NOTE: Debug info are required for alcotest's tests to succeed.
     # However, they are disabled when ocaml is compiled with "supports_shared_libraries: false"
     alcotest = prev.alcotest.overrideAttrs { doCheck = false; };
+    mdx = prev.mdx.overrideAttrs { doCheck = false; };
+
+    ppx_deriving = prev.ppx_deriving.overrideAttrs (old: {
+      postPatch = ": > src/dune";
+      doCheck = false;
+    });
   })
 )

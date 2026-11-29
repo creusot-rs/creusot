@@ -15,7 +15,7 @@
 let
   solvers =
     with pkgsStatic.creusot;
-    (if isFree then [ alt-ergo-free ] else [ creusot.alt-ergo ])
+    (if isFree then [ alt-ergo-free ] else [ alt-ergo ])
     ++ [
       creusot.colibri2
       cvc4
