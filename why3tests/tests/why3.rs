@@ -220,11 +220,19 @@ fn main() {
         why3
     };
 
-    // Run default tests as a single why3find invocation
-    if !default_tests.is_empty() {
-        writeln!(out, "Default tests ({} files)...", default_tests.len()).unwrap();
+    // Run default tests with why3find, by chunks of at most `CHUNK_SIZE` files: a single
+    // why3find process keeps in memory the data of all the files it is given that are not
+    // completed yet, which takes many GB on the whole test suite.
+    const CHUNK_SIZE: usize = 500;
+    let nchunks = default_tests.len().div_ceil(CHUNK_SIZE);
+    for (i, chunk) in default_tests.chunks(CHUNK_SIZE).enumerate() {
+        if args.fail_early && !success {
+            break;
+        }
+        writeln!(out, "Default tests, chunk {}/{nchunks} ({} files)...", i + 1, chunk.len())
+            .unwrap();
         // `spawn` to inherit stdout
-        let result = why3find().args(default_tests).spawn().unwrap().wait().unwrap();
+        let result = why3find().args(chunk).spawn().unwrap().wait().unwrap();
         success &= result.success();
     }
 
