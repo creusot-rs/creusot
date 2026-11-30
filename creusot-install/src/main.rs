@@ -326,15 +326,34 @@ fn install_from_opam(
         args.run(cmd)?;
     }
     add_ocamlmklib_opt_hack(&opam_dir.join("bin"), args)?;
+    // Use the same OCaml as Why3 (see `creusot-deps.opam`); in an existing switch built with
+    // another version, this switches the compiler and rebuilds the prover.
+    let ocaml = ocaml_version()?;
     let mut cmd = Command::new("opam");
     cmd.args(["install", "--yes", "--switch"])
         .arg(&switch_dir)
+        .arg(format!("ocaml.{ocaml}"))
         .arg(format!("{package}.{}", bin.bin.version));
     args.run(cmd)?;
     args.symlink_file(
         opam_dir.join("bin").join(bin.bin.binary_name),
         paths.bin().join(bin.bin.binary_name),
     )
+}
+
+/// The OCaml version pinned in `creusot-deps.opam` by its `"ocaml" {= "<version>"}` dependency.
+fn ocaml_version() -> anyhow::Result<String> {
+    let opam =
+        fs::read_to_string("creusot-deps.opam").context("Failed to read creusot-deps.opam")?;
+    opam.lines()
+        .find_map(|line| {
+            let rest = line.trim().strip_prefix("\"ocaml\"")?.trim().strip_prefix("{")?;
+            let rest = rest.trim().strip_prefix("=")?.trim().strip_prefix("\"")?;
+            Some(rest[..rest.find('"')?].to_owned())
+        })
+        .ok_or_else(|| {
+            anyhow!("No `\"ocaml\" {{= \"<version>\"}}` dependency in creusot-deps.opam")
+        })
 }
 
 /// HACK: make the switch provide an `ocamlmklib.opt`, as a symbolic link to its `ocamlmklib`.
