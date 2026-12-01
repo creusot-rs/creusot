@@ -73,6 +73,11 @@ impl<T> Seq<T> {
         dead
     }
 
+    #[logic(open)]
+    pub fn is_empty_log(self) -> bool {
+        pearlite! { self.len() == 0 }
+    }
+
     /// Returns the value at index `ix`.
     ///
     /// If `ix` is out of bounds, return `None`.
@@ -771,7 +776,7 @@ impl<T> Seq<T> {
     /// ```
     #[trusted]
     #[check(ghost)]
-    #[ensures(result == (self.len() == 0))]
+    #[logic_alias(self.is_empty_log())]
     pub fn is_empty(&self) -> bool {
         panic!()
     }
