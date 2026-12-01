@@ -1,4 +1,10 @@
 pins: final: prev: {
+  ocamlPackages = prev.ocamlPackages.overrideScope (
+    _: old: {
+      ocaml = final.callPackage ./ocaml.nix pins.ocaml;
+    }
+  );
+
   creusot = prev.creusot or { } // {
     alt-ergo = final.callPackage ./alt-ergo.nix pins.alt-ergo;
     alt-ergo-free = final.callPackage ./alt-ergo-free.nix pins.alt-ergo-free;

@@ -39,10 +39,10 @@
           };
 
           pins = {
+            # NOTE: Must be a release available here: http://caml.inria.fr/pub/distrib
             ocaml = {
-              # NOTE: Must be a release available here: http://caml.inria.fr/pub/distrib
               version = "5.5.2";
-              sha256 = "";
+              sha256 = "sha256-VQPhuq2LYl2jXx/nHUdVgBT6NiU65fGiLMOhj6sEHg0=";
             };
 
             why3 = {
