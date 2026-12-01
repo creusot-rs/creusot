@@ -447,7 +447,7 @@ impl<T> Seq<T> {
     }
 
     #[logic]
-    #[ensures(self.concat(other).contains(x) == self.contains(x) || other.contains(x))]
+    #[ensures(self.concat(other).contains(x) == (self.contains(x) || other.contains(x)))]
     pub fn concat_contains(self, other: Self, x: T) {}
 
     #[logic]
