@@ -222,13 +222,16 @@ fn main() {
 
     // Run default tests with why3find, by chunks of at most `CHUNK_SIZE` files: a single
     // why3find process keeps in memory the data of all the files it is given that are not
-    // completed yet, which takes many GB on the whole test suite.
+    // completed yet, which takes many GB on the whole test suite. Files are interleaved (file `j`
+    // goes to chunk `j % nchunks`) so that the files of a directory, which tend to have similar
+    // sizes (e.g. the large files of `examples/`), are spread across chunks.
     const CHUNK_SIZE: usize = 500;
     let nchunks = default_tests.len().div_ceil(CHUNK_SIZE);
-    for (i, chunk) in default_tests.chunks(CHUNK_SIZE).enumerate() {
+    for i in 0..nchunks {
         if args.fail_early && !success {
             break;
         }
+        let chunk: Vec<_> = default_tests.iter().skip(i).step_by(nchunks).collect();
         writeln!(out, "Default tests, chunk {}/{nchunks} ({} files)...", i + 1, chunk.len())
             .unwrap();
         // `spawn` to inherit stdout
