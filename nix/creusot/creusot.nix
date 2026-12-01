@@ -21,7 +21,7 @@ let
   pname = "cargo-creusot";
   cargoExtraArgs = "--workspace";
 
-  nativeBuildInputs = lib.optionals stdenv.isDarwin [
+  nativeBuildInputs = lib.optionals stdenv.hostPlatform.isDarwin [
     libiconv
     libzip
   ];

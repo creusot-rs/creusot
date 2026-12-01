@@ -81,12 +81,12 @@ buildEnv {
     why3Framework
   ]
   ++ lib.optional (rust-analyzer != null) (lib.hiPrio rust-analyzer)
-  ++ lib.optional stdenv.isDarwin libiconv;
+  ++ lib.optional stdenv.hostPlatform.isDarwin libiconv;
 
   nativeBuildInputs = [ makeWrapper ];
   postBuild = ''
     wrapProgram $out/bin/cargo \
-      ${lib.optionalString stdenv.isDarwin ''--prefix LIBRARY_PATH : "${libiconv}/lib"''}
+      ${lib.optionalString stdenv.hostPlatform.isDarwin ''--prefix LIBRARY_PATH : "${libiconv}/lib"''}
 
     wrapProgram $out/bin/cargo-creusot \
       --set CARGO $out/bin/cargo \

@@ -14,6 +14,7 @@
   sha256,
   version,
 }:
+
 ocamlPackages.buildDunePackage {
   inherit version;
 
@@ -24,7 +25,9 @@ ocamlPackages.buildDunePackage {
     hash = sha256;
   };
 
-  nativeBuildInputs = lib.optionals stdenv.isDarwin [
+  outputs = [ "out" ];
+
+  nativeBuildInputs = lib.optionals stdenv.hostPlatform.isDarwin [
     darwin.sigtool
   ];
 
