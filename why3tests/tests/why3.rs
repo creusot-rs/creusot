@@ -1,11 +1,12 @@
 use clap::Parser;
 use regex::Regex;
+use roxmltree::{Document, ParsingOptions};
 use std::{
     env,
-    fs::File,
+    fs::{File, read_to_string},
     io::{BufRead, BufReader, IsTerminal, Write},
     os::unix::fs::symlink,
-    path::PathBuf,
+    path::{Path, PathBuf},
     process::{Command, exit},
 };
 use termcolor::*;
@@ -315,6 +316,19 @@ fn main() {
                     success = false;
                     continue;
                 }
+                // Replaying a failing proof waits for all its timeouts: keep them short.
+                if should_fail {
+                    let n = long_timeouts(&sessionfile);
+                    if n > 0 {
+                        write!(out, "{current}").unwrap();
+                        out.set_color(ColorSpec::new().set_fg(Some(orange))).unwrap();
+                        writeln!(&mut out, "{n} timed out proof attempt(s) with a time limit > 1s")
+                            .unwrap();
+                        out.reset().unwrap();
+                        success = false;
+                        continue;
+                    }
+                }
 
                 // There is a session directory. Try to replay the session.
                 let library = library.join("packages/creusot").display().to_string();
@@ -452,6 +466,31 @@ fn changed_comas(from: &str) -> Vec<PathBuf> {
             }
         })
         .collect()
+}
+
+/// Number of timed out proof attempts with a time limit above 1s (or without time limit) in a
+/// Why3 session.
+fn long_timeouts(session: &Path) -> usize {
+    let text = read_to_string(session).unwrap();
+    let options = ParsingOptions { allow_dtd: true, ..Default::default() };
+    let doc = Document::parse_with_options(&text, options).unwrap();
+    let default_limit = |id| {
+        doc.descendants()
+            .find(|n| n.has_tag_name("prover") && n.attribute("id") == Some(id))
+            .and_then(|p| p.attribute("timelimit"))
+    };
+    doc.descendants()
+        .filter(|n| n.has_tag_name("proof"))
+        .filter(|p| {
+            p.children()
+                .any(|r| r.has_tag_name("result") && r.attribute("status") == Some("timeout"))
+        })
+        .filter(|p| {
+            let limit =
+                p.attribute("timelimit").or_else(|| default_limit(p.attribute("prover").unwrap()));
+            limit.is_none_or(|l| l.parse::<f64>().unwrap() > 1.0)
+        })
+        .count()
 }
 
 enum Obsolete {
