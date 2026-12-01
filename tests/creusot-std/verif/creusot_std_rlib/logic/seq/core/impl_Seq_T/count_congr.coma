@@ -1,0 +1,56 @@
+(* logic::seq::core::Seq<T> *)
+
+use seq.Seq
+use set.Set
+use map.Map
+use int.Int
+
+type t_T
+
+function count_in_range (self: Set.set int) (a: int) (b: int) : int
+
+axiom count_in_range_spec: forall self: Set.set int, a: int, b: int [count_in_range self a b]. a <= b
+    -> 0 <= count_in_range self a b /\ count_in_range self a b <= b - a
+
+function count_T (self: Seq.seq t_T) (a: int) (b: int) (t: t_T) : int = count_in_range (fun (i: int) -> Seq.get self i
+  = t) a b
+
+axiom count_T_spec: forall self: Seq.seq t_T, a: int, b: int, t: t_T [count_T self a b t]. a <= b
+    -> 0 <= count_T self a b t /\ count_T self a b t <= b - a
+
+predicate contains_Int [@inline:trivial] (self: Set.set int) (e: int) = Set.mem e self
+
+meta "rewrite_def" predicate contains_Int
+
+function count_in_range_congr (self: Set.set int) (other: Set.set int) (a: int) (b: int) : ()
+
+axiom count_in_range_congr_spec: forall self: Set.set int, other: Set.set int, a: int, b: int. a <= b
+    -> (forall i: int. a <= i /\ i < b -> contains_Int self i = contains_Int other i)
+    -> count_in_range self a b = count_in_range other a b
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : Seq.seq t_T
+
+constant other : Seq.seq t_T
+
+constant a : int
+
+constant b : int
+
+constant t : t_T
+
+function count_congr_T (self: Seq.seq t_T) (other: Seq.seq t_T) (a: int) (b: int) (t: t_T) : ()
+
+goal vc_count_congr_T: a <= b
+  -> (forall i: int. a <= i /\ i < b -> Seq.get self i = Seq.get other i)
+  -> (forall f: Map.map int bool. (forall i: int. (Seq.get self i = t) = f i)
+    -> (forall f'0: Map.map int bool. (forall i: int. (Seq.get other i = t) = f'0 i)
+      -> ([@stop_split] [@expl:count_in_range_congr requires] ([@stop_split] [@expl:count_in_range_congr requires #0] a
+          <= b)
+        /\ ([@stop_split] [@expl:count_in_range_congr requires #1] forall i: int. a <= i /\ i < b
+          -> contains_Int f i = contains_Int f'0 i))
+      /\ (([@stop_split] [@expl:count_in_range_congr ensures] count_in_range f a b = count_in_range f'0 a b)
+      -> ([@stop_split] [@expl:count_congr ensures] count_T self a b t = count_T other a b t))))

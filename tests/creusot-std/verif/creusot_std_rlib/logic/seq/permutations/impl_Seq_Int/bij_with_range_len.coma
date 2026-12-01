@@ -1,0 +1,46 @@
+(* logic::seq::core::Seq<logic::int::Int> *)
+
+use seq.Seq
+use int.Int
+
+predicate inj_in_range (self: Seq.seq int) (n: int) =
+  (forall i: int. 0 <= i /\ i < Seq.length self -> 0 <= Seq.get self i /\ Seq.get self i < n)
+  /\ (forall i1: int, i2: int. 0 <= i1 /\ i1 <= i2 /\ i2 < Seq.length self
+    -> Seq.get self i1 = Seq.get self i2 -> i1 = i2)
+
+predicate contains_Int (self: Seq.seq int) (x: int) = exists i: int. 0 <= i /\ i < Seq.length self /\ Seq.get self i = x
+
+predicate surj_on_range (self: Seq.seq int) (n: int) = forall j: int. 0 <= j /\ j < n -> contains_Int self j
+
+predicate bij_with_range (self: Seq.seq int) (n: int) = inj_in_range self n /\ surj_on_range self n
+
+function inj_in_range_len (self: Seq.seq int) (n: int) : ()
+
+axiom inj_in_range_len_spec: forall self: Seq.seq int, n: int. inj_in_range self n -> 0 <= n -> Seq.length self <= n
+
+predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
+
+meta "rewrite_def" predicate ge_log_Int
+
+function surj_on_range_len (self: Seq.seq int) (n: int) : ()
+
+axiom surj_on_range_len_spec: forall self: Seq.seq int, n: int. surj_on_range self n -> ge_log_Int (Seq.length self) n
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : Seq.seq int
+
+constant n : int
+
+function bij_with_range_len (self: Seq.seq int) (n: int) : ()
+
+goal vc_bij_with_range_len: bij_with_range self n
+  -> 0 <= n
+  -> ([@stop_split] [@expl:inj_in_range_len requires] ([@stop_split] [@expl:inj_in_range_len requires #0] inj_in_range self n)
+    /\ ([@stop_split] [@expl:inj_in_range_len requires #1] 0 <= n))
+  /\ (([@stop_split] [@expl:inj_in_range_len ensures] Seq.length self <= n)
+  -> ([@stop_split] [@expl:surj_on_range_len requires] surj_on_range self n)
+  /\ (([@stop_split] [@expl:surj_on_range_len ensures] ge_log_Int (Seq.length self) n)
+  -> ([@stop_split] [@expl:bij_with_range_len ensures] Seq.length self = n)))

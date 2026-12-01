@@ -1,0 +1,55 @@
+(* logic::set::Set<logic::int::Int> *)
+
+use set.Set
+use int.Int
+
+predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
+
+meta "rewrite_def" predicate ge_log_Int
+
+predicate contains_Int [@inline:trivial] (self: Set.set int) (e: int) = Set.mem e self
+
+meta "rewrite_def" predicate contains_Int
+
+function count_in_range (self: Set.set int) (a: int) (b: int) : int
+
+axiom count_in_range_def: forall self: Set.set int, a: int, b: int [count_in_range self a b]. a <= b
+    -> count_in_range self a b
+    = (if ge_log_Int a b then 0 else count_in_range self a (b - 1) + (if contains_Int self (b - 1) then 1 else 0))
+
+axiom count_in_range_spec: forall self: Set.set int, a: int, b: int [count_in_range self a b]. a <= b
+    -> 0 <= count_in_range self a b /\ count_in_range self a b <= b - a
+
+predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
+
+meta "rewrite_def" predicate gt_log_Int
+
+predicate well_founded_relation_Int [@inline:trivial] (self: int) (other: int) =
+  ge_log_Int self 0 /\ gt_log_Int self other
+
+meta "rewrite_def" predicate well_founded_relation_Int
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : Set.set int
+
+constant a : int
+
+constant b : int
+
+function count_in_range_left (self: Set.set int) (a: int) (b: int) : ()
+
+goal vc_count_in_range_left: a <= b
+  -> (if a < b then
+    (([@stop_split] [@expl:count_in_range_left requires] a <= b - 1)
+      /\ ([@expl:variant decreases] well_founded_relation_Int (b - a) (b - 1 - a)))
+    /\ (([@stop_split] [@expl:count_in_range_left ensures] count_in_range self (a - 1) (b - 1)
+      = count_in_range self a (b - 1) + (if contains_Int self (a - 1) then 1 else 0))
+    -> ([@stop_split] [@expl:count_in_range_left ensures] count_in_range self (a - 1) b
+    = count_in_range self a b + (if contains_Int self (a - 1) then 1 else 0)))
+  else
+    [@stop_split] [@expl:count_in_range_left ensures] count_in_range self (a - 1) b
+    = count_in_range self a b + (if contains_Int self (a - 1) then 1 else 0)
+  )

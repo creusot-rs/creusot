@@ -1,0 +1,20 @@
+use seq.Seq
+use int.Int
+
+predicate contains_Int (self: Seq.seq int) (x: int) = exists i: int. 0 <= i /\ i < Seq.length self /\ Seq.get self i = x
+
+predicate surj_on_range (self: Seq.seq int) (n: int) = forall j: int. 0 <= j /\ j < n -> contains_Int self j
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant s : Seq.seq int
+
+constant n : int
+
+function inj_helper (s: Seq.seq int) (n: int) : ()
+
+goal vc_inj_helper: (forall j: int. 0 <= j /\ j < n
+      -> (@) (fun (k: int) -> exists i: int. 0 <= i /\ i < Seq.length s /\ Seq.get s i = k) j)
+  -> ([@stop_split] [@expl:inj_helper ensures] surj_on_range s n)
