@@ -17,7 +17,7 @@
 }:
 
 let
-  cadical = pkgs.cadical.override { version = "2.1.3"; };
+  cadical = (pkgs.cadical.override { version = "2.1.3"; }).overrideAttrs { doCheck = false; };
 
   libpoly = pkgs.libpoly.overrideAttrs (old: {
     version = "0.2.1";
@@ -37,6 +37,12 @@ let
       sed -i '77,105d' src/CMakeLists.txt
     '';
   });
+
+  toolchain = pkgs.writeText "cvc5-toolchain.cmake" ''
+    set(CMAKE_C_COMPILER ${stdenv.cc}/bin/${stdenv.cc.targetPrefix}cc)
+    set(CMAKE_CXX_COMPILER ${stdenv.cc}/bin/${stdenv.cc.targetPrefix}c++)
+  '';
+
 in
 stdenv.mkDerivation (
   {
@@ -70,6 +76,7 @@ stdenv.mkDerivation (
 
     cmakeFlags = [
       "-DCMAKE_BUILD_TYPE=Production"
+      "-DCMAKE_TOOLCHAIN_FILE=${toolchain}"
       "-DENABLE_GPL=1"
 
       "-DBUILD_SHARED_LIBS=${if stdenv.hostPlatform.isStatic then "0" else "1"}"

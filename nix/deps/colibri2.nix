@@ -36,9 +36,11 @@ let
       hash = "sha256-I1x4ofTavGwRbT0c9Rryhss/vtcTxhFs1dGxy+0MyH8=";
     };
 
-    nativeBuildInputs = old.nativeBuildInputs ++ lib.optionals stdenv.isDarwin [
-      darwin.sigtool
-    ];
+    nativeBuildInputs =
+      old.nativeBuildInputs
+      ++ lib.optionals stdenv.hostPlatform.isDarwin [
+        darwin.sigtool
+      ];
 
     propagatedBuildInputs =
       old.propagatedBuildInputs
@@ -51,10 +53,12 @@ let
 
   dolmen_type = ocamlPackages.dolmen_type.override { inherit dolmen; };
 
-  dolmen_loop = (ocamlPackages.dolmen_loop.override { inherit dolmen dolmen_type; }).overrideAttrs (old: {
-    propagatedBuildInputs = old.propagatedBuildInputs ++ [ ocamlPackages.zarith ];
-    doCheck = false;
-  });
+  dolmen_loop =
+    (ocamlPackages.dolmen_loop.override { inherit dolmen dolmen_type; }).overrideAttrs
+      (old: {
+        propagatedBuildInputs = old.propagatedBuildInputs ++ [ ocamlPackages.zarith ];
+        doCheck = false;
+      });
 
   patricia-tree = ocamlPackages.patricia-tree.overrideAttrs {
     version = "0.15.0";
@@ -176,7 +180,7 @@ in
 ocamlPackages.buildDunePackage {
   inherit pname version src;
 
-  nativeBuildInputs = lib.optionals stdenv.isDarwin [
+  nativeBuildInputs = lib.optionals stdenv.hostPlatform.isDarwin [
     darwin.sigtool
   ];
 

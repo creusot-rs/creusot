@@ -30,7 +30,7 @@ let
       inherit postUnpack;
     };
 
-    nativeBuildInputs = lib.optionals stdenv.isDarwin [
+    nativeBuildInputs = lib.optionals stdenv.hostPlatform.isDarwin [
       libiconv
       libzip
     ];

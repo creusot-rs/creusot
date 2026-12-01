@@ -70,6 +70,26 @@ let
     done
     exec "${cargo}/bin/cargo" "--config" "patch.crates-io.creusot-std.path=\"${creusot.creusot}/share/creusot-std\"" "$@"
   '';
+
+  rustAnalyzerWrapped = writeShellScriptBin "rust-analyzer" ''
+    set -e
+
+    sysrootLib="${rustSysroot}/lib/rustlib/src/rust/library"
+    workLib="$(mktemp -d)"
+
+    cleanup() { rm -rf "$workLib"; }
+    trap cleanup EXIT INT TERM
+
+    cp -rs --no-preserve=mode "$sysrootLib"/. "$workLib"/
+    cp --no-preserve=mode "${rust-src}/lib/rustlib/src/rust/library/Cargo.lock" "$workLib/Cargo.lock"
+    chmod 0644 "$workLib/Cargo.lock"
+
+    export PATH="${rustcWrapped}/bin''${PATH:+:$PATH}"
+    export RUST_SRC_PATH="$workLib"
+    export RUSTUP_AUTO_INSTALL=0
+
+    "${rust-analyzer}/bin/rust-analyzer" "$@"
+  '';
 in
 buildEnv {
   name = "creusot-wrapped";
@@ -80,13 +100,13 @@ buildEnv {
     creusot.creusot
     why3Framework
   ]
-  ++ lib.optional (rust-analyzer != null) (lib.hiPrio rust-analyzer)
-  ++ lib.optional stdenv.isDarwin libiconv;
+  ++ lib.optional (rust-analyzer != null) (lib.hiPrio rustAnalyzerWrapped)
+  ++ lib.optional stdenv.hostPlatform.isDarwin libiconv;
 
   nativeBuildInputs = [ makeWrapper ];
   postBuild = ''
     wrapProgram $out/bin/cargo \
-      ${lib.optionalString stdenv.isDarwin ''--prefix LIBRARY_PATH : "${libiconv}/lib"''}
+      ${lib.optionalString stdenv.hostPlatform.isDarwin ''--prefix LIBRARY_PATH : "${libiconv}/lib"''}
 
     wrapProgram $out/bin/cargo-creusot \
       --set CARGO $out/bin/cargo \
@@ -97,12 +117,6 @@ buildEnv {
     wrapProgram $out/bin/creusot-rustc \
       --set LD_LIBRARY_PATH "${lib.makeLibraryPath [ rustToolchain ]}" \
       --set DYLD_FALLBACK_LIBRARY_PATH "${lib.makeLibraryPath [ rustToolchain ]}"
-  ''
-  + lib.optionalString (rust-analyzer != null) ''
-    wrapProgram $out/bin/rust-analyzer \
-      --prefix PATH : "${rustcWrapped}/bin" \
-      --set RUST_SRC_PATH "${rustSysroot}/lib/rustlib/src/rust/library" \
-      --set RUSTUP_AUTO_INSTALL 0
   '';
 
   passthru = { inherit why3Framework; };
