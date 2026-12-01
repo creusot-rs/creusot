@@ -56,7 +56,7 @@ extern_spec! {
 
     impl<K: DeepModel, V, S, A: Allocator> IntoIterator for HashMap<K, V, S, A> {
         #[ensures(forall<k: K::DeepModelTy, v: V>
-            self@.lookup(k) == Some(v) == exists<k0> result@.contains((k0, v)) && k0.deep_model() == k
+            (self@.lookup(k) == Some(v)) == exists<k0> result@.contains((k0, v)) && k0.deep_model() == k
         )]
         #[ensures(forall<i, j> 0 <= i && i < self@.len() && 0 <= j && j < self@.len()
             && result@[i].0.deep_model() == result@[j].0.deep_model()
