@@ -44,29 +44,36 @@ extern_spec! {
     }
 
     impl<K: DeepModel, V, S, A: Allocator> HashMap<K, V, S, A> {
-        #[ensures(self@ == result@)]
+        // #[ensures(self@ == result@)] // TODO
         fn iter(&self) -> Iter<'_, K, V>;
 
-        #[ensures(forall<k: K::DeepModelTy> (*self)@.contains(&k) == (^self)@.contains(&k))]
-        #[ensures(forall<k: K::DeepModelTy> (*self)@.contains(&k) == result@.contains(&k))]
-        #[ensures(forall<k: K::DeepModelTy> (*self)@.contains(&k) ==> (*self)@[k] == *result@[k] && (^self)@[k] == ^result@[k])]
+        // TODO
+        // #[ensures(forall<k: K::DeepModelTy> (*self)@.contains(&k) == (^self)@.contains(&k))]
+        // #[ensures(forall<k: K::DeepModelTy> (*self)@.contains(&k) == result@.contains(&k))]
+        // #[ensures(forall<k: K::DeepModelTy> (*self)@.contains(&k) ==> (*self)@[k] == *result@[k] && (^self)@[k] == ^result@[k])]
         fn iter_mut(&mut self) -> IterMut<'_, K, V>;
     }
 
     impl<K: DeepModel, V, S, A: Allocator> IntoIterator for HashMap<K, V, S, A> {
-        #[ensures(self@ == result@)]
+        #[ensures(forall<k: K::DeepModelTy, v: V>
+            self@.lookup(k) == Some(v) == exists<k0> result@.contains((k0, v)) && k0.deep_model() == k
+        )]
+        #[ensures(forall<i, j> 0 <= i && i < self@.len() && 0 <= j && j < self@.len()
+            && result@[i].0.deep_model() == result@[j].0.deep_model()
+            ==> i == j)]
         fn into_iter(self) -> IntoIter<K, V, A>;
     }
 
     impl<'a, K: DeepModel, V, S, A: Allocator> IntoIterator for &'a HashMap<K, V, S, A> {
-        #[ensures(self@ == result@)]
+        // #[ensures(self@ == result@)] // TODO
         fn into_iter(self) -> Iter<'a, K, V>;
     }
 
     impl<'a, K: DeepModel, V, S, A: Allocator> IntoIterator for &'a mut HashMap<K, V, S, A> {
-        #[ensures(forall<k: K::DeepModelTy> (*self)@.contains(&k) == (^self)@.contains(&k))]
-        #[ensures(forall<k: K::DeepModelTy> (*self)@.contains(&k) == result@.contains(&k))]
-        #[ensures(forall<k: K::DeepModelTy> (*self)@.contains(&k) ==> (*self)@[k] == *result@[k] && (^self)@[k] == ^result@[k])]
+        // TODO
+        // #[ensures(forall<k: K::DeepModelTy> (*self)@.contains(&k) == (^self)@.contains(&k))]
+        // #[ensures(forall<k: K::DeepModelTy> (*self)@.contains(&k) == result@.contains(&k))]
+        // #[ensures(forall<k: K::DeepModelTy> (*self)@.contains(&k) ==> (*self)@[k] == *result@[k] && (^self)@[k] == ^result@[k])]
         fn into_iter(self) -> IterMut<'a, K, V>;
     }
 
@@ -87,7 +94,7 @@ extern_spec! {
 
 #[cfg(feature = "nightly")]
 impl<K: DeepModel, V, A: Allocator> View for IntoIter<K, V, A> {
-    type ViewTy = FMap<K::DeepModelTy, V>;
+    type ViewTy = Seq<(K, V)>;
 
     #[logic(opaque)]
     fn view(self) -> Self::ViewTy {
@@ -99,19 +106,8 @@ impl<K: DeepModel, V, A: Allocator> View for IntoIter<K, V, A> {
 impl<K: DeepModel, V, A: Allocator> IteratorSpec for IntoIter<K, V, A> {
     #[logic(open, prophetic, inline)]
     fn produces(self, visited: Seq<Self::Item>, o: Self) -> bool {
-        // self@ equals the union of visited (viewed as a fmap) and o@
         pearlite! {
-            self@.len() == visited.len() + o@.len()
-            && (forall<k: K, v: V> visited.contains((k, v))
-                ==> self@.lookup(k.deep_model()) == Some(v) && o@.lookup(k.deep_model()) == None)
-            && (forall<k: K::DeepModelTy, v: V> o@.lookup(k) == Some(v)
-                ==> self@.lookup(k) == Some(v) && !exists<k2: K, v2: V> k2.deep_model() == k && visited.contains((k2, v2)))
-            && (forall<k: K::DeepModelTy, v: V> self@.lookup(k) == Some(v)
-                ==> (exists<k1: K> k1.deep_model() == k && visited.contains((k1, v))) || o@.lookup(k) == Some(v))
-            && (forall<i1, i2>
-                0 <= i1 && i1 < visited.len() && 0 <= i2 && i2 < visited.len()
-                && visited[i1].0.deep_model() == visited[i2].0.deep_model()
-                ==> i1 == i2)
+            self@ == visited.concat(o@)
         }
     }
 
@@ -124,9 +120,7 @@ impl<K: DeepModel, V, A: Allocator> IteratorSpec for IntoIter<K, V, A> {
     fn produces_refl(self) {}
 
     #[logic(law)]
-    fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
-        proof_assert! { forall<i> 0 <= i && i < bc.len() ==> bc[i] == ab.concat(bc)[ab.len() + i] }
-    }
+    fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 }
 
 extern_spec! {
@@ -144,7 +138,7 @@ impl<K: DeepModel, V, A: Allocator> ExactSizeIteratorSpec for IntoIter<K, V, A> 
 }
 
 impl<'a, K: DeepModel, V> View for Iter<'a, K, V> {
-    type ViewTy = FMap<K::DeepModelTy, V>;
+    type ViewTy = Seq<(&'a K, &'a V)>;
 
     #[logic(opaque)]
     fn view(self) -> Self::ViewTy {
@@ -155,19 +149,8 @@ impl<'a, K: DeepModel, V> View for Iter<'a, K, V> {
 impl<'a, K: DeepModel, V> IteratorSpec for Iter<'a, K, V> {
     #[logic(open, prophetic, inline)]
     fn produces(self, visited: Seq<Self::Item>, o: Self) -> bool {
-        // `self@` equals the union of `visited` (viewed as a finite map) and `o@`
         pearlite! {
-            self@.len() == visited.len() + o@.len()
-            && (forall<k: K, v: V> visited.contains((&k, &v))
-                ==> self@.lookup(k.deep_model()) == Some(v) && o@.lookup(k.deep_model()) == None)
-            && (forall<k: K::DeepModelTy, v: V> o@.lookup(k) == Some(v)
-                ==> self@.lookup(k) == Some(v) && !exists<k2: &K, v2: &V> k2.deep_model() == k && visited.contains((k2, v2)))
-            && (forall<k: K::DeepModelTy, v: V> self@.lookup(k) == Some(v)
-                ==> (exists<k2: &K> k2.deep_model() == k && visited.contains((k2, &v))) || o@.lookup(k) == Some(v))
-            && (forall<i1, i2>
-                0 <= i1 && i1 < visited.len() && 0 <= i2 && i2 < visited.len()
-                && visited[i1].0.deep_model() == visited[i2].0.deep_model()
-                ==> i1 == i2)
+            self@ == visited.concat(o@)
         }
     }
 
@@ -180,9 +163,7 @@ impl<'a, K: DeepModel, V> IteratorSpec for Iter<'a, K, V> {
     fn produces_refl(self) {}
 
     #[logic(law)]
-    fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
-        proof_assert! { forall<i> 0 <= i && i < bc.len() ==> bc[i] == ab.concat(bc)[ab.len() + i] }
-    }
+    fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 }
 
 extern_spec! {
@@ -199,7 +180,7 @@ impl<'a, K: DeepModel, V> ExactSizeIteratorSpec for Iter<'a, K, V> {
 }
 
 impl<'a, K: DeepModel, V> View for IterMut<'a, K, V> {
-    type ViewTy = FMap<K::DeepModelTy, &'a mut V>;
+    type ViewTy = Seq<(&'a K, &'a mut V)>;
 
     #[logic(opaque)]
     fn view(self) -> Self::ViewTy {
@@ -210,19 +191,8 @@ impl<'a, K: DeepModel, V> View for IterMut<'a, K, V> {
 impl<'a, K: DeepModel, V> IteratorSpec for IterMut<'a, K, V> {
     #[logic(open, prophetic, inline)]
     fn produces(self, visited: Seq<Self::Item>, o: Self) -> bool {
-        // self@ equals the union of visited (viewed as a fmap) and o@
         pearlite! {
-            self@.len() == visited.len() + o@.len()
-            && (forall<k: K, v: &mut V> visited.contains((&k, v))
-                ==> self@.lookup(k.deep_model()) == Some(v) && o@.lookup(k.deep_model()) == None)
-            && (forall<k: K::DeepModelTy, v: &mut V> o@.lookup(k) == Some(v)
-                ==> self@.lookup(k) == Some(v) && !exists<k2: &K, v2: &mut V> k2.deep_model() == k && visited.contains((k2, v2)))
-            && (forall<k: K::DeepModelTy, v: &mut V> self@.lookup(k) == Some(v)
-                ==> (exists<k1: &K> k1.deep_model() == k && visited.contains((k1, v))) || o@.lookup(k) == Some(v))
-            && (forall<i1, i2>
-                0 <= i1 && i1 < visited.len() && 0 <= i2 && i2 < visited.len()
-                && visited[i1].0.deep_model() == visited[i2].0.deep_model()
-                ==> i1 == i2)
+            self@ == visited.concat(o@)
         }
     }
 
@@ -235,9 +205,7 @@ impl<'a, K: DeepModel, V> IteratorSpec for IterMut<'a, K, V> {
     fn produces_refl(self) {}
 
     #[logic(law)]
-    fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
-        proof_assert! { forall<i> 0 <= i && i < bc.len() ==> bc[i] == ab.concat(bc)[ab.len() + i] }
-    }
+    fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 }
 
 extern_spec! {
@@ -262,7 +230,7 @@ mod impls {
         type ViewTy = FMap<K::DeepModelTy, V>;
     }
     impl<K: DeepModel, V> View for IntoIter<K, V> {
-        type ViewTy = FMap<K::DeepModelTy, V>;
+        type ViewTy = Seq<(K, V)>;
     }
     impl<K: DeepModel, V> IteratorSpec for IntoIter<K, V> {}
     impl<K: DeepModel, V> ExactSizeIteratorSpec for IntoIter<K, V> {}
