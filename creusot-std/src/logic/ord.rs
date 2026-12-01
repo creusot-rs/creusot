@@ -116,6 +116,28 @@ pub trait OrdLogic: PartialOrdLogic {
             Ordering::Greater
         }
     }
+
+    #[logic(open, sealed)]
+    fn min_log<'a>(self, other: Self) -> &'a Self {
+        pearlite! {
+            if self <= other {
+                &self
+            } else {
+                &other
+            }
+        }
+    }
+
+    #[logic(open, sealed)]
+    fn max_log<'a>(self, other: Self) -> &'a Self {
+        pearlite! {
+            if self <= other {
+                &other
+            } else {
+                &self
+            }
+        }
+    }
 }
 
 /// A macro to easily implements the various `#[logic(law)]`s of [`PartialOrdLogic`].

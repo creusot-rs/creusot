@@ -23,6 +23,26 @@ impl<K: DeepModel, V, S, A: Allocator> View for HashMap<K, V, S, A> {
 }
 
 extern_spec! {
+    impl<K: DeepModel, V> HashMap<K, V, RandomState> {
+        #[ensures(result@ == FMap::empty())]
+        fn new() -> Self;
+    }
+
+    impl<K: DeepModel + Eq + Hash, V, S: BuildHasher, A: Allocator> HashMap<K, V, S, A> {
+        #[ensures(match result {
+            None => !self@.contains(&k.deep_model()),
+            Some(v) => self@.lookup(k.deep_model()) == Some(*v),
+        })]
+        fn get<'a, Q: ?Sized>(&'a self, k: &Q) -> Option<&'a V>
+        where
+            K: std::borrow::Borrow<Q>,
+            Q: DeepModel<DeepModelTy = K::DeepModelTy> + Hash + Eq;
+
+        #[ensures((^self)@ == (*self)@.add(k.deep_model(), v))]
+        #[ensures(self@.lookup(k.deep_model()) == result)]
+        fn insert(&mut self, k: K, v: V) -> Option<V>;
+    }
+
     impl<K: DeepModel, V, S, A: Allocator> HashMap<K, V, S, A> {
         #[ensures(self@ == result@)]
         fn iter(&self) -> Iter<'_, K, V>;
