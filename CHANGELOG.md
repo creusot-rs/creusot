@@ -14,8 +14,6 @@ Creusot is currently best suited for the verification of code like data-structur
 
 ## [0.16.0] - 2026-12-02
 
-## [0.16.0] - 2026-12-02
-
 ### `creusot-std`
 
 - [Add occurrence count to `Seq`](https://github.com/creusot-rs/creusot/pull/2373)
