@@ -57,7 +57,7 @@ impl<T> Protocol for SpinLockInv<T> {
                     bor.view() <= self.flag_perm.val()[ts].1 &&
                     bor.val().inner.lft() == lft &&
                     bor.val().guard() == cell &&
-                    inv.get(bor.val().inner.cur().val())
+                    inv[bor.val().inner.cur().val()]
                 },
                 _ => false
             }
@@ -119,7 +119,7 @@ impl<'a, T> Invariant for SpinLockGuard<'a, T> {
 }
 
 impl<T> SpinLock<T> {
-    #[requires(inv.get(data))]
+    #[requires(inv[data])]
     #[ensures(result.inv == inv)]
     pub fn new(data: T, inv: Snapshot<Mapping<T, bool>>) -> Self {
         let (data, data_perm) = PCell::new(data);
@@ -152,7 +152,7 @@ impl<T> SpinLock<T> {
     }
 
     #[requires(tokens.contains(SPIN_LOCK()))]
-    #[ensures(self.inv.get(result@))]
+    #[ensures(self.inv[result@])]
     #[ensures(result.inv == self.inv)]
     pub fn lock<'a, 'b>(&'a self, mut tokens: Ghost<Tokens<'b>>) -> SpinLockGuard<'a, T> {
         let mut data_perm = ghost!(None);
@@ -216,7 +216,7 @@ impl<'a, T> SpinLockGuard<'a, T> {
     }
 
     #[requires(tokens.contains(SPIN_LOCK()))]
-    #[requires(self.inv.get(self@))]
+    #[requires(self.inv[self@])]
     pub fn unlock(self, tokens: Ghost<Tokens>) {
         self.lock.flag.store(
             false,

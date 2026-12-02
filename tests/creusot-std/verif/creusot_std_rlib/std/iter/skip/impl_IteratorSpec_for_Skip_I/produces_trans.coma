@@ -40,16 +40,11 @@ predicate produces_Skip_I (self: t_Skip_I) (visited: Seq.seq t_Item) (o: t_Skip_
     /\ produces_I (iter_Skip_I self) (Seq.(++) s visited) (iter_Skip_I o)
     /\ (forall i: int. 0 <= i /\ i < Seq.length s -> resolve_Item (Seq.get s i)))
 
-predicate index_Mapping_Seq_Item_bool [@inline:trivial] (self: Map.map (Seq.seq t_Item) bool) (a: Seq.seq t_Item) =
-  (@) self a
-
-meta "rewrite_def" predicate index_Mapping_Seq_Item_bool
-
 function such_that_Seq_Item (p: Map.map (Seq.seq t_Item) bool) : Seq.seq t_Item
 
 axiom such_that_Seq_Item_spec:
-  forall p: Map.map (Seq.seq t_Item) bool [such_that_Seq_Item p]. (exists x: Seq.seq t_Item. index_Mapping_Seq_Item_bool p x)
-    -> index_Mapping_Seq_Item_bool p (such_that_Seq_Item p)
+  forall p: Map.map (Seq.seq t_Item) bool [such_that_Seq_Item p]. (exists x: Seq.seq t_Item. (@) p x)
+    -> (@) p (such_that_Seq_Item p)
 
 meta "compute_max_steps" 1000000
 
@@ -78,8 +73,8 @@ goal vc_produces_trans_Skip_I: produces_Skip_I a ab b
           else
             false = f s
         )
-      -> ([@stop_split] [@expl:such_that requires] exists x: Seq.seq t_Item. index_Mapping_Seq_Item_bool f x)
-      /\ (([@stop_split] [@expl:such_that ensures] index_Mapping_Seq_Item_bool f (such_that_Seq_Item f))
+      -> ([@stop_split] [@expl:such_that requires] exists x: Seq.seq t_Item. (@) f x)
+      /\ (([@stop_split] [@expl:such_that ensures] (@) f (such_that_Seq_Item f))
       -> Seq.(++) (such_that_Seq_Item f) bc = bc
       && ([@stop_split] [@expl:produces_trans ensures] produces_Skip_I a (Seq.(++) ab bc) c))
   else

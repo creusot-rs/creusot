@@ -16,10 +16,6 @@ predicate well_founded_relation_i8 [@inline:trivial] (self: Int8.t) (other: Int8
 
 meta "rewrite_def" predicate well_founded_relation_i8
 
-function index_Mapping_Int_i8 [@inline:trivial] (self: Map.map int Int8.t) (a: int) : Int8.t = (@) self a
-
-meta "rewrite_def" function index_Mapping_Int_i8
-
 constant const_MIN: Int8.t = (-128: Int8.t)
 
 predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
@@ -31,17 +27,13 @@ predicate well_founded_relation_Int [@inline:trivial] (self: int) (other: int) =
 
 meta "rewrite_def" predicate well_founded_relation_Int
 
-function index_Mapping_Int_Int [@inline:trivial] (self: Map.map int int) (a: int) : int = (@) self a
-
-meta "rewrite_def" function index_Mapping_Int_Int
-
 function no_infinite_decreasing_sequence_Int (s: Map.map int int) : int
 
 axiom no_infinite_decreasing_sequence_Int_spec:
   forall s: Map.map int int [no_infinite_decreasing_sequence_Int s]. ge_log_Int (no_infinite_decreasing_sequence_Int s) 0
 
 axiom no_infinite_decreasing_sequence_Int_spec'0:
-  forall s: Map.map int int [no_infinite_decreasing_sequence_Int s]. not well_founded_relation_Int (index_Mapping_Int_Int s (no_infinite_decreasing_sequence_Int s)) (index_Mapping_Int_Int s (no_infinite_decreasing_sequence_Int s
+  forall s: Map.map int int [no_infinite_decreasing_sequence_Int s]. not well_founded_relation_Int ((@) s (no_infinite_decreasing_sequence_Int s)) ((@) s (no_infinite_decreasing_sequence_Int s
     + 1))
 
 meta "compute_max_steps" 1000000
@@ -52,11 +44,12 @@ constant s : Map.map int Int8.t
 
 function no_infinite_decreasing_sequence_i8 (s: Map.map int Int8.t) : int
 
-goal vc_no_infinite_decreasing_sequence_i8:
-  forall f: Map.map int int. (forall i: int. Int8.to_int (index_Mapping_Int_i8 s i) - Int8.to_int const_MIN = f i)
+goal vc_no_infinite_decreasing_sequence_i8: forall f: Map.map int int. (forall i: int. Int8.to_int ((@) s i)
+          - Int8.to_int const_MIN
+        = f i)
     -> ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures] ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #0] ge_log_Int (no_infinite_decreasing_sequence_Int f) 0)
-      /\ ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #1] not well_founded_relation_Int (index_Mapping_Int_Int f (no_infinite_decreasing_sequence_Int f)) (index_Mapping_Int_Int f (no_infinite_decreasing_sequence_Int f
+      /\ ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #1] not well_founded_relation_Int ((@) f (no_infinite_decreasing_sequence_Int f)) ((@) f (no_infinite_decreasing_sequence_Int f
       + 1))))
     -> (let result = no_infinite_decreasing_sequence_Int f in [@stop_split] [@expl:no_infinite_decreasing_sequence_i8 ensures] ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #0] ge_log_Int result 0)
-    /\ ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #1] not well_founded_relation_i8 (index_Mapping_Int_i8 s result) (index_Mapping_Int_i8 s (result
+    /\ ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #1] not well_founded_relation_i8 ((@) s result) ((@) s (result
     + 1))))

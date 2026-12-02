@@ -9,10 +9,6 @@ type t_R
 
 function val_R (self: t_Resource_R) : t_R
 
-function view_Resource_R [@inline:trivial] (self: t_Resource_R) : t_R = val_R self
-
-meta "rewrite_def" function view_Resource_R
-
 type t_Option_R = None | Some t_R
 
 function op_R (self: t_R) (other: t_R) : t_Option_R
@@ -66,14 +62,14 @@ type t_Id
 function id_R (self: t_Resource_R) : t_Id
 
 let split_off_R (self: MutBorrow.t t_Resource_R) (r: t_R) (s: t_R) (return (x: t_Resource_R)) =
-{[@stop_split] [@expl:split_off requires] incl_eq_op_R r s (view_Resource_R self.current)}
+{[@stop_split] [@expl:split_off requires] incl_eq_op_R r s (val_R self.current)}
   any
   [ return (result: t_Resource_R) ->
   {[@stop_split] [@expl:split_off_R ensures] ([@stop_split] [@expl:split_off ensures #0] id_R self.final
         = id_R self.current
       /\ id_R result = id_R self.current)
-    /\ ([@stop_split] [@expl:split_off ensures #1] view_Resource_R self.final = s)
-    /\ ([@stop_split] [@expl:split_off ensures #2] view_Resource_R result = r)}
+    /\ ([@stop_split] [@expl:split_off ensures #1] val_R self.final = s)
+    /\ ([@stop_split] [@expl:split_off ensures #2] val_R result = r)}
     (! return {result}) ]
 
 predicate resolve_refmut_Resource_R [@inline:trivial] (_1: MutBorrow.t t_Resource_R) = _1.final = _1.current
@@ -85,16 +81,16 @@ meta "compute_max_steps" 1000000
 meta "select_lsinst" "all"
 
 let weaken_R (self: MutBorrow.t t_Resource_R) (target: t_R) (return (x: ())) =
-{[@stop_split] [@expl:weaken requires] incl_R target (view_Resource_R self.current)}
+{[@stop_split] [@expl:weaken requires] incl_R target (val_R self.current)}
   (! bb0
   [ bb0 = s0
     [ s0 = any
       [ any_ (_dest: t_R) ->
-      (! -{([@stop_split] [@expl:factor ensures] op_R target (factor_R (view_Resource_R self.current) target)
-          = Some (view_Resource_R self.current))
-        /\ _dest = factor_R (view_Resource_R self.current) target}-
+      (! -{([@stop_split] [@expl:factor ensures] op_R target (factor_R (val_R self.current) target)
+          = Some (val_R self.current))
+        /\ _dest = factor_R (val_R self.current) target}-
         [ &f <- _dest ] s1) ]
-      [ _ck -> (! {[@stop_split] [@expl:factor requires] incl_R target (view_Resource_R self.current)} any) ]
+      [ _ck -> (! {[@stop_split] [@expl:factor requires] incl_R target (val_R self.current)} any) ]
     | s1 = MutBorrow.borrow_final <t_Resource_R> {self.current} {MutBorrow.get_id self}
         (fun (_bor: MutBorrow.t t_Resource_R) -> [ &_16 <- _bor ] [ &self <- { self with current = _bor.final } ] s2)
     | s2 = split_off_R {_16} {f} {target} (fun (_x: t_Resource_R) -> [ &_15 <- _x ] s3)
@@ -108,5 +104,5 @@ let weaken_R (self: MutBorrow.t t_Resource_R) (target: t_R) (return (x: ())) =
   | & _16: MutBorrow.t t_Resource_R = Any.any_l () ])
   [ return (result: ()) ->
   {[@stop_split] [@expl:weaken_R ensures] ([@stop_split] [@expl:weaken ensures #0] id_R self.final = id_R self.current)
-    /\ ([@stop_split] [@expl:weaken ensures #1] view_Resource_R self.final = target)}
+    /\ ([@stop_split] [@expl:weaken ensures #1] val_R self.final = target)}
     (! return {result}) ]

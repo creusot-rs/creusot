@@ -43,9 +43,9 @@ pub fn precise<A, F: FnMut(A) -> bool>(_: F) -> bool {
 #[logic]
 #[variant(n)]
 #[requires(0 < n)]
-#[requires(forall<i> 0 <= i && i < n ==> 0 <= f.get(i))]
-#[requires(forall<i, j> 0 <= i && i < j && j < n ==> f.get(i) < f.get(j))]
-#[ensures(n - 1 <= f.get(n - 1))]
+#[requires(forall<i> 0 <= i && i < n ==> 0 <= f[i])]
+#[requires(forall<i, j> 0 <= i && i < j && j < n ==> f[i] < f[j])]
+#[ensures(n - 1 <= f[n - 1])]
 fn monotone_mapping_le(f: Mapping<Int, Int>, n: Int) {
     if n > 1 {
         monotone_mapping_le(f, n - 1)
@@ -83,12 +83,12 @@ impl<I: Iterator, F: FnMut(&I::Item) -> bool> Iterator for Filter<I, F> {
             // Interestingly, Z3 guesses `f` quite readily but gives up *totally* on `s`. However, the addition of the final assertions on the correctness of the values
             // blocks z3's guess for `f`.
             exists<s: Seq<Self::Item>, f: Mapping<Int, Int>> self.iter.produces(s, succ.iter) &&
-                (forall<i> 0 <= i && i < visited.len() ==> 0 <= f.get(i) && f.get(i) < s.len()) &&
+                (forall<i> 0 <= i && i < visited.len() ==> 0 <= f[i] && f[i] < s.len()) &&
                 // f is a monotone mapping
-                (forall<i, j> 0 <= i && i < j && j < visited.len() ==> f.get(i) < f.get(j)) &&
-                (forall<i> 0 <= i && i < visited.len() ==> visited[i] == s[f.get(i)]) &&
+                (forall<i, j> 0 <= i && i < j && j < visited.len() ==> f[i] < f[j]) &&
+                (forall<i> 0 <= i && i < visited.len() ==> visited[i] == s[f[i]]) &&
                 (forall<i> 0 <= i &&  i < s.len() ==>
-                    (exists<j> 0 <= j && j < visited.len() && f.get(j) == i) == self.func.postcondition_mut((&s[i],), self.func, true))
+                    (exists<j> 0 <= j && j < visited.len() && f[j] == i) == self.func.postcondition_mut((&s[i],), self.func, true))
         }
     }
 

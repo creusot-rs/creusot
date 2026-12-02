@@ -9,13 +9,13 @@ module M_impl_SubLogic_for_Nat__sub_logic (* <Nat as creusot_std::logic::ops::Su
   
   meta "rewrite_def" predicate ge_log_Int
   
-  function to_int (self: t_Nat) : int
+  function view_Nat (self: t_Nat) : int
   
-  axiom to_int_spec: forall self: t_Nat [to_int self]. ge_log_Int (to_int self) 0
+  axiom view_Nat_spec: forall self: t_Nat [view_Nat self]. ge_log_Int (view_Nat self) 0
   
-  predicate le_log_Nat (self: t_Nat) (other: t_Nat) = to_int self <= to_int other
+  predicate le_log_Nat (self: t_Nat) (other: t_Nat) = view_Nat self <= view_Nat other
   
-  predicate lt_log_Nat (self: t_Nat) (other: t_Nat) = to_int self < to_int other
+  predicate lt_log_Nat (self: t_Nat) (other: t_Nat) = view_Nat self < view_Nat other
   
   function le_lt_log_Nat (self: t_Nat) (other: t_Nat) : ()
   
@@ -28,7 +28,7 @@ module M_impl_SubLogic_for_Nat__sub_logic (* <Nat as creusot_std::logic::ops::Su
   
   function new (n: int) : t_Nat
   
-  axiom new_spec: forall n: int [new n]. ge_log_Int n 0 -> to_int (new n) = n
+  axiom new_spec: forall n: int [new n]. ge_log_Int n 0 -> view_Nat (new n) = n
   
   meta "compute_max_steps" 1000000
   
@@ -41,9 +41,9 @@ module M_impl_SubLogic_for_Nat__sub_logic (* <Nat as creusot_std::logic::ops::Su
   function sub_Nat (self: t_Nat'0) (other: t_Nat'0) : t_Nat'0
   
   goal vc_sub_Nat: ge_log_Nat self.inner other.inner
-    -> ([@stop_split] [@expl:to_int ensures] ge_log_Int (to_int self.inner) 0)
-    -> ([@stop_split] [@expl:to_int ensures] ge_log_Int (to_int other.inner) 0)
-    -> ([@stop_split] [@expl:new requires] ge_log_Int (to_int self.inner - to_int other.inner) 0)
+    -> ([@stop_split] [@expl:view ensures] ge_log_Int (view_Nat self.inner) 0)
+    -> ([@stop_split] [@expl:view ensures] ge_log_Int (view_Nat other.inner) 0)
+    -> ([@stop_split] [@expl:new requires] ge_log_Int (view_Nat self.inner - view_Nat other.inner) 0)
 end
 module M_test_index
   use seq.Seq
@@ -61,17 +61,17 @@ module M_test_index
   
   meta "rewrite_def" predicate ge_log_Int
   
-  function to_int (self: t_Nat) : int
+  function view_Nat (self: t_Nat) : int
   
-  axiom to_int_spec: forall self: t_Nat [to_int self]. ge_log_Int (to_int self) 0
+  axiom view_Nat_spec: forall self: t_Nat [view_Nat self]. ge_log_Int (view_Nat self) 0
   
   function new (n: int) : t_Nat
   
-  axiom new_spec: forall n: int [new n]. ge_log_Int n 0 -> to_int (new n) = n
+  axiom new_spec: forall n: int [new n]. ge_log_Int n 0 -> view_Nat (new n) = n
   
   type t_Nat'0 = { inner'0: t_Nat }
   
-  function index_Seq (self: t_Seq) (idx: t_Nat'0) : () = Seq.get self.inner (to_int idx.inner'0)
+  function index_Seq (self: t_Seq) (idx: t_Nat'0) : () = Seq.get self.inner (view_Nat idx.inner'0)
   
   meta "compute_max_steps" 1000000
   
@@ -83,8 +83,8 @@ module M_test_index
   
   goal vc_test_index: gt_log_Int (Seq.length seq.inner) 0
     -> ([@stop_split] [@expl:new requires] ge_log_Int 0 0)
-    /\ (([@stop_split] [@expl:new ensures] to_int (new 0) = 0)
-    -> ([@stop_split] [@expl:index_logic requires] to_int { inner'0 = new 0 }.inner'0 < Seq.length seq.inner))
+    /\ (([@stop_split] [@expl:new ensures] view_Nat (new 0) = 0)
+    -> ([@stop_split] [@expl:index_logic requires] view_Nat { inner'0 = new 0 }.inner'0 < Seq.length seq.inner))
 end
 module M_test_sub
   use int.Int
@@ -97,17 +97,17 @@ module M_test_sub
   
   meta "rewrite_def" predicate ge_log_Int
   
-  function to_int (self: t_Nat) : int
+  function view_Nat (self: t_Nat) : int
   
-  axiom to_int_spec: forall self: t_Nat [to_int self]. ge_log_Int (to_int self) 0
+  axiom view_Nat_spec: forall self: t_Nat [view_Nat self]. ge_log_Int (view_Nat self) 0
   
   function new (n: int) : t_Nat
   
-  axiom new_spec: forall n: int [new n]. ge_log_Int n 0 -> to_int (new n) = n
+  axiom new_spec: forall n: int [new n]. ge_log_Int n 0 -> view_Nat (new n) = n
   
-  predicate le_log_Nat (self: t_Nat) (other: t_Nat) = to_int self <= to_int other
+  predicate le_log_Nat (self: t_Nat) (other: t_Nat) = view_Nat self <= view_Nat other
   
-  predicate lt_log_Nat (self: t_Nat) (other: t_Nat) = to_int self < to_int other
+  predicate lt_log_Nat (self: t_Nat) (other: t_Nat) = view_Nat self < view_Nat other
   
   function le_lt_log_Nat (self: t_Nat) (other: t_Nat) : ()
   
@@ -118,7 +118,8 @@ module M_test_sub
   
   meta "rewrite_def" predicate ge_log_Nat
   
-  function sub_Nat (self: t_Nat'0) (other: t_Nat'0) : t_Nat'0 = { inner = new (to_int self.inner - to_int other.inner) }
+  function sub_Nat (self: t_Nat'0) (other: t_Nat'0) : t_Nat'0 = { inner = new (view_Nat self.inner
+                                                                  - view_Nat other.inner) }
   
   meta "compute_max_steps" 1000000
   
@@ -127,8 +128,8 @@ module M_test_sub
   function test_sub : t_Nat'0
   
   goal vc_test_sub: ([@stop_split] [@expl:new requires] ge_log_Int 1 0)
-    /\ (([@stop_split] [@expl:new ensures] to_int (new 1) = 1)
+    /\ (([@stop_split] [@expl:new ensures] view_Nat (new 1) = 1)
     -> ([@stop_split] [@expl:new requires] ge_log_Int 0 0)
-    /\ (([@stop_split] [@expl:new ensures] to_int (new 0) = 0)
+    /\ (([@stop_split] [@expl:new ensures] view_Nat (new 0) = 0)
     -> ([@stop_split] [@expl:sub_logic requires] ge_log_Nat { inner = new 1 }.inner { inner = new 0 }.inner)))
 end

@@ -21,10 +21,6 @@ type t_R
 
 function val_R (self: t_Resource_R) : t_R
 
-function view_Resource_R [@inline:trivial] (self: t_Resource_R) : t_R = val_R self
-
-meta "rewrite_def" function view_Resource_R
-
 type t_Option_R = None | Some t_R
 
 function op_R (self: t_R) (other: t_R) : t_Option_R
@@ -61,8 +57,7 @@ let join_R (self: t_Resource_R) (other: t_Resource_R) (return (x: t_Resource_R))
   any
   [ return (result: t_Resource_R) ->
   {[@stop_split] [@expl:join_R ensures] ([@stop_split] [@expl:join ensures #0] id_R result = id_R self)
-    /\ ([@stop_split] [@expl:join ensures #1] Some (view_Resource_R result)
-    = op_R (view_Resource_R self) (view_Resource_R other))}
+    /\ ([@stop_split] [@expl:join ensures #1] Some (val_R result) = op_R (val_R self) (val_R other))}
     (! return {result}) ]
 
 predicate resolve_refmut_Resource_R [@inline:trivial] (_1: MutBorrow.t t_Resource_R) = _1.final = _1.current
@@ -99,6 +94,5 @@ let join_in_R (self: MutBorrow.t t_Resource_R) (other: t_Resource_R) (return (x:
   [ return (result: ()) ->
   {[@stop_split] [@expl:join_in_R ensures] ([@stop_split] [@expl:join_in ensures #0] id_R self.final
       = id_R self.current)
-    /\ ([@stop_split] [@expl:join_in ensures #1] Some (view_Resource_R self.final)
-    = op_R (view_Resource_R self.current) (view_Resource_R other))}
+    /\ ([@stop_split] [@expl:join_in ensures #1] Some (val_R self.final) = op_R (val_R self.current) (val_R other))}
     (! return {result}) ]

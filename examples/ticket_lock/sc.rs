@@ -64,7 +64,7 @@ impl<T> Protocol for TicketLockInv<T> {
                 Some(bor) => {
                     bor.inner.lft() == lft &&
                     bor.guard() == cell &&
-                    inv.get(bor.inner.cur().val())
+                    inv[bor.inner.cur().val()]
                 }
                 None => {
                     let n = self.now_serving_perm.val();
@@ -127,7 +127,7 @@ impl<'a, T> Invariant for TicketLockGuard<'a, T> {
 }
 
 impl<T> TicketLock<T> {
-    #[requires(inv.get(data))]
+    #[requires(inv[data])]
     #[ensures(result.inv == inv)]
     pub fn new(data: T, inv: Snapshot<Mapping<T, bool>>) -> Self {
         let (data, data_perm) = PCell::new(data);
@@ -160,7 +160,7 @@ impl<T> TicketLock<T> {
     }
 
     #[requires(tokens.contains(TICKET_LOCK()))]
-    #[ensures(self.inv.get(result@))]
+    #[ensures(self.inv[result@])]
     #[ensures(result.inv == self.inv)]
     pub fn lock<'a, 'b>(&'a self, mut tokens: Ghost<Tokens<'b>>) -> TicketLockGuard<'a, T> {
         let mut ticket_own = ghost!(None);
@@ -234,7 +234,7 @@ impl<'a, T> TicketLockGuard<'a, T> {
     }
 
     #[requires(tokens.contains(TICKET_LOCK()))]
-    #[requires(self.inv.get(self@))]
+    #[requires(self.inv[self@])]
     pub fn unlock(self, tokens: Ghost<Tokens>) {
         let ticket = self.lock.now_serving.load(Ordering::SeqCst, ghost! { |_: &_| {} });
 

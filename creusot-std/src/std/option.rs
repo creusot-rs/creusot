@@ -862,7 +862,7 @@ impl<T> OptionExt<T> for Option<T> {
     fn and_then_logic<U>(self, f: Mapping<T, Option<U>>) -> Option<U> {
         match self {
             None => None,
-            Some(x) => f.get(x),
+            Some(x) => f[x],
         }
     }
 
@@ -870,7 +870,7 @@ impl<T> OptionExt<T> for Option<T> {
     fn map_logic<U>(self, f: Mapping<T, U>) -> Option<U> {
         match self {
             None => None,
-            Some(x) => Some(f.get(x)),
+            Some(x) => Some(f[x]),
         }
     }
 }

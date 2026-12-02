@@ -273,11 +273,6 @@ module M_impl_Authority_K_V__contains (* Authority<K, V> *)
   
   function val_View_MapRelation_K_V (self: t_Resource_View_MapRelation_K_V) : t_View_MapRelation_K_V
   
-  function view_Resource_View_MapRelation_K_V [@inline:trivial] (self: t_Resource_View_MapRelation_K_V) : t_View_MapRelation_K_V
-   = val_View_MapRelation_K_V self
-  
-  meta "rewrite_def" function view_Resource_View_MapRelation_K_V
-  
   let join_shared_View_MapRelation_K_V (self: t_Resource_View_MapRelation_K_V) (other: t_Resource_View_MapRelation_K_V)
     (return (x: t_Resource_View_MapRelation_K_V)) =
   {[@stop_split] [@expl:join_shared requires] id_View_MapRelation_K_V self = id_View_MapRelation_K_V other}
@@ -285,8 +280,8 @@ module M_impl_Authority_K_V__contains (* Authority<K, V> *)
     [ return (result: t_Resource_View_MapRelation_K_V) ->
     {[@stop_split] [@expl:join_shared_View_MapRelation_K_V ensures] ([@stop_split] [@expl:join_shared ensures #0] id_View_MapRelation_K_V result
         = id_View_MapRelation_K_V self)
-      /\ ([@stop_split] [@expl:join_shared ensures #1] incl_eq_View_MapRelation_K_V (view_Resource_View_MapRelation_K_V self) (view_Resource_View_MapRelation_K_V result)
-      /\ incl_eq_View_MapRelation_K_V (view_Resource_View_MapRelation_K_V other) (view_Resource_View_MapRelation_K_V result))}
+      /\ ([@stop_split] [@expl:join_shared ensures #1] incl_eq_View_MapRelation_K_V (val_View_MapRelation_K_V self) (val_View_MapRelation_K_V result)
+      /\ incl_eq_View_MapRelation_K_V (val_View_MapRelation_K_V other) (val_View_MapRelation_K_V result))}
       (! return {result}) ]
   
   type tup2_K_V = { f0'4: t_K; f1'4: t_V }
@@ -294,7 +289,7 @@ module M_impl_Authority_K_V__contains (* Authority<K, V> *)
   function view_Fragment_K_V (self: t_Fragment_K_V) : tup2_K_V = { f0'4 = self.f1; f1'4 = self.f2 }
   
   predicate invariant_Authority_K_V (self: t_Authority_K_V) =
-    auth_MapRelation_K_V (view_Resource_View_MapRelation_K_V self.f0'0) <> None'3
+    auth_MapRelation_K_V (val_View_MapRelation_K_V self.f0'0) <> None'3
   
   predicate inv_Authority_K_V (_1: t_Authority_K_V)
   
@@ -329,7 +324,7 @@ module M_impl_Authority_K_V__contains (* Authority<K, V> *)
   function singleton_K (k: t_K) (v: t_Ag_V) : t_FMap_K_Ag_V = add_K empty_K k v
   
   predicate invariant_Fragment_K_V (self: t_Fragment_K_V) =
-    incl_View_MapRelation_K_V (new_frag_MapRelation_K_V (singleton_K self.f1 { f0'1 = self.f2 })) (view_Resource_View_MapRelation_K_V self.f0)
+    incl_View_MapRelation_K_V (new_frag_MapRelation_K_V (singleton_K self.f1 { f0'1 = self.f2 })) (val_View_MapRelation_K_V self.f0)
   
   predicate inv_Fragment_K_V (_1: t_Fragment_K_V)
   
@@ -356,7 +351,7 @@ module M_impl_Authority_K_V__contains (* Authority<K, V> *)
       end
   
   function view_Authority_K_V (self: t_Authority_K_V) : t_FMap_K_V =
-    unwrap_Option_FMap_K_V (auth_MapRelation_K_V (view_Resource_View_MapRelation_K_V self.f0'0))
+    unwrap_Option_FMap_K_V (auth_MapRelation_K_V (val_View_MapRelation_K_V self.f0'0))
   
   meta "compute_max_steps" 1000000
   
@@ -372,7 +367,7 @@ module M_impl_Authority_K_V__contains (* Authority<K, V> *)
       | s1 = join_shared_View_MapRelation_K_V {self.f0'0} {_12}
           (fun (_x: t_Resource_View_MapRelation_K_V) -> [ &new_resource <- _x ] s2)
       | s2 =
-        {[@expl:assertion] lookup_K (frag_MapRelation_K_V (view_Resource_View_MapRelation_K_V new_resource)) (view_Fragment_K_V frag).f0'4
+        {[@expl:assertion] lookup_K (frag_MapRelation_K_V (val_View_MapRelation_K_V new_resource)) (view_Fragment_K_V frag).f0'4
         = Some'1 { f0'1 = (view_Fragment_K_V frag).f1'4 }}
         s3
       | s3 = return {_ret} ] ]
@@ -414,13 +409,8 @@ module M_impl_Authority_K_V__insert (* Authority<K, V> *)
   
   function val_View_MapRelation_K_V (self: t_Resource_View_MapRelation_K_V) : t_View_MapRelation_K_V
   
-  function view_Resource_View_MapRelation_K_V [@inline:trivial] (self: t_Resource_View_MapRelation_K_V) : t_View_MapRelation_K_V
-   = val_View_MapRelation_K_V self
-  
-  meta "rewrite_def" function view_Resource_View_MapRelation_K_V
-  
   function view_Authority_K_V (self: t_Authority_K_V) : t_FMap_K_V =
-    unwrap_Option_FMap_K_V (auth_MapRelation_K_V (view_Resource_View_MapRelation_K_V self.f0))
+    unwrap_Option_FMap_K_V (auth_MapRelation_K_V (val_View_MapRelation_K_V self.f0))
   
   type t_K
   
@@ -665,13 +655,13 @@ module M_impl_Authority_K_V__insert (* Authority<K, V> *)
   
   let update_View_MapRelation_K_V (self: MutBorrow.t t_Resource_View_MapRelation_K_V)
     (upd: t_ViewUpdateInsert_MapRelation_K_V) (return (x: ())) =
-  {[@stop_split] [@expl:update requires] premise_ViewUpdateInsert_MapRelation_K_V upd (view_Resource_View_MapRelation_K_V self.current)}
+  {[@stop_split] [@expl:update requires] premise_ViewUpdateInsert_MapRelation_K_V upd (val_View_MapRelation_K_V self.current)}
     any
     [ return (result: ()) ->
     {[@stop_split] [@expl:update_View_MapRelation_K_V ensures] ([@stop_split] [@expl:update ensures #0] id_View_MapRelation_K_V self.final
         = id_View_MapRelation_K_V self.current)
-      /\ ([@stop_split] [@expl:update ensures #1] view_Resource_View_MapRelation_K_V self.final
-      = update_ViewUpdateInsert_MapRelation_K_V upd (view_Resource_View_MapRelation_K_V self.current) result)}
+      /\ ([@stop_split] [@expl:update ensures #1] val_View_MapRelation_K_V self.final
+      = update_ViewUpdateInsert_MapRelation_K_V upd (val_View_MapRelation_K_V self.current) result)}
       (! return {result}) ]
   
   function new_frag_MapRelation_K_V [@inline:trivial] (frag: t_FMap_K_Ag_V) : t_View_MapRelation_K_V =
@@ -756,18 +746,18 @@ module M_impl_Authority_K_V__insert (* Authority<K, V> *)
   
   let split_off_View_MapRelation_K_V (self: MutBorrow.t t_Resource_View_MapRelation_K_V) (r: t_View_MapRelation_K_V)
     (s: t_View_MapRelation_K_V) (return (x: t_Resource_View_MapRelation_K_V)) =
-  {[@stop_split] [@expl:split_off requires] incl_eq_op_View_MapRelation_K_V r s (view_Resource_View_MapRelation_K_V self.current)}
+  {[@stop_split] [@expl:split_off requires] incl_eq_op_View_MapRelation_K_V r s (val_View_MapRelation_K_V self.current)}
     any
     [ return (result: t_Resource_View_MapRelation_K_V) ->
     {[@stop_split] [@expl:split_off_View_MapRelation_K_V ensures] ([@stop_split] [@expl:split_off ensures #0] id_View_MapRelation_K_V self.final
           = id_View_MapRelation_K_V self.current
         /\ id_View_MapRelation_K_V result = id_View_MapRelation_K_V self.current)
-      /\ ([@stop_split] [@expl:split_off ensures #1] view_Resource_View_MapRelation_K_V self.final = s)
-      /\ ([@stop_split] [@expl:split_off ensures #2] view_Resource_View_MapRelation_K_V result = r)}
+      /\ ([@stop_split] [@expl:split_off ensures #1] val_View_MapRelation_K_V self.final = s)
+      /\ ([@stop_split] [@expl:split_off ensures #2] val_View_MapRelation_K_V result = r)}
       (! return {result}) ]
   
   predicate invariant_Authority_K_V (self: t_Authority_K_V) =
-    auth_MapRelation_K_V (view_Resource_View_MapRelation_K_V self.f0) <> None
+    auth_MapRelation_K_V (val_View_MapRelation_K_V self.f0) <> None
   
   predicate inv_Authority_K_V (_1: t_Authority_K_V)
   
@@ -791,7 +781,7 @@ module M_impl_Authority_K_V__insert (* Authority<K, V> *)
   type t_Fragment_K_V = { f0'4: t_Resource_View_MapRelation_K_V; f1'4: t_K; f2'4: t_V }
   
   predicate invariant_Fragment_K_V (self: t_Fragment_K_V) =
-    incl_View_MapRelation_K_V (new_frag_MapRelation_K_V (singleton_K self.f1'4 { f0'0 = self.f2'4 })) (view_Resource_View_MapRelation_K_V self.f0'4)
+    incl_View_MapRelation_K_V (new_frag_MapRelation_K_V (singleton_K self.f1'4 { f0'0 = self.f2'4 })) (val_View_MapRelation_K_V self.f0'4)
   
   predicate inv_Fragment_K_V (_1: t_Fragment_K_V)
   
@@ -1087,14 +1077,9 @@ module M_impl_Authority_K_V__new (* Authority<K, V> *)
   
   function val_View_MapRelation_K_V (self: t_Resource_View_MapRelation_K_V) : t_View_MapRelation_K_V
   
-  function view_Resource_View_MapRelation_K_V [@inline:trivial] (self: t_Resource_View_MapRelation_K_V) : t_View_MapRelation_K_V
-   = val_View_MapRelation_K_V self
-  
-  meta "rewrite_def" function view_Resource_View_MapRelation_K_V
-  
   let alloc_View_MapRelation_K_V (r: t_View_MapRelation_K_V) (return (x: t_Resource_View_MapRelation_K_V)) = any
     [ return (result: t_Resource_View_MapRelation_K_V) ->
-    {[@stop_split] [@expl:alloc ensures] view_Resource_View_MapRelation_K_V result = r}
+    {[@stop_split] [@expl:alloc ensures] val_View_MapRelation_K_V result = r}
       (! return {result}) ]
   
   let into_inner_Resource_View_MapRelation_K_V (self: t_Resource_View_MapRelation_K_V)
@@ -1105,7 +1090,7 @@ module M_impl_Authority_K_V__new (* Authority<K, V> *)
   type t_Authority_K_V = { f0'1: t_Resource_View_MapRelation_K_V }
   
   predicate invariant_Authority_K_V (self: t_Authority_K_V) =
-    auth_MapRelation_K_V (view_Resource_View_MapRelation_K_V self.f0'1) <> None'0
+    auth_MapRelation_K_V (val_View_MapRelation_K_V self.f0'1) <> None'0
   
   predicate inv_Authority_K_V (_1: t_Authority_K_V)
   
@@ -1136,7 +1121,7 @@ module M_impl_Authority_K_V__new (* Authority<K, V> *)
       end
   
   function view_Authority_K_V (self: t_Authority_K_V) : t_FMap_K_V =
-    unwrap_Option_FMap_K_V (auth_MapRelation_K_V (view_Resource_View_MapRelation_K_V self.f0'1))
+    unwrap_Option_FMap_K_V (auth_MapRelation_K_V (val_View_MapRelation_K_V self.f0'1))
   
   meta "compute_max_steps" 1000000
   
@@ -1396,18 +1381,13 @@ module M_impl_Clone_for_Fragment_K_V__clone (* <Fragment<K, V> as std::clone::Cl
   
   type tup2_K_Ag_V = { f0'3: t_K; f1'3: t_Ag_V }
   
-  function index_Mapping_tup2_K_Ag_V_Option_Ag_V [@inline:trivial] (self: Map.map tup2_K_Ag_V t_Option_Ag_V) (a: tup2_K_Ag_V) : t_Option_Ag_V
-   = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_tup2_K_Ag_V_Option_Ag_V
-  
   function filter_map_K (self: t_FMap_K_Ag_V) (f: Map.map tup2_K_Ag_V t_Option_Ag_V) : t_FMap_K_Ag_V
   
   axiom filter_map_K_spec:
     forall self: t_FMap_K_Ag_V, f: Map.map tup2_K_Ag_V t_Option_Ag_V [filter_map_K self f]. forall k: t_K [lookup_K (filter_map_K self f) k]. lookup_K (filter_map_K self f) k
         = match lookup_K self k with
           | None'1 -> None'1
-          | Some'1 v -> index_Mapping_tup2_K_Ag_V_Option_Ag_V f { f0'3 = k; f1'3 = v }
+          | Some'1 v -> (@) f { f0'3 = k; f1'3 = v }
           end
   
   function core_Ag_V (self: t_Ag_V) : t_Option_Ag_V = Some'1 self
@@ -1426,24 +1406,19 @@ module M_impl_Clone_for_Fragment_K_V__clone (* <Fragment<K, V> as std::clone::Cl
   
   function val_View_MapRelation_K_V (self: t_Resource_View_MapRelation_K_V) : t_View_MapRelation_K_V
   
-  function view_Resource_View_MapRelation_K_V [@inline:trivial] (self: t_Resource_View_MapRelation_K_V) : t_View_MapRelation_K_V
-   = val_View_MapRelation_K_V self
-  
-  meta "rewrite_def" function view_Resource_View_MapRelation_K_V
-  
   type t_Id
   
   function id_View_MapRelation_K_V (self: t_Resource_View_MapRelation_K_V) : t_Id
   
   let core_View_MapRelation_K_V'0 (self: t_Resource_View_MapRelation_K_V)
     (return (x: t_Resource_View_MapRelation_K_V)) =
-  {[@stop_split] [@expl:core requires] core_View_MapRelation_K_V (view_Resource_View_MapRelation_K_V self) <> None}
+  {[@stop_split] [@expl:core requires] core_View_MapRelation_K_V (val_View_MapRelation_K_V self) <> None}
     any
     [ return (result: t_Resource_View_MapRelation_K_V) ->
     {[@stop_split] [@expl:core_View_MapRelation_K_V ensures] ([@stop_split] [@expl:core ensures #0] id_View_MapRelation_K_V result
         = id_View_MapRelation_K_V self)
-      /\ ([@stop_split] [@expl:core ensures #1] Some (view_Resource_View_MapRelation_K_V result)
-      = core_View_MapRelation_K_V (view_Resource_View_MapRelation_K_V self))}
+      /\ ([@stop_split] [@expl:core ensures #1] Some (val_View_MapRelation_K_V result)
+      = core_View_MapRelation_K_V (val_View_MapRelation_K_V self))}
       (! return {result}) ]
   
   predicate incl_View_MapRelation_K_V (self: t_View_MapRelation_K_V) (other: t_View_MapRelation_K_V) =
@@ -1469,7 +1444,7 @@ module M_impl_Clone_for_Fragment_K_V__clone (* <Fragment<K, V> as std::clone::Cl
   function singleton_K (k: t_K) (v: t_Ag_V) : t_FMap_K_Ag_V = add_K empty_K k v
   
   predicate invariant_Fragment_K_V (self: t_Fragment_K_V) =
-    incl_View_MapRelation_K_V (new_frag_MapRelation_K_V (singleton_K self.f1 { f0'0 = self.f2 })) (view_Resource_View_MapRelation_K_V self.f0)
+    incl_View_MapRelation_K_V (new_frag_MapRelation_K_V (singleton_K self.f1 { f0'0 = self.f2 })) (val_View_MapRelation_K_V self.f0)
   
   predicate inv_Fragment_K_V (_1: t_Fragment_K_V)
   
@@ -1758,13 +1733,8 @@ module M_impl_Clone_for_Fragment_K_V__clone__refines (* <Fragment<K, V> as std::
   
   function val_View_MapRelation_K_V (self: t_Resource_View_MapRelation_K_V) : t_View_MapRelation_K_V
   
-  function view_Resource_View_MapRelation_K_V [@inline:trivial] (self: t_Resource_View_MapRelation_K_V) : t_View_MapRelation_K_V
-   = val_View_MapRelation_K_V self
-  
-  meta "rewrite_def" function view_Resource_View_MapRelation_K_V
-  
   predicate invariant_Fragment_K_V (self: t_Fragment_K_V) =
-    incl_View_MapRelation_K_V (new_frag_MapRelation_K_V (singleton_K self.f1 { f0'0 = self.f2 })) (view_Resource_View_MapRelation_K_V self.f0)
+    incl_View_MapRelation_K_V (new_frag_MapRelation_K_V (singleton_K self.f1 { f0'0 = self.f2 })) (val_View_MapRelation_K_V self.f0)
   
   predicate inv_Fragment_K_V (_1: t_Fragment_K_V)
   

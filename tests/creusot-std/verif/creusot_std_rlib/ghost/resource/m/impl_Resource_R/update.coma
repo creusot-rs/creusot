@@ -17,10 +17,6 @@ type t_R
 
 function val_R (self: t_Resource_R) : t_R
 
-function view_Resource_R [@inline:trivial] (self: t_Resource_R) : t_R = val_R self
-
-meta "rewrite_def" function view_Resource_R
-
 type t_Choice
 
 predicate premise_U (self: t_U) (from: t_R)
@@ -94,29 +90,24 @@ type t_Id
 function id_R (self: t_Resource_R) : t_Id
 
 let update_raw_R (self: MutBorrow.t t_Resource_R) (target_s: Set.set t_R) (return (x: t_R)) =
-{[@stop_split] [@expl:update_raw requires] forall f: t_Option_R. op_Option_R (Some (view_Resource_R self.current)) f
-      <> None'0 -> (exists x: t_R. contains_R target_s x /\ op_Option_R (Some x) f <> None'0)}
+{[@stop_split] [@expl:update_raw requires] forall f: t_Option_R. op_Option_R (Some (val_R self.current)) f <> None'0
+    -> (exists x: t_R. contains_R target_s x /\ op_Option_R (Some x) f <> None'0)}
   any
   [ return (result: t_R) ->
   {[@stop_split] [@expl:update_raw_R ensures] ([@stop_split] [@expl:update_raw ensures #0] id_R self.final
       = id_R self.current)
     /\ ([@stop_split] [@expl:update_raw ensures #1] contains_R target_s result)
-    /\ ([@stop_split] [@expl:update_raw ensures #2] view_Resource_R self.final = result)}
+    /\ ([@stop_split] [@expl:update_raw ensures #2] val_R self.final = result)}
     (! return {result}) ]
 
 predicate resolve_refmut_Resource_R [@inline:trivial] (_1: MutBorrow.t t_Resource_R) = _1.final = _1.current
 
 meta "rewrite_def" predicate resolve_refmut_Resource_R
 
-predicate index_Mapping_Choice_bool [@inline:trivial] (self: Map.map t_Choice bool) (a: t_Choice) = (@) self a
-
-meta "rewrite_def" predicate index_Mapping_Choice_bool
-
 function such_that_Choice (p: Map.map t_Choice bool) : t_Choice
 
-axiom such_that_Choice_spec:
-  forall p: Map.map t_Choice bool [such_that_Choice p]. (exists x: t_Choice. index_Mapping_Choice_bool p x)
-    -> index_Mapping_Choice_bool p (such_that_Choice p)
+axiom such_that_Choice_spec: forall p: Map.map t_Choice bool [such_that_Choice p]. (exists x: t_Choice. (@) p x)
+    -> (@) p (such_that_Choice p)
 
 meta "compute_max_steps" 1000000
 
@@ -124,12 +115,12 @@ meta "select_lsinst" "all"
 
 let update_R (self: MutBorrow.t t_Resource_R) (upd: t_U) (return (x: t_Choice)) =
 {[@stop_split] [@expl:update_R requires] ([@stop_split] [@expl:update 'upd' type invariant] inv_U upd)
-  /\ ([@stop_split] [@expl:update requires] premise_U upd (view_Resource_R self.current))}
+  /\ ([@stop_split] [@expl:update requires] premise_U upd (val_R self.current))}
   (! bb0
   [ bb0 = s0
     [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_U upd} any) ]
     | s1 = -{resolve_U upd}- s2
-    | s2 = [ &v <- view_Resource_R self.current ] s3
+    | s2 = [ &v <- val_R self.current ] s3
     | s3 = [ &target_s <- fun (r'0: t_R) -> exists ch: t_Choice. update_U upd v ch = r'0 ] s4
       [ _ck -> (! {forall r'0: t_R. forall ch: t_Choice. [@stop_split] [@expl:update requires] premise_U upd v} any) ]
     | s4 = {[@expl:assertion] contains_R target_s (update_U upd v any_Choice)} s5
@@ -144,12 +135,11 @@ let update_R (self: MutBorrow.t t_Resource_R) (upd: t_U) (return (x: t_Choice)) 
     | s10 = any
       [ any_ (_dest: t_Choice) -> (! -{exists f: Map.map t_Choice bool. (forall ch: t_Choice. (update_U upd v ch = r)
               = f ch)
-          /\ ([@stop_split] [@expl:such_that ensures] index_Mapping_Choice_bool f (such_that_Choice f))
-          /\ _dest = such_that_Choice f}-
+          /\ ([@stop_split] [@expl:such_that ensures] (@) f (such_that_Choice f)) /\ _dest = such_that_Choice f}-
         [ &_ret <- _dest ] s11) ]
       [ _ck -> (! {(forall ch: t_Choice. [@stop_split] [@expl:update requires] premise_U upd v)
         /\ (forall f: Map.map t_Choice bool. (forall ch: t_Choice. (update_U upd v ch = r) = f ch)
-          -> ([@stop_split] [@expl:such_that requires] exists x: t_Choice. index_Mapping_Choice_bool f x))}
+          -> ([@stop_split] [@expl:such_that requires] exists x: t_Choice. (@) f x))}
         any) ]
     | s11 = return {_ret} ] ]
   [ & _ret: t_Choice = Any.any_l ()
@@ -162,6 +152,5 @@ let update_R (self: MutBorrow.t t_Resource_R) (upd: t_U) (return (x: t_Choice)) 
   | & _30: MutBorrow.t t_Resource_R = Any.any_l () ])
   [ return (result: t_Choice) ->
   {[@stop_split] [@expl:update_R ensures] ([@stop_split] [@expl:update ensures #0] id_R self.final = id_R self.current)
-    /\ ([@stop_split] [@expl:update ensures #1] view_Resource_R self.final
-    = update_U upd (view_Resource_R self.current) result)}
+    /\ ([@stop_split] [@expl:update ensures #1] val_R self.final = update_U upd (val_R self.current) result)}
     (! return {result}) ]

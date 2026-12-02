@@ -90,8 +90,8 @@ impl<T> Protocol for TicketLockInv<T> {
                     bor.view() <= self.now_serving_perm.val()[ts].1 &&
                     bor.val().inner.lft() == lft &&
                     bor.val().guard() == cell &&
-                    inv.get(bor.val().inner.cur().val()) &&
-                    self.token@ == Some(Excl(()))
+                    inv[bor.val().inner.cur().val()] &&
+                    self.token.val() == Some(Excl(()))
                 }
                 (None, None) => true,
                 _ => false
@@ -151,13 +151,13 @@ impl<'a, T> Invariant for TicketLockGuard<'a, T> {
                 && self.data_perm.inner.lft() == self.lock.lft_tok.lft()
                 && self.inv == self.lock.inv
                 && self.token.id() == id
-                && self.token@ == Some(Excl(()))
+                && self.token.val() == Some(Excl(()))
         }
     }
 }
 
 impl<T> TicketLock<T> {
-    #[requires(inv.get(data))]
+    #[requires(inv[data])]
     #[ensures(result.inv == inv)]
     pub fn new(data: T, inv: Snapshot<Mapping<T, bool>>) -> Self {
         let (data, data_perm) = PCell::new(data);
@@ -197,7 +197,7 @@ impl<T> TicketLock<T> {
     }
 
     #[requires(tokens.contains(TICKET_LOCK()))]
-    #[ensures(self.inv.get(result@))]
+    #[ensures(self.inv[result@])]
     #[ensures(result.inv == self.inv)]
     pub fn lock<'a, 'b>(&'a self, mut tokens: Ghost<Tokens<'b>>) -> TicketLockGuard<'a, T> {
         let mut ticket_own = ghost!(None);
@@ -277,7 +277,7 @@ impl<'a, T> TicketLockGuard<'a, T> {
     }
 
     #[requires(tokens.contains(TICKET_LOCK()))]
-    #[requires(self.inv.get(self@))]
+    #[requires(self.inv[self@])]
     pub fn unlock(mut self, tokens: Ghost<Tokens>) {
         let ticket =
             self.lock.now_serving.load::<_, Relaxed>(Ordering::Relaxed, ghost! { |_: &_| {} });

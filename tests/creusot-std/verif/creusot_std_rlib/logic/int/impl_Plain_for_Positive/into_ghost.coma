@@ -20,11 +20,11 @@ function inner_PositiveInner (self: t_Subset_PositiveInner) : t_PositiveInner
 axiom inner_PositiveInner_spec:
   forall self: t_Subset_PositiveInner [inner_PositiveInner self]. invariant_PositiveInner (inner_PositiveInner self)
 
-function to_int (self: t_Positive) : int = (inner_PositiveInner self.f0).f0'0
+function view_Positive (self: t_Positive) : int = (inner_PositiveInner self.f0).f0'0
 
-axiom to_int_spec: forall self: t_Positive [to_int self]. gt_log_Int (to_int self) 0
+axiom view_Positive_spec: forall self: t_Positive [view_Positive self]. gt_log_Int (view_Positive self) 0
 
-predicate ext_eq (self: t_Positive) (other: t_Positive) = to_int self = to_int other
+predicate ext_eq (self: t_Positive) (other: t_Positive) = view_Positive self = view_Positive other
 
 axiom ext_eq_spec: forall self: t_Positive, other: t_Positive [self = other]. ext_eq self other = (self = other)
 
@@ -64,7 +64,8 @@ meta "select_lsinst" "all"
 let into_ghost_Positive (s: t_Positive) (return (x: t_Positive)) = (! bb0
   [ bb0 = s0
     [ s0 = any
-      [ any_ (_dest: int) -> (! -{([@stop_split] [@expl:to_int ensures] gt_log_Int (to_int s) 0) /\ _dest = to_int s}-
+      [ any_ (_dest: int) -> (! -{([@stop_split] [@expl:view ensures] gt_log_Int (view_Positive s) 0)
+        /\ _dest = view_Positive s}-
         [ &n <- _dest ] s1) ] [ _ck -> (! any) ]
     | s1 = [ &_8 <- () ] s2
     | s2 = into_ghost_Int {n} (fun (_x: int) -> [ &_13 <- _x ] s3)

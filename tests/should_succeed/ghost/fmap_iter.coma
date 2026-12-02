@@ -405,10 +405,6 @@ module M_merge_fmaps
   
   meta "rewrite_def" function lookup_K
   
-  function index_Mapping_tup2_V_V_V [@inline:trivial] (self: Map.map tup2_V_V t_V) (a: tup2_V_V) : t_V = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_tup2_V_V_V
-  
   function merge_K (self: t_FMap_K_V) (m: t_FMap_K_V) (f: Map.map tup2_V_V t_V) : t_FMap_K_V
   
   axiom merge_K_spec:
@@ -416,8 +412,7 @@ module M_merge_fmaps
                                                                                                                                                f1'0 = lookup_K m k } with
           | {f0'0 = None; f1'0 = y} -> lookup_K (merge_K self m f) k = y
           | {f0'0 = x; f1'0 = None} -> lookup_K (merge_K self m f) k = x
-          | {f0'0 = Some x; f1'0 = Some y} -> lookup_K (merge_K self m f) k
-          = Some (index_Mapping_tup2_V_V_V f { f0 = x; f1 = y })
+          | {f0'0 = Some x; f1'0 = Some y} -> lookup_K (merge_K self m f) k = Some ((@) f { f0 = x; f1 = y })
           end
   
   predicate contains_K [@inline:trivial] (self: t_FMap_K_V) (k: t_K) = lookup_K self k <> None
@@ -703,8 +698,7 @@ module M_merge_fmaps
                                                                                                               f1'0 = lookup_K m2 k'0 } with
                   | {f0'0 = None; f1'0 = y} -> lookup_K (merge_K m1 m2 f) k'0 = y
                   | {f0'0 = x; f1'0 = None} -> lookup_K (merge_K m1 m2 f) k'0 = x
-                  | {f0'0 = Some x; f1'0 = Some y} -> lookup_K (merge_K m1 m2 f) k'0
-                  = Some (index_Mapping_tup2_V_V_V f { f0 = x; f1 = y })
+                  | {f0'0 = Some x; f1'0 = Some y} -> lookup_K (merge_K m1 m2 f) k'0 = Some ((@) f { f0 = x; f1 = y })
                   end)
             /\ _dest = merge_K m1 m2 f}-
           [ &merge <- _dest ] s1) ] [ _ck -> (! any) ]

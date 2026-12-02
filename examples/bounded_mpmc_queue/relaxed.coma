@@ -1386,23 +1386,14 @@ module M_impl_Queue_T__new (* Queue<T> *)
   let into_inner_SyncView (self: t_SyncView) (return (x: t_SyncView)) = any
     [ return (result: t_SyncView) -> {[@stop_split] [@expl:into_inner ensures] result = self} (! return {result}) ]
   
-  predicate index_Mapping_Int_bool [@inline:trivial] (self: Map.map int bool) (a: int) = (@) self a
-  
-  meta "rewrite_def" predicate index_Mapping_Int_bool
-  
   function such_that_Int (p: Map.map int bool) : int
   
-  axiom such_that_Int_spec: forall p: Map.map int bool [such_that_Int p]. (exists x: int. index_Mapping_Int_bool p x)
-      -> index_Mapping_Int_bool p (such_that_Int p)
+  axiom such_that_Int_spec: forall p: Map.map int bool [such_that_Int p]. (exists x: int. (@) p x)
+      -> (@) p (such_that_Int p)
   
   type t_Id
   
   function id (self: t_Authority) : t_Id
-  
-  function index_Mapping_Authority_Id [@inline:trivial] (self: Map.map t_Authority t_Id) (a: t_Authority) : t_Id =
-    (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Authority_Id
   
   function map_Authority (self: Seq.seq t_Authority) (m: Map.map t_Authority t_Id) : Seq.seq t_Id
   
@@ -1412,7 +1403,7 @@ module M_impl_Queue_T__new (* Queue<T> *)
   
   axiom map_Authority_spec'0:
     forall self: Seq.seq t_Authority, m: Map.map t_Authority t_Id [map_Authority self m]. forall i: int. 0 <= i
-          /\ i < Seq.length self -> Seq.get (map_Authority self m) i = index_Mapping_Authority_Id m (Seq.get self i)
+          /\ i < Seq.length self -> Seq.get (map_Authority self m) i = (@) m (Seq.get self i)
   
   predicate inv_Int [@inline:trivial] (_1: int) = true
   
@@ -1952,11 +1943,10 @@ module M_impl_Queue_T__new (* Queue<T> *)
       | s8 = any
         [ any_ (_dest: int) ->
         (! -{exists f: Map.map int bool. (forall t: int. contains_Int (val_AtomicUsize head_own'0) t = f t)
-            /\ ([@stop_split] [@expl:such_that ensures] index_Mapping_Int_bool f (such_that_Int f))
-            /\ _dest = such_that_Int f}-
+            /\ ([@stop_split] [@expl:such_that ensures] (@) f (such_that_Int f)) /\ _dest = such_that_Int f}-
           [ &head_ts <- _dest ] s9) ]
         [ _ck -> (! {forall f: Map.map int bool. (forall t: int. contains_Int (val_AtomicUsize head_own'0) t = f t)
-            -> ([@stop_split] [@expl:such_that requires] exists x: int. index_Mapping_Int_bool f x)}
+            -> ([@stop_split] [@expl:such_that requires] exists x: int. (@) f x)}
           any) ]
       | s9 = new'0 (fun (_x: t_SyncView) -> [ &_152 <- _x ] s10)
       | s10 = into_inner_SyncView {_152} (fun (_x: t_SyncView) -> [ &_151 <- _x ] s11)
@@ -1970,11 +1960,10 @@ module M_impl_Queue_T__new (* Queue<T> *)
       | s17 = any
         [ any_ (_dest: int) ->
         (! -{exists f: Map.map int bool. (forall t: int. contains_Int (val_AtomicUsize tail_own'0) t = f t)
-            /\ ([@stop_split] [@expl:such_that ensures] index_Mapping_Int_bool f (such_that_Int f))
-            /\ _dest = such_that_Int f}-
+            /\ ([@stop_split] [@expl:such_that ensures] (@) f (such_that_Int f)) /\ _dest = such_that_Int f}-
           [ &tail_ts <- _dest ] s18) ]
         [ _ck -> (! {forall f: Map.map int bool. (forall t: int. contains_Int (val_AtomicUsize tail_own'0) t = f t)
-            -> ([@stop_split] [@expl:such_that requires] exists x: int. index_Mapping_Int_bool f x)}
+            -> ([@stop_split] [@expl:such_that requires] exists x: int. (@) f x)}
           any) ]
       | s18 = any
         [ any_ (_dest: Seq.seq t_Id) -> (! -{exists f: Map.map t_Authority t_Id. (forall x: t_Authority. id x = f x)
@@ -1982,8 +1971,7 @@ module M_impl_Queue_T__new (* Queue<T> *)
                 = Seq.length statuses_mono_auth'0)
               /\ ([@stop_split] [@expl:map ensures #1] forall i'0: int. 0 <= i'0
                   /\ i'0 < Seq.length statuses_mono_auth'0
-                -> Seq.get (map_Authority statuses_mono_auth'0 f) i'0
-                = index_Mapping_Authority_Id f (Seq.get statuses_mono_auth'0 i'0)))
+                -> Seq.get (map_Authority statuses_mono_auth'0 f) i'0 = (@) f (Seq.get statuses_mono_auth'0 i'0)))
             /\ _dest = map_Authority statuses_mono_auth'0 f}-
           [ &statuses_mono_auth_wards'0 <- _dest ] s19) ] [ _ck -> (! any) ]
       | s19 = [ &_170 <- Seq.empty: Seq.seq t_T ] s20
@@ -2509,9 +2497,9 @@ module M_impl_Queue_T__try_dequeue (* Queue<T> *)
   
   meta "rewrite_def" predicate contains_Namespace
   
-  function namespaces (self: t_Tokens) : Set.set t_Namespace
+  function view_Tokens (self: t_Tokens) : Set.set t_Namespace
   
-  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (namespaces self) namespace
+  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (view_Tokens self) namespace
   
   function namespace_QueueInv_T (self: t_AtomicInvariant_QueueInv_T) : t_Namespace
   
@@ -6054,9 +6042,9 @@ module M_impl_Queue_T__try_enqueue (* Queue<T> *)
   
   meta "rewrite_def" predicate contains_Namespace
   
-  function namespaces (self: t_Tokens) : Set.set t_Namespace
+  function view_Tokens (self: t_Tokens) : Set.set t_Namespace
   
-  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (namespaces self) namespace
+  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (view_Tokens self) namespace
   
   function namespace_QueueInv_T (self: t_AtomicInvariant_QueueInv_T) : t_Namespace
   
@@ -10059,15 +10047,10 @@ module M_statuses__impl_Authority__alloc (* statuses::Authority *)
   
   function val_View_AuthViewRel_Option_SemiLattice_StatusWithView (self: t_Resource_View_AuthViewRel_Option_SemiLattice_StatusWithView) : t_View_AuthViewRel_Option_SemiLattice_StatusWithView
   
-  function view_Resource_View_AuthViewRel_Option_SemiLattice_StatusWithView [@inline:trivial] (self: t_Resource_View_AuthViewRel_Option_SemiLattice_StatusWithView) : t_View_AuthViewRel_Option_SemiLattice_StatusWithView
-   = val_View_AuthViewRel_Option_SemiLattice_StatusWithView self
-  
-  meta "rewrite_def" function view_Resource_View_AuthViewRel_Option_SemiLattice_StatusWithView
-  
   let alloc_View_AuthViewRel_Option_SemiLattice_StatusWithView (r: t_View_AuthViewRel_Option_SemiLattice_StatusWithView)
     (return (x: t_Resource_View_AuthViewRel_Option_SemiLattice_StatusWithView)) = any
     [ return (result: t_Resource_View_AuthViewRel_Option_SemiLattice_StatusWithView) ->
-    {[@stop_split] [@expl:alloc ensures] view_Resource_View_AuthViewRel_Option_SemiLattice_StatusWithView result = r}
+    {[@stop_split] [@expl:alloc ensures] val_View_AuthViewRel_Option_SemiLattice_StatusWithView result = r}
       (! return {result}) ]
   
   let into_inner_Resource_View_AuthViewRel_Option_SemiLattice_StatusWithView
@@ -10122,7 +10105,7 @@ module M_statuses__impl_Authority__alloc (* statuses::Authority *)
   
   let from_resource_Option_SemiLattice_StatusWithView (r: t_Resource_View_AuthViewRel_Option_SemiLattice_StatusWithView)
     (return (x: tup2_Authority_Option_SemiLattice_StatusWithView_Fragment_Option_SemiLattice_StatusWithView)) =
-  {[@stop_split] [@expl:from_resource requires] auth_AuthViewRel_Option_SemiLattice_StatusWithView (view_Resource_View_AuthViewRel_Option_SemiLattice_StatusWithView r)
+  {[@stop_split] [@expl:from_resource requires] auth_AuthViewRel_Option_SemiLattice_StatusWithView (val_View_AuthViewRel_Option_SemiLattice_StatusWithView r)
     <> None'0}
     any
     [ return (result: tup2_Authority_Option_SemiLattice_StatusWithView_Fragment_Option_SemiLattice_StatusWithView) ->
@@ -10131,9 +10114,9 @@ module M_statuses__impl_Authority__alloc (* statuses::Authority *)
           = id_View_AuthViewRel_Option_SemiLattice_StatusWithView r
         /\ id_Option_SemiLattice_StatusWithView'0 result.f1'1 = id_View_AuthViewRel_Option_SemiLattice_StatusWithView r)
       /\ ([@stop_split] [@expl:from_resource ensures #1] view_Authority_Option_SemiLattice_StatusWithView result.f0'1
-        = unwrap_Option_Option_SemiLattice_StatusWithView (auth_AuthViewRel_Option_SemiLattice_StatusWithView (view_Resource_View_AuthViewRel_Option_SemiLattice_StatusWithView r)))
+        = unwrap_Option_Option_SemiLattice_StatusWithView (auth_AuthViewRel_Option_SemiLattice_StatusWithView (val_View_AuthViewRel_Option_SemiLattice_StatusWithView r)))
       /\ ([@stop_split] [@expl:from_resource ensures #2] view_Fragment_Option_SemiLattice_StatusWithView result.f1'1
-      = frag_AuthViewRel_Option_SemiLattice_StatusWithView (view_Resource_View_AuthViewRel_Option_SemiLattice_StatusWithView r))}
+      = frag_AuthViewRel_Option_SemiLattice_StatusWithView (val_View_AuthViewRel_Option_SemiLattice_StatusWithView r))}
       (! return {result}) ]
   
   predicate resolve_Fragment_Option_SemiLattice_StatusWithView (_1: t_Fragment_Option_SemiLattice_StatusWithView)
@@ -11556,15 +11539,10 @@ module M_tokens__impl_Authority_T__alloc (* tokens::Authority<T> *)
   
   function val_View_AuthViewRel_FMap_Int_Excl_Option_T (self: t_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T) : t_View_AuthViewRel_FMap_Int_Excl_Option_T
   
-  function view_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T [@inline:trivial] (self: t_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T) : t_View_AuthViewRel_FMap_Int_Excl_Option_T
-   = val_View_AuthViewRel_FMap_Int_Excl_Option_T self
-  
-  meta "rewrite_def" function view_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T
-  
   let alloc_View_AuthViewRel_FMap_Int_Excl_Option_T (r: t_View_AuthViewRel_FMap_Int_Excl_Option_T)
     (return (x: t_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T)) = any
     [ return (result: t_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T) ->
-    {[@stop_split] [@expl:alloc ensures] view_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T result = r}
+    {[@stop_split] [@expl:alloc ensures] val_View_AuthViewRel_FMap_Int_Excl_Option_T result = r}
       (! return {result}) ]
   
   let into_inner_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T
@@ -11619,7 +11597,7 @@ module M_tokens__impl_Authority_T__alloc (* tokens::Authority<T> *)
   
   let from_resource_FMap_Int_Excl_Option_T (r: t_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T)
     (return (x: tup2_Authority_FMap_Int_Excl_Option_T_Fragment_FMap_Int_Excl_Option_T)) =
-  {[@stop_split] [@expl:from_resource requires] auth_AuthViewRel_FMap_Int_Excl_Option_T (view_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T r)
+  {[@stop_split] [@expl:from_resource requires] auth_AuthViewRel_FMap_Int_Excl_Option_T (val_View_AuthViewRel_FMap_Int_Excl_Option_T r)
     <> None'1}
     any
     [ return (result: tup2_Authority_FMap_Int_Excl_Option_T_Fragment_FMap_Int_Excl_Option_T) ->
@@ -11628,9 +11606,9 @@ module M_tokens__impl_Authority_T__alloc (* tokens::Authority<T> *)
           = id_View_AuthViewRel_FMap_Int_Excl_Option_T r
         /\ id_FMap_Int_Excl_Option_T'0 result.f1'1 = id_View_AuthViewRel_FMap_Int_Excl_Option_T r)
       /\ ([@stop_split] [@expl:from_resource ensures #1] view_Authority_FMap_Int_Excl_Option_T result.f0'1
-        = unwrap_Option_FMap_Int_Excl_Option_T (auth_AuthViewRel_FMap_Int_Excl_Option_T (view_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T r)))
+        = unwrap_Option_FMap_Int_Excl_Option_T (auth_AuthViewRel_FMap_Int_Excl_Option_T (val_View_AuthViewRel_FMap_Int_Excl_Option_T r)))
       /\ ([@stop_split] [@expl:from_resource ensures #2] view_Fragment_FMap_Int_Excl_Option_T result.f1'1
-      = frag_AuthViewRel_FMap_Int_Excl_Option_T (view_Resource_View_AuthViewRel_FMap_Int_Excl_Option_T r))}
+      = frag_AuthViewRel_FMap_Int_Excl_Option_T (val_View_AuthViewRel_FMap_Int_Excl_Option_T r))}
       (! return {result}) ]
   
   predicate resolve_Fragment_FMap_Int_Excl_Option_T (_1: t_Fragment_FMap_Int_Excl_Option_T)

@@ -85,7 +85,7 @@ impl<K, V> FMap<K, V> {
     /// If no value is present, returns [`None`].
     #[logic(open, inline)]
     pub fn lookup(self, k: K) -> Option<V> {
-        self.to_mapping().get(k)
+        self.to_mapping()[k]
     }
 
     /// Returns `true` if the map contains a value for the specified key.

@@ -211,17 +211,12 @@ module M_impl_TicketLockGuard_T__deref (* TicketLockGuard<'a, T> *)
   
   function val_Option_Excl_unit (self: t_Resource_Option_Excl_unit) : t_Option_Excl_unit
   
-  function view_Resource_Option_Excl_unit [@inline:trivial] (self: t_Resource_Option_Excl_unit) : t_Option_Excl_unit =
-    val_Option_Excl_unit self
-  
-  meta "rewrite_def" function view_Resource_Option_Excl_unit
-  
   predicate invariant_TicketLockGuard_T [@inline:trivial] (self: t_TicketLockGuard_T) =
     let {f2'0 = id} = public_TicketLockInv_T self.lock'0.inner_inv in guard_FullBorrow_Perm_PCell_T self.data_perm'0
       = self.lock'0.data
     /\ lft_Perm_PCell_T self.data_perm'0.inner = lft self.lock'0.lft_tok
     /\ self.inv'0 = self.lock'0.inv
-    /\ id_Option_Excl_unit self.token'0 = id /\ view_Resource_Option_Excl_unit self.token'0 = Some { f0'1 = () }
+    /\ id_Option_Excl_unit self.token'0 = id /\ val_Option_Excl_unit self.token'0 = Some { f0'1 = () }
   
   meta "rewrite_def" predicate invariant_TicketLockGuard_T
   
@@ -593,17 +588,12 @@ module M_impl_TicketLockGuard_T__deref_mut (* TicketLockGuard<'a, T> *)
   
   function val_Option_Excl_unit (self: t_Resource_Option_Excl_unit) : t_Option_Excl_unit
   
-  function view_Resource_Option_Excl_unit [@inline:trivial] (self: t_Resource_Option_Excl_unit) : t_Option_Excl_unit =
-    val_Option_Excl_unit self
-  
-  meta "rewrite_def" function view_Resource_Option_Excl_unit
-  
   predicate invariant_TicketLockGuard_T [@inline:trivial] (self: t_TicketLockGuard_T) =
     let {f2'0 = id} = public_TicketLockInv_T self.lock'0.inner_inv in guard_FullBorrow_Perm_PCell_T self.data_perm'0
       = self.lock'0.data
     /\ lft_Perm_PCell_T self.data_perm'0.inner = lft self.lock'0.lft_tok
     /\ self.inv'0 = self.lock'0.inv
-    /\ id_Option_Excl_unit self.token'0 = id /\ view_Resource_Option_Excl_unit self.token'0 = Some { f0'1 = () }
+    /\ id_Option_Excl_unit self.token'0 = id /\ val_Option_Excl_unit self.token'0 = Some { f0'1 = () }
   
   meta "rewrite_def" predicate invariant_TicketLockGuard_T
   
@@ -1213,11 +1203,6 @@ module M_impl_TicketLockGuard_T__unlock (* TicketLockGuard<'a, T> *)
   
   function val_Option_Excl_unit (self: t_Resource_Option_Excl_unit) : t_Option_Excl_unit
   
-  function view_Resource_Option_Excl_unit [@inline:trivial] (self: t_Resource_Option_Excl_unit) : t_Option_Excl_unit =
-    val_Option_Excl_unit self
-  
-  meta "rewrite_def" function view_Resource_Option_Excl_unit
-  
   let valid_op_lemma_Option_Excl_unit (self: MutBorrow.t t_Resource_Option_Excl_unit)
     (other: t_Resource_Option_Excl_unit) (return (x: ())) =
   {[@stop_split] [@expl:valid_op_lemma requires] id_Option_Excl_unit self.current = id_Option_Excl_unit other}
@@ -1225,7 +1210,7 @@ module M_impl_TicketLockGuard_T__unlock (* TicketLockGuard<'a, T> *)
     [ return (result: ()) ->
     {[@stop_split] [@expl:valid_op_lemma_Option_Excl_unit ensures] ([@stop_split] [@expl:valid_op_lemma ensures #0] self.final
         = self.current)
-      /\ ([@stop_split] [@expl:valid_op_lemma ensures #1] op_Option_Excl_unit (view_Resource_Option_Excl_unit self.current) (view_Resource_Option_Excl_unit other)
+      /\ ([@stop_split] [@expl:valid_op_lemma ensures #1] op_Option_Excl_unit (val_Option_Excl_unit self.current) (val_Option_Excl_unit other)
       <> None'3)}
       (! return {result}) ]
   
@@ -1462,9 +1447,9 @@ module M_impl_TicketLockGuard_T__unlock (* TicketLockGuard<'a, T> *)
   
   meta "rewrite_def" predicate contains_Namespace
   
-  function namespaces (self: t_Tokens) : Set.set t_Namespace
+  function view_Tokens (self: t_Tokens) : Set.set t_Namespace
   
-  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (namespaces self) namespace
+  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (view_Tokens self) namespace
   
   function namespace_TicketLockInv_T (self: t_AtomicInvariant_TicketLockInv_T) : t_Namespace
   
@@ -1556,7 +1541,7 @@ module M_impl_TicketLockGuard_T__unlock (* TicketLockGuard<'a, T> *)
       /\ lft_Perm_PCell_T (val_Guarded_FullBorrow_Perm_PCell_T_PCell_T bor).inner = lft
       /\ guard_FullBorrow_Perm_PCell_T (val_Guarded_FullBorrow_Perm_PCell_T_PCell_T bor) = cell
       /\ (@) inv'2 (val_PCell_T (cur_Perm_PCell_T (val_Guarded_FullBorrow_Perm_PCell_T_PCell_T bor).inner))
-      /\ view_Resource_Option_Excl_unit self.token'1 = Some'2 { f0'2 = () }
+      /\ val_Option_Excl_unit self.token'1 = Some'2 { f0'2 = () }
       | {f0'7 = None; f1'7 = None'0} -> true
       | _ -> false
       end
@@ -1797,7 +1782,7 @@ module M_impl_TicketLockGuard_T__unlock (* TicketLockGuard<'a, T> *)
       = self.lock'0.data
     /\ lft_Perm_PCell_T self.data_perm'0.inner = lft self.lock'0.lft_tok
     /\ self.inv'0 = self.lock'0.inv
-    /\ id_Option_Excl_unit self.token'0 = id /\ view_Resource_Option_Excl_unit self.token'0 = Some'2 { f0'2 = () }
+    /\ id_Option_Excl_unit self.token'0 = id /\ val_Option_Excl_unit self.token'0 = Some'2 { f0'2 = () }
   
   meta "rewrite_def" predicate invariant_TicketLockGuard_T
   
@@ -2737,9 +2722,9 @@ module M_impl_TicketLock_T__lock (* TicketLock<T> *)
   
   meta "rewrite_def" predicate contains_Namespace
   
-  function namespaces (self: t_Tokens) : Set.set t_Namespace
+  function view_Tokens (self: t_Tokens) : Set.set t_Namespace
   
-  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (namespaces self) namespace
+  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (view_Tokens self) namespace
   
   function namespace_TicketLockInv_T (self: t_AtomicInvariant_TicketLockInv_T) : t_Namespace
   
@@ -2817,11 +2802,6 @@ module M_impl_TicketLock_T__lock (* TicketLock<T> *)
   
   function val_Option_Excl_unit (self: t_Resource_Option_Excl_unit) : t_Option_Excl_unit
   
-  function view_Resource_Option_Excl_unit [@inline:trivial] (self: t_Resource_Option_Excl_unit) : t_Option_Excl_unit =
-    val_Option_Excl_unit self
-  
-  meta "rewrite_def" function view_Resource_Option_Excl_unit
-  
   predicate protocol_TicketLockInv_T [@inline:trivial] (self: t_TicketLockInv_T) =
     let {f0'4 = {f0'3 = cell; f3'3 = lft; f4'3 = inv'1}} = public_TicketLockInv_T self in (forall ts: int. contains_Int (val_AtomicU32 self.next_ticket_perm'0) ts
         -> contains_Int (val_AtomicU32 self.next_ticket_perm'0) (ts + 1) \/ ts = self.ts_next_ticket'0)
@@ -2838,7 +2818,7 @@ module M_impl_TicketLock_T__lock (* TicketLock<T> *)
       /\ lft_Perm_PCell_T (val_Guarded_FullBorrow_Perm_PCell_T_PCell_T bor).inner = lft
       /\ guard_FullBorrow_Perm_PCell_T (val_Guarded_FullBorrow_Perm_PCell_T_PCell_T bor) = cell
       /\ (@) inv'1 (val_PCell_T (cur_Perm_PCell_T (val_Guarded_FullBorrow_Perm_PCell_T_PCell_T bor).inner))
-      /\ view_Resource_Option_Excl_unit self.token'0 = Some'3 { f0'0 = () }
+      /\ val_Option_Excl_unit self.token'0 = Some'3 { f0'0 = () }
       | {f0'5 = None'0; f1'5 = None'1} -> true
       | _ -> false
       end
@@ -3223,7 +3203,7 @@ module M_impl_TicketLock_T__lock (* TicketLock<T> *)
   
   let new_unit_Option_Excl_unit (id: t_Id) (return (x: t_Resource_Option_Excl_unit)) = any
     [ return (result: t_Resource_Option_Excl_unit) ->
-    {[@stop_split] [@expl:new_unit ensures] view_Resource_Option_Excl_unit result = unit_Option_Excl_unit
+    {[@stop_split] [@expl:new_unit ensures] val_Option_Excl_unit result = unit_Option_Excl_unit
       /\ id_Option_Excl_unit result = id}
       (! return {result}) ]
   
@@ -4102,7 +4082,7 @@ module M_impl_TicketLock_T__lock (* TicketLock<T> *)
       = self.lock'1.data
     /\ lft_Perm_PCell_T self.data_perm'1.inner = lft self.lock'1.lft_tok
     /\ self.inv'1 = self.lock'1.inv
-    /\ id_Option_Excl_unit self.token'1 = id /\ view_Resource_Option_Excl_unit self.token'1 = Some'3 { f0'0 = () }
+    /\ id_Option_Excl_unit self.token'1 = id /\ val_Option_Excl_unit self.token'1 = Some'3 { f0'0 = () }
   
   meta "rewrite_def" predicate invariant_TicketLockGuard_T
   
@@ -4835,14 +4815,9 @@ module M_impl_TicketLock_T__new (* TicketLock<T> *)
   
   function val_Option_Excl_unit (self: t_Resource_Option_Excl_unit) : t_Option_Excl_unit
   
-  function view_Resource_Option_Excl_unit [@inline:trivial] (self: t_Resource_Option_Excl_unit) : t_Option_Excl_unit =
-    val_Option_Excl_unit self
-  
-  meta "rewrite_def" function view_Resource_Option_Excl_unit
-  
   let alloc_Option_Excl_unit (r: t_Option_Excl_unit) (return (x: t_Resource_Option_Excl_unit)) = any
-    [ return (result: t_Resource_Option_Excl_unit) ->
-    {[@stop_split] [@expl:alloc ensures] view_Resource_Option_Excl_unit result = r}
+    [ return (result: t_Resource_Option_Excl_unit) -> {[@stop_split] [@expl:alloc ensures] val_Option_Excl_unit result
+      = r}
       (! return {result}) ]
   
   let into_inner_Resource_Option_Excl_unit (self: t_Resource_Option_Excl_unit)
@@ -4961,7 +4936,7 @@ module M_impl_TicketLock_T__new (* TicketLock<T> *)
       /\ lft_Perm_PCell_T (val_Guarded_FullBorrow_Perm_PCell_T_PCell_T bor).inner = lft'1
       /\ guard_FullBorrow_Perm_PCell_T (val_Guarded_FullBorrow_Perm_PCell_T_PCell_T bor) = cell
       /\ (@) inv (val_PCell_T (cur_Perm_PCell_T (val_Guarded_FullBorrow_Perm_PCell_T_PCell_T bor).inner))
-      /\ view_Resource_Option_Excl_unit self.token'0 = Some'2 { f0'6 = () }
+      /\ val_Option_Excl_unit self.token'0 = Some'2 { f0'6 = () }
       | {f0'10 = None'0; f1'10 = None'4} -> true
       | _ -> false
       end

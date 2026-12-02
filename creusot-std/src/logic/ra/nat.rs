@@ -16,8 +16,8 @@ impl RA for Nat {
     #[ensures(result == (exists<factor> self.op(factor) == Some(other)))]
     fn incl(self, other: Self) -> bool {
         let _ = Self::ext_eq;
-        let r = self.to_int() <= other.to_int();
-        proof_assert!(r ==> self.op(Self::new(other.to_int() - self.to_int())) == Some(other));
+        let r = pearlite! { self@ <= other@ };
+        proof_assert!(r ==> self.op(Self::new(other@ - self@)) == Some(other));
         r
     }
 

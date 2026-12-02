@@ -63,12 +63,8 @@ module M_message_passing
   
   function val_Excl_unit (self: t_Resource_Excl_unit) : t_Excl_unit
   
-  function view_Resource_Excl_unit [@inline:trivial] (self: t_Resource_Excl_unit) : t_Excl_unit = val_Excl_unit self
-  
-  meta "rewrite_def" function view_Resource_Excl_unit
-  
   let alloc_Excl_unit (r: t_Excl_unit) (return (x: t_Resource_Excl_unit)) = any
-    [ return (result: t_Resource_Excl_unit) -> {[@stop_split] [@expl:alloc ensures] view_Resource_Excl_unit result = r}
+    [ return (result: t_Resource_Excl_unit) -> {[@stop_split] [@expl:alloc ensures] val_Excl_unit result = r}
       (! return {result}) ]
   
   let into_inner_Resource_Excl_unit (self: t_Resource_Excl_unit) (return (x: t_Resource_Excl_unit)) = any
@@ -284,9 +280,9 @@ module M_message_passing
   
   meta "rewrite_def" predicate contains_Namespace
   
-  function namespaces (self: t_Tokens) : Set.set t_Namespace
+  function view_Tokens (self: t_Tokens) : Set.set t_Namespace
   
-  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (namespaces self) namespace
+  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (view_Tokens self) namespace
   
   predicate inv_refmut_MPInv [@inline:trivial] (_1: MutBorrow.t t_MPInv) = true
   
@@ -614,7 +610,7 @@ module M_message_passing
     [ return (result: ()) ->
     {[@stop_split] [@expl:valid_op_lemma_Excl_unit ensures] ([@stop_split] [@expl:valid_op_lemma ensures #0] self.final
         = self.current)
-      /\ ([@stop_split] [@expl:valid_op_lemma ensures #1] op_Excl_unit (view_Resource_Excl_unit self.current) (view_Resource_Excl_unit other)
+      /\ ([@stop_split] [@expl:valid_op_lemma ensures #1] op_Excl_unit (val_Excl_unit self.current) (val_Excl_unit other)
       <> None'2)}
       (! return {result}) ]
   

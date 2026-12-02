@@ -6,19 +6,14 @@ module M_adds_two
   
   type t_PredCell_u32
   
-  predicate index_Mapping_u32_bool [@inline:trivial] (self: Map.map UInt32.t bool) (a: UInt32.t) = (@) self a
-  
-  meta "rewrite_def" predicate index_Mapping_u32_bool
-  
   function view_PredCell_u32 (self: t_PredCell_u32) : Map.map UInt32.t bool
   
   let get_u32 (self: t_PredCell_u32) (return (x: UInt32.t)) = any
-    [ return (result: UInt32.t) ->
-    {[@stop_split] [@expl:get ensures] index_Mapping_u32_bool (view_PredCell_u32 self) result}
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:get ensures] (@) (view_PredCell_u32 self) result}
       (! return {result}) ]
   
   let set_u32 (self: t_PredCell_u32) (v: UInt32.t) (return (x: ())) =
-  {[@stop_split] [@expl:set requires] index_Mapping_u32_bool (view_PredCell_u32 self) v}
+  {[@stop_split] [@expl:set requires] (@) (view_PredCell_u32 self) v}
     any [ return (result: ()) -> (! return {result}) ]
   
   meta "compute_max_steps" 1000000

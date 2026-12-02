@@ -11,15 +11,10 @@ predicate incl_Self (self: t_Self) (other: t_Self)
 axiom incl_Self_spec: forall self: t_Self, other: t_Self [incl_Self self other]. incl_Self self other
     = (exists factor: t_Self. op_Self self factor = Some other)
 
-predicate index_Mapping_Self_bool [@inline:trivial] (self: Map.map t_Self bool) (a: t_Self) = (@) self a
-
-meta "rewrite_def" predicate index_Mapping_Self_bool
-
 function such_that_Self (p: Map.map t_Self bool) : t_Self
 
-axiom such_that_Self_spec:
-  forall p: Map.map t_Self bool [such_that_Self p]. (exists x: t_Self. index_Mapping_Self_bool p x)
-    -> index_Mapping_Self_bool p (such_that_Self p)
+axiom such_that_Self_spec: forall p: Map.map t_Self bool [such_that_Self p]. (exists x: t_Self. (@) p x)
+    -> (@) p (such_that_Self p)
 
 meta "compute_max_steps" 1000000
 
@@ -33,6 +28,6 @@ function factor_Self (self: t_Self) (factor: t_Self) : t_Self
 
 goal vc_factor_Self: incl_Self factor self
   -> (forall f: Map.map t_Self bool. (forall r: t_Self. (op_Self factor r = Some self) = f r)
-    -> ([@stop_split] [@expl:such_that requires] exists x: t_Self. index_Mapping_Self_bool f x)
-    /\ (([@stop_split] [@expl:such_that ensures] index_Mapping_Self_bool f (such_that_Self f))
+    -> ([@stop_split] [@expl:such_that requires] exists x: t_Self. (@) f x)
+    /\ (([@stop_split] [@expl:such_that ensures] (@) f (such_that_Self f))
     -> ([@stop_split] [@expl:factor ensures] op_Self factor (such_that_Self f) = Some self)))

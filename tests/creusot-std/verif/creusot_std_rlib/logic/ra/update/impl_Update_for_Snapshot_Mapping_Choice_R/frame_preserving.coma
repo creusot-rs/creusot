@@ -37,29 +37,20 @@ function incl_op_R (self: t_R) (other: t_R) (comb: t_R) : ()
 
 axiom incl_op_R_spec: forall self: t_R, other: t_R, comb: t_R. op_R self other = Some comb -> incl_R self comb
 
-function index_Mapping_Choice_R [@inline:trivial] (self: Map.map t_Choice t_R) (a: t_Choice) : t_R = (@) self a
-
-meta "rewrite_def" function index_Mapping_Choice_R
-
 predicate premise_Snapshot_Mapping_Choice_R [@inline:trivial] (self: Map.map t_Choice t_R) (from: t_R) =
-  forall y: t_R. op_R from y <> None -> (exists ch: t_Choice. op_R (index_Mapping_Choice_R self ch) y <> None)
+  forall y: t_R. op_R from y <> None -> (exists ch: t_Choice. op_R ((@) self ch) y <> None)
 
 meta "rewrite_def" predicate premise_Snapshot_Mapping_Choice_R
 
 function update_Snapshot_Mapping_Choice_R [@inline:trivial] (self: Map.map t_Choice t_R) (from: t_R) (ch: t_Choice) : t_R
- = index_Mapping_Choice_R self ch
+ = (@) self ch
 
 meta "rewrite_def" function update_Snapshot_Mapping_Choice_R
 
-predicate index_Mapping_Choice_bool [@inline:trivial] (self: Map.map t_Choice bool) (a: t_Choice) = (@) self a
-
-meta "rewrite_def" predicate index_Mapping_Choice_bool
-
 function such_that_Choice (p: Map.map t_Choice bool) : t_Choice
 
-axiom such_that_Choice_spec:
-  forall p: Map.map t_Choice bool [such_that_Choice p]. (exists x: t_Choice. index_Mapping_Choice_bool p x)
-    -> index_Mapping_Choice_bool p (such_that_Choice p)
+axiom such_that_Choice_spec: forall p: Map.map t_Choice bool [such_that_Choice p]. (exists x: t_Choice. (@) p x)
+    -> (@) p (such_that_Choice p)
 
 meta "compute_max_steps" 1000000
 
@@ -79,7 +70,7 @@ goal vc_frame_preserving_Snapshot_Mapping_Choice_R: premise_Snapshot_Mapping_Cho
   /\ (forall f: Map.map t_Choice bool. (forall ch: t_Choice. (op_R (update_Snapshot_Mapping_Choice_R self from ch) frame
           <> None)
         = f ch)
-    -> ([@stop_split] [@expl:such_that requires] exists x: t_Choice. index_Mapping_Choice_bool f x)
-    /\ (([@stop_split] [@expl:such_that ensures] index_Mapping_Choice_bool f (such_that_Choice f))
+    -> ([@stop_split] [@expl:such_that requires] exists x: t_Choice. (@) f x)
+    /\ (([@stop_split] [@expl:such_that ensures] (@) f (such_that_Choice f))
     -> ([@stop_split] [@expl:frame_preserving ensures] op_R (update_Snapshot_Mapping_Choice_R self from (such_that_Choice f)) frame
     <> None)))

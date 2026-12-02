@@ -28,5 +28,5 @@ pub fn bool_of_int(x: Int) -> bool {
 #[ensures(result)]
 pub fn g(x: Int) -> bool {
     let map = |x| if 0 <= x && x < 2 { bool_of_int(1 - x) } else { true };
-    map.get(x) || map.get(1 - x)
+    map[x] || map[1 - x]
 }

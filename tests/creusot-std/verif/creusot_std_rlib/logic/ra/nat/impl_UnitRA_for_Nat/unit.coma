@@ -10,11 +10,9 @@ predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
 
 meta "rewrite_def" predicate ge_log_Int
 
-function to_int (self: t_Nat) : int
+function view_Nat (self: t_Nat) : int
 
-axiom to_int_spec: forall self: t_Nat [to_int self]. ge_log_Int (to_int self) 0
-
-function view_Nat (self: t_Nat) : int = to_int self
+axiom view_Nat_spec: forall self: t_Nat [view_Nat self]. ge_log_Int (view_Nat self) 0
 
 function add_Nat (self: t_Nat) (other: t_Nat) : t_Nat
 
@@ -29,13 +27,13 @@ function commutative_Nat (a: t_Nat) (b: t_Nat) : () = ()
 
 axiom commutative_Nat_spec: forall a: t_Nat, b: t_Nat. op_Nat a b = op_Nat b a
 
-predicate ext_eq (self: t_Nat) (other: t_Nat) = to_int self = to_int other
+predicate ext_eq (self: t_Nat) (other: t_Nat) = view_Nat self = view_Nat other
 
 axiom ext_eq_spec: forall self: t_Nat, other: t_Nat [self = other]. ext_eq self other = (self = other)
 
 function new (n: int) : t_Nat
 
-axiom new_spec: forall n: int [new n]. ge_log_Int n 0 -> to_int (new n) = n
+axiom new_spec: forall n: int [new n]. ge_log_Int n 0 -> view_Nat (new n) = n
 
 meta "compute_max_steps" 1000000
 
@@ -44,6 +42,6 @@ meta "select_lsinst" "all"
 function unit_Nat : t_Nat
 
 goal vc_unit_Nat: ([@stop_split] [@expl:new requires] ge_log_Int 0 0)
-  /\ (([@stop_split] [@expl:new ensures] to_int (new 0) = 0)
+  /\ (([@stop_split] [@expl:new ensures] view_Nat (new 0) = 0)
   -> (let result = new 0 in [@stop_split] [@expl:unit ensures] forall x: t_Nat [op_Nat x result]. op_Nat x result
     = Some x))

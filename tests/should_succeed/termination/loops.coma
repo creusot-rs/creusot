@@ -16,18 +16,9 @@ module M_custom_variant__impl_WellFounded_for_CustomVariant__no_infinite_decreas
   predicate well_founded_relation_CustomVariant (self: t_CustomVariant) (other: t_CustomVariant) =
     gt_log_u32 self.f0 other.f0 /\ gt_log_u32 self.f1 other.f1
   
-  function index_Mapping_Int_CustomVariant [@inline:trivial] (self: Map.map int t_CustomVariant) (a: int) : t_CustomVariant
-   = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Int_CustomVariant
-  
   predicate well_founded_relation_u32 [@inline:trivial] (self: UInt32.t) (other: UInt32.t) = gt_log_u32 self other
   
   meta "rewrite_def" predicate well_founded_relation_u32
-  
-  function index_Mapping_Int_u32 [@inline:trivial] (self: Map.map int UInt32.t) (a: int) : UInt32.t = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Int_u32
   
   function no_infinite_decreasing_sequence_u32 (s: Map.map int UInt32.t) : int
   
@@ -35,7 +26,7 @@ module M_custom_variant__impl_WellFounded_for_CustomVariant__no_infinite_decreas
     forall s: Map.map int UInt32.t [no_infinite_decreasing_sequence_u32 s]. ge_log_Int (no_infinite_decreasing_sequence_u32 s) 0
   
   axiom no_infinite_decreasing_sequence_u32_spec'0:
-    forall s: Map.map int UInt32.t [no_infinite_decreasing_sequence_u32 s]. not well_founded_relation_u32 (index_Mapping_Int_u32 s (no_infinite_decreasing_sequence_u32 s)) (index_Mapping_Int_u32 s (no_infinite_decreasing_sequence_u32 s
+    forall s: Map.map int UInt32.t [no_infinite_decreasing_sequence_u32 s]. not well_founded_relation_u32 ((@) s (no_infinite_decreasing_sequence_u32 s)) ((@) s (no_infinite_decreasing_sequence_u32 s
       + 1))
   
   meta "compute_max_steps" 1000000
@@ -46,13 +37,13 @@ module M_custom_variant__impl_WellFounded_for_CustomVariant__no_infinite_decreas
   
   function no_infinite_decreasing_sequence_CustomVariant (s: Map.map int t_CustomVariant) : int
   
-  goal vc_no_infinite_decreasing_sequence_CustomVariant:
-    forall f: Map.map int UInt32.t. (forall i: int. (index_Mapping_Int_CustomVariant s i).f0 = f i)
+  goal vc_no_infinite_decreasing_sequence_CustomVariant: forall f: Map.map int UInt32.t. (forall i: int. ((@) s i).f0
+          = f i)
       -> ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures] ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #0] ge_log_Int (no_infinite_decreasing_sequence_u32 f) 0)
-        /\ ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #1] not well_founded_relation_u32 (index_Mapping_Int_u32 f (no_infinite_decreasing_sequence_u32 f)) (index_Mapping_Int_u32 f (no_infinite_decreasing_sequence_u32 f
+        /\ ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #1] not well_founded_relation_u32 ((@) f (no_infinite_decreasing_sequence_u32 f)) ((@) f (no_infinite_decreasing_sequence_u32 f
         + 1))))
       -> (let result = no_infinite_decreasing_sequence_u32 f in [@stop_split] [@expl:no_infinite_decreasing_sequence_CustomVariant ensures] ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #0] ge_log_Int result 0)
-      /\ ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #1] not well_founded_relation_CustomVariant (index_Mapping_Int_CustomVariant s result) (index_Mapping_Int_CustomVariant s (result
+      /\ ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #1] not well_founded_relation_CustomVariant ((@) s result) ((@) s (result
       + 1))))
 end
 module M_custom_variant__impl_WellFounded_for_CustomVariant__no_infinite_decreasing_sequence__refines (* <custom_variant::CustomVariant as creusot_std::logic::WellFounded> *)
@@ -73,21 +64,13 @@ module M_custom_variant__impl_WellFounded_for_CustomVariant__no_infinite_decreas
   predicate well_founded_relation_CustomVariant (self: t_CustomVariant) (other: t_CustomVariant) =
     gt_log_u32 self.f0 other.f0 /\ gt_log_u32 self.f1 other.f1
   
-  function index_Mapping_Int_CustomVariant [@inline:trivial] (self: Map.map int t_CustomVariant) (a: int) : t_CustomVariant
-   = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Int_CustomVariant
-  
   meta "compute_max_steps" 1000000
   
   meta "select_lsinst" "all"
   
   goal refines: forall s: Map.map int t_CustomVariant. forall result: int. ge_log_Int result 0
-          /\ not well_founded_relation_CustomVariant (index_Mapping_Int_CustomVariant s result) (index_Mapping_Int_CustomVariant s (result
-          + 1))
-        -> ge_log_Int result 0
-        /\ not well_founded_relation_CustomVariant (index_Mapping_Int_CustomVariant s result) (index_Mapping_Int_CustomVariant s (result
-        + 1))
+          /\ not well_founded_relation_CustomVariant ((@) s result) ((@) s (result + 1))
+        -> ge_log_Int result 0 /\ not well_founded_relation_CustomVariant ((@) s result) ((@) s (result + 1))
 end
 module M_custom_variant_0
   use creusot.int.UInt32

@@ -16,15 +16,10 @@ predicate well_founded_relation_u64 [@inline:trivial] (self: UInt64.t) (other: U
 
 meta "rewrite_def" predicate well_founded_relation_u64
 
-function index_Mapping_Int_u64 [@inline:trivial] (self: Map.map int UInt64.t) (a: int) : UInt64.t = (@) self a
-
-meta "rewrite_def" function index_Mapping_Int_u64
-
 meta "compute_max_steps" 1000000
 
 meta "select_lsinst" "all"
 
 goal refines: forall s: Map.map int UInt64.t. forall result: int. ge_log_Int result 0
-        /\ not well_founded_relation_u64 (index_Mapping_Int_u64 s result) (index_Mapping_Int_u64 s (result + 1))
-      -> ge_log_Int result 0
-      /\ not well_founded_relation_u64 (index_Mapping_Int_u64 s result) (index_Mapping_Int_u64 s (result + 1))
+        /\ not well_founded_relation_u64 ((@) s result) ((@) s (result + 1))
+      -> ge_log_Int result 0 /\ not well_founded_relation_u64 ((@) s result) ((@) s (result + 1))
