@@ -48,7 +48,7 @@ impl<T: RA> RA for Option<T> {
     }
 
     #[logic]
-    #[ensures(a.op(b).and_then_logic(|ab: Self| ab.op(c)) == b.op(c).and_then_logic(|bc| a.op(bc)))]
+    #[ensures(a.op(b).and_then_logic(|ab| ab.op(c)) == b.op(c).and_then_logic(|bc| a.op(bc)))]
     fn associative(a: Self, b: Self, c: Self) {}
 
     #[logic(open)]

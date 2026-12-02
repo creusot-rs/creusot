@@ -60,7 +60,7 @@ impl<'a, G: GuardRef<T>, T> Guard<&'a mut T> for G {
 /// fn breaks_inv(b: &mut i32) { *b = 0; }
 ///
 /// let mut x = 1;
-/// let guarded = Guarded::new_m(&mut x, snapshot!(|x: i32| x == 1i32));
+/// let guarded = Guarded::new_m(&mut x, snapshot!(|x| x == 1i32));
 /// // break the guard...
 /// breaks_inv(&mut *guarded.inner);
 /// // but restore it before we are done

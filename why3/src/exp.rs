@@ -334,13 +334,6 @@ impl Exp {
         Exp::Tuple(Box::new([]))
     }
 
-    pub fn is_unit(&self) -> bool {
-        match self {
-            Exp::Tuple(fields) => fields.is_empty(),
-            _ => false,
-        }
-    }
-
     pub fn var(ident: Ident) -> Self {
         Exp::Var(Name::local(ident))
     }

@@ -560,7 +560,24 @@ impl<'tcx> ThirTerm<'_, 'tcx> {
                     Intrinsic::MappingFromFn => {
                         // We don't use #[builtin("identity")] because it the return type is not
                         // the same as the parameter.
-                        let mut term = self.expr_term(args[0])?;
+                        // A call must look like `mapping_from_fn(&|x| ...)`.
+                        let mut arg = args[0];
+                        // Peel off the borrow and the coercion to `&dyn Fn` to get to the closure
+                        loop {
+                            match &head(self.thir, arg).kind {
+                                ExprKind::PointerCoercion { source, .. } => arg = *source,
+                                ExprKind::Borrow { arg: borrowed, .. } => arg = *borrowed,
+                                ExprKind::Deref { arg: derefed, .. } => arg = *derefed,
+                                ExprKind::Closure(_) => break,
+                                _ => {
+                                    self.ctx.dcx().span_bug(
+                                        span,
+                                        "Bad mapping closure! This should not happen.",
+                                    );
+                                }
+                            }
+                        }
+                        let mut term = self.expr_term(arg)?;
                         term.ty = ty;
                         Ok(term.span(span))
                     }

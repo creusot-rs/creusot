@@ -703,14 +703,29 @@ fn encode_term_(term: &Term, locals: &mut Locals) -> Result<EncodingResult, Enco
                 .iter()
                 .filter_map(|attr| syn::parse2::<Trigger>(attr.to_token_stream()).ok())
                 .collect::<Vec<_>>();
-            let input = preprocess_pat(locals, &clos.inputs[0], term.span())?;
+            let input = match &clos.inputs[0] {
+                // Unlike in `preprocess_pat`, do not add the annotation `: &_`, because the type of
+                // the parameter of `mapping_from_fn` already tells that this is a reference. When
+                // type inference fails, this lets rustc suggest to annotate the closure parameter.
+                Pat::Ident(PatIdent {
+                    by_ref: None,
+                    mutability: None,
+                    ident,
+                    subpat: None,
+                    ..
+                }) => {
+                    locals.bind_ref(ident.clone());
+                    quote! { #ident }
+                }
+                pat => preprocess_pat(locals, pat, term.span())?,
+            };
             let retty = &clos.output;
             let clos = encode_term_(&clos.body, locals)?.toks();
             let clos = encode_trigger_(&trigger, clos, locals)?;
             locals.close();
             Ok(quote_spanned! { span_before(sp)=>
                 ::creusot_std::__stubs::mapping_from_fn(
-                    #[creusot::no_translate] #[creusot::logic_closure] |#input| #retty #clos)
+                    &#[creusot::no_translate] #[creusot::logic_closure] |#input| #retty #clos)
             }
             .into())
         }

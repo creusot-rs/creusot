@@ -649,8 +649,7 @@ impl<T> Queue<T> {
         let (head, head_own) = AtomicUsize::new(0);
         let (tail, tail_own) = AtomicUsize::new(0);
 
-        let statuses_mono_auth_wards =
-            snapshot!(statuses_mono_auth.map(|x: statuses::Authority| x.id()));
+        let statuses_mono_auth_wards = snapshot!(statuses_mono_auth.map(|x| x.id()));
 
         let (values_auth, values_frag) = ghost!(
             state::Authority::alloc(

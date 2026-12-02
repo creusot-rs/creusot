@@ -1152,6 +1152,17 @@ impl<T: Plain> Plain for Seq<T> {
     }
 }
 
+impl<T: View> View for Seq<T> {
+    type ViewTy = Seq<T::ViewTy>;
+
+    #[logic(opaque)]
+    #[ensures(result.len() == self.len())]
+    #[ensures(forall<i> 0 <= i && i < self.len() ==> result[i] == self[i]@)]
+    fn view(self) -> Self::ViewTy {
+        self.map(|x| x.view())
+    }
+}
+
 // =========
 // Iterators
 // =========

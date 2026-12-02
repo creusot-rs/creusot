@@ -14,7 +14,7 @@ pub fn fib(i: Int) -> Int {
     }
 }
 
-#[logic(open)]
+#[logic(opaque)]
 #[requires(0 <= i)]
 #[ensures(fib(i) <= i.pow2())]
 #[variant(i)]

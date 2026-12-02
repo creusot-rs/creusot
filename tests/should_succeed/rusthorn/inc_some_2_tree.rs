@@ -23,7 +23,7 @@ impl Tree {
         }
     }
 
-    #[logic]
+    #[logic(opaque)]
     #[ensures(self.sum() >= 0)]
     fn lemma_sum_nonneg(&self) {
         match self {
@@ -40,11 +40,8 @@ impl Tree {
     fn sum_x(&self) -> u32 {
         match self {
             Node(tl, a, tr) => {
-                proof_assert! {
-                    tl.lemma_sum_nonneg();
-                    tr.lemma_sum_nonneg();
-                    true
-                };
+                snapshot! { tl.lemma_sum_nonneg() };
+                snapshot! { tr.lemma_sum_nonneg() };
                 tl.sum_x() + *a + tr.sum_x()
             }
             Leaf => 0,
@@ -58,11 +55,8 @@ impl Tree {
     fn take_some_rest(&mut self) -> (&mut u32, &mut Tree) {
         match self {
             Node(mtl, ma, mtr) => {
-                proof_assert! {
-                    mtl.lemma_sum_nonneg();
-                    mtr.lemma_sum_nonneg();
-                    true
-                };
+                snapshot! { mtl.lemma_sum_nonneg() };
+                snapshot! { mtr.lemma_sum_nonneg() };
                 if random() {
                     (ma, if random() { mtl } else { mtr })
                 } else if random() {
