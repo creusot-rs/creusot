@@ -696,7 +696,7 @@ fn encode_term_(term: &Term, locals: &mut Locals) -> Result<EncodingResult, Enco
             locals.close();
             Ok(quote_spanned! { span_before(sp)=>
                 ::creusot_std::__stubs::mapping_from_fn(
-                    #[creusot::no_translate] #[creusot::logic_closure] |#input| #retty #clos)
+                    &#[creusot::no_translate] #[creusot::logic_closure] |#input| #retty #clos)
             }
             .into())
         }
