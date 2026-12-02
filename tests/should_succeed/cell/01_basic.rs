@@ -2,7 +2,7 @@ extern crate creusot_std;
 
 use creusot_std::{cell::PredCell, prelude::*};
 
-#[requires(c@ == |z: u32| z@ % 2 == 0)]
+#[requires(c@ == |z| z@ % 2 == 0)]
 pub fn adds_two(c: &PredCell<u32>) {
     let v = c.get();
 

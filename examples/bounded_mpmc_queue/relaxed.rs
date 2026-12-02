@@ -733,8 +733,7 @@ impl<T> Queue<T> {
         let (tail, tail_own) = AtomicUsize::new(0, tail_view.borrow_mut());
         let tail_ts = snapshot!(such_that(|t| tail_own.val().contains(&t)));
 
-        let statuses_mono_auth_wards =
-            snapshot!(statuses_mono_auth.map(|x: statuses::Authority| x.id()));
+        let statuses_mono_auth_wards = snapshot!(statuses_mono_auth.map(|x| x.id()));
 
         let (values_auth, values_frag) = ghost!(
             state::Authority::alloc(

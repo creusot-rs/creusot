@@ -19,6 +19,6 @@ impl WellFounded for CustomVariant {
     fn no_infinite_decreasing_sequence(s: Mapping<Int, Self>) -> Int {
         // An infinite decreasing sequence means, in particular, that the first
         // component of CustomVariant is infinitely decreasing.
-        u32::no_infinite_decreasing_sequence(|i: Int| s[i].0)
+        u32::no_infinite_decreasing_sequence(|i| s[i].0)
     }
 }

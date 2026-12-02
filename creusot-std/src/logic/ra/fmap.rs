@@ -27,7 +27,7 @@ impl<K, V: RA> RA for FMap<K, V> {
             let r = forall<k: K> self.lookup(k).incl(other.lookup(k));
 
             proof_assert!(r ==> {
-                let factor = other.filter_map(|(k, vo): (K, V)|
+                let factor = other.filter_map(|(k, vo)|
                     if self.lookup(k).incl(Some(vo)) {
                         Some(vo).factor(self.lookup(k))
                     } else { None }
@@ -63,7 +63,7 @@ impl<K, V: RA> RA for FMap<K, V> {
     }
 
     #[logic]
-    #[ensures(a.op(b).and_then_logic(|ab: Self| ab.op(c)) == b.op(c).and_then_logic(|bc| a.op(bc)))]
+    #[ensures(a.op(b).and_then_logic(|ab| ab.op(c)) == b.op(c).and_then_logic(|bc| a.op(bc)))]
     fn associative(a: Self, b: Self, c: Self) {
         match (a.op(b), b.op(c)) {
             (Some(ab), Some(bc)) => match (ab.op(c), a.op(bc)) {
@@ -76,7 +76,7 @@ impl<K, V: RA> RA for FMap<K, V> {
 
     #[logic(open)]
     fn core(self) -> Option<Self> {
-        Some(self.filter_map(|(_, v): (K, V)| v.core()))
+        Some(self.filter_map(|(_, v)| v.core()))
     }
 
     #[logic]
@@ -143,7 +143,7 @@ impl<K, V: RA> UnitRA for FMap<K, V> {
     #[logic(open)]
     #[ensures(self.core() == Some(result))]
     fn core_total(self) -> Self {
-        self.filter_map(|(_, v): (K, V)| v.core())
+        self.filter_map(|(_, v)| v.core())
     }
 
     #[logic]
@@ -162,7 +162,7 @@ impl<K, V: RA> FMap<K, V> {
     #[requires(forall<k: K> self.lookup(k).op(other.lookup(k)) != None)]
     #[ensures(forall<k: K> Some(result.lookup(k)) == self.lookup(k).op(other.lookup(k)))]
     pub fn total_op(self, other: Self) -> Self {
-        self.merge(other, |(x, y): (V, V)| match x.op(y) {
+        self.merge(other, |(x, y)| match x.op(y) {
             Some(r) => r,
             _ => any(),
         })

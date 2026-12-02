@@ -177,7 +177,7 @@ impl<I: Iterator, B, F: FnMut(I::Item) -> B> Map<I, F> {
         visited: Seq<B>,
         succ: Self,
     ) -> (Seq<&'a mut F>, Seq<I::Item>) {
-        such_that(|(fs, s): (Seq<&mut F>, Seq<I::Item>)| {
+        such_that(|(fs, s)| {
             pearlite! {
                 fs.len() == visited.len() && s.len() == visited.len()
                 && self.iter.produces(s, succ.iter)

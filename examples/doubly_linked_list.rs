@@ -82,7 +82,7 @@ mod imp {
         type ViewTy = Seq<T>;
         #[logic]
         fn view(self) -> Seq<T> {
-            self.permissions.map(|p: Perm<*const Node<T>>| p.val().data)
+            self.permissions.map(|p| p.val().data)
         }
     }
 
