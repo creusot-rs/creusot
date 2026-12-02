@@ -1,7 +1,9 @@
 use crate::{
     prelude::*,
-    std::iter::{ExactSizeIteratorSpec, StepSpec},
+    std::iter::ExactSizeIteratorSpec,
 };
+#[cfg(feature = "nightly")]
+use crate::std::iter::StepSpec;
 use core::ops::{Range, RangeInclusive};
 
 #[cfg(feature = "nightly")]

@@ -1,8 +1,9 @@
 use crate::{
-    logic::FMap,
     prelude::*,
     std::iter::{ExactSizeIteratorSpec, IteratorSpec},
 };
+#[cfg(feature = "nightly")]
+use crate::logic::FMap;
 #[cfg(feature = "nightly")]
 use std::alloc::Allocator;
 use std::collections::hash_map::*;

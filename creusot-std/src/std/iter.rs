@@ -1,5 +1,7 @@
 use crate::prelude::*;
-use core::{iter::*, num::NonZero};
+use core::iter::*;
+#[cfg(feature = "nightly")]
+use core::num::NonZero;
 
 mod chain;
 mod cloned;
@@ -311,6 +313,7 @@ impl<I: ExactSizeIteratorSpec + ?Sized> ExactSizeIteratorSpec for &mut I {
     }
 }
 
+#[cfg(feature = "nightly")]
 pub trait StepSpec: Step + DeepModel<DeepModelTy: OrdLogic> {
     #[logic]
     fn steps_to(self, other: Self) -> Int;
@@ -334,6 +337,7 @@ pub trait StepSpec: Step + DeepModel<DeepModelTy: OrdLogic> {
     fn steps_up(self, other: Self);
 }
 
+#[cfg(feature = "nightly")]
 macro_rules! step_spec_integer {
     ($($t:ty)*) => {
         $(impl StepSpec for $t {
@@ -357,6 +361,7 @@ macro_rules! step_spec_integer {
     };
 }
 
+#[cfg(feature = "nightly")]
 step_spec_integer! {
     NonZero<u8>
     NonZero<u16>

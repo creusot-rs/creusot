@@ -848,9 +848,8 @@ macro_rules! spec_shifts_logic {
 
 spec_shifts_logic!(|u8| u16, u32, u64, u128, usize, i8, i16, i32, i64, i128, isize,);
 
-use core::num::NonZero;
 #[cfg(feature = "nightly")]
-use core::num::ZeroablePrimitive;
+use core::num::{NonZero, ZeroablePrimitive};
 
 #[cfg(feature = "nightly")]
 impl<T: ZeroablePrimitive + View> View for NonZero<T> {
@@ -988,4 +987,30 @@ impl DeepModel for core::num::ParseIntError {
     fn deep_model(self) -> Self::DeepModelTy {
         self
     }
+}
+
+#[cfg(not(feature = "nightly"))]
+mod impls {
+    use std::num::NonZero;
+    use creusot_std::{ghost::Plain, prelude::*};
+    macro_rules! non_zero_impls {
+        ($($t:ty)*) => {
+            $(
+                impl View for NonZero<$t> {
+                    type ViewTy = Int;
+                }
+
+                impl DeepModel for NonZero<$t> {
+                    type DeepModelTy = Int;
+                }
+
+                impl Plain for NonZero<$t> {
+                    fn into_ghost(_: Snapshot<Self>) -> Ghost<Self> {
+                        Ghost::conjure()
+                    }
+                }
+            )*
+        };
+    }
+    non_zero_impls!{char i8 i16 i32 i64 i128 isize u8 u16 u32 u64 u128 usize}
 }
