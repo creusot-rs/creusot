@@ -94,7 +94,7 @@ extern_spec! {
         #[ensures(exists<into_iter: I::IntoIter, produced: Seq<I::Item>, done: &mut I::IntoIter>
             I::into_iter.postcondition((iter,), into_iter) &&
             into_iter.produces(produced, *done) && done.completed() && resolve(^done) &&
-            result@ == produced.map(|c: &char| *c)
+            result@ == produced.map(|c| *c)
         )]
         fn from_iter<I: IntoIterator<Item = &'a char, IntoIter: IteratorSpec>>(iter: I) -> Self;
     }
@@ -104,7 +104,7 @@ extern_spec! {
         #[ensures(exists<into_iter: I::IntoIter, produced: Seq<I::Item>, done: &mut I::IntoIter>
             I::into_iter.postcondition((iter,), into_iter) &&
             into_iter.produces(produced, *done) && done.completed() && resolve(^done) &&
-            result@ == produced.map(|c: &char| *c)
+            result@ == produced.map(|c| *c)
         )]
         fn from_iter<I: IntoIterator<Item = &'a char, IntoIter: IteratorSpec>>(iter: I) -> Self;
     }
@@ -114,7 +114,7 @@ extern_spec! {
         #[ensures(exists<into_iter: I::IntoIter, produced: Seq<I::Item>, done: &mut I::IntoIter>
             I::into_iter.postcondition((iter,), into_iter) &&
             into_iter.produces(produced, *done) && done.completed() && resolve(^done) &&
-            result@ == produced.flat_map(|s: I::Item| s@)
+            result@ == produced.flat_map(|s| s@)
         )]
         fn from_iter<I: IntoIterator<Item = &'a str, IntoIter: IteratorSpec>>(iter: I) -> Self;
     }
@@ -124,7 +124,7 @@ extern_spec! {
         #[ensures(exists<into_iter: I::IntoIter, produced: Seq<I::Item>, done: &mut I::IntoIter>
             I::into_iter.postcondition((iter,), into_iter) &&
             into_iter.produces(produced, *done) && done.completed() && resolve(^done) &&
-            result@ == produced.flat_map(|s: &str| s@)
+            result@ == produced.flat_map(|s| s@)
         )]
         fn from_iter<I: IntoIterator<Item = &'a str, IntoIter: IteratorSpec>>(iter: I) -> Self;
     }
@@ -134,7 +134,7 @@ extern_spec! {
         #[ensures(exists<into_iter: I::IntoIter, produced: Seq<I::Item>, done: &mut I::IntoIter>
             I::into_iter.postcondition((iter,), into_iter) &&
             into_iter.produces(produced, *done) && done.completed() && resolve(^done) &&
-            result@ == produced.flat_map(|s: I::Item| s@)
+            result@ == produced.flat_map(|s| s@)
         )]
         fn from_iter<I: IntoIterator<Item = Box<str, A>, IntoIter: IteratorSpec>>(iter: I) -> Self;
     }
@@ -144,7 +144,7 @@ extern_spec! {
         #[ensures(exists<into_iter: I::IntoIter, produced: Seq<I::Item>, done: &mut I::IntoIter>
             I::into_iter.postcondition((iter,), into_iter) &&
             into_iter.produces(produced, *done) && done.completed() && resolve(^done) &&
-            result@ == produced.flat_map(|s: I::Item| s@)
+            result@ == produced.flat_map(|s| s@)
         )]
         fn from_iter<I: IntoIterator<Item = Box<str, A>, IntoIter: IteratorSpec>>(iter: I) -> Self;
     }
@@ -154,7 +154,7 @@ extern_spec! {
         #[ensures(exists<into_iter: I::IntoIter, produced: Seq<I::Item>, done: &mut I::IntoIter>
             I::into_iter.postcondition((iter,), into_iter) &&
             into_iter.produces(produced, *done) && done.completed() && resolve(^done) &&
-            result@ == produced.flat_map(|s: I::Item| s@)
+            result@ == produced.flat_map(|s| s@)
         )]
         fn from_iter<I: IntoIterator<Item = String, IntoIter: IteratorSpec>>(iter: I) -> Self;
     }
@@ -164,7 +164,7 @@ extern_spec! {
         #[ensures(exists<into_iter: I::IntoIter, produced: Seq<I::Item>, done: &mut I::IntoIter>
             I::into_iter.postcondition((iter,), into_iter) &&
             into_iter.produces(produced, *done) && done.completed() && resolve(^done) &&
-            result@ == produced.flat_map(|s: I::Item| s@)
+            result@ == produced.flat_map(|s| s@)
         )]
         fn from_iter<I: IntoIterator<Item = String, IntoIter: IteratorSpec>>(iter: I) -> Self;
     }
@@ -204,7 +204,7 @@ extern_spec! {
 impl Seq<char> {
     #[logic(open)]
     pub fn to_bytes(self) -> Seq<u8> {
-        pearlite! { self.flat_map(|c: char| c.to_utf8()) }
+        pearlite! { self.flat_map(|c| c.to_utf8()) }
     }
 }
 

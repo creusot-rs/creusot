@@ -225,14 +225,14 @@ impl<T> FSet<T> {
     pub fn cons(s: FSet<T>, ss: FSet<Seq<T>>) -> FSet<Seq<T>> {
         proof_assert!(forall<x:T, xs: Seq<T>> xs.cons(x).tail() == xs);
         proof_assert!(forall<xs: Seq<T>> 0 < xs.len() ==> xs.tail().cons(xs[0]) == xs);
-        s.unions(|x| ss.map(|xs: Seq<_>| xs.cons(x)))
+        s.unions(|x| ss.map(|xs| xs.cons(x)))
     }
 
     /// Returns the set of concatenations of a sequence in `s` and a sequence in `t`.
     #[logic(open)]
     #[ensures(forall<xs: Seq<T>> result.contains(&xs) == (exists<ys: Seq<T>, zs: Seq<T>> s.contains(&ys) && t.contains(&zs) && xs == ys.concat(zs)))]
     pub fn concat(s: FSet<Seq<T>>, t: FSet<Seq<T>>) -> FSet<Seq<T>> {
-        s.unions(|ys: Seq<_>| t.map(|zs| ys.concat(zs)))
+        s.unions(|ys| t.map(|zs| ys.concat(zs)))
     }
 
     /// Returns the set of sequences of length `n` whose elements are in `self`.

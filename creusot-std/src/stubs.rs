@@ -71,9 +71,13 @@ pub const fn snapshot_from_fn<T: ?Sized, F: Fn() -> T>(_: F) -> Snapshot<T> {
     panic!()
 }
 
+// The parameter is a `dyn Fn` rather than a generic `F: Fn(&A) -> B` so that `A` and `B` appear in
+// its type. This lets rustc propagate the expected type of the mapping to the signature of the
+// closure before type-checking its body. With a generic `F`, the expected type is lost, and closure
+// parameters must be annotated more often.
 #[logic(opaque)]
 #[intrinsic("mapping_from_fn")]
-pub fn mapping_from_fn<A: ?Sized, B, F: FnOnce(&A) -> B>(_: F) -> Mapping<A, B> {
+pub fn mapping_from_fn<A: ?Sized, B>(_: &dyn Fn(&A) -> B) -> Mapping<A, B> {
     dead
 }
 

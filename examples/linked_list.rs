@@ -39,7 +39,7 @@ impl<T> View for List<T> {
     #[logic]
     fn view(self) -> Self::ViewTy {
         pearlite! {
-            (*self.seq).map(|ptr_perm: Perm<*const Link<T>>| ptr_perm.val().value)
+            (*self.seq).map(|ptr_perm| ptr_perm.val().value)
         }
     }
 }

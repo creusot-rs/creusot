@@ -35,7 +35,7 @@ impl<$($t : RA),*> RA for ($($t),*) {
     fn commutative(a: Self, b: Self) {}
 
     #[logic]
-    #[ensures(a.op(b).and_then_logic(|ab: Self| ab.op(c)) == b.op(c).and_then_logic(|bc| a.op(bc)))]
+    #[ensures(a.op(b).and_then_logic(|ab| ab.op(c)) == b.op(c).and_then_logic(|bc| a.op(bc)))]
     fn associative(a: Self, b: Self, c: Self) {}
 
     #[logic(open)]
@@ -178,7 +178,7 @@ impl<$($r : RA),* , $($t : LocalUpdate<$r>),*> LocalUpdate<($($r),*)> for ($($t)
         })]
         fn frame_preserving(self, from_auth: ($($r),*), from_frag: ($($r),*), frame: Option<($($r),*)>) {
             $(
-                self.$n.frame_preserving(from_auth.$n, from_frag.$n, frame.map_logic(|f: $t| f.$n));
+                self.$n.frame_preserving(from_auth.$n, from_frag.$n, frame.map_logic(|f| f.$n));
             )*
         }
     };

@@ -142,7 +142,7 @@ pub trait RA: Sized {
     /// Thus, we have [`Self::associative_none`] and  [`Self::associative_some`] as laws,
     /// which are more friendly to provers.
     #[logic]
-    #[ensures(a.op(b).and_then_logic(|ab: Self| ab.op(c)) == b.op(c).and_then_logic(|bc| a.op(bc)))]
+    #[ensures(a.op(b).and_then_logic(|ab| ab.op(c)) == b.op(c).and_then_logic(|bc| a.op(bc)))]
     fn associative(a: Self, b: Self, c: Self);
 
     /// Specialized version of [`Self::associative`], in the case where `a.op(b) == None`.
