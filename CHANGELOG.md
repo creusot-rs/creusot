@@ -12,6 +12,39 @@ Creusot is currently best suited for the verification of code like data-structur
 
 ## [Unreleased] - ReleaseDate
 
+### `creusot-std`
+
+- [Add occurrence count to `Seq`](https://github.com/creusot-rs/creusot/pull/2373)
+- [Implementation of `View` for `Seq<T>`](https://github.com/creusot-rs/creusot/pull/2416)
+- [Fix specs of `Result::cloned`, `vec::from_elem`, and `slice::fill`](https://github.com/creusot-rs/creusot/pull/2391)
+- [Fix `Send` for `NonAtomicInvariant`](https://github.com/creusot-rs/creusot/pull/2405)
+- [Dedicated functions for reals `0` and `1`](https://github.com/creusot-rs/creusot/pull/2399)
+- [Move `injective_to_utf8` to a `CharExt` method](https://github.com/creusot-rs/creusot/pull/2398)
+- [Add some more specs and derives of `core::cmp` traits](https://github.com/creusot-rs/creusot/pull/2358)
+- [Add specs for `Index` and `IndexMut` for `[T; N]`](https://github.com/creusot-rs/creusot/pull/2397)
+- [Remove spec of `ptr::read_volatile`](https://github.com/creusot-rs/creusot/pull/2388)
+- [`try_update` for SeqCst atomics](https://github.com/creusot-rs/creusot/pull/2386)
+- [Specs for `slice::fill` and `slice::fill_with`](https://github.com/creusot-rs/creusot/pull/2385)
+- [Convert `Int` to machine integers](https://github.com/creusot-rs/creusot/pull/2379)
+- [Fix specs of `saturating_div` and `min`](https://github.com/creusot-rs/creusot/pull/2371)
+- [Fix specs of `leading_ones` and `trailing_ones`](https://github.com/creusot-rs/creusot/pull/2370)
+
+### Toolchain
+
+- [Reduce RAM used to run Why3 tests](https://github.com/creusot-rs/creusot/pull/2414)
+- [Add static version of Z3](https://github.com/creusot-rs/creusot/pull/2410)
+- [Add static version of CVC5](https://github.com/creusot-rs/creusot/pull/2409)
+- [Add static version of CVC4](https://github.com/creusot-rs/creusot/pull/2404)
+- [Support for Colibri2](https://github.com/creusot-rs/creusot/pull/2400)
+- [Upgrade toolchain to nightly-2026-10-26](https://github.com/creusot-rs/creusot/pull/2372)
+
+### Bug fixes
+
+- [Always ignore `let _ = ...` when translating from pearlite to Why3.](https://github.com/creusot-rs/creusot/pull/2418)
+- [Fix mapping closure type inference](https://github.com/creusot-rs/creusot/pull/2419)
+- [erasure: Add fn declarations in `erase!`](https://github.com/creusot-rs/creusot/pull/2406)
+- [Detect non-call uses of `Tokens::new`](https://github.com/creusot-rs/creusot/pull/2389)
+
 ## [0.15.0] - 2026-11-10
 
 ### Features
