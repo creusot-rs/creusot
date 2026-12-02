@@ -55,7 +55,7 @@ fn num_of_pos(i: Int, j: Int, t: Seq<i32>) -> Int {
 //
 
 // lemma: `num_of_pos` is increasing
-#[logic]
+#[logic(opaque)]
 #[requires(j <= k)]
 #[ensures(num_of_pos(i,j,t) <= num_of_pos(i,k,t))]
 #[variant(k-j)]
@@ -69,7 +69,7 @@ fn lemma_num_of_pos_increasing(i: Int, j: Int, k: Int, t: Seq<i32>) {
 
 // lemma: `num_of_pos` is strictly increasing when a positive element
 // is met
-#[logic]
+#[logic(opaque)]
 #[requires(0 <= i && i < t.len())]
 #[requires(t[i]@ > 0)]
 #[ensures(num_of_pos(0,i,t) < num_of_pos(0,i+1,t))]
@@ -99,14 +99,10 @@ pub fn m(t: Vec<i32>) -> Vec<i32> {
     while i < t.len() {
         if t[i] > 0 {
             // the tricky assertions, that needs lemmas
-            proof_assert! {
-                lemma_num_of_pos_strictly_increasing(i@,u@);
-                num_of_pos(0,i@,t@) < num_of_pos(0,i@+1,t@)
-            };
-            proof_assert! {
-                lemma_num_of_pos_increasing(0,i@+1,t@.len(),t@);
-                count@ < u@.len()
-            };
+            snapshot! { lemma_num_of_pos_strictly_increasing(i@,t@) };
+            proof_assert! { num_of_pos(0,i@,t@) < num_of_pos(0,i@+1,t@)};
+            snapshot! { lemma_num_of_pos_increasing(0,i@,t@.len(),t@) };
+            proof_assert! { count@ < u@.len() };
             u[count] = t[i];
             count += 1;
         }

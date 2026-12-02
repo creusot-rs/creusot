@@ -297,7 +297,7 @@ impl<T> FSet<T> {
     }
 
     /// Distributivity of `replicate` over `union`.
-    #[logic]
+    #[logic(opaque)]
     #[requires(0 <= n && 0 <= m)]
     #[ensures(self.replicate(n + m) == FSet::concat(self.replicate(n), self.replicate(m)))]
     #[variant(n)]

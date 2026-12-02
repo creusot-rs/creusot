@@ -148,7 +148,7 @@ pub trait RA: Sized {
     /// Specialized version of [`Self::associative`], in the case where `a.op(b) == None`.
     ///
     /// By commutativity, it also covers the case where `b.op(c) == None`.
-    #[logic(law)]
+    #[logic(law, opaque)]
     #[requires(a.op(b) == None)]
     #[requires(b.op(c) == Some(bc))]
     #[ensures(a.op(bc) == None)]
@@ -160,7 +160,7 @@ pub trait RA: Sized {
     /// are both valid.
     ///
     /// By commutativity, it also covers the case where `b.op(c) == None`.
-    #[logic(law)]
+    #[logic(law, opaque)]
     #[requires(a.op(b) == Some(ab))]
     #[requires(b.op(c) == Some(bc))]
     #[ensures(a.op(bc) == ab.op(c))]
@@ -169,7 +169,7 @@ pub trait RA: Sized {
     }
 
     /// [`RA::incl`] is transitive.
-    #[logic(law)]
+    #[logic(law, opaque)]
     #[requires(a.incl(b))]
     #[requires(b.incl(c))]
     #[ensures(a.incl(c))]

@@ -33,10 +33,7 @@ fn compute_sum_of_odd(x: u32) -> u32 {
     let mut s: u32 = 0;
     #[invariant(s@ == sum_of_odd(produced.len()))]
     for i in 0..x {
-        proof_assert! {
-            sum_of_odd_is_sqr(i@);
-            true
-        };
+        snapshot! { sum_of_odd_is_sqr(i@) };
         s += 2 * i + 1;
     }
     return s;
@@ -45,8 +42,6 @@ fn compute_sum_of_odd(x: u32) -> u32 {
 #[requires(x@ < 0x10000)]
 pub fn test(x: u32) {
     let y = compute_sum_of_odd(x);
-    proof_assert! {
-        sum_of_odd_is_sqr(x@);
-        is_square(y@)
-    }
+    snapshot! { sum_of_odd_is_sqr(x@) };
+    proof_assert! { is_square(y@) }
 }

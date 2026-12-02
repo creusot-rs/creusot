@@ -349,7 +349,7 @@ impl<'tcx, N: Namer<'tcx>> Lower<'_, 'tcx, N> {
                 let pattern = self.lower_pat(pattern);
                 let arg = self.lower_term(arg).boxed();
                 let body = self.lower_term(body);
-                if pattern.is_wildcard() && arg.is_unit() {
+                if pattern.is_wildcard() {
                     body
                 } else {
                     Exp::Let { pattern, arg, body: body.boxed() }

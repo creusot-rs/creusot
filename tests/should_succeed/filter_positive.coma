@@ -162,16 +162,12 @@ module M_m
         -> index_Vec_i32_Global'0 result i = elem \/ postcondition_clone () elem (index_Vec_i32_Global'0 result i))}
       (! return {result}) ]
   
-  function lemma_num_of_pos_strictly_increasing (i: int) (t: Seq.seq Int32.t) : () = ()
+  function lemma_num_of_pos_strictly_increasing (i: int) (t: Seq.seq Int32.t) : ()
   
   axiom lemma_num_of_pos_strictly_increasing_spec: forall i: int, t: Seq.seq Int32.t. 0 <= i /\ i < Seq.length t
       -> gt_log_Int (Int32.to_int (Seq.get t i)) 0 -> num_of_pos 0 i t < num_of_pos 0 (i + 1) t
   
   function lemma_num_of_pos_increasing (i: int) (j: int) (k: int) (t: Seq.seq Int32.t) : ()
-  
-  axiom lemma_num_of_pos_increasing_def:
-    forall i: int, j: int, k: int, t: Seq.seq Int32.t [lemma_num_of_pos_increasing i j k t]. j <= k
-      -> lemma_num_of_pos_increasing i j k t = (if j < k then lemma_num_of_pos_increasing i (j + 1) k t else ())
   
   axiom lemma_num_of_pos_increasing_spec: forall i: int, j: int, k: int, t: Seq.seq Int32.t. j <= k
       -> num_of_pos i j t <= num_of_pos i k t
@@ -229,30 +225,55 @@ module M_m
         (! s0)
         [ s0 = len_i32 {t} (fun (_x: UInt64.t) -> [ &_42 <- _x ] s1)
         | s1 = [ &_40 <- UInt64.lt i _42 ] s2
-        | s2 = any [ br0 -> {_40 = false} (! bb21) | br1 -> {_40} (! bb14) ] ]
+        | s2 = any [ br0 -> {_40 = false} (! bb23) | br1 -> {_40} (! bb14) ] ]
         [ bb14 = s0
           [ s0 = index_Vec_i32_Global {t} {i} (fun (_x: Int32.t) -> [ &_47 <- _x ] s1)
           | s1 = [ &_45 <- Int32.gt _47 (0: Int32.t) ] s2
-          | s2 = any [ br0 -> {_45 = false} (! bb20) | br1 -> {_45} (! bb16) ] ]
+          | s2 = any [ br0 -> {_45 = false} (! bb22) | br1 -> {_45} (! bb16) ] ]
         | bb16 = s0
-          [ s0 =
-            {[@expl:assertion] let _ = lemma_num_of_pos_strictly_increasing (UInt64.t'int i) (view_Vec_i32_Global u) in num_of_pos 0 (UInt64.t'int i) (view_Vec_i32_Global t)
+          [ s0 = any
+            [ any_ (_dest: ()) -> (! -{([@stop_split] [@expl:view ensures] Seq.length (view_Vec_i32_Global t)
+                <= UInt64.t'int const_MAX)
+              /\ ([@stop_split] [@expl:lemma_num_of_pos_strictly_increasing ensures] num_of_pos 0 (UInt64.t'int i) (view_Vec_i32_Global t)
+                < num_of_pos 0 (UInt64.t'int i + 1) (view_Vec_i32_Global t))
+              /\ _dest = lemma_num_of_pos_strictly_increasing (UInt64.t'int i) (view_Vec_i32_Global t)}-
+              [ &_50 <- _dest ] s1) ]
+            [ _ck -> (! {([@stop_split] [@expl:view ensures] Seq.length (view_Vec_i32_Global t)
+                <= UInt64.t'int const_MAX)
+              -> ([@stop_split] [@expl:lemma_num_of_pos_strictly_increasing requires] ([@stop_split] [@expl:lemma_num_of_pos_strictly_increasing requires #0] 0
+                  <= UInt64.t'int i
+                /\ UInt64.t'int i < Seq.length (view_Vec_i32_Global t))
+              /\ ([@stop_split] [@expl:lemma_num_of_pos_strictly_increasing requires #1] gt_log_Int (Int32.to_int (Seq.get (view_Vec_i32_Global t) (UInt64.t'int i))) 0))}
+              any) ]
+          | s1 = {[@expl:assertion] num_of_pos 0 (UInt64.t'int i) (view_Vec_i32_Global t)
             < num_of_pos 0 (UInt64.t'int i + 1) (view_Vec_i32_Global t)}
-            s1
-          | s1 = {[@expl:assertion] let _ = lemma_num_of_pos_increasing 0 (UInt64.t'int i
-            + 1) (Seq.length (view_Vec_i32_Global t)) (view_Vec_i32_Global t) in UInt64.t'int count
-            < Seq.length (view_Vec_i32_Global u)}
             s2
-          | s2 = index_Vec_i32_Global {t} {i} (fun (_x: Int32.t) -> [ &_62 <- _x ] s3)
-          | s3 = MutBorrow.borrow_mut <t_Vec_i32_Global> {u}
-              (fun (_bor: MutBorrow.t t_Vec_i32_Global) -> [ &_66 <- _bor ] [ &u <- _bor.final ] s4)
-          | s4 = index_mut_Vec_i32_Global {_66} {count} (fun (_x: MutBorrow.t Int32.t) -> [ &_65 <- _x ] s5)
-          | s5 = [ &_65 <- { _65 with current = _62 } ] s6
-          | s6 = -{resolve_refmut_i32 _65}- s7
-          | s7 = UInt64.add {count} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &count <- _x ] s8)
-          | s8 = bb20 ]
-        | bb20 = s0 [ s0 = UInt64.add {i} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &i <- _x ] s1) | s1 = bb11 ] ] ]
-    | bb21 = s0 [ s0 = [ &_ret <- u ] s1 | s1 = return {_ret} ] ]
+          | s2 = any
+            [ any_ (_dest: ()) -> (! -{([@stop_split] [@expl:view ensures] Seq.length (view_Vec_i32_Global t)
+                <= UInt64.t'int const_MAX)
+              /\ ([@stop_split] [@expl:view ensures] Seq.length (view_Vec_i32_Global t) <= UInt64.t'int const_MAX)
+              /\ ([@stop_split] [@expl:lemma_num_of_pos_increasing ensures] num_of_pos 0 (UInt64.t'int i) (view_Vec_i32_Global t)
+                <= num_of_pos 0 (Seq.length (view_Vec_i32_Global t)) (view_Vec_i32_Global t))
+              /\ _dest
+              = lemma_num_of_pos_increasing 0 (UInt64.t'int i) (Seq.length (view_Vec_i32_Global t)) (view_Vec_i32_Global t)}-
+              [ &_58 <- _dest ] s3) ]
+            [ _ck -> (! {([@stop_split] [@expl:view ensures] Seq.length (view_Vec_i32_Global t)
+                <= UInt64.t'int const_MAX)
+              -> ([@stop_split] [@expl:view ensures] Seq.length (view_Vec_i32_Global t) <= UInt64.t'int const_MAX)
+              -> ([@stop_split] [@expl:lemma_num_of_pos_increasing requires] UInt64.t'int i
+              <= Seq.length (view_Vec_i32_Global t))}
+              any) ]
+          | s3 = {[@expl:assertion] UInt64.t'int count < Seq.length (view_Vec_i32_Global u)} s4
+          | s4 = index_Vec_i32_Global {t} {i} (fun (_x: Int32.t) -> [ &_67 <- _x ] s5)
+          | s5 = MutBorrow.borrow_mut <t_Vec_i32_Global> {u}
+              (fun (_bor: MutBorrow.t t_Vec_i32_Global) -> [ &_71 <- _bor ] [ &u <- _bor.final ] s6)
+          | s6 = index_mut_Vec_i32_Global {_71} {count} (fun (_x: MutBorrow.t Int32.t) -> [ &_70 <- _x ] s7)
+          | s7 = [ &_70 <- { _70 with current = _67 } ] s8
+          | s8 = -{resolve_refmut_i32 _70}- s9
+          | s9 = UInt64.add {count} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &count <- _x ] s10)
+          | s10 = bb22 ]
+        | bb22 = s0 [ s0 = UInt64.add {i} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &i <- _x ] s1) | s1 = bb11 ] ] ]
+    | bb23 = s0 [ s0 = [ &_ret <- u ] s1 | s1 = return {_ret} ] ]
     [ & _ret: t_Vec_i32_Global = Any.any_l ()
     | & t: t_Vec_i32_Global = t
     | & count: UInt64.t = Any.any_l ()
@@ -266,9 +287,11 @@ module M_m
     | & _42: UInt64.t = Any.any_l ()
     | & _45: bool = Any.any_l ()
     | & _47: Int32.t = Any.any_l ()
-    | & _62: Int32.t = Any.any_l ()
-    | & _65: MutBorrow.t Int32.t = Any.any_l ()
-    | & _66: MutBorrow.t t_Vec_i32_Global = Any.any_l () ]) [ return (result: t_Vec_i32_Global) -> (! return {result}) ]
+    | & _50: () = Any.any_l ()
+    | & _58: () = Any.any_l ()
+    | & _67: Int32.t = Any.any_l ()
+    | & _70: MutBorrow.t Int32.t = Any.any_l ()
+    | & _71: MutBorrow.t t_Vec_i32_Global = Any.any_l () ]) [ return (result: t_Vec_i32_Global) -> (! return {result}) ]
 end
 module M_num_of_pos
   use creusot.int.Int32
