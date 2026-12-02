@@ -112,8 +112,8 @@ where
     while end > 1 {
         end -= 1;
         v.swap(0, end);
+        snapshot! { heap_frag_max::<T::DeepModelTy> };
         proof_assert! {
-            heap_frag_max(v.deep_model(), 0/*dummy*/, end@);
             forall<i, j> 0 <= i && i < end@ && end@ <= j && j < v@.len() ==>
                         v.deep_model()[i] <= v.deep_model()[j]
         };

@@ -116,7 +116,12 @@ module M_compute_sum_of_odd
           | s1 = [ &_39 <- Seq.(++) produced (Seq.singleton __creusot_proc_iter_elem) ] s2
           | s2 = [ &produced <- _39 ] s3
           | s3 = [ &i <- __creusot_proc_iter_elem ] s4
-          | s4 = {[@expl:assertion] let _ = sum_of_odd_is_sqr (UInt32.t'int i) in true} s5
+          | s4 = any
+            [ any_ (_dest: ()) -> (! -{([@stop_split] [@expl:sum_of_odd_is_sqr ensures] sum_of_odd (UInt32.t'int i)
+                = sqr (UInt32.t'int i))
+              /\ _dest = sum_of_odd_is_sqr (UInt32.t'int i)}-
+              [ &_44 <- _dest ] s5) ]
+            [ _ck -> (! {[@stop_split] [@expl:sum_of_odd_is_sqr requires] ge_log_Int (UInt32.t'int i) 0} any) ]
           | s5 = UInt32.mul {(2: UInt32.t)} {i} (fun (_x: UInt32.t) -> [ &_48 <- _x ] s6)
           | s6 = UInt32.add {_48} {(1: UInt32.t)} (fun (_x: UInt32.t) -> [ &_47 <- _x ] s7)
           | s7 = UInt32.add {s} {_47} (fun (_x: UInt32.t) -> [ &s <- _x ] s8)
@@ -137,6 +142,7 @@ module M_compute_sum_of_odd
     | & __creusot_proc_iter_elem: UInt32.t = Any.any_l ()
     | & _39: Seq.seq UInt32.t = Any.any_l ()
     | & i: UInt32.t = Any.any_l ()
+    | & _44: () = Any.any_l ()
     | & _47: UInt32.t = Any.any_l ()
     | & _48: UInt32.t = Any.any_l () ])
     [ return (result: UInt32.t) -> {[@stop_split] [@expl:compute_sum_of_odd ensures] UInt32.t'int result
@@ -254,7 +260,14 @@ module M_test
     (! bb0
     [ bb0 = s0
       [ s0 = compute_sum_of_odd {x} (fun (_x: UInt32.t) -> [ &y <- _x ] s1)
-      | s1 = {[@expl:assertion] let _ = sum_of_odd_is_sqr (UInt32.t'int x) in is_square (UInt32.t'int y)} s2
-      | s2 = return {_ret} ] ] [ & _ret: () = Any.any_l () | & x: UInt32.t = x | & y: UInt32.t = Any.any_l () ])
+      | s1 = any
+        [ any_ (_dest: ()) -> (! -{([@stop_split] [@expl:sum_of_odd_is_sqr ensures] sum_of_odd (UInt32.t'int x)
+            = sqr (UInt32.t'int x))
+          /\ _dest = sum_of_odd_is_sqr (UInt32.t'int x)}-
+          [ &_6 <- _dest ] s2) ]
+        [ _ck -> (! {[@stop_split] [@expl:sum_of_odd_is_sqr requires] ge_log_Int (UInt32.t'int x) 0} any) ]
+      | s2 = {[@expl:assertion] is_square (UInt32.t'int y)} s3
+      | s3 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l () | & x: UInt32.t = x | & y: UInt32.t = Any.any_l () | & _6: () = Any.any_l () ])
     [ return (result: ()) -> (! return {result}) ]
 end
