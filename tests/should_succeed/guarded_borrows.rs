@@ -62,7 +62,7 @@ impl Invariant for SumSmaller10 {
 }
 
 impl SumSmaller10 {
-    #[ensures(result.guard() == |a: u32| a@ + self.b@ <= 10)]
+    #[ensures(result.guard() == |a| a@ + self.b@ <= 10)]
     #[ensures(*result.inner == self.a)]
     #[ensures((^self).b == (*self).b)]
     #[ensures((^self).a == ^result.inner)]
@@ -72,7 +72,7 @@ impl SumSmaller10 {
     }
 
     #[requires(self.a@ + self.b@ <= 5)]
-    #[ensures(result.guard() == |a: u32| a@ + self.b@ <= 5)]
+    #[ensures(result.guard() == |a| a@ + self.b@ <= 5)]
     #[ensures(*result.inner == self.a)]
     #[ensures((^self).b == (*self).b)]
     #[ensures((^self).a == ^result.inner)]

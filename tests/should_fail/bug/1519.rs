@@ -31,8 +31,8 @@ where
     #[logic(open)]
     fn op(self, other: Self) -> Option<Self> {
         pearlite! {
-            self.0.op(other.0).and_then_logic(|x:T| {
-                self.1.op(other.1).and_then_logic(|y:U| {
+            self.0.op(other.0).and_then_logic(|x| {
+                self.1.op(other.1).and_then_logic(|y| {
                     Some((x, y))
                 })
             })

@@ -60,7 +60,7 @@ impl<R1: RA, R2: RA> RA for Sum<R1, R2> {
     fn commutative(a: Self, b: Self) {}
 
     #[logic]
-    #[ensures(a.op(b).and_then_logic(|ab: Self| ab.op(c)) == b.op(c).and_then_logic(|bc| a.op(bc)))]
+    #[ensures(a.op(b).and_then_logic(|ab| ab.op(c)) == b.op(c).and_then_logic(|bc| a.op(bc)))]
     fn associative(a: Self, b: Self, c: Self) {}
 
     #[logic(open)]

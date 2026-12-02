@@ -1159,7 +1159,7 @@ impl<T: View> View for Seq<T> {
     #[ensures(result.len() == self.len())]
     #[ensures(forall<i> 0 <= i && i < self.len() ==> result[i] == self[i]@)]
     fn view(self) -> Self::ViewTy {
-        self.map(|x: T| -> T::ViewTy { x.view() })
+        self.map(|x| x.view())
     }
 }
 

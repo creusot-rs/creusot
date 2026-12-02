@@ -153,7 +153,7 @@ impl<R: ViewRel> RA for View<R> {
     fn commutative(a: Self, b: Self) {}
 
     #[logic]
-    #[ensures(a.op(b).and_then_logic(|ab: Self| ab.op(c)) == b.op(c).and_then_logic(|bc| a.op(bc)))]
+    #[ensures(a.op(b).and_then_logic(|ab| ab.op(c)) == b.op(c).and_then_logic(|bc| a.op(bc)))]
     fn associative(a: Self, b: Self, c: Self) {
         match (a.frag().op(b.frag()), b.frag().op(c.frag())) {
             (Some(fab), Some(fbc)) => match (fab.op(c.frag()), a.frag().op(fbc)) {
