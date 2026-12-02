@@ -160,18 +160,13 @@ module M_implementation__impl_Clone_for_PersistentArray_T__clone (* <implementat
   
   type tup2_PCell_Inner_T_Ag_Seq_T = { f0'1: t_PCell_Inner_T; f1'1: t_Ag_Seq_T }
   
-  function index_Mapping_tup2_PCell_Inner_T_Ag_Seq_T_Option_Ag_Seq_T [@inline:trivial] (self: Map.map tup2_PCell_Inner_T_Ag_Seq_T t_Option_Ag_Seq_T) (a: tup2_PCell_Inner_T_Ag_Seq_T) : t_Option_Ag_Seq_T
-   = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_tup2_PCell_Inner_T_Ag_Seq_T_Option_Ag_Seq_T
-  
   function filter_map_PCell_Inner_T (self: t_FMap_PCell_Inner_T_Ag_Seq_T) (f: Map.map tup2_PCell_Inner_T_Ag_Seq_T t_Option_Ag_Seq_T) : t_FMap_PCell_Inner_T_Ag_Seq_T
   
   axiom filter_map_PCell_Inner_T_spec:
     forall self: t_FMap_PCell_Inner_T_Ag_Seq_T, f: Map.map tup2_PCell_Inner_T_Ag_Seq_T t_Option_Ag_Seq_T [filter_map_PCell_Inner_T self f]. forall k: t_PCell_Inner_T [lookup_PCell_Inner_T (filter_map_PCell_Inner_T self f) k]. lookup_PCell_Inner_T (filter_map_PCell_Inner_T self f) k
         = match lookup_PCell_Inner_T self k with
           | None'0 -> None'0
-          | Some'0 v -> index_Mapping_tup2_PCell_Inner_T_Ag_Seq_T_Option_Ag_Seq_T f { f0'1 = k; f1'1 = v }
+          | Some'0 v -> (@) f { f0'1 = k; f1'1 = v }
           end
   
   function core_Ag_Seq_T (self: t_Ag_Seq_T) : t_Option_Ag_Seq_T = Some'0 self
@@ -547,9 +542,9 @@ module M_implementation__impl_PersistentArray_T__get (* implementation::Persiste
   
   meta "rewrite_def" predicate contains_Namespace
   
-  function namespaces (self: t_Tokens) : Set.set t_Namespace
+  function view_Tokens (self: t_Tokens) : Set.set t_Namespace
   
-  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (namespaces self) namespace
+  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (view_Tokens self) namespace
   
   function namespace_PA_T (self: t_NonAtomicInvariant_PA_T) : t_Namespace
   
@@ -644,11 +639,6 @@ module M_implementation__impl_PersistentArray_T__get (* implementation::Persiste
   
   meta "rewrite_def" predicate gt_log_Int
   
-  function index_Mapping_PCell_Inner_T_Int [@inline:trivial] (self: Map.map t_PCell_Inner_T int) (a: t_PCell_Inner_T) : int
-   = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_PCell_Inner_T_Int
-  
   predicate partial_invariant_T [@inline:trivial] (self: t_PA_T) =
     forall pc: t_PCell_Inner_T. contains_PCell_Inner_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) pc
         /\ contains_Snapshot_PCell_Inner_T self.perms pc
@@ -657,7 +647,7 @@ module M_implementation__impl_PersistentArray_T__get (* implementation::Persiste
         | Direct v -> (index_FMap_PCell_Inner_T_Ag_Seq_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) pc).f0'0
         = view_Vec_T_Global v
         | Link index value next -> contains_PCell_Inner_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) (deref_Rc_PCell_Inner_T_Global next)
-        /\ gt_log_Int (index_Mapping_PCell_Inner_T_Int self.depth pc) (index_Mapping_PCell_Inner_T_Int self.depth (deref_Rc_PCell_Inner_T_Global next))
+        /\ gt_log_Int ((@) self.depth pc) ((@) self.depth (deref_Rc_PCell_Inner_T_Global next))
         /\ UInt64.t'int index
           < Seq.length (index_FMap_PCell_Inner_T_Ag_Seq_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) (deref_Rc_PCell_Inner_T_Global next)).f0'0
         /\ (index_FMap_PCell_Inner_T_Ag_Seq_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) pc).f0'0
@@ -1011,18 +1001,16 @@ module M_implementation__impl_PersistentArray_T__get (* implementation::Persiste
     /\ ([@stop_split] [@expl:reroot requires #0] partial_invariant_T pa.current)
     /\ ([@stop_split] [@expl:reroot requires #1] contains_PCell_Inner_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T pa.current.auth) (deref_Rc_PCell_Inner_T_Global cur))
     /\ ([@stop_split] [@expl:reroot requires #2] forall id: t_PCell_Inner_T. contains_PCell_Inner_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T pa.current.auth) id
-        /\ index_Mapping_PCell_Inner_T_Int pa.current.depth id
-        <= index_Mapping_PCell_Inner_T_Int pa.current.depth (deref_Rc_PCell_Inner_T_Global cur)
+        /\ (@) pa.current.depth id <= (@) pa.current.depth (deref_Rc_PCell_Inner_T_Global cur)
       -> contains_Snapshot_PCell_Inner_T pa.current.perms id)}
     any
     [ return (result: ()) ->
     {[@stop_split] [@expl:reroot_T ensures] ([@stop_split] [@expl:reroot ensures #0] partial_invariant_T (fin_Ghost_refmut_PA_T pa))
       /\ ([@stop_split] [@expl:reroot ensures #1] (fin_Ghost_refmut_PA_T pa).auth = pa.current.auth)
-      /\ ([@stop_split] [@expl:reroot ensures #2] forall id: t_PCell_Inner_T. gt_log_Int (index_Mapping_PCell_Inner_T_Int pa.current.depth id) (index_Mapping_PCell_Inner_T_Int pa.current.depth (deref_Rc_PCell_Inner_T_Global cur))
+      /\ ([@stop_split] [@expl:reroot ensures #2] forall id: t_PCell_Inner_T. gt_log_Int ((@) pa.current.depth id) ((@) pa.current.depth (deref_Rc_PCell_Inner_T_Global cur))
           -> lookup_Snapshot_PCell_Inner_T pa.current.perms id
             = lookup_Snapshot_PCell_Inner_T (fin_Ghost_refmut_PA_T pa).perms id
-          /\ index_Mapping_PCell_Inner_T_Int pa.current.depth id
-          = index_Mapping_PCell_Inner_T_Int (fin_Ghost_refmut_PA_T pa).depth id)
+          /\ (@) pa.current.depth id = (@) (fin_Ghost_refmut_PA_T pa).depth id)
       /\ ([@stop_split] [@expl:reroot ensures #3] forall id: t_PCell_Inner_T. contains_Snapshot_PCell_Inner_T (fin_Ghost_refmut_PA_T pa).perms id
           = contains_Snapshot_PCell_Inner_T pa.current.perms id)
       /\ ([@stop_split] [@expl:reroot ensures #4] match val_PCell_Inner_T (index_FMap_Snapshot_PCell_Inner_T_Perm_PCell_Inner_T (fin_Ghost_refmut_PA_T pa).perms (deref_Rc_PCell_Inner_T_Global cur)) with
@@ -1438,9 +1426,9 @@ module M_implementation__impl_PersistentArray_T__get_immut (* implementation::Pe
   
   meta "rewrite_def" predicate contains_Namespace
   
-  function namespaces (self: t_Tokens) : Set.set t_Namespace
+  function view_Tokens (self: t_Tokens) : Set.set t_Namespace
   
-  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (namespaces self) namespace
+  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (view_Tokens self) namespace
   
   function namespace_PA_T (self: t_NonAtomicInvariant_PA_T) : t_Namespace
   
@@ -1560,11 +1548,6 @@ module M_implementation__impl_PersistentArray_T__get_immut (* implementation::Pe
   
   meta "rewrite_def" predicate gt_log_Int
   
-  function index_Mapping_PCell_Inner_T_Int [@inline:trivial] (self: Map.map t_PCell_Inner_T int) (a: t_PCell_Inner_T) : int
-   = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_PCell_Inner_T_Int
-  
   predicate partial_invariant_T [@inline:trivial] (self: t_PA_T) =
     forall pc: t_PCell_Inner_T. contains_PCell_Inner_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) pc
         /\ contains_Snapshot_PCell_Inner_T self.perms pc
@@ -1573,7 +1556,7 @@ module M_implementation__impl_PersistentArray_T__get_immut (* implementation::Pe
         | Direct v -> (index_FMap_PCell_Inner_T_Ag_Seq_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) pc).f0
         = view_Vec_T_Global v
         | Link index value next -> contains_PCell_Inner_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) (deref_Rc_PCell_Inner_T_Global next)
-        /\ gt_log_Int (index_Mapping_PCell_Inner_T_Int self.depth pc) (index_Mapping_PCell_Inner_T_Int self.depth (deref_Rc_PCell_Inner_T_Global next))
+        /\ gt_log_Int ((@) self.depth pc) ((@) self.depth (deref_Rc_PCell_Inner_T_Global next))
         /\ UInt64.t'int index
           < Seq.length (index_FMap_PCell_Inner_T_Ag_Seq_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) (deref_Rc_PCell_Inner_T_Global next)).f0
         /\ (index_FMap_PCell_Inner_T_Ag_Seq_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) pc).f0
@@ -2185,11 +2168,6 @@ module M_implementation__impl_PersistentArray_T__get_inner_immut (* implementati
   
   meta "rewrite_def" predicate gt_log_Int
   
-  function index_Mapping_PCell_Inner_T_Int [@inline:trivial] (self: Map.map t_PCell_Inner_T int) (a: t_PCell_Inner_T) : int
-   = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_PCell_Inner_T_Int
-  
   predicate partial_invariant_T [@inline:trivial] (self: t_PA_T) =
     forall pc: t_PCell_Inner_T. contains_PCell_Inner_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) pc
         /\ contains_Snapshot_PCell_Inner_T self.perms pc
@@ -2198,7 +2176,7 @@ module M_implementation__impl_PersistentArray_T__get_inner_immut (* implementati
         | Direct v -> (index_FMap_PCell_Inner_T_Ag_Seq_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) pc).f0
         = view_Vec_T_Global v
         | Link index value next -> contains_PCell_Inner_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) (deref_Rc_PCell_Inner_T_Global next)
-        /\ gt_log_Int (index_Mapping_PCell_Inner_T_Int self.depth pc) (index_Mapping_PCell_Inner_T_Int self.depth (deref_Rc_PCell_Inner_T_Global next))
+        /\ gt_log_Int ((@) self.depth pc) ((@) self.depth (deref_Rc_PCell_Inner_T_Global next))
         /\ UInt64.t'int index
           < Seq.length (index_FMap_PCell_Inner_T_Ag_Seq_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) (deref_Rc_PCell_Inner_T_Global next)).f0
         /\ (index_FMap_PCell_Inner_T_Ag_Seq_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) pc).f0
@@ -2960,11 +2938,6 @@ module M_implementation__impl_PersistentArray_T__new (* implementation::Persiste
   
   meta "rewrite_def" predicate gt_log_Int
   
-  function index_Mapping_PCell_Inner_T_Int [@inline:trivial] (self: Map.map t_PCell_Inner_T int) (a: t_PCell_Inner_T) : int
-   = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_PCell_Inner_T_Int
-  
   predicate partial_invariant_T [@inline:trivial] (self: t_PA_T) =
     forall pc: t_PCell_Inner_T. contains_PCell_Inner_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) pc
         /\ contains_Snapshot_PCell_Inner_T self.perms pc
@@ -2973,7 +2946,7 @@ module M_implementation__impl_PersistentArray_T__new (* implementation::Persiste
         | Direct v -> (index_FMap_PCell_Inner_T_Ag_Seq_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) pc).f0
         = view_Vec_T_Global v
         | Link index value next -> contains_PCell_Inner_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) (deref_Rc_PCell_Inner_T_Global next)
-        /\ gt_log_Int (index_Mapping_PCell_Inner_T_Int self.depth pc) (index_Mapping_PCell_Inner_T_Int self.depth (deref_Rc_PCell_Inner_T_Global next))
+        /\ gt_log_Int ((@) self.depth pc) ((@) self.depth (deref_Rc_PCell_Inner_T_Global next))
         /\ UInt64.t'int index
           < Seq.length (index_FMap_PCell_Inner_T_Ag_Seq_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) (deref_Rc_PCell_Inner_T_Global next)).f0
         /\ (index_FMap_PCell_Inner_T_Ag_Seq_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) pc).f0
@@ -3589,11 +3562,6 @@ module M_implementation__impl_PersistentArray_T__reroot (* implementation::Persi
   
   meta "rewrite_def" predicate gt_log_Int
   
-  function index_Mapping_PCell_Inner_T_Int [@inline:trivial] (self: Map.map t_PCell_Inner_T int) (a: t_PCell_Inner_T) : int
-   = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_PCell_Inner_T_Int
-  
   predicate partial_invariant_T [@inline:trivial] (self: t_PA_T) =
     forall pc: t_PCell_Inner_T. contains_PCell_Inner_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) pc
         /\ contains_Snapshot_PCell_Inner_T self.perms pc
@@ -3602,7 +3570,7 @@ module M_implementation__impl_PersistentArray_T__reroot (* implementation::Persi
         | Direct v -> (index_FMap_PCell_Inner_T_Ag_Seq_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) pc).f0
         = view_Vec_T_Global v
         | Link index value next -> contains_PCell_Inner_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) (deref_Rc_PCell_Inner_T_Global next)
-        /\ gt_log_Int (index_Mapping_PCell_Inner_T_Int self.depth pc) (index_Mapping_PCell_Inner_T_Int self.depth (deref_Rc_PCell_Inner_T_Global next))
+        /\ gt_log_Int ((@) self.depth pc) ((@) self.depth (deref_Rc_PCell_Inner_T_Global next))
         /\ UInt64.t'int index
           < Seq.length (index_FMap_PCell_Inner_T_Ag_Seq_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) (deref_Rc_PCell_Inner_T_Global next)).f0
         /\ (index_FMap_PCell_Inner_T_Ag_Seq_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) pc).f0
@@ -3621,18 +3589,16 @@ module M_implementation__impl_PersistentArray_T__reroot (* implementation::Persi
     /\ ([@stop_split] [@expl:reroot requires #0] partial_invariant_T pa.current)
     /\ ([@stop_split] [@expl:reroot requires #1] contains_PCell_Inner_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T pa.current.auth) (deref_Rc_PCell_Inner_T_Global cur))
     /\ ([@stop_split] [@expl:reroot requires #2] forall id: t_PCell_Inner_T. contains_PCell_Inner_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T pa.current.auth) id
-        /\ index_Mapping_PCell_Inner_T_Int pa.current.depth id
-        <= index_Mapping_PCell_Inner_T_Int pa.current.depth (deref_Rc_PCell_Inner_T_Global cur)
+        /\ (@) pa.current.depth id <= (@) pa.current.depth (deref_Rc_PCell_Inner_T_Global cur)
       -> contains_Snapshot_PCell_Inner_T pa.current.perms id)}
     any
     [ return (result: ()) ->
     {[@stop_split] [@expl:reroot_T ensures] ([@stop_split] [@expl:reroot ensures #0] partial_invariant_T (fin_Ghost_refmut_PA_T pa))
       /\ ([@stop_split] [@expl:reroot ensures #1] (fin_Ghost_refmut_PA_T pa).auth = pa.current.auth)
-      /\ ([@stop_split] [@expl:reroot ensures #2] forall id: t_PCell_Inner_T. gt_log_Int (index_Mapping_PCell_Inner_T_Int pa.current.depth id) (index_Mapping_PCell_Inner_T_Int pa.current.depth (deref_Rc_PCell_Inner_T_Global cur))
+      /\ ([@stop_split] [@expl:reroot ensures #2] forall id: t_PCell_Inner_T. gt_log_Int ((@) pa.current.depth id) ((@) pa.current.depth (deref_Rc_PCell_Inner_T_Global cur))
           -> lookup_Snapshot_PCell_Inner_T pa.current.perms id
             = lookup_Snapshot_PCell_Inner_T (fin_Ghost_refmut_PA_T pa).perms id
-          /\ index_Mapping_PCell_Inner_T_Int pa.current.depth id
-          = index_Mapping_PCell_Inner_T_Int (fin_Ghost_refmut_PA_T pa).depth id)
+          /\ (@) pa.current.depth id = (@) (fin_Ghost_refmut_PA_T pa).depth id)
       /\ ([@stop_split] [@expl:reroot ensures #3] forall id: t_PCell_Inner_T. contains_Snapshot_PCell_Inner_T (fin_Ghost_refmut_PA_T pa).perms id
           = contains_Snapshot_PCell_Inner_T pa.current.perms id)
       /\ ([@stop_split] [@expl:reroot ensures #4] match val_PCell_Inner_T (index_FMap_Snapshot_PCell_Inner_T_Perm_PCell_Inner_T (fin_Ghost_refmut_PA_T pa).perms (deref_Rc_PCell_Inner_T_Global cur)) with
@@ -3800,8 +3766,7 @@ module M_implementation__impl_PersistentArray_T__reroot (* implementation::Persi
     /\ ([@stop_split] [@expl:reroot requires #0] partial_invariant_T pa.current)
     /\ ([@stop_split] [@expl:reroot requires #1] contains_PCell_Inner_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T pa.current.auth) (deref_Rc_PCell_Inner_T_Global cur))
     /\ ([@stop_split] [@expl:reroot requires #2] forall id: t_PCell_Inner_T. contains_PCell_Inner_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T pa.current.auth) id
-        /\ index_Mapping_PCell_Inner_T_Int pa.current.depth id
-        <= index_Mapping_PCell_Inner_T_Int pa.current.depth (deref_Rc_PCell_Inner_T_Global cur)
+        /\ (@) pa.current.depth id <= (@) pa.current.depth (deref_Rc_PCell_Inner_T_Global cur)
       -> contains_Snapshot_PCell_Inner_T pa.current.perms id)}
     (! bb0
     [ bb0 = s0
@@ -4170,11 +4135,10 @@ module M_implementation__impl_PersistentArray_T__reroot (* implementation::Persi
     [ return (result: ()) ->
     {[@stop_split] [@expl:reroot_T ensures] ([@stop_split] [@expl:reroot ensures #0] partial_invariant_T (fin_Ghost_refmut_PA_T pa))
       /\ ([@stop_split] [@expl:reroot ensures #1] (fin_Ghost_refmut_PA_T pa).auth = pa.current.auth)
-      /\ ([@stop_split] [@expl:reroot ensures #2] forall id: t_PCell_Inner_T. gt_log_Int (index_Mapping_PCell_Inner_T_Int pa.current.depth id) (index_Mapping_PCell_Inner_T_Int pa.current.depth (deref_Rc_PCell_Inner_T_Global cur))
+      /\ ([@stop_split] [@expl:reroot ensures #2] forall id: t_PCell_Inner_T. gt_log_Int ((@) pa.current.depth id) ((@) pa.current.depth (deref_Rc_PCell_Inner_T_Global cur))
           -> lookup_Snapshot_PCell_Inner_T pa.current.perms id
             = lookup_Snapshot_PCell_Inner_T (fin_Ghost_refmut_PA_T pa).perms id
-          /\ index_Mapping_PCell_Inner_T_Int pa.current.depth id
-          = index_Mapping_PCell_Inner_T_Int (fin_Ghost_refmut_PA_T pa).depth id)
+          /\ (@) pa.current.depth id = (@) (fin_Ghost_refmut_PA_T pa).depth id)
       /\ ([@stop_split] [@expl:reroot ensures #3] forall id: t_PCell_Inner_T. contains_Snapshot_PCell_Inner_T (fin_Ghost_refmut_PA_T pa).perms id
           = contains_Snapshot_PCell_Inner_T pa.current.perms id)
       /\ ([@stop_split] [@expl:reroot ensures #4] match val_PCell_Inner_T (index_FMap_Snapshot_PCell_Inner_T_Perm_PCell_Inner_T (fin_Ghost_refmut_PA_T pa).perms (deref_Rc_PCell_Inner_T_Global cur)) with
@@ -4415,9 +4379,9 @@ module M_implementation__impl_PersistentArray_T__set (* implementation::Persiste
   
   meta "rewrite_def" predicate contains_Namespace
   
-  function namespaces (self: t_Tokens) : Set.set t_Namespace
+  function view_Tokens (self: t_Tokens) : Set.set t_Namespace
   
-  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (namespaces self) namespace
+  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (view_Tokens self) namespace
   
   function namespace_PA_T (self: t_NonAtomicInvariant_PA_T) : t_Namespace
   
@@ -4467,11 +4431,6 @@ module M_implementation__impl_PersistentArray_T__set (* implementation::Persiste
   
   meta "rewrite_def" predicate gt_log_Int
   
-  function index_Mapping_PCell_Inner_T_Int [@inline:trivial] (self: Map.map t_PCell_Inner_T int) (a: t_PCell_Inner_T) : int
-   = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_PCell_Inner_T_Int
-  
   predicate partial_invariant_T [@inline:trivial] (self: t_PA_T) =
     forall pc: t_PCell_Inner_T. contains_PCell_Inner_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) pc
         /\ contains_Snapshot_PCell_Inner_T self.perms pc
@@ -4480,7 +4439,7 @@ module M_implementation__impl_PersistentArray_T__set (* implementation::Persiste
         | Direct v -> (index_FMap_PCell_Inner_T_Ag_Seq_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) pc).f0
         = view_Vec_T_Global v
         | Link index value next -> contains_PCell_Inner_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) (deref_Rc_PCell_Inner_T_Global next)
-        /\ gt_log_Int (index_Mapping_PCell_Inner_T_Int self.depth pc) (index_Mapping_PCell_Inner_T_Int self.depth (deref_Rc_PCell_Inner_T_Global next))
+        /\ gt_log_Int ((@) self.depth pc) ((@) self.depth (deref_Rc_PCell_Inner_T_Global next))
         /\ UInt64.t'int index
           < Seq.length (index_FMap_PCell_Inner_T_Ag_Seq_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) (deref_Rc_PCell_Inner_T_Global next)).f0
         /\ (index_FMap_PCell_Inner_T_Ag_Seq_T (view_Authority_FMap_PCell_Inner_T_Ag_Seq_T self.auth) pc).f0
@@ -5032,7 +4991,7 @@ module M_implementation__impl_PersistentArray_T__set (* implementation::Persiste
       | s3 = insert_Snapshot_PCell_Inner_T {_62} {_63} {_66}
           (fun (_x: t_Option_Perm_PCell_Inner_T) -> [ &_61 <- _x ] s4)
       | s4 =
-        [ &_68 <- Map.set pa'0.current.depth permcell'0 (index_Mapping_PCell_Inner_T_Int pa'0.current.depth (deref_Rc_PCell_Inner_T_Global self.permcell)
+        [ &_68 <- Map.set pa'0.current.depth permcell'0 ((@) pa'0.current.depth (deref_Rc_PCell_Inner_T_Global self.permcell)
         + 1) ] s5
       | s5 = [ &pa'0 <- { pa'0 with current = { pa'0.current with depth = _68 } } ] s6
       | s6 = id_FMap_PCell_Inner_T_Ag_Seq_T'1 {pa'0.current.auth} (fun (_x: t_Id) -> [ &_74 <- _x ] s7)
@@ -5200,9 +5159,9 @@ module M_testing
   
   meta "rewrite_def" predicate contains_Namespace
   
-  function namespaces (self: t_Tokens) : Set.set t_Namespace
+  function view_Tokens (self: t_Tokens) : Set.set t_Namespace
   
-  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (namespaces self) namespace
+  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (view_Tokens self) namespace
   
   let set_i32 (self: t_PersistentArray_i32) (index: UInt64.t) (value: Int32.t) (tokens: t_Tokens)
     (return (x: t_PersistentArray_i32)) =

@@ -54,7 +54,7 @@ mod hashmap {
     impl<K: Hash + Eq + DeepModel, V> MyHashMap<K, V> {
         #[trusted]
         #[check(terminates)]
-        #[ensures(forall<i: K::DeepModelTy> (^self)@.get(i) == (if i == key.deep_model() { Some(val) } else { self@.get(i) } ))]
+        #[ensures(forall<i: K::DeepModelTy> (^self)@[i] == (if i == key.deep_model() { Some(val) } else { self@[i] } ))]
         pub fn add(&mut self, key: K, val: V) {
             panic!()
         }
@@ -62,8 +62,8 @@ mod hashmap {
         #[trusted]
         #[check(terminates)]
         #[ensures(match result {
-            Some(v) => self@.get(key.deep_model()) == Some(*v),
-            None => self@.get(key.deep_model()) == None,
+            Some(v) => self@[key.deep_model()] == Some(*v),
+            None => self@[key.deep_model()] == None,
         })]
         pub fn get<'a, 'b>(&'a self, key: &'b K) -> Option<&'a V> {
             panic!()
@@ -213,7 +213,7 @@ impl<'arena> Bdd<'arena> {
                 Bdd(True, _) => true,
                 Bdd(False, _) => false,
                 Bdd(If{ v, childt, childf }, _) => {
-                    if vars.get(*v) { childt.interp(vars) }
+                    if vars[*v] { childt.interp(vars) }
                     else { childf.interp(vars) }
                 }
             }
@@ -262,26 +262,26 @@ impl<'arena> Invariant for Context<'arena> {
     fn invariant(self) -> bool {
         pearlite! {
             (forall<n: NodeLog>
-                match self.hashcons@.get(n) {
+                match self.hashcons@[n] {
                     Some(b) => b.0@ == n && self.is_valid_node(*b.0) && b.1 < self.cnt@ &&
-                              self.hashcons_ghost.get(b.1) == b.0,
+                              self.hashcons_ghost[b.1] == b.0,
                     None => true
                 }) &&
             (forall<bm: u64>
-                match self.not_memo@.get(bm) {
+                match self.not_memo@[bm] {
                     None => true,
                     Some(n) => {
-                        let b = Bdd (self.hashcons_ghost.get(bm), bm);
+                        let b = Bdd (self.hashcons_ghost[bm], bm);
                         self.is_valid_bdd(n) && self.is_valid_bdd(b) &&
                         (forall<v> n.interp(v) == !b.interp(v)) &&
                         b.leastvar() <= n.leastvar()
                 }}) &&
             (forall<abm: (u64, u64)>
-                match self.and_memo@.get(abm) {
+                match self.and_memo@[abm] {
                     None => true,
                     Some(n) => {
-                        let a = Bdd (self.hashcons_ghost.get(abm.0), abm.0);
-                        let b = Bdd (self.hashcons_ghost.get(abm.1), abm.1);
+                        let a = Bdd (self.hashcons_ghost[abm.0], abm.0);
+                        let b = Bdd (self.hashcons_ghost[abm.1], abm.1);
                         self.is_valid_bdd(n) && self.is_valid_bdd(a) && self.is_valid_bdd(b) &&
                         (forall<v> n.interp(v) == (a.interp(v) && b.interp(v))) &&
                         (a.leastvar() <= n.leastvar() || b.leastvar() <= n.leastvar())
@@ -296,8 +296,8 @@ impl<'arena> Context<'arena> {
         pearlite! {
             self.cnt@ <= (^self).cnt@ &&
             forall<n: NodeLog>
-                match self.hashcons@.get(n) {
-                    Some(b) => (^self).hashcons@.get(n) == Some(b),
+                match self.hashcons@[n] {
+                    Some(b) => (^self).hashcons@[n] == Some(b),
                     None => true
                 }
         }
@@ -306,7 +306,7 @@ impl<'arena> Context<'arena> {
     #[logic]
     pub fn is_valid_bdd(self, b: Bdd<'arena>) -> bool {
         pearlite! {
-            self.hashcons@.get(b.0@) == Some(b)
+            self.hashcons@[b.0@] == Some(b)
         }
     }
 
@@ -456,7 +456,7 @@ impl<'arena> Context<'arena> {
     #[requires(x@ < childt.leastvar() && x@ < childf.leastvar())]
     #[ensures(self.grows())]
     #[ensures((^self).is_valid_bdd(result))]
-    #[ensures(forall<v> result.interp(v) == if v.get(x) { childt.interp(v) } else { childf.interp(v) })]
+    #[ensures(forall<v> result.interp(v) == if v[x] { childt.interp(v) } else { childf.interp(v) })]
     #[ensures(x@ <= result.leastvar())]
     fn node(&mut self, x: u64, childt: Bdd<'arena>, childf: Bdd<'arena>) -> Bdd<'arena> {
         if childt == childf {
@@ -486,7 +486,7 @@ impl<'arena> Context<'arena> {
     #[check(terminates)]
     #[ensures(self.grows())]
     #[ensures((^self).is_valid_bdd(result))]
-    #[ensures(forall<v> result.interp(v) == v.get(x))]
+    #[ensures(forall<v> result.interp(v) == v[x])]
     pub fn v(&mut self, x: u64) -> Bdd<'arena> {
         let t = self.true_();
         let f = self.false_();

@@ -10,10 +10,6 @@ type t_ViewTy
 
 function view_T (self: t_T) : t_ViewTy
 
-function index_Mapping_T_ViewTy [@inline:trivial] (self: Map.map t_T t_ViewTy) (a: t_T) : t_ViewTy = (@) self a
-
-meta "rewrite_def" function index_Mapping_T_ViewTy
-
 function cons_ViewTy [@inline:trivial] (self: Seq.seq t_ViewTy) (x: t_ViewTy) : Seq.seq t_ViewTy = Seq.cons x self
 
 meta "rewrite_def" function cons_ViewTy
@@ -42,7 +38,7 @@ axiom map_T_spec: forall self: Seq.seq t_T, m: Map.map t_T t_ViewTy [map_T self 
     = Seq.length self
 
 axiom map_T_spec'0: forall self: Seq.seq t_T, m: Map.map t_T t_ViewTy [map_T self m]. forall i: int. 0 <= i
-        /\ i < Seq.length self -> Seq.get (map_T self m) i = index_Mapping_T_ViewTy m (Seq.get self i)
+        /\ i < Seq.length self -> Seq.get (map_T self m) i = (@) m (Seq.get self i)
 
 meta "compute_max_steps" 1000000
 
@@ -56,7 +52,7 @@ goal vc_view_Seq_T: forall f: Map.map t_T t_ViewTy. (forall x: t_T. view_T x = f
     -> ([@stop_split] [@expl:map ensures] ([@stop_split] [@expl:map ensures #0] Seq.length (map_T self f)
         = Seq.length self)
       /\ ([@stop_split] [@expl:map ensures #1] forall i: int. 0 <= i /\ i < Seq.length self
-        -> Seq.get (map_T self f) i = index_Mapping_T_ViewTy f (Seq.get self i)))
+        -> Seq.get (map_T self f) i = (@) f (Seq.get self i)))
     -> (let result = map_T self f in [@stop_split] [@expl:view_Seq_T ensures] ([@stop_split] [@expl:view ensures #0] Seq.length result
       = Seq.length self)
     /\ ([@stop_split] [@expl:view ensures #1] forall i: int. 0 <= i /\ i < Seq.length self

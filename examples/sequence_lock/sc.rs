@@ -200,7 +200,7 @@ impl Protocol for SeqLockInv {
                 self.s() == 2 * self.l().log.len() - 1
             }) &&
             // Every value committed to the lock satisfies the client's invariant
-            (forall<i> 0 <= i && i < self.l().log.len() ==> self.pred.get(self.l().log[i])) &&
+            (forall<i> 0 <= i && i < self.l().log.len() ==> self.pred[self.l().log[i]]) &&
             // The atomics hold the latest values
             self.seq_own.val() == self.l().seq &&
             self.data0_own.val() == self.l().d0 &&
@@ -313,7 +313,7 @@ impl SeqLock {
         self.inv.public().3
     }
 
-    #[requires(pred.get((val0, val1)))]
+    #[requires(pred[(val0, val1)])]
     #[ensures(result.0.pred() == *pred)]
     #[ensures(result.1.id() == result.0.id())]
     #[ensures(result.1@ == Seq::singleton((val0, val1)))]
@@ -369,7 +369,7 @@ impl SeqLock {
         !c.shot() && c.id() == self.id() && c.new_log() == c.old_log() &&
         f.postcondition_once((c,), ()) && c.old_log().contains(result)
     )]
-    #[ensures(self.pred().get(result))]
+    #[ensures(self.pred()[result])]
     pub fn read<F>(&self, mut tokens: Ghost<Tokens>, f: Ghost<F>) -> (u32, u32)
     where
         F: FnGhost + FnOnce(&mut SeqLockCommitter),
@@ -473,7 +473,7 @@ impl SeqLock {
         result.value() == c.old_log()[c.old_log().len() - 1]
     )]
     #[ensures(result.seqlock() == *self)]
-    #[ensures(self.pred().get(result.value()))]
+    #[ensures(self.pred()[result.value()])]
     pub fn lock_write<F>(&self, mut tokens: Ghost<Tokens>, f: Ghost<F>) -> SeqLockGuard<'_>
     where
         F: FnGhost + FnOnce(&mut SeqLockCommitter),
@@ -524,7 +524,7 @@ impl SeqLock {
                             new_log: old_log,
                             shot: false,
                         });
-                        proof_assert!(self.pred().get((fr.val().d0, fr.val().d1)));
+                        proof_assert!(self.pred()[(fr.val().d0, fr.val().d1)]);
                         *latest_frag = Some(fr);
                     })
                 }},
@@ -545,7 +545,7 @@ impl SeqLock {
     #[requires(tokens.contains(SEQLOCK()))]
     #[requires(log.id() == self.id())]
     #[ensures(result == log@[log@.len() - 1])]
-    #[ensures(self.pred().get(result))]
+    #[ensures(self.pred()[result])]
     pub fn into_inner(self, mut log: Ghost<SeqLockLog>, mut tokens: Ghost<Tokens>) -> (u32, u32) {
         let lock = self.lock_write(
             ghost!(tokens.reborrow()),
@@ -654,7 +654,7 @@ impl SeqLockGuard<'_> {
     }
 
     #[requires(tokens.contains(SEQLOCK()))]
-    #[requires(self.seqlock().pred().get(self.value()))]
+    #[requires(self.seqlock().pred()[self.value()])]
     #[requires(2 * self.log_at_lock().len() <= usize::MAX@)]
     #[requires(forall<c: &mut SeqLockCommitter>
         inv(c) ==> !c.shot() ==> c.id() == self.seqlock().id() ==>

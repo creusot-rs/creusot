@@ -62,22 +62,18 @@ predicate incl_eq_op_R (a: t_R) (b: t_R) (x: t_R) =
 
 function val_R (self: t_Resource_R) : t_R
 
-function view_Resource_R [@inline:trivial] (self: t_Resource_R) : t_R = val_R self
-
-meta "rewrite_def" function view_Resource_R
-
 type t_Id
 
 function id_R (self: t_Resource_R) : t_Id
 
 let split_R (self: t_Resource_R) (a: t_R) (b: t_R) (return (x: tup2_Resource_R_Resource_R)) =
-{[@stop_split] [@expl:split requires] incl_eq_op_R a b (view_Resource_R self)}
+{[@stop_split] [@expl:split requires] incl_eq_op_R a b (val_R self)}
   any
   [ return (result: tup2_Resource_R_Resource_R) ->
   {[@stop_split] [@expl:split_R ensures] ([@stop_split] [@expl:split ensures #0] id_R result.f0 = id_R self
       /\ id_R result.f1 = id_R self)
-    /\ ([@stop_split] [@expl:split ensures #1] view_Resource_R result.f0 = a)
-    /\ ([@stop_split] [@expl:split ensures #2] view_Resource_R result.f1 = b)}
+    /\ ([@stop_split] [@expl:split ensures #1] val_R result.f0 = a)
+    /\ ([@stop_split] [@expl:split ensures #2] val_R result.f1 = b)}
     (! return {result}) ]
 
 predicate resolve_refmut_Resource_R [@inline:trivial] (_1: MutBorrow.t t_Resource_R) = _1.final = _1.current
@@ -89,7 +85,7 @@ meta "compute_max_steps" 1000000
 meta "select_lsinst" "all"
 
 let split_off_R (self: MutBorrow.t t_Resource_R) (r: t_R) (s: t_R) (return (x: t_Resource_R)) =
-{[@stop_split] [@expl:split_off requires] incl_eq_op_R r s (view_Resource_R self.current)}
+{[@stop_split] [@expl:split_off requires] incl_eq_op_R r s (val_R self.current)}
   (! bb0
   [ bb0 = s0
     [ s0 = dummy_R (fun (_x: t_Resource_R) -> [ &_17 <- _x ] s1)
@@ -121,6 +117,6 @@ let split_off_R (self: MutBorrow.t t_Resource_R) (r: t_R) (s: t_R) (return (x: t
   {[@stop_split] [@expl:split_off_R ensures] ([@stop_split] [@expl:split_off ensures #0] id_R self.final
         = id_R self.current
       /\ id_R result = id_R self.current)
-    /\ ([@stop_split] [@expl:split_off ensures #1] view_Resource_R self.final = s)
-    /\ ([@stop_split] [@expl:split_off ensures #2] view_Resource_R result = r)}
+    /\ ([@stop_split] [@expl:split_off ensures #1] val_R self.final = s)
+    /\ ([@stop_split] [@expl:split_off ensures #2] val_R result = r)}
     (! return {result}) ]

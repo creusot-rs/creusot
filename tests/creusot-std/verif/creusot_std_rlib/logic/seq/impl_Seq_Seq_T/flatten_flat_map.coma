@@ -23,11 +23,6 @@ function flatten_T (self: Seq.seq (Seq.seq t_T)) : Seq.seq t_T
 axiom flatten_T_def: forall self: Seq.seq (Seq.seq t_T) [flatten_T self]. flatten_T self
     = (if Seq.length self = 0 then Seq.empty: Seq.seq t_T else Seq.(++) (Seq.get self 0) (flatten_T (tail_Seq_T self)))
 
-function index_Mapping_Seq_T_Seq_T [@inline:trivial] (self: Map.map (Seq.seq t_T) (Seq.seq t_T)) (a: Seq.seq t_T) : Seq.seq t_T
- = (@) self a
-
-meta "rewrite_def" function index_Mapping_Seq_T_Seq_T
-
 function cons_Seq_T [@inline:trivial] (self: Seq.seq (Seq.seq t_T)) (x: Seq.seq t_T) : Seq.seq (Seq.seq t_T) =
   Seq.cons x self
 
@@ -49,7 +44,7 @@ axiom map_Seq_T_spec:
 
 axiom map_Seq_T_spec'0:
   forall self: Seq.seq (Seq.seq t_T), m: Map.map (Seq.seq t_T) (Seq.seq t_T) [map_Seq_T self m]. forall i: int. 0 <= i
-        /\ i < Seq.length self -> Seq.get (map_Seq_T self m) i = index_Mapping_Seq_T_Seq_T m (Seq.get self i)
+        /\ i < Seq.length self -> Seq.get (map_Seq_T self m) i = (@) m (Seq.get self i)
 
 function flat_map_Seq_T [@inline:trivial] (self: Seq.seq (Seq.seq t_T)) (f: Map.map (Seq.seq t_T) (Seq.seq t_T)) : Seq.seq t_T
  = flatten_T (map_Seq_T self f)

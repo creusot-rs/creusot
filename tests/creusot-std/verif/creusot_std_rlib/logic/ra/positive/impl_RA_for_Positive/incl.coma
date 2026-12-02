@@ -10,11 +10,9 @@ predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
 
 meta "rewrite_def" predicate gt_log_Int
 
-function to_int (self: t_Positive) : int
+function view_Positive (self: t_Positive) : int
 
-axiom to_int_spec: forall self: t_Positive [to_int self]. gt_log_Int (to_int self) 0
-
-function view_Positive (self: t_Positive) : int = to_int self
+axiom view_Positive_spec: forall self: t_Positive [view_Positive self]. gt_log_Int (view_Positive self) 0
 
 function add_Positive (self: t_Positive) (other: t_Positive) : t_Positive
 
@@ -24,13 +22,13 @@ axiom add_Positive_spec:
 
 function op_Positive (self: t_Positive) (other: t_Positive) : t_Option_Positive = Some (add_Positive self other)
 
-predicate ext_eq (self: t_Positive) (other: t_Positive) = to_int self = to_int other
+predicate ext_eq (self: t_Positive) (other: t_Positive) = view_Positive self = view_Positive other
 
 axiom ext_eq_spec: forall self: t_Positive, other: t_Positive [self = other]. ext_eq self other = (self = other)
 
-predicate le_log_Positive (self: t_Positive) (other: t_Positive) = to_int self <= to_int other
+predicate le_log_Positive (self: t_Positive) (other: t_Positive) = view_Positive self <= view_Positive other
 
-predicate lt_log_Positive (self: t_Positive) (other: t_Positive) = to_int self < to_int other
+predicate lt_log_Positive (self: t_Positive) (other: t_Positive) = view_Positive self < view_Positive other
 
 function le_lt_log_Positive (self: t_Positive) (other: t_Positive) : ()
 
@@ -39,7 +37,7 @@ axiom le_lt_log_Positive_spec: forall self: t_Positive, other: t_Positive. le_lo
 
 function new (n: int) : t_Positive
 
-axiom new_spec: forall n: int [new n]. gt_log_Int n 0 -> to_int (new n) = n
+axiom new_spec: forall n: int [new n]. gt_log_Int n 0 -> view_Positive (new n) = n
 
 meta "compute_max_steps" 1000000
 
@@ -52,8 +50,10 @@ constant other : t_Positive
 predicate incl_Positive (self: t_Positive) (other: t_Positive)
 
 goal vc_incl_Positive: let r = lt_log_Positive self other in if r then
-    ([@stop_split] [@expl:new requires] gt_log_Int (view_Positive other - view_Positive self) 0)
-    /\ (([@stop_split] [@expl:new ensures] to_int (new (view_Positive other - view_Positive self))
+    ([@stop_split] [@expl:view ensures] gt_log_Int (view_Positive other) 0)
+    -> ([@stop_split] [@expl:view ensures] gt_log_Int (view_Positive self) 0)
+    -> ([@stop_split] [@expl:new requires] gt_log_Int (view_Positive other - view_Positive self) 0)
+    /\ (([@stop_split] [@expl:new ensures] view_Positive (new (view_Positive other - view_Positive self))
       = view_Positive other - view_Positive self)
     -> op_Positive self (new (view_Positive other - view_Positive self)) = Some other
     && ([@stop_split] [@expl:incl ensures] r = (exists factor: t_Positive. op_Positive self factor = Some other)))

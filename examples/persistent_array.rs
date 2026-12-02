@@ -291,7 +291,7 @@ pub mod implementation {
             ghost! {
                 pa.perms.insert(snapshot!(**cur), perm_cur.into_inner());
 
-                let new_d = snapshot!(Int::min(pa.depth.get(**cur), pa.depth.get(*next) - 1));
+                let new_d = snapshot!(Int::min(pa.depth[**cur], pa.depth[*next] - 1));
                 pa.depth = snapshot!(pa.depth.set(**cur, *new_d))
             };
         }

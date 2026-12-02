@@ -468,14 +468,10 @@ module M_parallel_add
   let new_unit (x: ()) (return (x'0: ())) = any
     [ return (result: ()) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
   
-  predicate index_Mapping_Int_bool [@inline:trivial] (self: Map.map int bool) (a: int) = (@) self a
-  
-  meta "rewrite_def" predicate index_Mapping_Int_bool
-  
   function such_that_Int (p: Map.map int bool) : int
   
-  axiom such_that_Int_spec: forall p: Map.map int bool [such_that_Int p]. (exists x: int. index_Mapping_Int_bool p x)
-      -> index_Mapping_Int_bool p (such_that_Int p)
+  axiom such_that_Int_spec: forall p: Map.map int bool [such_that_Int p]. (exists x: int. (@) p x)
+      -> (@) p (such_that_Int p)
   
   let into_inner_Perm_AtomicI32 (self: t_Perm_AtomicI32) (return (x: t_Perm_AtomicI32)) = any
     [ return (result: t_Perm_AtomicI32) -> {[@stop_split] [@expl:into_inner ensures] result = self}
@@ -853,9 +849,9 @@ module M_parallel_add
   
   meta "rewrite_def" predicate contains_Namespace
   
-  function namespaces (self: t_Tokens) : Set.set t_Namespace
+  function view_Tokens (self: t_Tokens) : Set.set t_Namespace
   
-  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (namespaces self) namespace
+  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (view_Tokens self) namespace
   
   predicate precondition_closure0 (self: closure0'2) (args: MutBorrow.t t_PAInv) =
     let inv = args in forall bor_self: MutBorrow.t closure0'2. bor_self.current = self /\ inv_closure0 bor_self.final
@@ -1801,11 +1797,10 @@ module M_parallel_add
         | s53 = any
           [ any_ (_dest: int) -> (! -{exists f: Map.map int bool. (forall t: int. contains_Int (val_AtomicI32 perm'0) t
                   = f t)
-              /\ ([@stop_split] [@expl:such_that ensures] index_Mapping_Int_bool f (such_that_Int f))
-              /\ _dest = such_that_Int f}-
+              /\ ([@stop_split] [@expl:such_that ensures] (@) f (such_that_Int f)) /\ _dest = such_that_Int f}-
             [ &timestamp <- _dest ] s54) ]
           [ _ck -> (! {forall f: Map.map int bool. (forall t: int. contains_Int (val_AtomicI32 perm'0) t = f t)
-              -> ([@stop_split] [@expl:such_that requires] exists x: int. index_Mapping_Int_bool f x)}
+              -> ([@stop_split] [@expl:such_that requires] exists x: int. (@) f x)}
             any) ]
         | s54 = into_inner_Perm_AtomicI32 {perm'0} (fun (_x: t_Perm_AtomicI32) -> [ &_57 <- _x ] s55)
         | s55 = into_inner_Authority_Option_Excl_bool {auth1'0}

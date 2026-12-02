@@ -17,7 +17,7 @@ impl View for T {
     #[logic(opaque)]
     #[ensures(
         forall<i>
-            result.get(i) == (if 0 <= i && i < self.a@ { 1 } else { 0 }))]
+            result[i] == (if 0 <= i && i < self.a@ { 1 } else { 0 }))]
     fn view(self) -> Self::ViewTy {
         dead
     }
@@ -36,9 +36,9 @@ fn incr(t: &mut T) {
 
 pub fn f() {
     let mut x = T { a: 42 };
-    proof_assert!( x@.get(13) == 1 );
-    proof_assert!( x@.get(42) == 0 );
+    proof_assert!( x@[13] == 1 );
+    proof_assert!( x@[42] == 0 );
     incr(&mut x);
-    proof_assert!( x@.get(13) == 1 );
-    proof_assert!( x@.get(42) == 1 );
+    proof_assert!( x@[13] == 1 );
+    proof_assert!( x@[42] == 1 );
 }

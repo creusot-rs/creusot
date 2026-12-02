@@ -67,14 +67,14 @@ pub struct Fragment<K, V>(FMapView<K, V>, Snapshot<K>, Snapshot<V>);
 impl<K, V> Invariant for Authority<K, V> {
     #[logic]
     fn invariant(self) -> bool {
-        pearlite! { self.0@.auth() != None }
+        pearlite! { self.0.val().auth() != None }
     }
 }
 impl<K, V> Invariant for Fragment<K, V> {
     #[logic]
     fn invariant(self) -> bool {
         pearlite! {
-            ViewRA::new_frag(FMap::singleton(*self.1, Ag(*self.2))).incl(self.0@)
+            ViewRA::new_frag(FMap::singleton(*self.1, Ag(*self.2))).incl(self.0.val())
         }
     }
 }
@@ -85,7 +85,7 @@ impl<K, V> View for Authority<K, V> {
     /// Get the authoritative version of the map.
     #[logic]
     fn view(self) -> FMap<K, V> {
-        pearlite! { self.0@.auth().unwrap_logic() }
+        self.0.val().auth().unwrap_logic()
     }
 }
 impl<K, V> View for Fragment<K, V> {
@@ -141,7 +141,7 @@ impl<K, V> Authority<K, V> {
     #[allow(unused_variables)]
     pub fn contains(&self, frag: &Fragment<K, V>) {
         let new_resource = self.0.join_shared(&frag.0);
-        proof_assert!(new_resource@.frag().lookup(frag@.0) == Some(Ag(frag@.1)));
+        proof_assert!(new_resource.val().frag().lookup(frag@.0) == Some(Ag(frag@.1)));
     }
 }
 impl<K, V> Fragment<K, V> {

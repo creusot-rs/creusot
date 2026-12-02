@@ -19,22 +19,14 @@ module M_foo
   use creusot.prelude.Any
   use int.Int
   
-  predicate index_Mapping_Int_bool [@inline:trivial] (self: Map.map int bool) (a: int) = (@) self a
-  
-  meta "rewrite_def" predicate index_Mapping_Int_bool
-  
   function such_that_Int (p: Map.map int bool) : int
   
-  axiom such_that_Int_spec: forall p: Map.map int bool [such_that_Int p]. (exists x: int. index_Mapping_Int_bool p x)
-      -> index_Mapping_Int_bool p (such_that_Int p)
+  axiom such_that_Int_spec: forall p: Map.map int bool [such_that_Int p]. (exists x: int. (@) p x)
+      -> (@) p (such_that_Int p)
   
   let even (return (x: Int32.t)) = any
     [ return (result: Int32.t) -> {[@stop_split] [@expl:even ensures] ComputerDivision.mod (Int32.to_int result) 2 = 0}
       (! return {result}) ]
-  
-  function index_Mapping_Int_Int [@inline:trivial] (self: Map.map int int) (a: int) : int = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Int_Int
   
   meta "compute_max_steps" 1000000
   
@@ -44,24 +36,21 @@ module M_foo
     [ bb0 = s0
       [ s0 = any
         [ any_ (_dest: int) -> (! -{exists f: Map.map int bool. (forall x'1: int. (x'1 + 1 = 42) = f x'1)
-            /\ ([@stop_split] [@expl:such_that ensures] index_Mapping_Int_bool f (such_that_Int f))
-            /\ _dest = such_that_Int f}-
+            /\ ([@stop_split] [@expl:such_that ensures] (@) f (such_that_Int f)) /\ _dest = such_that_Int f}-
           [ &x <- _dest ] s1) ]
         [ _ck -> (! {forall f: Map.map int bool. (forall x'1: int. (x'1 + 1 = 42) = f x'1)
-            -> ([@stop_split] [@expl:such_that requires] exists x'1: int. index_Mapping_Int_bool f x'1)}
+            -> ([@stop_split] [@expl:such_that requires] exists x'1: int. (@) f x'1)}
           any) ]
       | s1 = {[@expl:assertion] x = 41} s2
       | s2 = even (fun (_x: Int32.t) -> [ &y <- _x ] s3)
       | s3 = [ &mapping <- fun (x'1: int) -> x'1 + Int32.to_int y ] s4
-      | s4 = [ &predicate' <- fun (x'1: int) -> index_Mapping_Int_Int mapping x'1 + 1 = 0 ] s5
-      | s5 = {[@expl:assertion] index_Mapping_Int_bool predicate' (- Int32.to_int y - 1)} s6
+      | s4 = [ &predicate' <- fun (x'1: int) -> (@) mapping x'1 + 1 = 0 ] s5
+      | s5 = {[@expl:assertion] (@) predicate' (- Int32.to_int y - 1)} s6
       | s6 = any
-        [ any_ (_dest: int) ->
-        (! -{([@stop_split] [@expl:such_that ensures] index_Mapping_Int_bool predicate' (such_that_Int predicate'))
+        [ any_ (_dest: int) -> (! -{([@stop_split] [@expl:such_that ensures] (@) predicate' (such_that_Int predicate'))
           /\ _dest = such_that_Int predicate'}-
           [ &x'0 <- _dest ] s7) ]
-        [ _ck -> (! {[@stop_split] [@expl:such_that requires] exists x'1: int. index_Mapping_Int_bool predicate' x'1}
-          any) ]
+        [ _ck -> (! {[@stop_split] [@expl:such_that requires] exists x'1: int. (@) predicate' x'1} any) ]
       | s7 = {[@expl:assertion] x'0 + Int32.to_int y + 1 = 0} s8
       | s8 = return {_ret} ] ]
     [ & _ret: () = Any.any_l ()

@@ -187,14 +187,14 @@ impl<T> FSet<T> {
     /// Returns the union of sets `f(t)` over all `t: T`.
     #[logic(opaque)]
     #[ensures(forall<y: U> #[trigger(result.contains(&y))]
-        result.contains(&y) == exists<x: T> self.contains(&x) && f.get(x).contains(&y))]
+        result.contains(&y) == exists<x: T> self.contains(&x) && f[x].contains(&y))]
     #[variant(self.len())]
     pub fn unions<U>(self, f: Mapping<T, FSet<U>>) -> FSet<U> {
         if self.len() == 0 {
             FSet::empty()
         } else {
             let x = self.peek();
-            f.get(x).union(self.remove(x).unions(f))
+            f[x].union(self.remove(x).unions(f))
         }
     }
 
@@ -271,7 +271,7 @@ impl<T> FSet<T> {
     /// Distributivity of `unions` over `union`.
     #[logic]
     #[ensures(self.union(other).unions(f) == self.unions(f).union(other.unions(f)))]
-    #[ensures(self.unions(|x| f.get(x).union(g.get(x))) == self.unions(f).union(self.unions(g)))]
+    #[ensures(self.unions(|x| f[x].union(g[x])) == self.unions(f).union(self.unions(g)))]
     pub fn unions_union<U>(self, other: Self, f: Mapping<T, FSet<U>>, g: Mapping<T, FSet<U>>) {}
 
     /// Distributivity of `map` over `union`.

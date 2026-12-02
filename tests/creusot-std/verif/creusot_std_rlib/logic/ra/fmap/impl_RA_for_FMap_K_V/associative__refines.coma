@@ -74,10 +74,6 @@ meta "rewrite_def" function lookup_K
 
 type tup2_V_V = { f0'0: t_V; f1'0: t_V }
 
-function index_Mapping_tup2_V_V_V [@inline:trivial] (self: Map.map tup2_V_V t_V) (a: tup2_V_V) : t_V = (@) self a
-
-meta "rewrite_def" function index_Mapping_tup2_V_V_V
-
 function merge_K (self: t_FMap_K_V) (m: t_FMap_K_V) (f: Map.map tup2_V_V t_V) : t_FMap_K_V
 
 axiom merge_K_spec:
@@ -85,18 +81,12 @@ axiom merge_K_spec:
                                                                                                                                              f1 = lookup_K m k } with
         | {f0 = None'0; f1 = y} -> lookup_K (merge_K self m f) k = y
         | {f0 = x; f1 = None'0} -> lookup_K (merge_K self m f) k = x
-        | {f0 = Some'0 x; f1 = Some'0 y} -> lookup_K (merge_K self m f) k
-        = Some'0 (index_Mapping_tup2_V_V_V f { f0'0 = x; f1'0 = y })
+        | {f0 = Some'0 x; f1 = Some'0 y} -> lookup_K (merge_K self m f) k = Some'0 ((@) f { f0'0 = x; f1'0 = y })
         end
-
-predicate index_Mapping_V_bool [@inline:trivial] (self: Map.map t_V bool) (a: t_V) = (@) self a
-
-meta "rewrite_def" predicate index_Mapping_V_bool
 
 function such_that_V (p: Map.map t_V bool) : t_V
 
-axiom such_that_V_spec: forall p: Map.map t_V bool [such_that_V p]. (exists x: t_V. index_Mapping_V_bool p x)
-    -> index_Mapping_V_bool p (such_that_V p)
+axiom such_that_V_spec: forall p: Map.map t_V bool [such_that_V p]. (exists x: t_V. (@) p x) -> (@) p (such_that_V p)
 
 constant any_V: t_V = such_that_V (fun (_0: t_V) -> true)
 

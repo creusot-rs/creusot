@@ -111,25 +111,20 @@ predicate incl_eq_op_PositiveReal (a: t_PositiveReal) (b: t_PositiveReal) (x: t_
     | Some ab -> incl_eq_PositiveReal ab x
     end
 
-function view_Resource_PositiveReal [@inline:trivial] (self: t_Resource_PositiveReal) : t_PositiveReal =
-  val_PositiveReal self
-
-meta "rewrite_def" function view_Resource_PositiveReal
-
 type t_Id
 
 function id_PositiveReal (self: t_Resource_PositiveReal) : t_Id
 
 let split_off_PositiveReal (self: MutBorrow.t t_Resource_PositiveReal) (r: t_PositiveReal) (s: t_PositiveReal)
   (return (x: t_Resource_PositiveReal)) =
-{[@stop_split] [@expl:split_off requires] incl_eq_op_PositiveReal r s (view_Resource_PositiveReal self.current)}
+{[@stop_split] [@expl:split_off requires] incl_eq_op_PositiveReal r s (val_PositiveReal self.current)}
   any
   [ return (result: t_Resource_PositiveReal) ->
   {[@stop_split] [@expl:split_off_PositiveReal ensures] ([@stop_split] [@expl:split_off ensures #0] id_PositiveReal self.final
         = id_PositiveReal self.current
       /\ id_PositiveReal result = id_PositiveReal self.current)
-    /\ ([@stop_split] [@expl:split_off ensures #1] view_Resource_PositiveReal self.final = s)
-    /\ ([@stop_split] [@expl:split_off ensures #2] view_Resource_PositiveReal result = r)}
+    /\ ([@stop_split] [@expl:split_off ensures #1] val_PositiveReal self.final = s)
+    /\ ([@stop_split] [@expl:split_off ensures #2] val_PositiveReal result = r)}
     (! return {result}) ]
 
 predicate resolve_refmut_Resource_PositiveReal [@inline:trivial] (_1: MutBorrow.t t_Resource_PositiveReal) =

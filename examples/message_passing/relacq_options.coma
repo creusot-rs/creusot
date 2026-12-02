@@ -162,14 +162,9 @@ module M_message_passing
   
   function val_Option_Excl_unit (self: t_Resource_Option_Excl_unit) : t_Option_Excl_unit
   
-  function view_Resource_Option_Excl_unit [@inline:trivial] (self: t_Resource_Option_Excl_unit) : t_Option_Excl_unit =
-    val_Option_Excl_unit self
-  
-  meta "rewrite_def" function view_Resource_Option_Excl_unit
-  
   let alloc_Option_Excl_unit (r: t_Option_Excl_unit) (return (x: t_Resource_Option_Excl_unit)) = any
-    [ return (result: t_Resource_Option_Excl_unit) ->
-    {[@stop_split] [@expl:alloc ensures] view_Resource_Option_Excl_unit result = r}
+    [ return (result: t_Resource_Option_Excl_unit) -> {[@stop_split] [@expl:alloc ensures] val_Option_Excl_unit result
+      = r}
       (! return {result}) ]
   
   let into_inner_Resource_Option_Excl_unit (self: t_Resource_Option_Excl_unit)
@@ -238,7 +233,7 @@ module M_message_passing
   
   let new_unit_Option_Excl_unit (id: t_Id) (return (x: t_Resource_Option_Excl_unit)) = any
     [ return (result: t_Resource_Option_Excl_unit) ->
-    {[@stop_split] [@expl:new_unit ensures] view_Resource_Option_Excl_unit result = unit_Option_Excl_unit
+    {[@stop_split] [@expl:new_unit ensures] val_Option_Excl_unit result = unit_Option_Excl_unit
       /\ id_Option_Excl_unit result = id}
       (! return {result}) ]
   
@@ -419,7 +414,7 @@ module M_message_passing
     [ return (result: ()) ->
     {[@stop_split] [@expl:valid_op_lemma_Option_Excl_unit ensures] ([@stop_split] [@expl:valid_op_lemma ensures #0] self.final
         = self.current)
-      /\ ([@stop_split] [@expl:valid_op_lemma ensures #1] op_Option_Excl_unit (view_Resource_Option_Excl_unit self.current) (view_Resource_Option_Excl_unit other)
+      /\ ([@stop_split] [@expl:valid_op_lemma ensures #1] op_Option_Excl_unit (val_Option_Excl_unit self.current) (val_Option_Excl_unit other)
       <> None'2)}
       (! return {result}) ]
   
@@ -679,9 +674,9 @@ module M_message_passing
   
   meta "rewrite_def" predicate contains_Namespace
   
-  function namespaces (self: t_Tokens) : Set.set t_Namespace
+  function view_Tokens (self: t_Tokens) : Set.set t_Namespace
   
-  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (namespaces self) namespace
+  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (view_Tokens self) namespace
   
   predicate precondition_closure0 (self: closure0'2) (args: MutBorrow.t t_MPInv) =
     let inv = args in closure0'pre self inv

@@ -10,11 +10,9 @@ predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
 
 meta "rewrite_def" predicate ge_log_Int
 
-function to_int (self: t_Nat) : int
+function view_Nat (self: t_Nat) : int
 
-axiom to_int_spec: forall self: t_Nat [to_int self]. ge_log_Int (to_int self) 0
-
-function view_Nat (self: t_Nat) : int = to_int self
+axiom view_Nat_spec: forall self: t_Nat [view_Nat self]. ge_log_Int (view_Nat self) 0
 
 function add_Nat (self: t_Nat) (other: t_Nat) : t_Nat
 
@@ -27,13 +25,13 @@ meta "rewrite_def" function op_Nat
 
 function new (n: int) : t_Nat
 
-axiom new_spec: forall n: int [new n]. ge_log_Int n 0 -> to_int (new n) = n
+axiom new_spec: forall n: int [new n]. ge_log_Int n 0 -> view_Nat (new n) = n
 
 function core_Nat [@inline:trivial] (self: t_Nat) : t_Option_Nat = Some (new 0)
 
 meta "rewrite_def" function core_Nat
 
-predicate incl_Nat (self: t_Nat) (other: t_Nat) = let r = to_int self <= to_int other in r
+predicate incl_Nat (self: t_Nat) (other: t_Nat) = let r = view_Nat self <= view_Nat other in r
 
 axiom incl_Nat_spec: forall self: t_Nat, other: t_Nat [incl_Nat self other]. incl_Nat self other
     = (exists factor: t_Nat. op_Nat self factor = Some other)

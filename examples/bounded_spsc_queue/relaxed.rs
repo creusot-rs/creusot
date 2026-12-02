@@ -202,12 +202,12 @@ impl<T> QueueInv<T> {
 
     #[logic]
     fn hl(self, ts: Timestamp) -> Int {
-        self.head_logical.get(ts)
+        self.head_logical[ts]
     }
 
     #[logic]
     fn tl(self, ts: Timestamp) -> Int {
-        self.tail_logical.get(ts)
+        self.tail_logical[ts]
     }
 
     #[logic]

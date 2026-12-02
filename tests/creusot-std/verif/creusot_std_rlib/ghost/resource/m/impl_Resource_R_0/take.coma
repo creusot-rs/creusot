@@ -9,10 +9,6 @@ type t_R
 
 function val_R (self: t_Resource_R) : t_R
 
-function view_Resource_R [@inline:trivial] (self: t_Resource_R) : t_R = val_R self
-
-meta "rewrite_def" function view_Resource_R
-
 type t_Option_R = None | Some t_R
 
 function op_R (self: t_R) (other: t_R) : t_Option_R
@@ -79,14 +75,14 @@ type t_Id
 function id_R (self: t_Resource_R) : t_Id
 
 let split_off_R (self: MutBorrow.t t_Resource_R) (r: t_R) (s: t_R) (return (x: t_Resource_R)) =
-{[@stop_split] [@expl:split_off requires] incl_eq_op_R r s (view_Resource_R self.current)}
+{[@stop_split] [@expl:split_off requires] incl_eq_op_R r s (val_R self.current)}
   any
   [ return (result: t_Resource_R) ->
   {[@stop_split] [@expl:split_off_R ensures] ([@stop_split] [@expl:split_off ensures #0] id_R self.final
         = id_R self.current
       /\ id_R result = id_R self.current)
-    /\ ([@stop_split] [@expl:split_off ensures #1] view_Resource_R self.final = s)
-    /\ ([@stop_split] [@expl:split_off ensures #2] view_Resource_R result = r)}
+    /\ ([@stop_split] [@expl:split_off ensures #1] val_R self.final = s)
+    /\ ([@stop_split] [@expl:split_off ensures #2] val_R result = r)}
     (! return {result}) ]
 
 predicate resolve_refmut_Resource_R [@inline:trivial] (_1: MutBorrow.t t_Resource_R) = _1.final = _1.current
@@ -99,7 +95,7 @@ meta "select_lsinst" "all"
 
 let take_R (self: MutBorrow.t t_Resource_R) (return (x: t_Resource_R)) = (! bb0
   [ bb0 = s0
-    [ s0 = [ &r <- view_Resource_R self.current ] s1
+    [ s0 = [ &r <- val_R self.current ] s1
     | s1 = any
       [ any_ (_dest: t_R) -> (! -{([@stop_split] [@expl:unit ensures] forall x: t_R [op_R x unit_R]. op_R x unit_R
             = Some x)
@@ -118,6 +114,6 @@ let take_R (self: MutBorrow.t t_Resource_R) (return (x: t_Resource_R)) = (! bb0
   [ return (result: t_Resource_R) ->
   {[@stop_split] [@expl:take_R ensures] ([@stop_split] [@expl:take ensures #0] id_R self.final = id_R self.current
       /\ id_R result = id_R self.current)
-    /\ ([@stop_split] [@expl:take ensures #1] view_Resource_R self.final = unit_R)
-    /\ ([@stop_split] [@expl:take ensures #2] view_Resource_R result = view_Resource_R self.current)}
+    /\ ([@stop_split] [@expl:take ensures #1] val_R self.final = unit_R)
+    /\ ([@stop_split] [@expl:take ensures #2] val_R result = val_R self.current)}
     (! return {result}) ]

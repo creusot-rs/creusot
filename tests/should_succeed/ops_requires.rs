@@ -15,7 +15,7 @@ impl SubLogic for Nat {
     #[logic(open)]
     #[requires(self.inner >= other.inner)]
     fn sub_logic(self, other: Self) -> Self::Output {
-        Self { inner: creusot_std::logic::Nat::new(self.inner.to_int() - other.inner.to_int()) }
+        pearlite! { Self { inner: creusot_std::logic::Nat::new(self.inner@ - other.inner@) } }
     }
 }
 
@@ -23,9 +23,9 @@ impl IndexLogic<Nat> for Seq {
     type Item = ();
 
     #[logic(open)]
-    #[requires(idx.inner.to_int() < self.inner.len())]
+    #[requires(idx.inner@ < self.inner.len())]
     fn index_logic(self, idx: Nat) -> () {
-        self.inner[idx.inner.to_int()]
+        pearlite! { self.inner[idx.inner@] }
     }
 }
 

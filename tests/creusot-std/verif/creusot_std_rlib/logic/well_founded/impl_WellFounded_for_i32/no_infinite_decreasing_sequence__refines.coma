@@ -16,15 +16,10 @@ predicate well_founded_relation_i32 [@inline:trivial] (self: Int32.t) (other: In
 
 meta "rewrite_def" predicate well_founded_relation_i32
 
-function index_Mapping_Int_i32 [@inline:trivial] (self: Map.map int Int32.t) (a: int) : Int32.t = (@) self a
-
-meta "rewrite_def" function index_Mapping_Int_i32
-
 meta "compute_max_steps" 1000000
 
 meta "select_lsinst" "all"
 
 goal refines: forall s: Map.map int Int32.t. forall result: int. ge_log_Int result 0
-        /\ not well_founded_relation_i32 (index_Mapping_Int_i32 s result) (index_Mapping_Int_i32 s (result + 1))
-      -> ge_log_Int result 0
-      /\ not well_founded_relation_i32 (index_Mapping_Int_i32 s result) (index_Mapping_Int_i32 s (result + 1))
+        /\ not well_founded_relation_i32 ((@) s result) ((@) s (result + 1))
+      -> ge_log_Int result 0 /\ not well_founded_relation_i32 ((@) s result) ((@) s (result + 1))

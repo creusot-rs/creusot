@@ -297,7 +297,7 @@ impl<T> Seq<T> {
         if self.len() == 0 {
             Seq::empty()
         } else {
-            self.tail().map(m).cons(m.get(*self.index_logic_unsized(0)))
+            self.tail().map(m).cons(m[*self.index_logic_unsized(0)])
         }
     }
 
@@ -459,17 +459,17 @@ impl<T> Seq<T> {
     pub fn reverse_concat(self, other: Self) {}
 
     #[logic]
-    #[ensures(Seq::singleton(x).map(f) == Seq::singleton(f.get(x)))]
+    #[ensures(Seq::singleton(x).map(f) == Seq::singleton(f[x]))]
     pub fn singleton_map<U>(x: T, f: Mapping<T, U>) {
         let _ = Self::ext_eq;
     }
 
     #[logic]
-    #[ensures(self.snoc(x).map(f) == self.map(f).snoc(f.get(x)))]
+    #[ensures(self.snoc(x).map(f) == self.map(f).snoc(f[x]))]
     pub fn snoc_map<U>(self, x: T, f: Mapping<T, U>) {}
 
     #[logic]
-    #[ensures(self.cons(x).map(f) == self.map(f).cons(f.get(x)))]
+    #[ensures(self.cons(x).map(f) == self.map(f).cons(f[x]))]
     pub fn cons_map<U>(self, x: T, f: Mapping<T, U>) {}
 
     #[logic]
@@ -477,18 +477,18 @@ impl<T> Seq<T> {
     pub fn concat_map<U>(self, other: Self, f: Mapping<T, U>) {}
 
     #[logic]
-    #[ensures(Seq::singleton(x).flat_map(f) == f.get(x))]
+    #[ensures(Seq::singleton(x).flat_map(f) == f[x])]
     pub fn singleton_flat_map<U>(x: T, f: Mapping<T, Seq<U>>) {}
 
     #[logic]
-    #[ensures(self.snoc(x).flat_map(f) == self.flat_map(f).concat(f.get(x)))]
+    #[ensures(self.snoc(x).flat_map(f) == self.flat_map(f).concat(f[x]))]
     pub fn snoc_flat_map<U>(self, x: T, f: Mapping<T, Seq<U>>) {
         let _ = Seq::<Seq<U>>::snoc_flatten;
         let _ = Self::snoc_map::<Seq<U>>;
     }
 
     #[logic]
-    #[ensures(self.cons(x).flat_map(f) == f.get(x).concat(self.flat_map(f)))]
+    #[ensures(self.cons(x).flat_map(f) == f[x].concat(self.flat_map(f)))]
     pub fn cons_flat_map<U>(self, x: T, f: Mapping<T, Seq<U>>) {
         let _ = Seq::<Seq<U>>::cons_flatten;
         let _ = Self::cons_map::<Seq<U>>;

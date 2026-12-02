@@ -99,7 +99,7 @@ impl<K: Hash, V> Resolve for MyHashMap<K, V> {
     fn resolve(self) -> bool {
         // FIXME: we don't resolve keys because we only have access to their deep model.
         pearlite! {
-            forall<k: K::DeepModelTy> resolve(self@.get(k))
+            forall<k: K::DeepModelTy> resolve(self@[k])
         }
     }
 
@@ -141,13 +141,13 @@ impl<K: Hash, V> Invariant for MyHashMap<K, V> {
 
 impl<K: Hash + Copy + Eq + DeepModel, V: Copy> MyHashMap<K, V> {
     #[requires(0 < size@)]
-    #[ensures(forall<i: K::DeepModelTy> result@.get(i) == None)]
+    #[ensures(forall<i: K::DeepModelTy> result@[i] == None)]
     pub fn new(size: usize) -> MyHashMap<K, V> {
         let res = MyHashMap { buckets: vec![List::Nil; size] };
         res
     }
 
-    #[ensures(forall<i: K::DeepModelTy> (^self)@.get(i) == (if i == key.deep_model() { Some(val) } else { self@.get(i) } ))]
+    #[ensures(forall<i: K::DeepModelTy> (^self)@[i] == (if i == key.deep_model() { Some(val) } else { self@[i] } ))]
     pub fn add(&mut self, key: K, val: V) {
         use List::*;
         let old_self = snapshot! { self };
@@ -176,8 +176,8 @@ impl<K: Hash + Copy + Eq + DeepModel, V: Copy> MyHashMap<K, V> {
     }
 
     #[ensures(match result {
-        Some(v) => self@.get(key.deep_model()) == Some(*v),
-        None => self@.get(key.deep_model()) == None,
+        Some(v) => self@[key.deep_model()] == Some(*v),
+        None => self@[key.deep_model()] == None,
     })]
     pub fn get(&self, key: K) -> Option<&V> {
         let index: usize = key.hash() as usize % self.buckets.len();
@@ -195,7 +195,7 @@ impl<K: Hash + Copy + Eq + DeepModel, V: Copy> MyHashMap<K, V> {
 
     // TODO: Cleanup.
     #[requires(self.buckets@.len() < 1000)]
-    #[ensures(forall<k: K::DeepModelTy> (^self)@.get(k) == self@.get(k))] // lets prove the extensional version for now
+    #[ensures(forall<k: K::DeepModelTy> (^self)@[k] == self@[k])] // lets prove the extensional version for now
     #[allow(dead_code)]
     fn resize(&mut self) {
         let old_self = snapshot! { self };
@@ -203,10 +203,10 @@ impl<K: Hash + Copy + Eq + DeepModel, V: Copy> MyHashMap<K, V> {
 
         let mut i: usize = 0;
         #[invariant(inv(self))]
-        #[invariant(forall<k: K::DeepModelTy> old_self.bucket_ix(k) < i@ ==> old_self@.get(k) == new@.get(k))]
+        #[invariant(forall<k: K::DeepModelTy> old_self.bucket_ix(k) < i@ ==> old_self@[k] == new@[k])]
         #[invariant(forall<k: K::DeepModelTy>
             i@ <=   old_self.bucket_ix(k) &&
-                    old_self.bucket_ix(k) <= old_self.buckets@.len() ==> new@.get(k) == None
+                    old_self.bucket_ix(k) <= old_self.buckets@.len() ==> new@[k] == None
         )]
         #[invariant(forall<j> i@ <= j && j < old_self.buckets@.len() ==> self.buckets[j] == old_self.buckets[j])]
         #[invariant(old_self.buckets@.len() == self.buckets@.len())]
@@ -214,19 +214,19 @@ impl<K: Hash + Copy + Eq + DeepModel, V: Copy> MyHashMap<K, V> {
         while i < self.buckets.len() {
             let mut l: List<_> = std::mem::replace(&mut self.buckets[i], List::Nil);
 
-            #[invariant(forall<k: K::DeepModelTy> old_self.bucket_ix(k) < i@ ==> old_self@.get(k) == new@.get(k))]
+            #[invariant(forall<k: K::DeepModelTy> old_self.bucket_ix(k) < i@ ==> old_self@[k] == new@[k])]
             #[invariant(forall<k: K::DeepModelTy>
-                i@ < old_self.bucket_ix(k) && old_self.bucket_ix(k) <= old_self.buckets@.len()  ==> new@.get(k) == None
+                i@ < old_self.bucket_ix(k) && old_self.bucket_ix(k) <= old_self.buckets@.len()  ==> new@[k] == None
             )]
             #[invariant(forall<k: K::DeepModelTy> old_self.bucket_ix(k) == i@ ==>
-                        old_self@.get(k) == match l.get(k) { None => new@.get(k), Some(v) => Some(v) })]
+                        old_self@[k] == match l.get(k) { None => new@[k], Some(v) => Some(v) })]
             #[invariant(l.no_double_binding())]
             #[invariant(old_self.good_bucket(l, i@))]
             while let List::Cons((k, v), tl) = l {
                 new.add(k, v);
                 l = *tl;
             }
-            proof_assert! { forall<k: K::DeepModelTy> old_self.bucket_ix(k) == i@  ==> old_self@.get(k) == new@.get(k) };
+            proof_assert! { forall<k: K::DeepModelTy> old_self.bucket_ix(k) == i@  ==> old_self@[k] == new@[k] };
             i += 1;
         }
 

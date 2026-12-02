@@ -59,18 +59,14 @@ module M_agreement
   
   function val_Ag_i32 (self: t_Resource_Ag_i32) : t_Ag_i32
   
-  function view_Resource_Ag_i32 [@inline:trivial] (self: t_Resource_Ag_i32) : t_Ag_i32 = val_Ag_i32 self
-  
-  meta "rewrite_def" function view_Resource_Ag_i32
-  
   let join_shared_Ag_i32 (self: t_Resource_Ag_i32) (other: t_Resource_Ag_i32) (return (x: t_Resource_Ag_i32)) =
   {[@stop_split] [@expl:join_shared requires] id_Ag_i32 self = id_Ag_i32 other}
     any
     [ return (result: t_Resource_Ag_i32) ->
     {[@stop_split] [@expl:join_shared_Ag_i32 ensures] ([@stop_split] [@expl:join_shared ensures #0] id_Ag_i32 result
         = id_Ag_i32 self)
-      /\ ([@stop_split] [@expl:join_shared ensures #1] incl_eq_Ag_i32 (view_Resource_Ag_i32 self) (view_Resource_Ag_i32 result)
-      /\ incl_eq_Ag_i32 (view_Resource_Ag_i32 other) (view_Resource_Ag_i32 result))}
+      /\ ([@stop_split] [@expl:join_shared ensures #1] incl_eq_Ag_i32 (val_Ag_i32 self) (val_Ag_i32 result)
+      /\ incl_eq_Ag_i32 (val_Ag_i32 other) (val_Ag_i32 result))}
       (! return {result}) ]
   
   meta "compute_max_steps" 1000000
@@ -86,6 +82,5 @@ module M_agreement
     | & x: t_Resource_Ag_i32 = x
     | & y: t_Resource_Ag_i32 = y
     | & _9: t_Resource_Ag_i32 = Any.any_l () ])
-    [ return (result: ()) -> {[@stop_split] [@expl:agreement ensures] view_Resource_Ag_i32 x = view_Resource_Ag_i32 y}
-      (! return {result}) ]
+    [ return (result: ()) -> {[@stop_split] [@expl:agreement ensures] val_Ag_i32 x = val_Ag_i32 y} (! return {result}) ]
 end

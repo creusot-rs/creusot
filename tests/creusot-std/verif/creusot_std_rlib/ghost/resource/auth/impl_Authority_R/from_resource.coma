@@ -9,11 +9,6 @@ type t_View_AuthViewRel_R
 
 function val_View_AuthViewRel_R (self: t_Resource_View_AuthViewRel_R) : t_View_AuthViewRel_R
 
-function view_Resource_View_AuthViewRel_R [@inline:trivial] (self: t_Resource_View_AuthViewRel_R) : t_View_AuthViewRel_R
- = val_View_AuthViewRel_R self
-
-meta "rewrite_def" function view_Resource_View_AuthViewRel_R
-
 type t_R
 
 type t_Option_R = None | Some t_R
@@ -191,14 +186,14 @@ function id_View_AuthViewRel_R (self: t_Resource_View_AuthViewRel_R) : t_Id
 
 let split_off_View_AuthViewRel_R (self: MutBorrow.t t_Resource_View_AuthViewRel_R) (r: t_View_AuthViewRel_R)
   (s: t_View_AuthViewRel_R) (return (x: t_Resource_View_AuthViewRel_R)) =
-{[@stop_split] [@expl:split_off requires] incl_eq_op_View_AuthViewRel_R r s (view_Resource_View_AuthViewRel_R self.current)}
+{[@stop_split] [@expl:split_off requires] incl_eq_op_View_AuthViewRel_R r s (val_View_AuthViewRel_R self.current)}
   any
   [ return (result: t_Resource_View_AuthViewRel_R) ->
   {[@stop_split] [@expl:split_off_View_AuthViewRel_R ensures] ([@stop_split] [@expl:split_off ensures #0] id_View_AuthViewRel_R self.final
         = id_View_AuthViewRel_R self.current
       /\ id_View_AuthViewRel_R result = id_View_AuthViewRel_R self.current)
-    /\ ([@stop_split] [@expl:split_off ensures #1] view_Resource_View_AuthViewRel_R self.final = s)
-    /\ ([@stop_split] [@expl:split_off ensures #2] view_Resource_View_AuthViewRel_R result = r)}
+    /\ ([@stop_split] [@expl:split_off ensures #1] val_View_AuthViewRel_R self.final = s)
+    /\ ([@stop_split] [@expl:split_off ensures #2] val_View_AuthViewRel_R result = r)}
     (! return {result}) ]
 
 type t_Authority_R = { f0'0: t_Resource_View_AuthViewRel_R }
@@ -207,8 +202,7 @@ type t_Fragment_R = { f0'1: t_Resource_View_AuthViewRel_R }
 
 type tup2_Authority_R_Fragment_R = { f0'2: t_Authority_R; f1'2: t_Fragment_R }
 
-predicate invariant_Authority_R (self: t_Authority_R) =
-  auth_AuthViewRel_R (view_Resource_View_AuthViewRel_R self.f0'0) <> None
+predicate invariant_Authority_R (self: t_Authority_R) = auth_AuthViewRel_R (val_View_AuthViewRel_R self.f0'0) <> None
 
 predicate inv_Authority_R (_1: t_Authority_R)
 
@@ -223,33 +217,32 @@ function id_R (self: t_Authority_R) : t_Id = id_View_AuthViewRel_R self.f0'0
 function id_R'0 (self: t_Fragment_R) : t_Id = id_View_AuthViewRel_R self.f0'1
 
 function view_Authority_R (self: t_Authority_R) : t_R =
-  unwrap_Option_R (auth_AuthViewRel_R (view_Resource_View_AuthViewRel_R self.f0'0))
+  unwrap_Option_R (auth_AuthViewRel_R (val_View_AuthViewRel_R self.f0'0))
 
-function view_Fragment_R (self: t_Fragment_R) : t_R = frag_AuthViewRel_R (view_Resource_View_AuthViewRel_R self.f0'1)
+function view_Fragment_R (self: t_Fragment_R) : t_R = frag_AuthViewRel_R (val_View_AuthViewRel_R self.f0'1)
 
 meta "compute_max_steps" 1000000
 
 meta "select_lsinst" "all"
 
 let from_resource_R (r: t_Resource_View_AuthViewRel_R) (return (x: tup2_Authority_R_Fragment_R)) =
-{[@stop_split] [@expl:from_resource requires] auth_AuthViewRel_R (view_Resource_View_AuthViewRel_R r) <> None}
+{[@stop_split] [@expl:from_resource requires] auth_AuthViewRel_R (val_View_AuthViewRel_R r) <> None}
   (! bb0
   [ bb0 = s0
     [ s0 = any
       [ any_ (_dest: t_View_AuthViewRel_R) ->
-      (! -{([@stop_split] [@expl:frag ensures] rel_AuthViewRel_R (auth_AuthViewRel_R (view_Resource_View_AuthViewRel_R r)) (frag_AuthViewRel_R (view_Resource_View_AuthViewRel_R r)))
-        /\ _dest = new_frag_AuthViewRel_R (frag_AuthViewRel_R (view_Resource_View_AuthViewRel_R r))}-
+      (! -{([@stop_split] [@expl:frag ensures] rel_AuthViewRel_R (auth_AuthViewRel_R (val_View_AuthViewRel_R r)) (frag_AuthViewRel_R (val_View_AuthViewRel_R r)))
+        /\ _dest = new_frag_AuthViewRel_R (frag_AuthViewRel_R (val_View_AuthViewRel_R r))}-
         [ &fragment <- _dest ] s1) ]
       [ _ck ->
-      (! {([@stop_split] [@expl:frag ensures] rel_AuthViewRel_R (auth_AuthViewRel_R (view_Resource_View_AuthViewRel_R r)) (frag_AuthViewRel_R (view_Resource_View_AuthViewRel_R r)))
-        -> ([@stop_split] [@expl:new_frag requires] rel_AuthViewRel_R (None) (frag_AuthViewRel_R (view_Resource_View_AuthViewRel_R r)))}
+      (! {([@stop_split] [@expl:frag ensures] rel_AuthViewRel_R (auth_AuthViewRel_R (val_View_AuthViewRel_R r)) (frag_AuthViewRel_R (val_View_AuthViewRel_R r)))
+        -> ([@stop_split] [@expl:new_frag requires] rel_AuthViewRel_R (None) (frag_AuthViewRel_R (val_View_AuthViewRel_R r)))}
         any) ]
     | s1 = any
       [ any_ (_dest: t_View_AuthViewRel_R) -> (! -{_dest
-        = new_auth_AuthViewRel_R (unwrap_Option_R (auth_AuthViewRel_R (view_Resource_View_AuthViewRel_R r)))}-
+        = new_auth_AuthViewRel_R (unwrap_Option_R (auth_AuthViewRel_R (val_View_AuthViewRel_R r)))}-
         [ &authority <- _dest ] s2) ]
-      [ _ck -> (! {[@stop_split] [@expl:unwrap_logic requires] auth_AuthViewRel_R (view_Resource_View_AuthViewRel_R r)
-        <> None}
+      [ _ck -> (! {[@stop_split] [@expl:unwrap_logic requires] auth_AuthViewRel_R (val_View_AuthViewRel_R r) <> None}
         any) ]
     | s2 = MutBorrow.borrow_mut <t_Resource_View_AuthViewRel_R> {r}
         (fun (_bor: MutBorrow.t t_Resource_View_AuthViewRel_R) -> [ &_17 <- _bor ] [ &r <- _bor.final ] s3)
@@ -272,7 +265,7 @@ let from_resource_R (r: t_Resource_View_AuthViewRel_R) (return (x: tup2_Authorit
     /\ ([@stop_split] [@expl:from_resource ensures #0] id_R result.f0'2 = id_View_AuthViewRel_R r
       /\ id_R'0 result.f1'2 = id_View_AuthViewRel_R r)
     /\ ([@stop_split] [@expl:from_resource ensures #1] view_Authority_R result.f0'2
-      = unwrap_Option_R (auth_AuthViewRel_R (view_Resource_View_AuthViewRel_R r)))
+      = unwrap_Option_R (auth_AuthViewRel_R (val_View_AuthViewRel_R r)))
     /\ ([@stop_split] [@expl:from_resource ensures #2] view_Fragment_R result.f1'2
-    = frag_AuthViewRel_R (view_Resource_View_AuthViewRel_R r))}
+    = frag_AuthViewRel_R (val_View_AuthViewRel_R r))}
     (! return {result}) ]

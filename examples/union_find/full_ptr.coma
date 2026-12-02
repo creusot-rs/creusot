@@ -94,18 +94,12 @@ module M_example
   
   meta "rewrite_def" function add_Element
   
-  function index_Mapping_Element_Element [@inline:trivial] (self: Map.map t_Element t_Element) (a: t_Element) : t_Element
-   = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_Element
-  
   function roots_map_i32 (self: t_UnionFind_i32) : Map.map t_Element t_Element
   
   axiom roots_map_i32_spec: forall self: t_UnionFind_i32 [roots_map_i32 self]. inv_UnionFind_i32 self
       -> (forall e: t_Element. in_domain_i32 self e
-        -> in_domain_i32 self (index_Mapping_Element_Element (roots_map_i32 self) e)
-        /\ index_Mapping_Element_Element (roots_map_i32 self) e
-        = index_Mapping_Element_Element (roots_map_i32 self) (index_Mapping_Element_Element (roots_map_i32 self) e))
+        -> in_domain_i32 self ((@) (roots_map_i32 self) e)
+        /\ (@) (roots_map_i32 self) e = (@) (roots_map_i32 self) ((@) (roots_map_i32 self) e))
   
   function payloads_map_i32 (self: t_UnionFind_i32) : Map.map t_Element Int32.t
   
@@ -155,16 +149,9 @@ module M_example
       /\ ([@stop_split] [@expl:borrow ensures] result = self)}
       (! return {result}) ]
   
-  function root_i32 (self: t_UnionFind_i32) (e: t_Element) : t_Element =
-    index_Mapping_Element_Element (roots_map_i32 self) e
+  function root_i32 (self: t_UnionFind_i32) (e: t_Element) : t_Element = (@) (roots_map_i32 self) e
   
-  function index_Mapping_Element_i32 [@inline:trivial] (self: Map.map t_Element Int32.t) (a: t_Element) : Int32.t =
-    (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_i32
-  
-  function payload_i32 (self: t_UnionFind_i32) (e: t_Element) : Int32.t =
-    index_Mapping_Element_i32 (payloads_map_i32 self) e
+  function payload_i32 (self: t_UnionFind_i32) (e: t_Element) : Int32.t = (@) (payloads_map_i32 self) e
   
   let get_i32 (uf: t_UnionFind_i32) (elem: t_Element) (return (x: Int32.t)) =
   {[@stop_split] [@expl:get_i32 requires] ([@stop_split] [@expl:get 'uf' type invariant] inv_Ghost_ref_UnionFind_i32 uf)
@@ -523,11 +510,6 @@ module M_implementation__equiv
   
   meta "rewrite_def" function index_FMap_Element_Perm_ptr_Node_T
   
-  function index_Mapping_Element_Element [@inline:trivial] (self: Map.map t_Element t_Element) (a: t_Element) : t_Element
-   = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_Element
-  
   type t_PeanoInt = { f0'1: UInt64.t }
   
   type t_Node_T = Root t_PeanoInt t_T | Link t_Element
@@ -538,35 +520,24 @@ module M_implementation__equiv
   
   meta "rewrite_def" function val_ptr_Node_T
   
-  function index_Mapping_Element_T [@inline:trivial] (self: Map.map t_Element t_T) (a: t_Element) : t_T = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_T
-  
-  function index_Mapping_Element_Int [@inline:trivial] (self: Map.map t_Element int) (a: t_Element) : int = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_Int
-  
   predicate invariant_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) =
     (forall e1: t_Element, e2: t_Element. contains_Element self.f0'0.domain e1
           /\ contains_Element self.f0'0.domain e2 /\ deep_model_ref_Element e1 = deep_model_ref_Element e2 -> e1 = e2)
     /\ (forall e: t_Element. contains_Element self.f0'0.domain e
       -> contains_Element'0 self.f0'0.perms e
       /\ ward_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) = e.f0
-      /\ contains_Element self.f0'0.domain (index_Mapping_Element_Element self.f0'0.roots e)
-      /\ index_Mapping_Element_Element self.f0'0.roots (index_Mapping_Element_Element self.f0'0.roots e)
-        = index_Mapping_Element_Element self.f0'0.roots e
+      /\ contains_Element self.f0'0.domain ((@) self.f0'0.roots e)
+      /\ (@) self.f0'0.roots ((@) self.f0'0.roots e) = (@) self.f0'0.roots e
       /\ match val_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) with
-          | Link e2 -> index_Mapping_Element_Element self.f0'0.roots e <> e
-          /\ contains_Element self.f0'0.domain e2
-          /\ index_Mapping_Element_Element self.f0'0.roots e = index_Mapping_Element_Element self.f0'0.roots e2
-          | Root _ payload -> index_Mapping_Element_Element self.f0'0.roots e = e
-          /\ index_Mapping_Element_T self.f0'0.payloads e = payload
+          | Link e2 -> (@) self.f0'0.roots e <> e
+          /\ contains_Element self.f0'0.domain e2 /\ (@) self.f0'0.roots e = (@) self.f0'0.roots e2
+          | Root _ payload -> (@) self.f0'0.roots e = e /\ (@) self.f0'0.payloads e = payload
           end
       /\ match val_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) with
-          | Link e2 -> index_Mapping_Element_Int self.f0'0.depth e < index_Mapping_Element_Int self.f0'0.depth e2
+          | Link e2 -> (@) self.f0'0.depth e < (@) self.f0'0.depth e2
           | Root _ _ -> true
           end
-      /\ index_Mapping_Element_Int self.f0'0.depth e <= self.f0'0.max_depth)
+      /\ (@) self.f0'0.depth e <= self.f0'0.max_depth)
   
   meta "rewrite_def" predicate invariant_UnionFind_T
   
@@ -709,11 +680,10 @@ module M_implementation__equiv
   
   axiom roots_map_T_spec: forall self: t_UnionFind_T [roots_map_T self]. inv_UnionFind_T self
       -> (forall e: t_Element. in_domain_T self e
-        -> in_domain_T self (index_Mapping_Element_Element (roots_map_T self) e)
-        /\ index_Mapping_Element_Element (roots_map_T self) e
-        = index_Mapping_Element_Element (roots_map_T self) (index_Mapping_Element_Element (roots_map_T self) e))
+        -> in_domain_T self ((@) (roots_map_T self) e)
+        /\ (@) (roots_map_T self) e = (@) (roots_map_T self) ((@) (roots_map_T self) e))
   
-  function root_T (self: t_UnionFind_T) (e: t_Element) : t_Element = index_Mapping_Element_Element (roots_map_T self) e
+  function root_T (self: t_UnionFind_T) (e: t_Element) : t_Element = (@) (roots_map_T self) e
   
   function payloads_map_T (self: t_UnionFind_T) : Map.map t_Element t_T = self.f0'0.payloads
   
@@ -828,10 +798,6 @@ module M_implementation__find
   
   type t_UnionFind_T = { f0'0: t_UFInner_T }
   
-  function index_Mapping_Element_Int [@inline:trivial] (self: Map.map t_Element int) (a: t_Element) : int = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_Int
-  
   predicate contains_Element [@inline:trivial] (self: Fset.fset t_Element) (e: t_Element) = Fset.mem e self
   
   meta "rewrite_def" predicate contains_Element
@@ -874,11 +840,6 @@ module M_implementation__find
   
   meta "rewrite_def" function index_FMap_Element_Perm_ptr_Node_T
   
-  function index_Mapping_Element_Element [@inline:trivial] (self: Map.map t_Element t_Element) (a: t_Element) : t_Element
-   = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_Element
-  
   type t_PeanoInt = { f0'1: UInt64.t }
   
   type t_Node_T = Root t_PeanoInt t_T | Link t_Element
@@ -889,31 +850,24 @@ module M_implementation__find
   
   meta "rewrite_def" function val_ptr_Node_T
   
-  function index_Mapping_Element_T [@inline:trivial] (self: Map.map t_Element t_T) (a: t_Element) : t_T = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_T
-  
   predicate invariant_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) =
     (forall e1: t_Element, e2: t_Element. contains_Element self.f0'0.domain e1
           /\ contains_Element self.f0'0.domain e2 /\ deep_model_ref_Element e1 = deep_model_ref_Element e2 -> e1 = e2)
     /\ (forall e: t_Element. contains_Element self.f0'0.domain e
       -> contains_Element'0 self.f0'0.perms e
       /\ ward_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) = e.f0
-      /\ contains_Element self.f0'0.domain (index_Mapping_Element_Element self.f0'0.roots e)
-      /\ index_Mapping_Element_Element self.f0'0.roots (index_Mapping_Element_Element self.f0'0.roots e)
-        = index_Mapping_Element_Element self.f0'0.roots e
+      /\ contains_Element self.f0'0.domain ((@) self.f0'0.roots e)
+      /\ (@) self.f0'0.roots ((@) self.f0'0.roots e) = (@) self.f0'0.roots e
       /\ match val_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) with
-          | Link e2 -> index_Mapping_Element_Element self.f0'0.roots e <> e
-          /\ contains_Element self.f0'0.domain e2
-          /\ index_Mapping_Element_Element self.f0'0.roots e = index_Mapping_Element_Element self.f0'0.roots e2
-          | Root _ payload -> index_Mapping_Element_Element self.f0'0.roots e = e
-          /\ index_Mapping_Element_T self.f0'0.payloads e = payload
+          | Link e2 -> (@) self.f0'0.roots e <> e
+          /\ contains_Element self.f0'0.domain e2 /\ (@) self.f0'0.roots e = (@) self.f0'0.roots e2
+          | Root _ payload -> (@) self.f0'0.roots e = e /\ (@) self.f0'0.payloads e = payload
           end
       /\ match val_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) with
-          | Link e2 -> index_Mapping_Element_Int self.f0'0.depth e < index_Mapping_Element_Int self.f0'0.depth e2
+          | Link e2 -> (@) self.f0'0.depth e < (@) self.f0'0.depth e2
           | Root _ _ -> true
           end
-      /\ index_Mapping_Element_Int self.f0'0.depth e <= self.f0'0.max_depth)
+      /\ (@) self.f0'0.depth e <= self.f0'0.max_depth)
   
   meta "rewrite_def" predicate invariant_UnionFind_T
   
@@ -1010,11 +964,10 @@ module M_implementation__find
   
   axiom roots_map_T_spec: forall self: t_UnionFind_T [roots_map_T self]. inv_UnionFind_T self
       -> (forall e: t_Element. in_domain_T self e
-        -> in_domain_T self (index_Mapping_Element_Element (roots_map_T self) e)
-        /\ index_Mapping_Element_Element (roots_map_T self) e
-        = index_Mapping_Element_Element (roots_map_T self) (index_Mapping_Element_Element (roots_map_T self) e))
+        -> in_domain_T self ((@) (roots_map_T self) e)
+        /\ (@) (roots_map_T self) e = (@) (roots_map_T self) ((@) (roots_map_T self) e))
   
-  function root_T (self: t_UnionFind_T) (e: t_Element) : t_Element = index_Mapping_Element_Element (roots_map_T self) e
+  function root_T (self: t_UnionFind_T) (e: t_Element) : t_Element = (@) (roots_map_T self) e
   
   function payloads_map_T (self: t_UnionFind_T) : Map.map t_Element t_T = self.f0'0.payloads
   
@@ -1040,7 +993,7 @@ module M_implementation__find
       /\ ([@stop_split] [@expl:find_inner ensures #1] unchanged_T uf)
       /\ ([@stop_split] [@expl:find_inner ensures #2] (fin_Ghost_refmut_UnionFind_T uf).f0'0.depth
         = uf.current.f0'0.depth)
-      /\ ([@stop_split] [@expl:find_inner ensures #3] ge_log_Int (index_Mapping_Element_Int uf.current.f0'0.depth result) (index_Mapping_Element_Int uf.current.f0'0.depth elem))}
+      /\ ([@stop_split] [@expl:find_inner ensures #3] ge_log_Int ((@) uf.current.f0'0.depth result) ((@) uf.current.f0'0.depth elem))}
       (! return {result}) ]
   
   meta "compute_max_steps" 1000000
@@ -1126,11 +1079,6 @@ module M_implementation__find_inner
   
   meta "rewrite_def" function index_FMap_Element_Perm_ptr_Node_T
   
-  function index_Mapping_Element_Element [@inline:trivial] (self: Map.map t_Element t_Element) (a: t_Element) : t_Element
-   = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_Element
-  
   type t_PeanoInt = { f0'1: UInt64.t }
   
   type t_Node_T = Root t_PeanoInt t_T | Link t_Element
@@ -1141,35 +1089,24 @@ module M_implementation__find_inner
   
   meta "rewrite_def" function val_ptr_Node_T
   
-  function index_Mapping_Element_T [@inline:trivial] (self: Map.map t_Element t_T) (a: t_Element) : t_T = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_T
-  
-  function index_Mapping_Element_Int [@inline:trivial] (self: Map.map t_Element int) (a: t_Element) : int = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_Int
-  
   predicate invariant_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) =
     (forall e1: t_Element, e2: t_Element. contains_Element self.f0'0.domain e1
           /\ contains_Element self.f0'0.domain e2 /\ deep_model_ref_Element e1 = deep_model_ref_Element e2 -> e1 = e2)
     /\ (forall e: t_Element. contains_Element self.f0'0.domain e
       -> contains_Element'0 self.f0'0.perms e
       /\ ward_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) = e.f0
-      /\ contains_Element self.f0'0.domain (index_Mapping_Element_Element self.f0'0.roots e)
-      /\ index_Mapping_Element_Element self.f0'0.roots (index_Mapping_Element_Element self.f0'0.roots e)
-        = index_Mapping_Element_Element self.f0'0.roots e
+      /\ contains_Element self.f0'0.domain ((@) self.f0'0.roots e)
+      /\ (@) self.f0'0.roots ((@) self.f0'0.roots e) = (@) self.f0'0.roots e
       /\ match val_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) with
-          | Link e2 -> index_Mapping_Element_Element self.f0'0.roots e <> e
-          /\ contains_Element self.f0'0.domain e2
-          /\ index_Mapping_Element_Element self.f0'0.roots e = index_Mapping_Element_Element self.f0'0.roots e2
-          | Root _ payload -> index_Mapping_Element_Element self.f0'0.roots e = e
-          /\ index_Mapping_Element_T self.f0'0.payloads e = payload
+          | Link e2 -> (@) self.f0'0.roots e <> e
+          /\ contains_Element self.f0'0.domain e2 /\ (@) self.f0'0.roots e = (@) self.f0'0.roots e2
+          | Root _ payload -> (@) self.f0'0.roots e = e /\ (@) self.f0'0.payloads e = payload
           end
       /\ match val_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) with
-          | Link e2 -> index_Mapping_Element_Int self.f0'0.depth e < index_Mapping_Element_Int self.f0'0.depth e2
+          | Link e2 -> (@) self.f0'0.depth e < (@) self.f0'0.depth e2
           | Root _ _ -> true
           end
-      /\ index_Mapping_Element_Int self.f0'0.depth e <= self.f0'0.max_depth)
+      /\ (@) self.f0'0.depth e <= self.f0'0.max_depth)
   
   meta "rewrite_def" predicate invariant_UnionFind_T
   
@@ -1428,11 +1365,10 @@ module M_implementation__find_inner
   
   axiom roots_map_T_spec: forall self: t_UnionFind_T [roots_map_T self]. inv_UnionFind_T self
       -> (forall e: t_Element. in_domain_T self e
-        -> in_domain_T self (index_Mapping_Element_Element (roots_map_T self) e)
-        /\ index_Mapping_Element_Element (roots_map_T self) e
-        = index_Mapping_Element_Element (roots_map_T self) (index_Mapping_Element_Element (roots_map_T self) e))
+        -> in_domain_T self ((@) (roots_map_T self) e)
+        /\ (@) (roots_map_T self) e = (@) (roots_map_T self) ((@) (roots_map_T self) e))
   
-  function root_T (self: t_UnionFind_T) (e: t_Element) : t_Element = index_Mapping_Element_Element (roots_map_T self) e
+  function root_T (self: t_UnionFind_T) (e: t_Element) : t_Element = (@) (roots_map_T self) e
   
   function payloads_map_T (self: t_UnionFind_T) : Map.map t_Element t_T = self.f0'0.payloads
   
@@ -1458,7 +1394,7 @@ module M_implementation__find_inner
       /\ ([@stop_split] [@expl:find_inner ensures #1] unchanged_T uf)
       /\ ([@stop_split] [@expl:find_inner ensures #2] (fin_Ghost_refmut_UnionFind_T uf).f0'0.depth
         = uf.current.f0'0.depth)
-      /\ ([@stop_split] [@expl:find_inner ensures #3] ge_log_Int (index_Mapping_Element_Int uf.current.f0'0.depth result) (index_Mapping_Element_Int uf.current.f0'0.depth elem))}
+      /\ ([@stop_split] [@expl:find_inner ensures #3] ge_log_Int ((@) uf.current.f0'0.depth result) ((@) uf.current.f0'0.depth elem))}
       (! return {result}) ]
   
   predicate invariant_refmut_UFInner_T [@inline:trivial] (self: MutBorrow.t t_UFInner_T) =
@@ -1754,9 +1690,7 @@ module M_implementation__find_inner
             [ &_44 <- { _44 with current = { _44.current with current = { f0'0 = _bor.final } } } ] s20)
         [ _ck -> (! {[@expl:type invariant] inv_UFInner_T _44.current.current.f0'0} any) ]
       | s20 = new_refmut_UFInner_T {__temp} (fun (_x: MutBorrow.t t_UFInner_T) -> [ &uf'0 <- _x ] s21)
-      | s21 = {[@expl:assertion] index_Mapping_Element_Int uf'0.current.depth elem
-        < index_Mapping_Element_Int uf'0.current.depth root}
-        s22
+      | s21 = {[@expl:assertion] (@) uf'0.current.depth elem < (@) uf'0.current.depth root} s22
       | s22 = MutBorrow.borrow_mut <MutBorrow.t t_UFInner_T> {uf'0}
           (fun (_bor: MutBorrow.t (MutBorrow.t t_UFInner_T)) ->
             [ &_60 <- _bor ] -{inv_Ghost_refmut_UFInner_T _bor.final}-
@@ -1846,16 +1780,16 @@ module M_implementation__find_inner
     | & _68: Opaque.ptr = Any.any_l () ]
     [ find_inner_T (uf: MutBorrow.t t_UnionFind_T) (elem: t_Element) (_k (_ret: t_Element)) ->
     {[@expl:function variant] well_founded_relation_Int function_variant (uf.current.f0'0.max_depth
-      - index_Mapping_Element_Int uf.current.f0'0.depth elem)}
+      - (@) uf.current.f0'0.depth elem)}
       find_inner_T {uf} {elem} (_k) ]
-    [ function_variant: int = uf.current.f0'0.max_depth - index_Mapping_Element_Int uf.current.f0'0.depth elem ])
+    [ function_variant: int = uf.current.f0'0.max_depth - (@) uf.current.f0'0.depth elem ])
     [ return (result: t_Element) ->
     {[@stop_split] [@expl:find_inner_T ensures] ([@stop_split] [@expl:find_inner ensures #0] result
         = root_T uf.current elem)
       /\ ([@stop_split] [@expl:find_inner ensures #1] unchanged_T uf)
       /\ ([@stop_split] [@expl:find_inner ensures #2] (fin_Ghost_refmut_UnionFind_T uf).f0'0.depth
         = uf.current.f0'0.depth)
-      /\ ([@stop_split] [@expl:find_inner ensures #3] ge_log_Int (index_Mapping_Element_Int uf.current.f0'0.depth result) (index_Mapping_Element_Int uf.current.f0'0.depth elem))}
+      /\ ([@stop_split] [@expl:find_inner ensures #3] ge_log_Int ((@) uf.current.f0'0.depth result) ((@) uf.current.f0'0.depth elem))}
       (! return {result}) ]
 end
 module M_implementation__get
@@ -1925,11 +1859,6 @@ module M_implementation__get
   
   meta "rewrite_def" function index_FMap_Element_Perm_ptr_Node_T
   
-  function index_Mapping_Element_Element [@inline:trivial] (self: Map.map t_Element t_Element) (a: t_Element) : t_Element
-   = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_Element
-  
   type t_PeanoInt = { f0'1: UInt64.t }
   
   type t_Node_T = Root t_PeanoInt t_T | Link t_Element
@@ -1940,35 +1869,24 @@ module M_implementation__get
   
   meta "rewrite_def" function val_ptr_Node_T
   
-  function index_Mapping_Element_T [@inline:trivial] (self: Map.map t_Element t_T) (a: t_Element) : t_T = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_T
-  
-  function index_Mapping_Element_Int [@inline:trivial] (self: Map.map t_Element int) (a: t_Element) : int = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_Int
-  
   predicate invariant_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) =
     (forall e1: t_Element, e2: t_Element. contains_Element self.f0'0.domain e1
           /\ contains_Element self.f0'0.domain e2 /\ deep_model_ref_Element e1 = deep_model_ref_Element e2 -> e1 = e2)
     /\ (forall e: t_Element. contains_Element self.f0'0.domain e
       -> contains_Element'0 self.f0'0.perms e
       /\ ward_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) = e.f0
-      /\ contains_Element self.f0'0.domain (index_Mapping_Element_Element self.f0'0.roots e)
-      /\ index_Mapping_Element_Element self.f0'0.roots (index_Mapping_Element_Element self.f0'0.roots e)
-        = index_Mapping_Element_Element self.f0'0.roots e
+      /\ contains_Element self.f0'0.domain ((@) self.f0'0.roots e)
+      /\ (@) self.f0'0.roots ((@) self.f0'0.roots e) = (@) self.f0'0.roots e
       /\ match val_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) with
-          | Link e2 -> index_Mapping_Element_Element self.f0'0.roots e <> e
-          /\ contains_Element self.f0'0.domain e2
-          /\ index_Mapping_Element_Element self.f0'0.roots e = index_Mapping_Element_Element self.f0'0.roots e2
-          | Root _ payload -> index_Mapping_Element_Element self.f0'0.roots e = e
-          /\ index_Mapping_Element_T self.f0'0.payloads e = payload
+          | Link e2 -> (@) self.f0'0.roots e <> e
+          /\ contains_Element self.f0'0.domain e2 /\ (@) self.f0'0.roots e = (@) self.f0'0.roots e2
+          | Root _ payload -> (@) self.f0'0.roots e = e /\ (@) self.f0'0.payloads e = payload
           end
       /\ match val_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) with
-          | Link e2 -> index_Mapping_Element_Int self.f0'0.depth e < index_Mapping_Element_Int self.f0'0.depth e2
+          | Link e2 -> (@) self.f0'0.depth e < (@) self.f0'0.depth e2
           | Root _ _ -> true
           end
-      /\ index_Mapping_Element_Int self.f0'0.depth e <= self.f0'0.max_depth)
+      /\ (@) self.f0'0.depth e <= self.f0'0.max_depth)
   
   meta "rewrite_def" predicate invariant_UnionFind_T
   
@@ -2174,11 +2092,10 @@ module M_implementation__get
   
   axiom roots_map_T_spec: forall self: t_UnionFind_T [roots_map_T self]. inv_UnionFind_T self
       -> (forall e: t_Element. in_domain_T self e
-        -> in_domain_T self (index_Mapping_Element_Element (roots_map_T self) e)
-        /\ index_Mapping_Element_Element (roots_map_T self) e
-        = index_Mapping_Element_Element (roots_map_T self) (index_Mapping_Element_Element (roots_map_T self) e))
+        -> in_domain_T self ((@) (roots_map_T self) e)
+        /\ (@) (roots_map_T self) e = (@) (roots_map_T self) ((@) (roots_map_T self) e))
   
-  function root_T (self: t_UnionFind_T) (e: t_Element) : t_Element = index_Mapping_Element_Element (roots_map_T self) e
+  function root_T (self: t_UnionFind_T) (e: t_Element) : t_Element = (@) (roots_map_T self) e
   
   predicate invariant_ref_T [@inline:trivial] (self: t_T) = inv_T self
   
@@ -2190,7 +2107,7 @@ module M_implementation__get
   
   function payloads_map_T (self: t_UnionFind_T) : Map.map t_Element t_T = self.f0'0.payloads
   
-  function payload_T (self: t_UnionFind_T) (e: t_Element) : t_T = index_Mapping_Element_T (payloads_map_T self) e
+  function payload_T (self: t_UnionFind_T) (e: t_Element) : t_T = (@) (payloads_map_T self) e
   
   meta "compute_max_steps" 1000000
   
@@ -2424,11 +2341,6 @@ module M_implementation__impl_UnionFind_T__domain (* implementation::UnionFind<T
   
   meta "rewrite_def" function index_FMap_Element_Perm_ptr_Node_T
   
-  function index_Mapping_Element_Element [@inline:trivial] (self: Map.map t_Element t_Element) (a: t_Element) : t_Element
-   = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_Element
-  
   type t_PeanoInt = { f0'1: UInt64.t }
   
   type t_Node_T = Root t_PeanoInt t_T | Link t_Element
@@ -2439,35 +2351,24 @@ module M_implementation__impl_UnionFind_T__domain (* implementation::UnionFind<T
   
   meta "rewrite_def" function val_ptr_Node_T
   
-  function index_Mapping_Element_T [@inline:trivial] (self: Map.map t_Element t_T) (a: t_Element) : t_T = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_T
-  
-  function index_Mapping_Element_Int [@inline:trivial] (self: Map.map t_Element int) (a: t_Element) : int = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_Int
-  
   predicate invariant_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) =
     (forall e1: t_Element, e2: t_Element. contains_Element self.f0'0.domain e1
           /\ contains_Element self.f0'0.domain e2 /\ deep_model_ref_Element e1 = deep_model_ref_Element e2 -> e1 = e2)
     /\ (forall e: t_Element. contains_Element self.f0'0.domain e
       -> contains_Element'0 self.f0'0.perms e
       /\ ward_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) = e.f0
-      /\ contains_Element self.f0'0.domain (index_Mapping_Element_Element self.f0'0.roots e)
-      /\ index_Mapping_Element_Element self.f0'0.roots (index_Mapping_Element_Element self.f0'0.roots e)
-        = index_Mapping_Element_Element self.f0'0.roots e
+      /\ contains_Element self.f0'0.domain ((@) self.f0'0.roots e)
+      /\ (@) self.f0'0.roots ((@) self.f0'0.roots e) = (@) self.f0'0.roots e
       /\ match val_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) with
-          | Link e2 -> index_Mapping_Element_Element self.f0'0.roots e <> e
-          /\ contains_Element self.f0'0.domain e2
-          /\ index_Mapping_Element_Element self.f0'0.roots e = index_Mapping_Element_Element self.f0'0.roots e2
-          | Root _ payload -> index_Mapping_Element_Element self.f0'0.roots e = e
-          /\ index_Mapping_Element_T self.f0'0.payloads e = payload
+          | Link e2 -> (@) self.f0'0.roots e <> e
+          /\ contains_Element self.f0'0.domain e2 /\ (@) self.f0'0.roots e = (@) self.f0'0.roots e2
+          | Root _ payload -> (@) self.f0'0.roots e = e /\ (@) self.f0'0.payloads e = payload
           end
       /\ match val_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) with
-          | Link e2 -> index_Mapping_Element_Int self.f0'0.depth e < index_Mapping_Element_Int self.f0'0.depth e2
+          | Link e2 -> (@) self.f0'0.depth e < (@) self.f0'0.depth e2
           | Root _ _ -> true
           end
-      /\ index_Mapping_Element_Int self.f0'0.depth e <= self.f0'0.max_depth)
+      /\ (@) self.f0'0.depth e <= self.f0'0.max_depth)
   
   meta "rewrite_def" predicate invariant_UnionFind_T
   
@@ -2611,11 +2512,6 @@ module M_implementation__impl_UnionFind_T__roots_map (* implementation::UnionFin
   
   meta "rewrite_def" function index_FMap_Element_Perm_ptr_Node_T
   
-  function index_Mapping_Element_Element [@inline:trivial] (self: Map.map t_Element t_Element) (a: t_Element) : t_Element
-   = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_Element
-  
   type t_PeanoInt = { f0'1: UInt64.t }
   
   type t_Node_T = Root t_PeanoInt t_T | Link t_Element
@@ -2626,35 +2522,24 @@ module M_implementation__impl_UnionFind_T__roots_map (* implementation::UnionFin
   
   meta "rewrite_def" function val_ptr_Node_T
   
-  function index_Mapping_Element_T [@inline:trivial] (self: Map.map t_Element t_T) (a: t_Element) : t_T = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_T
-  
-  function index_Mapping_Element_Int [@inline:trivial] (self: Map.map t_Element int) (a: t_Element) : int = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_Int
-  
   predicate invariant_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) =
     (forall e1: t_Element, e2: t_Element. contains_Element self.f0'0.domain e1
           /\ contains_Element self.f0'0.domain e2 /\ deep_model_ref_Element e1 = deep_model_ref_Element e2 -> e1 = e2)
     /\ (forall e: t_Element. contains_Element self.f0'0.domain e
       -> contains_Element'0 self.f0'0.perms e
       /\ ward_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) = e.f0
-      /\ contains_Element self.f0'0.domain (index_Mapping_Element_Element self.f0'0.roots e)
-      /\ index_Mapping_Element_Element self.f0'0.roots (index_Mapping_Element_Element self.f0'0.roots e)
-        = index_Mapping_Element_Element self.f0'0.roots e
+      /\ contains_Element self.f0'0.domain ((@) self.f0'0.roots e)
+      /\ (@) self.f0'0.roots ((@) self.f0'0.roots e) = (@) self.f0'0.roots e
       /\ match val_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) with
-          | Link e2 -> index_Mapping_Element_Element self.f0'0.roots e <> e
-          /\ contains_Element self.f0'0.domain e2
-          /\ index_Mapping_Element_Element self.f0'0.roots e = index_Mapping_Element_Element self.f0'0.roots e2
-          | Root _ payload -> index_Mapping_Element_Element self.f0'0.roots e = e
-          /\ index_Mapping_Element_T self.f0'0.payloads e = payload
+          | Link e2 -> (@) self.f0'0.roots e <> e
+          /\ contains_Element self.f0'0.domain e2 /\ (@) self.f0'0.roots e = (@) self.f0'0.roots e2
+          | Root _ payload -> (@) self.f0'0.roots e = e /\ (@) self.f0'0.payloads e = payload
           end
       /\ match val_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) with
-          | Link e2 -> index_Mapping_Element_Int self.f0'0.depth e < index_Mapping_Element_Int self.f0'0.depth e2
+          | Link e2 -> (@) self.f0'0.depth e < (@) self.f0'0.depth e2
           | Root _ _ -> true
           end
-      /\ index_Mapping_Element_Int self.f0'0.depth e <= self.f0'0.max_depth)
+      /\ (@) self.f0'0.depth e <= self.f0'0.max_depth)
   
   meta "rewrite_def" predicate invariant_UnionFind_T
   
@@ -2738,9 +2623,7 @@ module M_implementation__impl_UnionFind_T__roots_map (* implementation::UnionFin
   
   goal vc_roots_map_T: inv_UnionFind_T self
     -> (let result = self.f0'0.roots in [@stop_split] [@expl:roots_map ensures] forall e: t_Element. in_domain_T self e
-      -> in_domain_T self (index_Mapping_Element_Element result e)
-      /\ index_Mapping_Element_Element result e
-      = index_Mapping_Element_Element result (index_Mapping_Element_Element result e))
+      -> in_domain_T self ((@) result e) /\ (@) result e = (@) result ((@) result e))
 end
 module M_implementation__link
   use creusot.prelude.Opaque
@@ -2816,11 +2699,6 @@ module M_implementation__link
   
   meta "rewrite_def" function index_FMap_Element_Perm_ptr_Node_T
   
-  function index_Mapping_Element_Element [@inline:trivial] (self: Map.map t_Element t_Element) (a: t_Element) : t_Element
-   = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_Element
-  
   type t_PeanoInt = { f0'1: UInt64.t }
   
   type t_Node_T = Root t_PeanoInt t_T | Link t_Element
@@ -2831,35 +2709,24 @@ module M_implementation__link
   
   meta "rewrite_def" function val_ptr_Node_T
   
-  function index_Mapping_Element_T [@inline:trivial] (self: Map.map t_Element t_T) (a: t_Element) : t_T = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_T
-  
-  function index_Mapping_Element_Int [@inline:trivial] (self: Map.map t_Element int) (a: t_Element) : int = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_Int
-  
   predicate invariant_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) =
     (forall e1: t_Element, e2: t_Element. contains_Element self.f0'0.domain e1
           /\ contains_Element self.f0'0.domain e2 /\ deep_model_ref_Element e1 = deep_model_ref_Element e2 -> e1 = e2)
     /\ (forall e: t_Element. contains_Element self.f0'0.domain e
       -> contains_Element'0 self.f0'0.perms e
       /\ ward_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) = e.f0
-      /\ contains_Element self.f0'0.domain (index_Mapping_Element_Element self.f0'0.roots e)
-      /\ index_Mapping_Element_Element self.f0'0.roots (index_Mapping_Element_Element self.f0'0.roots e)
-        = index_Mapping_Element_Element self.f0'0.roots e
+      /\ contains_Element self.f0'0.domain ((@) self.f0'0.roots e)
+      /\ (@) self.f0'0.roots ((@) self.f0'0.roots e) = (@) self.f0'0.roots e
       /\ match val_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) with
-          | Link e2 -> index_Mapping_Element_Element self.f0'0.roots e <> e
-          /\ contains_Element self.f0'0.domain e2
-          /\ index_Mapping_Element_Element self.f0'0.roots e = index_Mapping_Element_Element self.f0'0.roots e2
-          | Root _ payload -> index_Mapping_Element_Element self.f0'0.roots e = e
-          /\ index_Mapping_Element_T self.f0'0.payloads e = payload
+          | Link e2 -> (@) self.f0'0.roots e <> e
+          /\ contains_Element self.f0'0.domain e2 /\ (@) self.f0'0.roots e = (@) self.f0'0.roots e2
+          | Root _ payload -> (@) self.f0'0.roots e = e /\ (@) self.f0'0.payloads e = payload
           end
       /\ match val_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) with
-          | Link e2 -> index_Mapping_Element_Int self.f0'0.depth e < index_Mapping_Element_Int self.f0'0.depth e2
+          | Link e2 -> (@) self.f0'0.depth e < (@) self.f0'0.depth e2
           | Root _ _ -> true
           end
-      /\ index_Mapping_Element_Int self.f0'0.depth e <= self.f0'0.max_depth)
+      /\ (@) self.f0'0.depth e <= self.f0'0.max_depth)
   
   meta "rewrite_def" predicate invariant_UnionFind_T
   
@@ -3431,11 +3298,10 @@ module M_implementation__link
   
   axiom roots_map_T_spec: forall self: t_UnionFind_T [roots_map_T self]. inv_UnionFind_T self
       -> (forall e: t_Element. in_domain_T self e
-        -> in_domain_T self (index_Mapping_Element_Element (roots_map_T self) e)
-        /\ index_Mapping_Element_Element (roots_map_T self) e
-        = index_Mapping_Element_Element (roots_map_T self) (index_Mapping_Element_Element (roots_map_T self) e))
+        -> in_domain_T self ((@) (roots_map_T self) e)
+        /\ (@) (roots_map_T self) e = (@) (roots_map_T self) ((@) (roots_map_T self) e))
   
-  function root_T (self: t_UnionFind_T) (e: t_Element) : t_Element = index_Mapping_Element_Element (roots_map_T self) e
+  function root_T (self: t_UnionFind_T) (e: t_Element) : t_Element = (@) (roots_map_T self) e
   
   predicate domain_unchanged_T (self: MutBorrow.t t_UnionFind_T) = domain_T self.current = domain_T self.final
   
@@ -3661,11 +3527,7 @@ module M_implementation__link
       | s11 = -{resolve_refmut_Node_T bx}- s12
       | s12 = s13 [ _ck -> (! {[@expl:type invariant] inv_Ghost_refmut_Perm_ptr_Node_T perm_x} any) ]
       | s13 = -{resolve_Ghost_refmut_Perm_ptr_Node_T'0 perm_x}- s14
-      | s14 = [ &_85 <- fun (z: t_Element) -> if index_Mapping_Element_Element uf'0.current.roots z = x then
-          y
-        else
-          index_Mapping_Element_Element uf'0.current.roots z
-         ] s15
+      | s14 = [ &_85 <- fun (z: t_Element) -> if (@) uf'0.current.roots z = x then y else (@) uf'0.current.roots z ] s15
       | s15 = MutBorrow.borrow_mut <MutBorrow.t t_UFInner_T> {uf'0}
           (fun (_bor: MutBorrow.t (MutBorrow.t t_UFInner_T)) ->
             [ &_91 <- _bor ] -{inv_Ghost_refmut_UFInner_T _bor.final}-
@@ -3689,8 +3551,7 @@ module M_implementation__link
       | s24 = s25 [ _ck -> (! {[@expl:type invariant] inv_refmut_refmut_UFInner_T _95} any) ]
       | s25 = -{resolve_refmut_refmut_UFInner_T _95}- s26
       | s26 = [ &_97 <- Map.set uf'0.current.depth y (1
-        + MinMax.max (index_Mapping_Element_Int uf'0.current.depth x) (index_Mapping_Element_Int uf'0.current.depth y)) ]
-        s27
+        + MinMax.max ((@) uf'0.current.depth x) ((@) uf'0.current.depth y)) ] s27
       | s27 = MutBorrow.borrow_mut <MutBorrow.t t_UFInner_T> {uf'0}
           (fun (_bor: MutBorrow.t (MutBorrow.t t_UFInner_T)) ->
             [ &_103 <- _bor ] -{inv_Ghost_refmut_UFInner_T _bor.final}-
@@ -3739,11 +3600,7 @@ module M_implementation__link
       | s5 = -{resolve_refmut_Node_T by'}- s6
       | s6 = s7 [ _ck -> (! {[@expl:type invariant] inv_Ghost_refmut_FMap_Element_Perm_ptr_Node_T m} any) ]
       | s7 = -{resolve_Ghost_refmut_FMap_Element_Perm_ptr_Node_T'0 m}- s8
-      | s8 = [ &_114 <- fun (z: t_Element) -> if index_Mapping_Element_Element uf'0.current.roots z = y then
-          x
-        else
-          index_Mapping_Element_Element uf'0.current.roots z
-         ] s9
+      | s8 = [ &_114 <- fun (z: t_Element) -> if (@) uf'0.current.roots z = y then x else (@) uf'0.current.roots z ] s9
       | s9 = MutBorrow.borrow_mut <MutBorrow.t t_UFInner_T> {uf'0}
           (fun (_bor: MutBorrow.t (MutBorrow.t t_UFInner_T)) ->
             [ &_120 <- _bor ] -{inv_Ghost_refmut_UFInner_T _bor.final}-
@@ -3768,8 +3625,7 @@ module M_implementation__link
       | s18 = s19 [ _ck -> (! {[@expl:type invariant] inv_refmut_refmut_UFInner_T _124} any) ]
       | s19 = -{resolve_refmut_refmut_UFInner_T _124}- s20
       | s20 = [ &_126 <- Map.set uf'0.current.depth x (1
-        + MinMax.max (index_Mapping_Element_Int uf'0.current.depth x) (index_Mapping_Element_Int uf'0.current.depth y)) ]
-        s21
+        + MinMax.max ((@) uf'0.current.depth x) ((@) uf'0.current.depth y)) ] s21
       | s21 = MutBorrow.borrow_mut <MutBorrow.t t_UFInner_T> {uf'0}
           (fun (_bor: MutBorrow.t (MutBorrow.t t_UFInner_T)) ->
             [ &_132 <- _bor ] -{inv_Ghost_refmut_UFInner_T _bor.final}-
@@ -4023,40 +3879,24 @@ module M_implementation__make
   
   meta "rewrite_def" function index_FMap_Element_Perm_ptr_Node_T
   
-  function index_Mapping_Element_Element [@inline:trivial] (self: Map.map t_Element t_Element) (a: t_Element) : t_Element
-   = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_Element
-  
-  function index_Mapping_Element_T [@inline:trivial] (self: Map.map t_Element t_T) (a: t_Element) : t_T = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_T
-  
-  function index_Mapping_Element_Int [@inline:trivial] (self: Map.map t_Element int) (a: t_Element) : int = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_Int
-  
   predicate invariant_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) =
     (forall e1: t_Element, e2: t_Element. contains_Element self.f0'2.domain e1
           /\ contains_Element self.f0'2.domain e2 /\ deep_model_ref_Element e1 = deep_model_ref_Element e2 -> e1 = e2)
     /\ (forall e: t_Element. contains_Element self.f0'2.domain e
       -> contains_Element'0 self.f0'2.perms e
       /\ ward_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'2.perms e) = e.f0'0
-      /\ contains_Element self.f0'2.domain (index_Mapping_Element_Element self.f0'2.roots e)
-      /\ index_Mapping_Element_Element self.f0'2.roots (index_Mapping_Element_Element self.f0'2.roots e)
-        = index_Mapping_Element_Element self.f0'2.roots e
+      /\ contains_Element self.f0'2.domain ((@) self.f0'2.roots e)
+      /\ (@) self.f0'2.roots ((@) self.f0'2.roots e) = (@) self.f0'2.roots e
       /\ match val_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'2.perms e) with
-          | Link e2 -> index_Mapping_Element_Element self.f0'2.roots e <> e
-          /\ contains_Element self.f0'2.domain e2
-          /\ index_Mapping_Element_Element self.f0'2.roots e = index_Mapping_Element_Element self.f0'2.roots e2
-          | Root _ payload -> index_Mapping_Element_Element self.f0'2.roots e = e
-          /\ index_Mapping_Element_T self.f0'2.payloads e = payload
+          | Link e2 -> (@) self.f0'2.roots e <> e
+          /\ contains_Element self.f0'2.domain e2 /\ (@) self.f0'2.roots e = (@) self.f0'2.roots e2
+          | Root _ payload -> (@) self.f0'2.roots e = e /\ (@) self.f0'2.payloads e = payload
           end
       /\ match val_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'2.perms e) with
-          | Link e2 -> index_Mapping_Element_Int self.f0'2.depth e < index_Mapping_Element_Int self.f0'2.depth e2
+          | Link e2 -> (@) self.f0'2.depth e < (@) self.f0'2.depth e2
           | Root _ _ -> true
           end
-      /\ index_Mapping_Element_Int self.f0'2.depth e <= self.f0'2.max_depth)
+      /\ (@) self.f0'2.depth e <= self.f0'2.max_depth)
   
   meta "rewrite_def" predicate invariant_UnionFind_T
   
@@ -4125,16 +3965,12 @@ module M_implementation__make
   
   type t_Option_Element = None'0 | Some'0 t_Element
   
-  predicate index_Mapping_Element_bool [@inline:trivial] (self: Map.map t_Element bool) (a: t_Element) = (@) self a
-  
-  meta "rewrite_def" predicate index_Mapping_Element_bool
-  
   function try_such_that_Element (p: Map.map t_Element bool) : t_Option_Element
   
   axiom try_such_that_Element_spec:
     forall p: Map.map t_Element bool [try_such_that_Element p]. match try_such_that_Element p with
-        | Some'0 v -> index_Mapping_Element_bool p v
-        | None'0 -> forall x: t_Element. not index_Mapping_Element_bool p x
+        | Some'0 v -> (@) p v
+        | None'0 -> forall x: t_Element. not (@) p x
         end
   
   predicate inv_Option_Element [@inline:trivial] (_1: t_Option_Element) = true
@@ -4322,9 +4158,8 @@ module M_implementation__make
   
   axiom roots_map_T_spec: forall self: t_UnionFind_T [roots_map_T self]. inv_UnionFind_T self
       -> (forall e: t_Element. in_domain_T self e
-        -> in_domain_T self (index_Mapping_Element_Element (roots_map_T self) e)
-        /\ index_Mapping_Element_Element (roots_map_T self) e
-        = index_Mapping_Element_Element (roots_map_T self) (index_Mapping_Element_Element (roots_map_T self) e))
+        -> in_domain_T self ((@) (roots_map_T self) e)
+        /\ (@) (roots_map_T self) e = (@) (roots_map_T self) ((@) (roots_map_T self) e))
   
   function payloads_map_T (self: t_UnionFind_T) : Map.map t_Element t_T = self.f0'2.payloads
   
@@ -4358,8 +4193,8 @@ module M_implementation__make
                   false = f e
               )
             /\ ([@stop_split] [@expl:try_such_that ensures] match try_such_that_Element f with
-                | Some'0 v -> index_Mapping_Element_bool f v
-                | None'0 -> forall x: t_Element. not index_Mapping_Element_bool f x
+                | Some'0 v -> (@) f v
+                | None'0 -> forall x: t_Element. not (@) f x
                 end)
             /\ _dest = try_such_that_Element f}-
           [ &_35 <- _dest ] s14) ] [ _ck -> (! any) ]
@@ -4633,22 +4468,9 @@ module M_implementation__new
   
   meta "rewrite_def" function deep_model_ref_Element
   
-  function index_Mapping_Element_Element [@inline:trivial] (self: Map.map t_Element t_Element) (a: t_Element) : t_Element
-   = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_Element
-  
   function val_ptr_Node_T [@inline:trivial] (self: t_Perm_ptr_Node_T) : t_Node_T = val_unsized_ptr_Node_T self
   
   meta "rewrite_def" function val_ptr_Node_T
-  
-  function index_Mapping_Element_T [@inline:trivial] (self: Map.map t_Element t_T) (a: t_Element) : t_T = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_T
-  
-  function index_Mapping_Element_Int [@inline:trivial] (self: Map.map t_Element int) (a: t_Element) : int = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_Int
   
   predicate invariant_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) =
     (forall e1: t_Element, e2: t_Element. contains_Element'0 self.f0'1.domain e1
@@ -4656,21 +4478,18 @@ module M_implementation__new
     /\ (forall e: t_Element. contains_Element'0 self.f0'1.domain e
       -> contains_Element self.f0'1.perms e
       /\ ward_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'1.perms e) = e.f0
-      /\ contains_Element'0 self.f0'1.domain (index_Mapping_Element_Element self.f0'1.roots e)
-      /\ index_Mapping_Element_Element self.f0'1.roots (index_Mapping_Element_Element self.f0'1.roots e)
-        = index_Mapping_Element_Element self.f0'1.roots e
+      /\ contains_Element'0 self.f0'1.domain ((@) self.f0'1.roots e)
+      /\ (@) self.f0'1.roots ((@) self.f0'1.roots e) = (@) self.f0'1.roots e
       /\ match val_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'1.perms e) with
-          | Link e2 -> index_Mapping_Element_Element self.f0'1.roots e <> e
-          /\ contains_Element'0 self.f0'1.domain e2
-          /\ index_Mapping_Element_Element self.f0'1.roots e = index_Mapping_Element_Element self.f0'1.roots e2
-          | Root _ payload -> index_Mapping_Element_Element self.f0'1.roots e = e
-          /\ index_Mapping_Element_T self.f0'1.payloads e = payload
+          | Link e2 -> (@) self.f0'1.roots e <> e
+          /\ contains_Element'0 self.f0'1.domain e2 /\ (@) self.f0'1.roots e = (@) self.f0'1.roots e2
+          | Root _ payload -> (@) self.f0'1.roots e = e /\ (@) self.f0'1.payloads e = payload
           end
       /\ match val_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'1.perms e) with
-          | Link e2 -> index_Mapping_Element_Int self.f0'1.depth e < index_Mapping_Element_Int self.f0'1.depth e2
+          | Link e2 -> (@) self.f0'1.depth e < (@) self.f0'1.depth e2
           | Root _ _ -> true
           end
-      /\ index_Mapping_Element_Int self.f0'1.depth e <= self.f0'1.max_depth)
+      /\ (@) self.f0'1.depth e <= self.f0'1.max_depth)
   
   meta "rewrite_def" predicate invariant_UnionFind_T
   
@@ -4806,11 +4625,6 @@ module M_implementation__union
   
   meta "rewrite_def" function index_FMap_Element_Perm_ptr_Node_T
   
-  function index_Mapping_Element_Element [@inline:trivial] (self: Map.map t_Element t_Element) (a: t_Element) : t_Element
-   = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_Element
-  
   type t_PeanoInt = { f0'1: UInt64.t }
   
   type t_Node_T = Root t_PeanoInt t_T | Link t_Element
@@ -4821,35 +4635,24 @@ module M_implementation__union
   
   meta "rewrite_def" function val_ptr_Node_T
   
-  function index_Mapping_Element_T [@inline:trivial] (self: Map.map t_Element t_T) (a: t_Element) : t_T = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_T
-  
-  function index_Mapping_Element_Int [@inline:trivial] (self: Map.map t_Element int) (a: t_Element) : int = (@) self a
-  
-  meta "rewrite_def" function index_Mapping_Element_Int
-  
   predicate invariant_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) =
     (forall e1: t_Element, e2: t_Element. contains_Element self.f0'0.domain e1
           /\ contains_Element self.f0'0.domain e2 /\ deep_model_ref_Element e1 = deep_model_ref_Element e2 -> e1 = e2)
     /\ (forall e: t_Element. contains_Element self.f0'0.domain e
       -> contains_Element'0 self.f0'0.perms e
       /\ ward_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) = e.f0
-      /\ contains_Element self.f0'0.domain (index_Mapping_Element_Element self.f0'0.roots e)
-      /\ index_Mapping_Element_Element self.f0'0.roots (index_Mapping_Element_Element self.f0'0.roots e)
-        = index_Mapping_Element_Element self.f0'0.roots e
+      /\ contains_Element self.f0'0.domain ((@) self.f0'0.roots e)
+      /\ (@) self.f0'0.roots ((@) self.f0'0.roots e) = (@) self.f0'0.roots e
       /\ match val_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) with
-          | Link e2 -> index_Mapping_Element_Element self.f0'0.roots e <> e
-          /\ contains_Element self.f0'0.domain e2
-          /\ index_Mapping_Element_Element self.f0'0.roots e = index_Mapping_Element_Element self.f0'0.roots e2
-          | Root _ payload -> index_Mapping_Element_Element self.f0'0.roots e = e
-          /\ index_Mapping_Element_T self.f0'0.payloads e = payload
+          | Link e2 -> (@) self.f0'0.roots e <> e
+          /\ contains_Element self.f0'0.domain e2 /\ (@) self.f0'0.roots e = (@) self.f0'0.roots e2
+          | Root _ payload -> (@) self.f0'0.roots e = e /\ (@) self.f0'0.payloads e = payload
           end
       /\ match val_ptr_Node_T (index_FMap_Element_Perm_ptr_Node_T self.f0'0.perms e) with
-          | Link e2 -> index_Mapping_Element_Int self.f0'0.depth e < index_Mapping_Element_Int self.f0'0.depth e2
+          | Link e2 -> (@) self.f0'0.depth e < (@) self.f0'0.depth e2
           | Root _ _ -> true
           end
-      /\ index_Mapping_Element_Int self.f0'0.depth e <= self.f0'0.max_depth)
+      /\ (@) self.f0'0.depth e <= self.f0'0.max_depth)
   
   meta "rewrite_def" predicate invariant_UnionFind_T
   
@@ -4992,11 +4795,10 @@ module M_implementation__union
   
   axiom roots_map_T_spec: forall self: t_UnionFind_T [roots_map_T self]. inv_UnionFind_T self
       -> (forall e: t_Element. in_domain_T self e
-        -> in_domain_T self (index_Mapping_Element_Element (roots_map_T self) e)
-        /\ index_Mapping_Element_Element (roots_map_T self) e
-        = index_Mapping_Element_Element (roots_map_T self) (index_Mapping_Element_Element (roots_map_T self) e))
+        -> in_domain_T self ((@) (roots_map_T self) e)
+        /\ (@) (roots_map_T self) e = (@) (roots_map_T self) ((@) (roots_map_T self) e))
   
-  function root_T (self: t_UnionFind_T) (e: t_Element) : t_Element = index_Mapping_Element_Element (roots_map_T self) e
+  function root_T (self: t_UnionFind_T) (e: t_Element) : t_Element = (@) (roots_map_T self) e
   
   function payloads_map_T (self: t_UnionFind_T) : Map.map t_Element t_T = self.f0'0.payloads
   

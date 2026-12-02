@@ -15,21 +15,13 @@ predicate well_founded_relation_ref_T [@inline:trivial] (self: t_T) (other: t_T)
 
 meta "rewrite_def" predicate well_founded_relation_ref_T
 
-function index_Mapping_Int_ref_T [@inline:trivial] (self: Map.map int t_T) (a: int) : t_T = (@) self a
-
-meta "rewrite_def" function index_Mapping_Int_ref_T
-
-function index_Mapping_Int_T [@inline:trivial] (self: Map.map int t_T) (a: int) : t_T = (@) self a
-
-meta "rewrite_def" function index_Mapping_Int_T
-
 function no_infinite_decreasing_sequence_T (s: Map.map int t_T) : int
 
 axiom no_infinite_decreasing_sequence_T_spec:
   forall s: Map.map int t_T [no_infinite_decreasing_sequence_T s]. ge_log_Int (no_infinite_decreasing_sequence_T s) 0
 
 axiom no_infinite_decreasing_sequence_T_spec'0:
-  forall s: Map.map int t_T [no_infinite_decreasing_sequence_T s]. not well_founded_relation_T (index_Mapping_Int_T s (no_infinite_decreasing_sequence_T s)) (index_Mapping_Int_T s (no_infinite_decreasing_sequence_T s
+  forall s: Map.map int t_T [no_infinite_decreasing_sequence_T s]. not well_founded_relation_T ((@) s (no_infinite_decreasing_sequence_T s)) ((@) s (no_infinite_decreasing_sequence_T s
     + 1))
 
 meta "compute_max_steps" 1000000
@@ -40,11 +32,10 @@ constant s : Map.map int t_T
 
 function no_infinite_decreasing_sequence_ref_T (s: Map.map int t_T) : int
 
-goal vc_no_infinite_decreasing_sequence_ref_T: forall f: Map.map int t_T. (forall i: int. index_Mapping_Int_ref_T s i
-        = f i)
+goal vc_no_infinite_decreasing_sequence_ref_T: forall f: Map.map int t_T. (forall i: int. (@) s i = f i)
     -> ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures] ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #0] ge_log_Int (no_infinite_decreasing_sequence_T f) 0)
-      /\ ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #1] not well_founded_relation_T (index_Mapping_Int_T f (no_infinite_decreasing_sequence_T f)) (index_Mapping_Int_T f (no_infinite_decreasing_sequence_T f
+      /\ ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #1] not well_founded_relation_T ((@) f (no_infinite_decreasing_sequence_T f)) ((@) f (no_infinite_decreasing_sequence_T f
       + 1))))
     -> (let result = no_infinite_decreasing_sequence_T f in [@stop_split] [@expl:no_infinite_decreasing_sequence_ref_T ensures] ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #0] ge_log_Int result 0)
-    /\ ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #1] not well_founded_relation_ref_T (index_Mapping_Int_ref_T s result) (index_Mapping_Int_ref_T s (result
+    /\ ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #1] not well_founded_relation_ref_T ((@) s result) ((@) s (result
     + 1))))

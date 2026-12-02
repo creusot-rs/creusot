@@ -513,9 +513,12 @@ pub struct Nat(Subset<NatInner>);
 
 impl View for Nat {
     type ViewTy = Int;
-    #[logic(open)]
+
+    /// The value of this number, as an [`Int`].
+    #[logic]
+    #[ensures(result >= 0)]
     fn view(self) -> Int {
-        self.to_int()
+        self.0.inner().0
     }
 }
 
@@ -533,7 +536,7 @@ impl Plain for Nat {
     #[allow(unused_variables)]
     fn into_ghost(s: Snapshot<Self>) -> Ghost<Self> {
         ghost! {
-            let n: Snapshot<Int> = snapshot!(s.to_int());
+            let n: Snapshot<Int> = snapshot!(s@);
             let _ = snapshot!(Self::ext_eq);
             Self(Subset::new(NatInner(n.into_ghost().into_inner())))
         }
@@ -542,14 +545,8 @@ impl Plain for Nat {
 
 impl Nat {
     #[logic]
-    #[ensures(result >= 0)]
-    pub fn to_int(self) -> Int {
-        self.0.inner().0
-    }
-
-    #[logic]
     #[requires(n >= 0)]
-    #[ensures(result.to_int() == n)]
+    #[ensures(result@ == n)]
     pub fn new(n: Int) -> Nat {
         Nat(Subset::new_logic(NatInner(n)))
     }
@@ -558,7 +555,7 @@ impl Nat {
     #[ensures(#[trigger(self == other)] result == (self == other))]
     pub fn ext_eq(self, other: Self) -> bool {
         let _ = Subset::<NatInner>::inner_inj;
-        self.to_int() == other.to_int()
+        pearlite! { self@ == other@ }
     }
 }
 
@@ -567,7 +564,7 @@ impl AddLogic for Nat {
     #[logic]
     #[ensures(result@ == self@ + other@)]
     fn add_logic(self, other: Self) -> Self {
-        Self::new(self.to_int() + other.to_int())
+        pearlite! { Self::new(self@ + other@) }
     }
 }
 
@@ -576,19 +573,19 @@ impl MulLogic for Nat {
     #[logic]
     #[ensures(result@ == self@ * other@)]
     fn mul_logic(self, other: Self) -> Self {
-        Self::new(self.to_int() * other.to_int())
+        pearlite! { Self::new(self@ * other@) }
     }
 }
 
 impl PartialOrdLogic for Nat {
     #[logic(open)]
     fn lt_log(self, other: Self) -> bool {
-        self.to_int() < other.to_int()
+        pearlite! { self@ < other@ }
     }
 
     #[logic(open)]
     fn le_log(self, other: Self) -> bool {
-        self.to_int() <= other.to_int()
+        pearlite! { self@ <= other@ }
     }
 
     #[logic]
@@ -645,9 +642,12 @@ impl Clone for PositiveInner {
 
 impl View for Positive {
     type ViewTy = Int;
-    #[logic(open)]
+
+    /// The value of this number, as an [`Int`].
+    #[logic]
+    #[ensures(result > 0)]
     fn view(self) -> Int {
-        self.to_int()
+        self.0.inner().0
     }
 }
 
@@ -665,7 +665,7 @@ impl Plain for Positive {
     #[allow(unused_variables)]
     fn into_ghost(s: Snapshot<Self>) -> Ghost<Self> {
         ghost! {
-            let n: Snapshot<Int> = snapshot!(s.to_int());
+            let n: Snapshot<Int> = snapshot!(s@);
             let _ = snapshot!(Self::ext_eq);
             Self(Subset::new(PositiveInner(n.into_ghost().into_inner())))
         }
@@ -674,14 +674,8 @@ impl Plain for Positive {
 
 impl Positive {
     #[logic]
-    #[ensures(result > 0)]
-    pub fn to_int(self) -> Int {
-        self.0.inner().0
-    }
-
-    #[logic]
     #[requires(n > 0)]
-    #[ensures(result.to_int() == n)]
+    #[ensures(result@ == n)]
     pub fn new(n: Int) -> Self {
         Self(Subset::new_logic(PositiveInner(n)))
     }
@@ -690,7 +684,7 @@ impl Positive {
     #[ensures(#[trigger(self == other)] result == (self == other))]
     pub fn ext_eq(self, other: Self) -> bool {
         let _ = Subset::<PositiveInner>::inner_inj;
-        self.to_int() == other.to_int()
+        pearlite! { self@ == other@ }
     }
 }
 
@@ -700,7 +694,7 @@ impl AddLogic for Positive {
     #[logic]
     #[ensures(result@ == self@ + other@)]
     fn add_logic(self, other: Self) -> Self {
-        Self::new(self.to_int() + other.to_int())
+        pearlite! { Self::new(self@ + other@) }
     }
 }
 
@@ -710,19 +704,19 @@ impl MulLogic for Positive {
     #[logic]
     #[ensures(result@ == self@ * other@)]
     fn mul_logic(self, other: Self) -> Self {
-        Self::new(self.to_int() * other.to_int())
+        pearlite! { Self::new(self@ * other@) }
     }
 }
 
 impl PartialOrdLogic for Positive {
     #[logic(open)]
     fn lt_log(self, other: Self) -> bool {
-        self.to_int() < other.to_int()
+        pearlite! { self@ < other@ }
     }
 
     #[logic(open)]
     fn le_log(self, other: Self) -> bool {
-        self.to_int() <= other.to_int()
+        pearlite! { self@ <= other@ }
     }
 
     #[logic]
