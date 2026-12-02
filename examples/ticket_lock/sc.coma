@@ -1171,7 +1171,7 @@ module M_impl_TicketLockGuard_T__unlock (* TicketLockGuard<'a, T> *)
   function to_mapping_Int (self: t_FMap_Int_Excl_unit) : Map.map int t_Option_Excl_unit
   
   function lookup_Int [@inline:trivial] (self: t_FMap_Int_Excl_unit) (k: int) : t_Option_Excl_unit =
-    Map.get (to_mapping_Int self) k
+    (@) (to_mapping_Int self) k
   
   meta "rewrite_def" function lookup_Int
   
@@ -1199,7 +1199,7 @@ module M_impl_TicketLockGuard_T__unlock (* TicketLockGuard<'a, T> *)
         -> k < UInt32.t'int (val_AtomicU32 self.next_ticket_perm'1))
     /\ match self.data_perm'1 with
       | Some bor -> lft_Perm_PCell_T bor.inner = lft
-      /\ guard_FullBorrow_Perm_PCell_T bor = cell /\ Map.get inv'2 (val_PCell_T (cur_Perm_PCell_T bor.inner))
+      /\ guard_FullBorrow_Perm_PCell_T bor = cell /\ (@) inv'2 (val_PCell_T (cur_Perm_PCell_T bor.inner))
       | None -> let n = val_AtomicU32 self.now_serving_perm'1 in not contains_Int (view_Authority_FMap_Int_Excl_unit self.auth_tickets'1) (UInt32.t'int n)
       /\ UInt32.lt n (val_AtomicU32 self.next_ticket_perm'1)
       end
@@ -1437,7 +1437,7 @@ module M_impl_TicketLockGuard_T__unlock (* TicketLockGuard<'a, T> *)
   let unlock_T (self: t_TicketLockGuard_T) (tokens: t_Tokens) (return (x: ())) =
   {[@stop_split] [@expl:unlock_T requires] ([@stop_split] [@expl:unlock 'self' type invariant] inv_TicketLockGuard_T self)
     /\ ([@stop_split] [@expl:unlock requires #0] contains tokens (Namespace_TICKET_LOCK 0))
-    /\ ([@stop_split] [@expl:unlock requires #1] Map.get self.inv'0 (view_TicketLockGuard_T self))}
+    /\ ([@stop_split] [@expl:unlock requires #1] (@) self.inv'0 (view_TicketLockGuard_T self))}
     (! bb0
     [ bb0 = s0
       [ s0 = [ &_9 <- SeqCst ] s1
@@ -1853,7 +1853,7 @@ module M_impl_TicketLock_T__lock (* TicketLock<T> *)
   axiom len_Int_spec: forall self: t_FMap_Int_Excl_unit [len_Int self]. ge_log_Int (len_Int self) 0
   
   function lookup_Int [@inline:trivial] (self: t_FMap_Int_Excl_unit) (k: int) : t_Option_Excl_unit =
-    Map.get (to_mapping_Int self) k
+    (@) (to_mapping_Int self) k
   
   meta "rewrite_def" function lookup_Int
   
@@ -1906,7 +1906,7 @@ module M_impl_TicketLock_T__lock (* TicketLock<T> *)
   function map_Option_Excl_unit (self: t_Option_Excl_unit) (f: Map.map t_Excl_unit t_Option_Excl_unit) : t_Option_Option_Excl_unit
    = match self with
       | None'1 -> None'3
-      | Some'1 x -> Some'3 (Map.get f x)
+      | Some'1 x -> Some'3 ((@) f x)
       end
   
   function op_Excl_unit (self: t_Excl_unit) (_other: t_Excl_unit) : t_Option_Excl_unit = None'1
@@ -2244,7 +2244,7 @@ module M_impl_TicketLock_T__lock (* TicketLock<T> *)
         -> k < UInt32.t'int (val_AtomicU32 self.next_ticket_perm'0))
     /\ match self.data_perm'0 with
       | Some'0 bor -> lft_Perm_PCell_T bor.inner = lft
-      /\ guard_FullBorrow_Perm_PCell_T bor = cell /\ Map.get inv'1 (val_PCell_T (cur_Perm_PCell_T bor.inner))
+      /\ guard_FullBorrow_Perm_PCell_T bor = cell /\ (@) inv'1 (val_PCell_T (cur_Perm_PCell_T bor.inner))
       | None'0 -> let n = val_AtomicU32 self.now_serving_perm'0 in not contains_Int (view_Authority_FMap_Int_Excl_unit self.auth_tickets'0) (UInt32.t'int n)
       /\ UInt32.lt n (val_AtomicU32 self.next_ticket_perm'0)
       end
@@ -3399,7 +3399,7 @@ module M_impl_TicketLock_T__lock (* TicketLock<T> *)
     | & _54: Map.map t_T bool = Any.any_l () ])
     [ return (result: t_TicketLockGuard_T) ->
     {[@stop_split] [@expl:lock_T ensures] ([@stop_split] [@expl:lock result type invariant] inv_TicketLockGuard_T result)
-      /\ ([@stop_split] [@expl:lock ensures #0] Map.get self.inv (view_TicketLockGuard_T result))
+      /\ ([@stop_split] [@expl:lock ensures #0] (@) self.inv (view_TicketLockGuard_T result))
       /\ ([@stop_split] [@expl:lock ensures #1] result.inv'1 = self.inv)}
       (! return {result}) ]
 end
@@ -3687,7 +3687,7 @@ module M_impl_TicketLock_T__new (* TicketLock<T> *)
   function map_Option_Excl_unit (self: t_Option_Excl_unit) (f: Map.map t_Excl_unit t_Option_Excl_unit) : t_Option_Option_Excl_unit
    = match self with
       | None'1 -> None'2
-      | Some'1 x -> Some'2 (Map.get f x)
+      | Some'1 x -> Some'2 ((@) f x)
       end
   
   function op_Excl_unit (self: t_Excl_unit) (_other: t_Excl_unit) : t_Option_Excl_unit = None'1
@@ -3711,7 +3711,7 @@ module M_impl_TicketLock_T__new (* TicketLock<T> *)
   function to_mapping_Int (self: t_FMap_Int_Excl_unit) : Map.map int t_Option_Excl_unit
   
   function lookup_Int [@inline:trivial] (self: t_FMap_Int_Excl_unit) (k: int) : t_Option_Excl_unit =
-    Map.get (to_mapping_Int self) k
+    (@) (to_mapping_Int self) k
   
   meta "rewrite_def" function lookup_Int
   
@@ -3844,7 +3844,7 @@ module M_impl_TicketLock_T__new (* TicketLock<T> *)
         -> k < UInt32.t'int (val_AtomicU32 self.next_ticket_perm'0))
     /\ match self.data_perm'0 with
       | Some bor -> lft_Perm_PCell_T bor.inner = lft'1
-      /\ guard_FullBorrow_Perm_PCell_T bor = cell /\ Map.get inv (val_PCell_T (cur_Perm_PCell_T bor.inner))
+      /\ guard_FullBorrow_Perm_PCell_T bor = cell /\ (@) inv (val_PCell_T (cur_Perm_PCell_T bor.inner))
       | None -> let n = val_AtomicU32 self.now_serving_perm'0 in not contains_Int (view_Authority_FMap_Int_Excl_unit self.auth_tickets'0) (UInt32.t'int n)
       /\ UInt32.lt n (val_AtomicU32 self.next_ticket_perm'0)
       end
@@ -3907,7 +3907,7 @@ module M_impl_TicketLock_T__new (* TicketLock<T> *)
   
   let new_T'0 (data'0: t_T) (inv'1: Map.map t_T bool) (return (x: t_TicketLock_T)) =
   {[@stop_split] [@expl:new_T requires] ([@stop_split] [@expl:new 'data' type invariant] inv_T data'0)
-    /\ ([@stop_split] [@expl:new requires] Map.get inv'1 data'0)}
+    /\ ([@stop_split] [@expl:new requires] (@) inv'1 data'0)}
     (! bb0
     [ bb0 = s0
       [ s0 = new_T {data'0} (fun (_x: tup2_PCell_T_Ghost_Perm_PCell_T) -> [ &_10 <- _x ] s1)

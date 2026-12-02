@@ -8,7 +8,7 @@ type t_T
 
 type t_U
 
-function index_Mapping_T_U [@inline:trivial] (self: Map.map t_T t_U) (a: t_T) : t_U = Map.get self a
+function index_Mapping_T_U [@inline:trivial] (self: Map.map t_T t_U) (a: t_T) : t_U = (@) self a
 
 meta "rewrite_def" function index_Mapping_T_U
 
@@ -61,7 +61,7 @@ goal vc_map_T: if Seq.length self = 0 then
         = Seq.length (tail_T self))
       /\ ([@stop_split] [@expl:map ensures #1] forall i: int. 0 <= i /\ i < Seq.length (tail_T self)
         -> Seq.get (map_T (tail_T self) m) i = index_Mapping_T_U m (Seq.get (tail_T self) i)))
-    -> (let result = cons_U (map_T (tail_T self) m) (Map.get m (Seq.get self 0)) in [@stop_split] [@expl:map_T ensures] ([@stop_split] [@expl:map ensures #0] Seq.length result
+    -> (let result = cons_U (map_T (tail_T self) m) ((@) m (Seq.get self 0)) in [@stop_split] [@expl:map_T ensures] ([@stop_split] [@expl:map ensures #0] Seq.length result
       = Seq.length self)
     /\ ([@stop_split] [@expl:map ensures #1] forall i: int. 0 <= i /\ i < Seq.length self
       -> Seq.get result i = index_Mapping_T_U m (Seq.get self i))))

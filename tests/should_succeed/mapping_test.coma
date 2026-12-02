@@ -9,7 +9,7 @@ module M_f
   
   function view_T (self: t_T) : Map.map int int
   
-  axiom view_T_spec: forall self: t_T [view_T self]. forall i: int. Map.get (view_T self) i
+  axiom view_T_spec: forall self: t_T [view_T self]. forall i: int. (@) (view_T self) i
         = (if 0 <= i /\ i < Int32.to_int self.a then 1 else 0)
   
   let incr (t: MutBorrow.t t_T) (return (x: ())) =
@@ -31,15 +31,15 @@ module M_f
   let f (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = [ &x <- { a = (42: Int32.t) } ] s1
-      | s1 = {[@expl:assertion] Map.get (view_T x) 13 = 1} s2
-      | s2 = {[@expl:assertion] Map.get (view_T x) 42 = 0} s3
+      | s1 = {[@expl:assertion] (@) (view_T x) 13 = 1} s2
+      | s2 = {[@expl:assertion] (@) (view_T x) 42 = 0} s3
       | s3 = MutBorrow.borrow_mut <t_T> {x} (fun (_bor: MutBorrow.t t_T) -> [ &_10 <- _bor ] [ &x <- _bor.final ] s4)
       | s4 = MutBorrow.borrow_final <t_T> {_10.current} {MutBorrow.get_id _10}
           (fun (_bor: MutBorrow.t t_T) -> [ &_9 <- _bor ] [ &_10 <- { _10 with current = _bor.final } ] s5)
       | s5 = incr {_9} (fun (_x: ()) -> [ &_8 <- _x ] s6)
       | s6 = -{resolve_refmut_T _10}- s7
-      | s7 = {[@expl:assertion] Map.get (view_T x) 13 = 1} s8
-      | s8 = {[@expl:assertion] Map.get (view_T x) 42 = 1} s9
+      | s7 = {[@expl:assertion] (@) (view_T x) 13 = 1} s8
+      | s8 = {[@expl:assertion] (@) (view_T x) 42 = 1} s9
       | s9 = return {_ret} ] ]
     [ & _ret: () = Any.any_l ()
     | & x: t_T = Any.any_l ()
@@ -62,7 +62,7 @@ module M_incr
   
   function view_T (self: t_T) : Map.map int int
   
-  axiom view_T_spec: forall self: t_T [view_T self]. forall i: int. Map.get (view_T self) i
+  axiom view_T_spec: forall self: t_T [view_T self]. forall i: int. (@) (view_T self) i
         = (if 0 <= i /\ i < Int32.to_int self.a then 1 else 0)
   
   meta "compute_max_steps" 1000000

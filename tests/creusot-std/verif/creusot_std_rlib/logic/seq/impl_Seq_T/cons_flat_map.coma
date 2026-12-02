@@ -25,8 +25,7 @@ function flatten_U (self: Seq.seq (Seq.seq t_U)) : Seq.seq t_U
 axiom flatten_U_def: forall self: Seq.seq (Seq.seq t_U) [flatten_U self]. flatten_U self
     = (if Seq.length self = 0 then Seq.empty: Seq.seq t_U else Seq.(++) (Seq.get self 0) (flatten_U (tail_Seq_U self)))
 
-function index_Mapping_T_Seq_U [@inline:trivial] (self: Map.map t_T (Seq.seq t_U)) (a: t_T) : Seq.seq t_U =
-  Map.get self a
+function index_Mapping_T_Seq_U [@inline:trivial] (self: Map.map t_T (Seq.seq t_U)) (a: t_T) : Seq.seq t_U = (@) self a
 
 meta "rewrite_def" function index_Mapping_T_Seq_U
 
@@ -50,7 +49,7 @@ axiom map_T_def: forall self: Seq.seq t_T, m: Map.map t_T (Seq.seq t_U) [map_T s
     = (if Seq.length self = 0 then
       Seq.empty: Seq.seq (Seq.seq t_U)
     else
-      cons_Seq_U (map_T (tail_T self) m) (Map.get m (Seq.get self 0))
+      cons_Seq_U (map_T (tail_T self) m) ((@) m (Seq.get self 0))
     )
 
 axiom map_T_spec: forall self: Seq.seq t_T, m: Map.map t_T (Seq.seq t_U) [map_T self m]. Seq.length (map_T self m)
@@ -76,7 +75,7 @@ axiom cons_flatten_U_spec: forall self: Seq.seq (Seq.seq t_U), x: Seq.seq t_U. f
 function cons_map_T (self: Seq.seq t_T) (x: t_T) (f: Map.map t_T (Seq.seq t_U)) : () = ()
 
 axiom cons_map_T_spec: forall self: Seq.seq t_T, x: t_T, f: Map.map t_T (Seq.seq t_U). map_T (cons_T self x) f
-    = cons_Seq_U (map_T self f) (Map.get f x)
+    = cons_Seq_U (map_T self f) ((@) f x)
 
 meta "compute_max_steps" 1000000
 
@@ -91,4 +90,4 @@ constant f : Map.map t_T (Seq.seq t_U)
 function cons_flat_map_T (self: Seq.seq t_T) (x: t_T) (f: Map.map t_T (Seq.seq t_U)) : ()
 
 goal vc_cons_flat_map_T: [@stop_split] [@expl:cons_flat_map ensures] flat_map_T (cons_T self x) f
-  = Seq.(++) (Map.get f x) (flat_map_T self f)
+  = Seq.(++) ((@) f x) (flat_map_T self f)
