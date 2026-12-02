@@ -81,12 +81,12 @@ predicate produces_FilterMap_I_F (self: t_FilterMap_I_F) (visited: Seq.seq t_B) 
   private_invariant_B self
   -> hist_inv_F (func_FilterMap_I_F self) (func_FilterMap_I_F succ)
   /\ (exists s: Seq.seq t_Item, f: Map.map int int. produces_I (iter_FilterMap_I_F self) s (iter_FilterMap_I_F succ)
-    /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> 0 <= Map.get f i /\ Map.get f i < Seq.length s)
-    /\ (forall i: int, j: int. 0 <= i /\ i < j /\ j < Seq.length visited -> Map.get f i < Map.get f j)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> 0 <= (@) f i /\ (@) f i < Seq.length s)
+    /\ (forall i: int, j: int. 0 <= i /\ i < j /\ j < Seq.length visited -> (@) f i < (@) f j)
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
-        -> postcondition_mut_F (func_FilterMap_I_F self) (Seq.get s (Map.get f i)) (func_FilterMap_I_F self) (Some (Seq.get visited i)))
+        -> postcondition_mut_F (func_FilterMap_I_F self) (Seq.get s ((@) f i)) (func_FilterMap_I_F self) (Some (Seq.get visited i)))
     /\ (forall j: int. 0 <= j /\ j < Seq.length s
-      -> (not (exists i: int. 0 <= i /\ i < Seq.length visited /\ Map.get f i = j))
+      -> (not (exists i: int. 0 <= i /\ i < Seq.length visited /\ (@) f i = j))
       = postcondition_mut_F (func_FilterMap_I_F self) (Seq.get s j) (func_FilterMap_I_F self) (None)))
 
 meta "compute_max_steps" 1000000

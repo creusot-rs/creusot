@@ -58,7 +58,7 @@ module M_ghost_var__impl_Authority_T__agree (* ghost_var::Authority<T> *)
   function map_Option_Excl_T (self: t_Option_Excl_T) (f: Map.map t_Excl_T t_Option_Excl_T) : t_Option_Option_Excl_T =
     match self with
       | None -> None'0
-      | Some x -> Some'0 (Map.get f x)
+      | Some x -> Some'0 ((@) f x)
       end
   
   function op_Excl_T (self: t_Excl_T) (_other: t_Excl_T) : t_Option_Excl_T = None
@@ -247,7 +247,7 @@ module M_ghost_var__impl_Authority_T__alloc (* ghost_var::Authority<T> *)
   function map_Option_Excl_T (self: t_Option_Excl_T) (f: Map.map t_Excl_T t_Option_Excl_T) : t_Option_Option_Excl_T =
     match self with
       | None -> None'0
-      | Some x -> Some'0 (Map.get f x)
+      | Some x -> Some'0 ((@) f x)
       end
   
   function op_Excl_T (self: t_Excl_T) (_other: t_Excl_T) : t_Option_Excl_T = None
@@ -494,13 +494,13 @@ module M_ghost_var__impl_Authority_T__update (* ghost_var::Authority<T> *)
   function map_Option_Option_Excl_T (self: t_Option_Option_Excl_T) (f: Map.map t_Option_Excl_T t_Option_Option_Excl_T) : t_Option_Option_Option_Excl_T
    = match self with
       | None'0 -> None'1
-      | Some'0 x -> Some'1 (Map.get f x)
+      | Some'0 x -> Some'1 ((@) f x)
       end
   
   function map_Option_Excl_T (self: t_Option_Excl_T) (f: Map.map t_Excl_T t_Option_Excl_T) : t_Option_Option_Excl_T =
     match self with
       | None -> None'0
-      | Some x -> Some'0 (Map.get f x)
+      | Some x -> Some'0 ((@) f x)
       end
   
   function op_Excl_T (self: t_Excl_T) (_other: t_Excl_T) : t_Option_Excl_T = None
@@ -1253,7 +1253,7 @@ module M_impl_SeqLock__into_inner (* SeqLock *)
           /\ log_at_lock result = old_log'0 c.current
           /\ value result = Seq.get (old_log'0 c.current) (Seq.length (old_log'0 c.current) - 1))
       /\ ([@stop_split] [@expl:lock_write ensures #1] seqlock result = self)
-      /\ ([@stop_split] [@expl:lock_write ensures #2] Map.get (pred self) (value result))}
+      /\ ([@stop_split] [@expl:lock_write ensures #2] (@) (pred self) (value result))}
       (! return {result}) ]
   
   predicate resolve_Fragment_Seq_tup2_u32_u32 (_1: t_Fragment_Seq_tup2_u32_u32)
@@ -1352,7 +1352,7 @@ module M_impl_SeqLock__into_inner (* SeqLock *)
     [ return (result: tup2_u32_u32) ->
     {[@stop_split] [@expl:into_inner ensures] ([@stop_split] [@expl:into_inner ensures #0] result
         = Seq.get (view_SeqLockLog log) (Seq.length (view_SeqLockLog log) - 1))
-      /\ ([@stop_split] [@expl:into_inner ensures #1] Map.get (pred self) result)}
+      /\ ([@stop_split] [@expl:into_inner ensures #1] (@) (pred self) result)}
       (! return {result}) ]
 end
 module M_impl_SeqLock__lock_write (* SeqLock *)
@@ -1595,7 +1595,7 @@ module M_impl_SeqLock__lock_write (* SeqLock *)
   function to_mapping_Int (self: t_FMap_Int_tup2_usize_SyncView) : Map.map int t_Option_tup2_usize_SyncView
   
   function lookup_Int [@inline:trivial] (self: t_FMap_Int_tup2_usize_SyncView) (k: int) : t_Option_tup2_usize_SyncView =
-    Map.get (to_mapping_Int self) k
+    (@) (to_mapping_Int self) k
   
   meta "rewrite_def" function lookup_Int
   
@@ -1779,7 +1779,7 @@ module M_impl_SeqLock__lock_write (* SeqLock *)
   function to_mapping_Int'0 (self: t_FMap_Int_tup2_u32_SyncView) : Map.map int t_Option_tup2_u32_SyncView
   
   function lookup_Int'0 [@inline:trivial] (self: t_FMap_Int_tup2_u32_SyncView) (k: int) : t_Option_tup2_u32_SyncView =
-    Map.get (to_mapping_Int'0 self) k
+    (@) (to_mapping_Int'0 self) k
   
   meta "rewrite_def" function lookup_Int'0
   
@@ -1822,7 +1822,7 @@ module M_impl_SeqLock__lock_write (* SeqLock *)
   function to_mapping_Int'1 (self: t_FMap_Int_Ag_LockSnapshot) : Map.map int t_Option_Ag_LockSnapshot
   
   function lookup_Int'1 [@inline:trivial] (self: t_FMap_Int_Ag_LockSnapshot) (k: int) : t_Option_Ag_LockSnapshot =
-    Map.get (to_mapping_Int'1 self) k
+    (@) (to_mapping_Int'1 self) k
   
   meta "rewrite_def" function lookup_Int'1
   
@@ -1921,7 +1921,7 @@ module M_impl_SeqLock__lock_write (* SeqLock *)
       else
         s self = 2 * Seq.length (l self).log'0 - 1
       )
-    /\ (forall i: int. 0 <= i /\ i < Seq.length (l self).log'0 -> Map.get self.pred (Seq.get (l self).log'0 i))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (l self).log'0 -> (@) self.pred (Seq.get (l self).log'0 i))
     /\ seq_hist_inv self /\ data_hist_inv self /\ snapshots_inv self /\ data_sync_inv self
   
   meta "rewrite_def" predicate protocol_SeqLockInv
@@ -2706,8 +2706,8 @@ module M_impl_SeqLock__lock_write (* SeqLock *)
       | s54 = -{resolve_refmut_SeqLockCommitter _50}- s55
       | s55 = s56 [ _ck -> (! {[@expl:type invariant] inv_refmut_SeqLockInv inv'0} any) ]
       | s56 = -{resolve_refmut_SeqLockInv inv'0}- s57
-      | s57 = {[@expl:assertion] Map.get (pred'0 self.current.c4'2) { f0 = (val_Latest'0 fr).d0'0.val''0;
-                                                                      f1 = (val_Latest'0 fr).d1'0.val''0 }}
+      | s57 = {[@expl:assertion] (@) (pred'0 self.current.c4'2) { f0 = (val_Latest'0 fr).d0'0.val''0;
+                                                                  f1 = (val_Latest'0 fr).d1'0.val''0 }}
         s58
       | s58 = [ &_63 <- Some'0 fr ] s59
       | s59 = MutBorrow.borrow_mut <t_Option_Fragment_Latest> {self.current.c5'2.current}
@@ -3295,7 +3295,7 @@ module M_impl_SeqLock__lock_write (* SeqLock *)
           /\ log_at_lock result = old_log c.current
           /\ value'0 result = Seq.get (old_log c.current) (Seq.length (old_log c.current) - 1))
       /\ ([@stop_split] [@expl:lock_write ensures #1] seqlock result = self)
-      /\ ([@stop_split] [@expl:lock_write ensures #2] Map.get (pred'0 self) (value'0 result))}
+      /\ ([@stop_split] [@expl:lock_write ensures #2] (@) (pred'0 self) (value'0 result))}
       (! return {result}) ]
 end
 module M_impl_SeqLock__new (* SeqLock *)
@@ -3364,7 +3364,7 @@ module M_impl_SeqLock__new (* SeqLock *)
   axiom len_Int_spec: forall self: t_FMap_Int_tup2_u32_SyncView [len_Int self]. ge_log_Int (len_Int self) 0
   
   function lookup_Int [@inline:trivial] (self: t_FMap_Int_tup2_u32_SyncView) (k: int) : t_Option_tup2_u32_SyncView =
-    Map.get (to_mapping_Int self) k
+    (@) (to_mapping_Int self) k
   
   meta "rewrite_def" function lookup_Int
   
@@ -3468,7 +3468,7 @@ module M_impl_SeqLock__new (* SeqLock *)
   axiom len_Int_spec'0: forall self: t_FMap_Int_tup2_usize_SyncView [len_Int'0 self]. ge_log_Int (len_Int'0 self) 0
   
   function lookup_Int'0 [@inline:trivial] (self: t_FMap_Int_tup2_usize_SyncView) (k: int) : t_Option_tup2_usize_SyncView
-   = Map.get (to_mapping_Int'0 self) k
+   = (@) (to_mapping_Int'0 self) k
   
   meta "rewrite_def" function lookup_Int'0
   
@@ -3784,7 +3784,7 @@ module M_impl_SeqLock__new (* SeqLock *)
   function map_Option_Ag_LockSnapshot (self: t_Option_Ag_LockSnapshot) (f: Map.map t_Ag_LockSnapshot t_Option_Ag_LockSnapshot) : t_Option_Option_Ag_LockSnapshot
    = match self with
       | None'2 -> None'3
-      | Some'2 x -> Some'3 (Map.get f x)
+      | Some'2 x -> Some'3 ((@) f x)
       end
   
   function op_Ag_LockSnapshot (self: t_Ag_LockSnapshot) (other: t_Ag_LockSnapshot) : t_Option_Ag_LockSnapshot =
@@ -3811,7 +3811,7 @@ module M_impl_SeqLock__new (* SeqLock *)
   function to_mapping_Int'1 (self: t_FMap_Int_Ag_LockSnapshot) : Map.map int t_Option_Ag_LockSnapshot
   
   function lookup_Int'1 [@inline:trivial] (self: t_FMap_Int_Ag_LockSnapshot) (k: int) : t_Option_Ag_LockSnapshot =
-    Map.get (to_mapping_Int'1 self) k
+    (@) (to_mapping_Int'1 self) k
   
   meta "rewrite_def" function lookup_Int'1
   
@@ -4170,7 +4170,7 @@ module M_impl_SeqLock__new (* SeqLock *)
       else
         s self = 2 * Seq.length (l self).log - 1
       )
-    /\ (forall i: int. 0 <= i /\ i < Seq.length (l self).log -> Map.get self.pred'0 (Seq.get (l self).log i))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (l self).log -> (@) self.pred'0 (Seq.get (l self).log i))
     /\ seq_hist_inv self /\ data_hist_inv self /\ snapshots_inv self /\ data_sync_inv self
   
   meta "rewrite_def" predicate protocol_SeqLockInv
@@ -4286,8 +4286,8 @@ module M_impl_SeqLock__new (* SeqLock *)
   meta "select_lsinst" "all"
   
   let new'2 (val0: UInt32.t) (val1: UInt32.t) (pred'1: Map.map tup2_u32_u32 bool)
-    (return (x: tup2_SeqLock_Ghost_SeqLockLog)) = {[@stop_split] [@expl:new requires] Map.get pred'1 { f0'3 = val0;
-                                                                                                       f1'3 = val1 }}
+    (return (x: tup2_SeqLock_Ghost_SeqLockLog)) = {[@stop_split] [@expl:new requires] (@) pred'1 { f0'3 = val0;
+                                                                                                   f1'3 = val1 }}
     (! bb0
     [ bb0 = s0
       [ s0 = new (fun (_x: t_SyncView) -> [ &_16 <- _x ] s1)
@@ -4692,7 +4692,7 @@ module M_impl_SeqLock__read (* SeqLock *)
   function to_mapping_Int (self: t_FMap_Int_tup2_usize_SyncView) : Map.map int t_Option_tup2_usize_SyncView
   
   function lookup_Int [@inline:trivial] (self: t_FMap_Int_tup2_usize_SyncView) (k: int) : t_Option_tup2_usize_SyncView =
-    Map.get (to_mapping_Int self) k
+    (@) (to_mapping_Int self) k
   
   meta "rewrite_def" function lookup_Int
   
@@ -4777,7 +4777,7 @@ module M_impl_SeqLock__read (* SeqLock *)
   function to_mapping_Int'0 (self: t_FMap_Int_Ag_LockSnapshot) : Map.map int t_Option_Ag_LockSnapshot
   
   function lookup_Int'0 [@inline:trivial] (self: t_FMap_Int_Ag_LockSnapshot) (k: int) : t_Option_Ag_LockSnapshot =
-    Map.get (to_mapping_Int'0 self) k
+    (@) (to_mapping_Int'0 self) k
   
   meta "rewrite_def" function lookup_Int'0
   
@@ -4819,7 +4819,7 @@ module M_impl_SeqLock__read (* SeqLock *)
   function to_mapping_Int'1 (self: t_FMap_Int_tup2_u32_SyncView) : Map.map int t_Option_tup2_u32_SyncView
   
   function lookup_Int'1 [@inline:trivial] (self: t_FMap_Int_tup2_u32_SyncView) (k: int) : t_Option_tup2_u32_SyncView =
-    Map.get (to_mapping_Int'1 self) k
+    (@) (to_mapping_Int'1 self) k
   
   meta "rewrite_def" function lookup_Int'1
   
@@ -4903,7 +4903,7 @@ module M_impl_SeqLock__read (* SeqLock *)
   function map_Option_Ag_LockSnapshot (self: t_Option_Ag_LockSnapshot) (f: Map.map t_Ag_LockSnapshot t_Option_Ag_LockSnapshot) : t_Option_Option_Ag_LockSnapshot
    = match self with
       | None'4 -> None'7
-      | Some'4 x -> Some'7 (Map.get f x)
+      | Some'4 x -> Some'7 ((@) f x)
       end
   
   function op_Ag_LockSnapshot (self: t_Ag_LockSnapshot) (other: t_Ag_LockSnapshot) : t_Option_Ag_LockSnapshot =
@@ -5385,7 +5385,7 @@ module M_impl_SeqLock__read (* SeqLock *)
       else
         s self = 2 * Seq.length (l self).log'0 - 1
       )
-    /\ (forall i: int. 0 <= i /\ i < Seq.length (l self).log'0 -> Map.get self.pred (Seq.get (l self).log'0 i))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (l self).log'0 -> (@) self.pred (Seq.get (l self).log'0 i))
     /\ seq_hist_inv self /\ data_hist_inv self /\ snapshots_inv self /\ data_sync_inv self
   
   meta "rewrite_def" predicate protocol_SeqLockInv
@@ -7440,7 +7440,7 @@ module M_impl_SeqLock__read (* SeqLock *)
           /\ id'1 c.current = id self
           /\ new_log c.current = old_log c.current
           /\ postcondition_once_F f c () /\ contains_tup2_u32_u32 (old_log c.current) result)
-      /\ ([@stop_split] [@expl:read ensures #1] Map.get (pred'0 self) result)}
+      /\ ([@stop_split] [@expl:read ensures #1] (@) (pred'0 self) result)}
       (! return {result}) ]
 end
 module M_impl_SeqLockCommitter__shoot (* SeqLockCommitter<'_> *)
@@ -7792,7 +7792,7 @@ module M_impl_SeqLockGuard__read (* SeqLockGuard<'_> *)
   function to_mapping_Int (self: t_FMap_Int_tup2_u32_SyncView) : Map.map int t_Option_tup2_u32_SyncView
   
   function lookup_Int [@inline:trivial] (self: t_FMap_Int_tup2_u32_SyncView) (k: int) : t_Option_tup2_u32_SyncView =
-    Map.get (to_mapping_Int self) k
+    (@) (to_mapping_Int self) k
   
   meta "rewrite_def" function lookup_Int
   
@@ -8157,7 +8157,7 @@ module M_impl_SeqLockGuard__read (* SeqLockGuard<'_> *)
   function to_mapping_Int'0 (self: t_FMap_Int_tup2_usize_SyncView) : Map.map int t_Option_tup2_usize_SyncView
   
   function lookup_Int'0 [@inline:trivial] (self: t_FMap_Int_tup2_usize_SyncView) (k: int) : t_Option_tup2_usize_SyncView
-   = Map.get (to_mapping_Int'0 self) k
+   = (@) (to_mapping_Int'0 self) k
   
   meta "rewrite_def" function lookup_Int'0
   
@@ -8228,7 +8228,7 @@ module M_impl_SeqLockGuard__read (* SeqLockGuard<'_> *)
   function to_mapping_Int'1 (self: t_FMap_Int_Ag_LockSnapshot) : Map.map int t_Option_Ag_LockSnapshot
   
   function lookup_Int'1 [@inline:trivial] (self: t_FMap_Int_Ag_LockSnapshot) (k: int) : t_Option_Ag_LockSnapshot =
-    Map.get (to_mapping_Int'1 self) k
+    (@) (to_mapping_Int'1 self) k
   
   meta "rewrite_def" function lookup_Int'1
   
@@ -8314,7 +8314,7 @@ module M_impl_SeqLockGuard__read (* SeqLockGuard<'_> *)
       else
         s self = 2 * Seq.length (l self).log'1 - 1
       )
-    /\ (forall i: int. 0 <= i /\ i < Seq.length (l self).log'1 -> Map.get self.pred (Seq.get (l self).log'1 i))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (l self).log'1 -> (@) self.pred (Seq.get (l self).log'1 i))
     /\ seq_hist_inv self /\ data_hist_inv self /\ snapshots_inv self /\ data_sync_inv self
   
   meta "rewrite_def" predicate protocol_SeqLockInv
@@ -9104,7 +9104,7 @@ module M_impl_SeqLockGuard__unlock (* SeqLockGuard<'_> *)
   function to_mapping_Int (self: t_FMap_Int_tup2_usize_SyncView) : Map.map int t_Option_tup2_usize_SyncView
   
   function lookup_Int [@inline:trivial] (self: t_FMap_Int_tup2_usize_SyncView) (k: int) : t_Option_tup2_usize_SyncView =
-    Map.get (to_mapping_Int self) k
+    (@) (to_mapping_Int self) k
   
   meta "rewrite_def" function lookup_Int
   
@@ -9194,7 +9194,7 @@ module M_impl_SeqLockGuard__unlock (* SeqLockGuard<'_> *)
   axiom len_Int_spec'0: forall self: t_FMap_Int_Ag_LockSnapshot [len_Int'0 self]. ge_log_Int (len_Int'0 self) 0
   
   function lookup_Int'0 [@inline:trivial] (self: t_FMap_Int_Ag_LockSnapshot) (k: int) : t_Option_Ag_LockSnapshot =
-    Map.get (to_mapping_Int'0 self) k
+    (@) (to_mapping_Int'0 self) k
   
   meta "rewrite_def" function lookup_Int'0
   
@@ -9251,7 +9251,7 @@ module M_impl_SeqLockGuard__unlock (* SeqLockGuard<'_> *)
   function map_Option_Ag_LockSnapshot (self: t_Option_Ag_LockSnapshot) (f: Map.map t_Ag_LockSnapshot t_Option_Ag_LockSnapshot) : t_Option_Option_Ag_LockSnapshot
    = match self with
       | None'1 -> None'3
-      | Some'1 x -> Some'3 (Map.get f x)
+      | Some'1 x -> Some'3 ((@) f x)
       end
   
   function op_Ag_LockSnapshot (self: t_Ag_LockSnapshot) (other: t_Ag_LockSnapshot) : t_Option_Ag_LockSnapshot =
@@ -9844,7 +9844,7 @@ module M_impl_SeqLockGuard__unlock (* SeqLockGuard<'_> *)
   function to_mapping_Int'1 (self: t_FMap_Int_tup2_u32_SyncView) : Map.map int t_Option_tup2_u32_SyncView
   
   function lookup_Int'1 [@inline:trivial] (self: t_FMap_Int_tup2_u32_SyncView) (k: int) : t_Option_tup2_u32_SyncView =
-    Map.get (to_mapping_Int'1 self) k
+    (@) (to_mapping_Int'1 self) k
   
   meta "rewrite_def" function lookup_Int'1
   
@@ -9965,7 +9965,7 @@ module M_impl_SeqLockGuard__unlock (* SeqLockGuard<'_> *)
       else
         s self = 2 * Seq.length (l self).log'1 - 1
       )
-    /\ (forall i: int. 0 <= i /\ i < Seq.length (l self).log'1 -> Map.get self.pred (Seq.get (l self).log'1 i))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (l self).log'1 -> (@) self.pred (Seq.get (l self).log'1 i))
     /\ seq_hist_inv self /\ data_hist_inv self /\ snapshots_inv self /\ data_sync_inv self
   
   meta "rewrite_def" predicate protocol_SeqLockInv
@@ -10218,7 +10218,7 @@ module M_impl_SeqLockGuard__unlock (* SeqLockGuard<'_> *)
   {[@stop_split] [@expl:unlock_F requires] ([@stop_split] [@expl:unlock 'self' type invariant] inv_SeqLockGuard self)
     /\ ([@stop_split] [@expl:unlock 'f' type invariant] inv_Ghost_F f)
     /\ ([@stop_split] [@expl:unlock requires #0] contains tokens (Namespace_SEQLOCK 0))
-    /\ ([@stop_split] [@expl:unlock requires #1] Map.get (pred'0 (seqlock self)) (value'0 self))
+    /\ ([@stop_split] [@expl:unlock requires #1] (@) (pred'0 (seqlock self)) (value'0 self))
     /\ ([@stop_split] [@expl:unlock requires #2] 2 * Seq.length (log_at_lock self) <= UInt64.t'int const_MAX)
     /\ ([@stop_split] [@expl:unlock requires #3] forall c: MutBorrow.t t_SeqLockCommitter. inv_refmut_SeqLockCommitter c
       -> not shot c.current
@@ -10505,7 +10505,7 @@ module M_impl_SeqLockGuard__write (* SeqLockGuard<'_> *)
   function to_mapping_Int (self: t_FMap_Int_tup2_u32_SyncView) : Map.map int t_Option_tup2_u32_SyncView
   
   function lookup_Int [@inline:trivial] (self: t_FMap_Int_tup2_u32_SyncView) (k: int) : t_Option_tup2_u32_SyncView =
-    Map.get (to_mapping_Int self) k
+    (@) (to_mapping_Int self) k
   
   meta "rewrite_def" function lookup_Int
   
@@ -10875,7 +10875,7 @@ module M_impl_SeqLockGuard__write (* SeqLockGuard<'_> *)
   function to_mapping_Int'0 (self: t_FMap_Int_tup2_usize_SyncView) : Map.map int t_Option_tup2_usize_SyncView
   
   function lookup_Int'0 [@inline:trivial] (self: t_FMap_Int_tup2_usize_SyncView) (k: int) : t_Option_tup2_usize_SyncView
-   = Map.get (to_mapping_Int'0 self) k
+   = (@) (to_mapping_Int'0 self) k
   
   meta "rewrite_def" function lookup_Int'0
   
@@ -10942,7 +10942,7 @@ module M_impl_SeqLockGuard__write (* SeqLockGuard<'_> *)
   function to_mapping_Int'1 (self: t_FMap_Int_Ag_LockSnapshot) : Map.map int t_Option_Ag_LockSnapshot
   
   function lookup_Int'1 [@inline:trivial] (self: t_FMap_Int_Ag_LockSnapshot) (k: int) : t_Option_Ag_LockSnapshot =
-    Map.get (to_mapping_Int'1 self) k
+    (@) (to_mapping_Int'1 self) k
   
   meta "rewrite_def" function lookup_Int'1
   
@@ -11036,7 +11036,7 @@ module M_impl_SeqLockGuard__write (* SeqLockGuard<'_> *)
       else
         s self = 2 * Seq.length (l self).log'1 - 1
       )
-    /\ (forall i: int. 0 <= i /\ i < Seq.length (l self).log'1 -> Map.get self.pred (Seq.get (l self).log'1 i))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (l self).log'1 -> (@) self.pred (Seq.get (l self).log'1 i))
     /\ seq_hist_inv self /\ data_hist_inv self /\ snapshots_inv self /\ data_sync_inv self
   
   meta "rewrite_def" predicate protocol_SeqLockInv

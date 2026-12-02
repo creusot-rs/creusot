@@ -8,7 +8,7 @@ type t_T
 
 type t_U
 
-function index_Mapping_T_U [@inline:trivial] (self: Map.map t_T t_U) (a: t_T) : t_U = Map.get self a
+function index_Mapping_T_U [@inline:trivial] (self: Map.map t_T t_U) (a: t_T) : t_U = (@) self a
 
 meta "rewrite_def" function index_Mapping_T_U
 
@@ -30,11 +30,7 @@ meta "rewrite_def" function tail_T
 function map_T (self: Seq.seq t_T) (m: Map.map t_T t_U) : Seq.seq t_U
 
 axiom map_T_def: forall self: Seq.seq t_T, m: Map.map t_T t_U [map_T self m]. map_T self m
-    = (if Seq.length self = 0 then
-      Seq.empty: Seq.seq t_U
-    else
-      cons_U (map_T (tail_T self) m) (Map.get m (Seq.get self 0))
-    )
+    = (if Seq.length self = 0 then Seq.empty: Seq.seq t_U else cons_U (map_T (tail_T self) m) ((@) m (Seq.get self 0)))
 
 axiom map_T_spec: forall self: Seq.seq t_T, m: Map.map t_T t_U [map_T self m]. Seq.length (map_T self m)
     = Seq.length self
@@ -52,5 +48,4 @@ constant f : Map.map t_T t_U
 
 function singleton_map_T (x: t_T) (f: Map.map t_T t_U) : ()
 
-goal vc_singleton_map_T: [@stop_split] [@expl:singleton_map ensures] map_T (Seq.singleton x) f
-  = Seq.singleton (Map.get f x)
+goal vc_singleton_map_T: [@stop_split] [@expl:singleton_map ensures] map_T (Seq.singleton x) f = Seq.singleton ((@) f x)

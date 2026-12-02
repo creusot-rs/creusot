@@ -23,7 +23,7 @@ pub struct Mapping<A: ?Sized, B>(PhantomData<fn(&A) -> B>);
 impl<A: ?Sized, B> Mapping<A, B> {
     /// Get the value associated with `a` in the map.
     #[logic]
-    #[builtin("map.Map.get")]
+    #[builtin("(@)")]
     #[allow(unused_variables)]
     pub fn get(self, a: A) -> B {
         dead

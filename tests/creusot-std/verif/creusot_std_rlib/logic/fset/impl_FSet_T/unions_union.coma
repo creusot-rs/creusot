@@ -19,7 +19,7 @@ function unions_T (self: Fset.fset t_T) (f: Map.map t_T (Fset.fset t_U)) : Fset.
 
 axiom unions_T_spec:
   forall self: Fset.fset t_T, f: Map.map t_T (Fset.fset t_U) [unions_T self f]. forall y: t_U [contains_U (unions_T self f) y]. contains_U (unions_T self f) y
-      = (exists x: t_T. contains_T self x /\ contains_U (Map.get f x) y)
+      = (exists x: t_T. contains_T self x /\ contains_U ((@) f x) y)
 
 meta "compute_max_steps" 1000000
 
@@ -38,5 +38,5 @@ function unions_union_T (self: Fset.fset t_T) (other: Fset.fset t_T) (f: Map.map
 goal vc_unions_union_T:
   [@stop_split] [@expl:unions_union_T ensures] ([@stop_split] [@expl:unions_union ensures #0] unions_T (Fset.union self other) f
     = Fset.union (unions_T self f) (unions_T other f))
-  /\ ([@stop_split] [@expl:unions_union ensures #1] unions_T self (fun (x: t_T) -> Fset.union (Map.get f x) (Map.get g x))
+  /\ ([@stop_split] [@expl:unions_union ensures #1] unions_T self (fun (x: t_T) -> Fset.union ((@) f x) ((@) g x))
   = Fset.union (unions_T self f) (unions_T self g))
