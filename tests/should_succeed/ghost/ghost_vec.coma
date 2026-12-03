@@ -126,6 +126,26 @@ module M_ghost_vec
         end}
       (! return {result}) ]
   
+  type tup2_refmut_Seq_i32_refmut_Seq_i32 = { f0: MutBorrow.t (Seq.seq Int32.t); f1: MutBorrow.t (Seq.seq Int32.t) }
+  
+  type t_RangeTo_Int = { end': int }
+  
+  function index_Seq_i32'0 [@inline:trivial] (self: Seq.seq Int32.t) (range: t_RangeTo_Int) : Seq.seq Int32.t =
+    Seq.([..]) self 0 range.end'
+  
+  meta "rewrite_def" function index_Seq_i32'0
+  
+  let split_at_mut_i32 (self: MutBorrow.t (Seq.seq Int32.t)) (mid: int)
+    (return (x: tup2_refmut_Seq_i32_refmut_Seq_i32)) = {[@stop_split] [@expl:split_at_mut requires] 0 <= mid
+    /\ mid <= Seq.length self.current}
+    any
+    [ return (result: tup2_refmut_Seq_i32_refmut_Seq_i32) ->
+    {[@stop_split] [@expl:split_at_mut_i32 ensures] ([@stop_split] [@expl:split_at_mut ensures #0] result.f0.current
+        = index_Seq_i32'0 self.current { end' = mid })
+      /\ ([@stop_split] [@expl:split_at_mut ensures #1] result.f1.current = index_Seq_i32 self.current { start = mid })
+      /\ ([@stop_split] [@expl:split_at_mut ensures #2] self.final = Seq.(++) result.f0.final result.f1.final)}
+      (! return {result}) ]
+  
   meta "compute_max_steps" 1000000
   
   meta "select_lsinst" "all"
@@ -320,7 +340,70 @@ module M_ghost_vec
       | s70 = {[@expl:assertion] pop3'0 = Some'1 (1: Int32.t)} s71
       | s71 = {[@expl:assertion] pop4'0 = None'1} s72
       | s72 = new_unit {_114} (fun (_x: ()) -> [ &_113 <- _x ] s73)
-      | s73 = return {_ret} ]
+      | s73 = new_i32 (fun (_x: Seq.seq Int32.t) -> [ &v'1 <- _x ] s74)
+      | s74 = MutBorrow.borrow_mut <Seq.seq Int32.t> {v'1}
+          (fun (_bor: MutBorrow.t (Seq.seq Int32.t)) -> [ &_161 <- _bor ] [ &v'1 <- _bor.final ] s75)
+      | s75 = deref_mut_Ghost_Seq_i32 {_161} (fun (_x: MutBorrow.t (Seq.seq Int32.t)) -> [ &_160 <- _x ] s76)
+      | s76 = MutBorrow.borrow_final <Seq.seq Int32.t> {_160.current} {MutBorrow.get_id _160}
+          (fun (_bor: MutBorrow.t (Seq.seq Int32.t)) ->
+            [ &_159 <- _bor ] [ &_160 <- { _160 with current = _bor.final } ] s77)
+      | s77 = push_back_i32 {_159} {(1: Int32.t)} (fun (_x: ()) -> [ &_158 <- _x ] s78)
+      | s78 = -{resolve_refmut_Seq_i32 _160}- s79
+      | s79 = MutBorrow.borrow_mut <Seq.seq Int32.t> {v'1}
+          (fun (_bor: MutBorrow.t (Seq.seq Int32.t)) -> [ &_165 <- _bor ] [ &v'1 <- _bor.final ] s80)
+      | s80 = deref_mut_Ghost_Seq_i32 {_165} (fun (_x: MutBorrow.t (Seq.seq Int32.t)) -> [ &_164 <- _x ] s81)
+      | s81 = MutBorrow.borrow_final <Seq.seq Int32.t> {_164.current} {MutBorrow.get_id _164}
+          (fun (_bor: MutBorrow.t (Seq.seq Int32.t)) ->
+            [ &_163 <- _bor ] [ &_164 <- { _164 with current = _bor.final } ] s82)
+      | s82 = push_back_i32 {_163} {(2: Int32.t)} (fun (_x: ()) -> [ &_162 <- _x ] s83)
+      | s83 = -{resolve_refmut_Seq_i32 _164}- s84
+      | s84 = MutBorrow.borrow_mut <Seq.seq Int32.t> {v'1}
+          (fun (_bor: MutBorrow.t (Seq.seq Int32.t)) -> [ &_169 <- _bor ] [ &v'1 <- _bor.final ] s85)
+      | s85 = deref_mut_Ghost_Seq_i32 {_169} (fun (_x: MutBorrow.t (Seq.seq Int32.t)) -> [ &_168 <- _x ] s86)
+      | s86 = MutBorrow.borrow_final <Seq.seq Int32.t> {_168.current} {MutBorrow.get_id _168}
+          (fun (_bor: MutBorrow.t (Seq.seq Int32.t)) ->
+            [ &_167 <- _bor ] [ &_168 <- { _168 with current = _bor.final } ] s87)
+      | s87 = push_back_i32 {_167} {(3: Int32.t)} (fun (_x: ()) -> [ &_166 <- _x ] s88)
+      | s88 = -{resolve_refmut_Seq_i32 _168}- s89
+      | s89 = MutBorrow.borrow_mut <Seq.seq Int32.t> {v'1}
+          (fun (_bor: MutBorrow.t (Seq.seq Int32.t)) -> [ &_175 <- _bor ] [ &v'1 <- _bor.final ] s90)
+      | s90 = deref_mut_Ghost_Seq_i32 {_175} (fun (_x: MutBorrow.t (Seq.seq Int32.t)) -> [ &_174 <- _x ] s91)
+      | s91 = new {(2: Int128.t)} (fun (_x: int) -> [ &_177 <- _x ] s92)
+      | s92 = into_inner_Int {_177} (fun (_x: int) -> [ &_176 <- _x ] s93)
+      | s93 = MutBorrow.borrow_final <Seq.seq Int32.t> {_174.current} {MutBorrow.get_id _174}
+          (fun (_bor: MutBorrow.t (Seq.seq Int32.t)) ->
+            [ &_173 <- _bor ] [ &_174 <- { _174 with current = _bor.final } ] s94)
+      | s94 = split_at_mut_i32 {_173} {_176} (fun (_x: tup2_refmut_Seq_i32_refmut_Seq_i32) -> [ &_172 <- _x ] s95)
+      | s95 = [ &left <- _172.f0 ] s96
+      | s96 = [ &right <- _172.f1 ] s97
+      | s97 = -{resolve_refmut_Seq_i32 _174}- s98
+      | s98 = new {(0: Int128.t)} (fun (_x: int) -> [ &_183 <- _x ] s99)
+      | s99 = into_inner_Int {_183} (fun (_x: int) -> [ &_182 <- _x ] s100)
+      | s100 = MutBorrow.borrow_final <Seq.seq Int32.t> {right.current} {MutBorrow.get_id right}
+          (fun (_bor: MutBorrow.t (Seq.seq Int32.t)) ->
+            [ &_181 <- _bor ] [ &right <- { right with current = _bor.final } ] s101)
+      | s101 = split_at_mut_i32 {_181} {_182} (fun (_x: tup2_refmut_Seq_i32_refmut_Seq_i32) -> [ &_180 <- _x ] s102)
+      | s102 = [ &middle <- _180.f0 ] s103
+      | s103 = [ &right'0 <- _180.f1 ] s104
+      | s104 = MutBorrow.borrow_final <Seq.seq Int32.t> {left.current} {MutBorrow.get_id left}
+          (fun (_bor: MutBorrow.t (Seq.seq Int32.t)) ->
+            [ &_185 <- _bor ] [ &left <- { left with current = _bor.final } ] s105)
+      | s105 = pop_back_i32 {_185} (fun (_x: t_Option_i32) -> [ &_184 <- _x ] s106)
+      | s106 = -{resolve_refmut_Seq_i32 left}- s107
+      | s107 = MutBorrow.borrow_final <Seq.seq Int32.t> {middle.current} {MutBorrow.get_id middle}
+          (fun (_bor: MutBorrow.t (Seq.seq Int32.t)) ->
+            [ &_187 <- _bor ] [ &middle <- { middle with current = _bor.final } ] s108)
+      | s108 = push_back_i32 {_187} {(4: Int32.t)} (fun (_x: ()) -> [ &_186 <- _x ] s109)
+      | s109 = -{resolve_refmut_Seq_i32 middle}- s110
+      | s110 = MutBorrow.borrow_final <Seq.seq Int32.t> {right'0.current} {MutBorrow.get_id right'0}
+          (fun (_bor: MutBorrow.t (Seq.seq Int32.t)) ->
+            [ &_189 <- _bor ] [ &right'0 <- { right'0 with current = _bor.final } ] s111)
+      | s111 = push_front_i32 {_189} {(5: Int32.t)} (fun (_x: ()) -> [ &_188 <- _x ] s112)
+      | s112 = -{resolve_refmut_Seq_i32 right'0}- s113
+      | s113 = -{resolve_refmut_Seq_i32 right}- s114
+      | s114 = {[@expl:assertion] v'1 = Seq.create 4 [|(1: Int32.t);(4: Int32.t);(5: Int32.t);(3: Int32.t)|]} s115
+      | s115 = new_unit {_157} (fun (_x: ()) -> [ &_156 <- _x ] s116)
+      | s116 = return {_ret} ]
     | bb5 = {false} any ]
     [ & _ret: () = Any.any_l ()
     | & v: Seq.seq Int32.t = Any.any_l ()
@@ -409,5 +492,40 @@ module M_ghost_vec
     | & pop4'0: t_Option_i32 = Any.any_l ()
     | & _140: MutBorrow.t (Seq.seq Int32.t) = Any.any_l ()
     | & _141: MutBorrow.t (Seq.seq Int32.t) = Any.any_l ()
-    | & _142: MutBorrow.t (Seq.seq Int32.t) = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+    | & _142: MutBorrow.t (Seq.seq Int32.t) = Any.any_l ()
+    | & v'1: Seq.seq Int32.t = Any.any_l ()
+    | & _156: () = Any.any_l ()
+    | & _157: () = Any.any_l ()
+    | & _158: () = Any.any_l ()
+    | & _159: MutBorrow.t (Seq.seq Int32.t) = Any.any_l ()
+    | & _160: MutBorrow.t (Seq.seq Int32.t) = Any.any_l ()
+    | & _161: MutBorrow.t (Seq.seq Int32.t) = Any.any_l ()
+    | & _162: () = Any.any_l ()
+    | & _163: MutBorrow.t (Seq.seq Int32.t) = Any.any_l ()
+    | & _164: MutBorrow.t (Seq.seq Int32.t) = Any.any_l ()
+    | & _165: MutBorrow.t (Seq.seq Int32.t) = Any.any_l ()
+    | & _166: () = Any.any_l ()
+    | & _167: MutBorrow.t (Seq.seq Int32.t) = Any.any_l ()
+    | & _168: MutBorrow.t (Seq.seq Int32.t) = Any.any_l ()
+    | & _169: MutBorrow.t (Seq.seq Int32.t) = Any.any_l ()
+    | & left: MutBorrow.t (Seq.seq Int32.t) = Any.any_l ()
+    | & right: MutBorrow.t (Seq.seq Int32.t) = Any.any_l ()
+    | & _172: tup2_refmut_Seq_i32_refmut_Seq_i32 = Any.any_l ()
+    | & _173: MutBorrow.t (Seq.seq Int32.t) = Any.any_l ()
+    | & _174: MutBorrow.t (Seq.seq Int32.t) = Any.any_l ()
+    | & _175: MutBorrow.t (Seq.seq Int32.t) = Any.any_l ()
+    | & _176: int = Any.any_l ()
+    | & _177: int = Any.any_l ()
+    | & middle: MutBorrow.t (Seq.seq Int32.t) = Any.any_l ()
+    | & right'0: MutBorrow.t (Seq.seq Int32.t) = Any.any_l ()
+    | & _180: tup2_refmut_Seq_i32_refmut_Seq_i32 = Any.any_l ()
+    | & _181: MutBorrow.t (Seq.seq Int32.t) = Any.any_l ()
+    | & _182: int = Any.any_l ()
+    | & _183: int = Any.any_l ()
+    | & _184: t_Option_i32 = Any.any_l ()
+    | & _185: MutBorrow.t (Seq.seq Int32.t) = Any.any_l ()
+    | & _186: () = Any.any_l ()
+    | & _187: MutBorrow.t (Seq.seq Int32.t) = Any.any_l ()
+    | & _188: () = Any.any_l ()
+    | & _189: MutBorrow.t (Seq.seq Int32.t) = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end

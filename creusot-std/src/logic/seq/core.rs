@@ -1057,7 +1057,21 @@ impl<T> Seq<T> {
     #[ensures(^self == Self::empty())]
     pub fn clear(&mut self) {}
 
-    /// Split a sequence in two at the given index.
+    /// Splits a sequence in two at the given index.
+    /// The value of the sequence at any point after the split is
+    /// the concatenation of the sequences behind both mutable borrows.
+    #[trusted]
+    #[check(ghost)]
+    #[requires(0 <= mid && mid <= self.len())]
+    #[ensures(*result.0 == self[..mid])]
+    #[ensures(*result.1 == self[mid..])]
+    #[ensures(^self == (^result.0).concat(^result.1))]
+    pub fn split_at_mut(&mut self, mid: Int) -> (&mut Self, &mut Self) {
+        let _ = mid;
+        panic!("ghost code");
+    }
+
+    /// Splits a sequence in two at the given index.
     #[trusted]
     #[check(ghost)]
     #[requires(0 <= mid && mid <= self.len())]
@@ -1065,7 +1079,15 @@ impl<T> Seq<T> {
     #[ensures(result == self[mid..])]
     pub fn split_off(&mut self, mid: Int) -> Self {
         let _ = mid;
-        panic!("ghost code")
+        panic!("ghost code");
+        //For now this function cannot be implemented
+        //from split_at_mut because it uses Ghost::into_inner to
+        //create an empty sequence, but I leave it below just in case
+
+        // let (_, right) = self.split_at_mut(mid);
+        // let mut output = Self::new().into_inner();
+        // std::mem::swap(&mut output, right);
+        // output
     }
 
     /// Borrow every element of a borrowed sequence.
