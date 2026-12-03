@@ -1,74 +1,72 @@
 {
   # Dependencies
-  autoreconfHook,
   ocamlPackages,
 
+  # Previous overlay
+  alt-ergo-free,
+
   # Librairies
-  fetchFromGitHub,
   fetchurl,
   lib,
   stdenv,
+  writeText,
 
   # Pins
   sha256,
   version,
 }:
+
 let
-  ocplib-simplex_0_4 = stdenv.mkDerivation rec {
-    pname = "ocplib-simplex";
-    version = "0.4.1";
-
-    src = fetchFromGitHub {
-      owner = "OCamlPro";
-      repo = pname;
-      rev = "v${version}";
-      hash = "sha256-bhlTBpJg031x2lUjwuVrhQgOGmDLW/+0naN8wRjv6i4=";
-    };
-
-    nativeBuildInputs = [
-      autoreconfHook
-    ]
-    ++ (with ocamlPackages; [
-      ocaml
-      findlib
-    ]);
-
-    installFlags = [ "LIBDIR=$(OCAMLFIND_DESTDIR)" ];
-
-    createFindlibDestdir = true;
+  ocplib-simplex = ocamlPackages.ocplib-simplex_0_4.overrideAttrs {
+    postPatch = lib.optionalString stdenv.hostPlatform.isStatic ''
+      sed -i 's|^opt:.*$|opt: src/$(LIBNAME).cma src/$(LIBNAME).cmxa|' Makefile.in
+      sed -i '/archive(native, plugin)/d' Makefile.in
+    '';
   };
 in
-ocamlPackages.buildDunePackage rec {
-  pname = "alt-ergo-free";
-  inherit version;
+alt-ergo-free.overrideAttrs (
+  old:
+  let
+    inputs = [
+      ocplib-simplex
+    ]
+    ++ builtins.filter (p: p != ocamlPackages.ocplib-simplex_0_4) (
+      old.buildInputs ++ (old.propagatedBuildInputs or [ ])
+    );
+  in
+  {
+    inherit version;
 
-  src = fetchurl {
-    url = "https://github.com/OCamlPro/alt-ergo/releases/download/v${version}-free/alt-ergo-${version}-free.tar.gz";
-    hash = sha256;
-  };
+    src = fetchurl {
+      url = "https://github.com/OCamlPro/alt-ergo/releases/download/v${version}-free/alt-ergo-${version}-free.tar.gz";
+      hash = sha256;
+    };
 
-  nativeBuildInputs = [ ocamlPackages.menhir ];
+    buildInputs = inputs;
+    propagatedBuildInputs = lib.optionals (!stdenv.hostPlatform.isStatic) inputs;
 
-  sourceRoot = ".";
+    configureFlags = lib.optionals (stdenv.hostPlatform.isStatic && !stdenv.hostPlatform.isDarwin) [
+      "--static"
+    ];
 
-  buildInputs = [
-    ocplib-simplex_0_4
-  ]
-  ++ (with ocamlPackages; [
-    cmdliner
-    camlzip
-    stdlib-shims
-    dune-configurator
-    dune-build-info
-    num
-    psmt2-frontend
-    zarith
-    seq
-  ]);
+    postPatch = lib.optionalString stdenv.hostPlatform.isStatic ''
+      cp ${writeText "configure" ''
+        sed "1d" configure.ml > configure.compiled.ml
+        ocamlopt -I +unix unix.cmxa configure.compiled.ml -o configure.native
+        exec ./configure.native "$@"
+      ''} configure
 
-  meta = {
-    description = "High-performance theorem prover and SMT solver";
-    homepage = "https://alt-ergo.ocamlpro.com/";
-    license = lib.licenses.cecill-c;
-  };
-}
+      sed -i 's/include Dynlink/include DummyDL/' src/lib/util/myDynlink.ml
+      sed -i '/FmSimplexPlugin.cmxs/d' src/plugins/fm-simplex/dune
+    '';
+  }
+  // lib.optionalAttrs stdenv.hostPlatform.isStatic {
+    outputs = [ "out" ];
+    meta = old.meta // {
+      outputsToInstall = [ "out" ];
+    };
+
+    allowedReferences = [ "out" ];
+    allowedRequisites = [ "out" ];
+  }
+)
