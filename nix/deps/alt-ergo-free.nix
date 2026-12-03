@@ -45,7 +45,9 @@ alt-ergo-free.overrideAttrs (
     buildInputs = inputs;
     propagatedBuildInputs = lib.optionals (!stdenv.hostPlatform.isStatic) inputs;
 
-    configureFlags = lib.optionals stdenv.hostPlatform.isStatic [ "--static" ];
+    configureFlags = lib.optionals (stdenv.hostPlatform.isStatic && !stdenv.hostPlatform.isDarwin) [
+      "--static"
+    ];
 
     postPatch = lib.optionalString stdenv.hostPlatform.isStatic ''
       cp ${writeText "configure" ''
