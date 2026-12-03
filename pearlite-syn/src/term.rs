@@ -953,6 +953,33 @@ pub(crate) mod parsing {
         pub fn parse_without_eager_brace(input: ParseStream) -> Result<Term> {
             ambiguous_term(input, AllowStruct(false))
         }
+
+        /// Casts of `Int` literals are parsed as machine integer literals
+        pub fn cast(mut lhs: Term, as_token: Token![as], ty: Type) -> Term {
+            const INTS: [&'static str; 12] = [
+                "i8", "i16", "i32", "i64", "i128", "isize", "u8", "u16", "u32", "u64", "u128",
+                "usize",
+            ];
+            fn ungroup(mut ty: &Type) -> &Type {
+                loop {
+                    let Type::Group(group) = ty else {
+                        return ty;
+                    };
+                    ty = &*group.elem;
+                }
+            }
+            if let Term::Lit(TermLit { lit: Lit::Int(int) }) = &mut lhs
+                && (int.suffix().is_empty() || int.suffix() == "int")
+                && let Type::Path(typath) = ungroup(&ty)
+                && typath.qself.is_none()
+                && let Some(tyname) = typath.path.get_ident()
+                && let Some(name) = INTS.iter().find(|t| tyname == t)
+            {
+                *int = LitInt::new(&(int.base10_digits().to_owned() + name), int.span());
+                return lhs;
+            }
+            Term::Cast(TermCast { expr: Box::new(lhs), as_token, ty: Box::new(ty) })
+        }
     }
 
     impl Copy for AllowStruct {}
@@ -1055,7 +1082,7 @@ pub(crate) mod parsing {
             } else if Precedence::Cast >= base && input.peek(Token![as]) {
                 let as_token: Token![as] = input.parse()?;
                 let ty = input.call(Type::without_plus)?;
-                lhs = Term::Cast(TermCast { expr: Box::new(lhs), as_token, ty: Box::new(ty) });
+                lhs = Term::cast(lhs, as_token, ty);
             } else if Precedence::Cast >= base && input.peek(Token![:]) && !input.peek(Token![::]) {
                 let colon_token: Token![:] = input.parse()?;
                 let ty = input.call(Type::without_plus)?;
