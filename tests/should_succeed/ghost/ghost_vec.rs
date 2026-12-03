@@ -54,4 +54,17 @@ pub fn ghost_vec() {
         proof_assert!(pop3 == Some(1i32));
         proof_assert!(pop4 == None);
     };
+
+    let mut v = Seq::new();
+    ghost! {
+        v.push_back(1);
+        v.push_back(2);
+        v.push_back(3);
+        let (left, right) = v.split_at_mut(2int);
+        let (middle, right) = right.split_at_mut(0int);
+        left.pop_back();
+        middle.push_back(4);
+        right.push_front(5);
+        proof_assert!(*v == seq![1i32, 4i32, 5i32, 3i32]);
+    };
 }

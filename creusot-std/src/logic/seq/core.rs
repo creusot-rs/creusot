@@ -1,7 +1,10 @@
 #[cfg(creusot)]
 use crate::resolve::structural_resolve;
 use crate::{
-    ghost::Plain, logic::{Mapping, Set, ops::IndexLogic}, prelude::*, std::{ops::RangeInclusiveExt as _},
+    ghost::Plain,
+    logic::{Mapping, Set, ops::IndexLogic},
+    prelude::*,
+    std::ops::RangeInclusiveExt as _,
 };
 use core::{
     marker::PhantomData,
@@ -1069,6 +1072,7 @@ impl<T> Seq<T> {
     }
 
     /// Splits a sequence in two at the given index.
+    #[trusted]
     #[check(ghost)]
     #[requires(0 <= mid && mid <= self.len())]
     #[ensures(^self == self[..mid])]
@@ -1076,7 +1080,7 @@ impl<T> Seq<T> {
     pub fn split_off(&mut self, mid: Int) -> Self {
         let _ = mid;
         panic!("ghost code");
-        //For now this function cannot be implemented 
+        //For now this function cannot be implemented
         //from split_at_mut because it uses Ghost::into_inner to
         //create an empty sequence, but I leave it below just in case
 
