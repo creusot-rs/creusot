@@ -19,23 +19,27 @@ ocamlPackages.overrideScope (
   (lib.optionalAttrs (stdenv.hostPlatform != stdenv.targetPlatform) {
     # NOTE: This is the build-time compiler (pkgsStatic.buildPackages.ocamlPackages.ocaml)
     # This compiler is used to build tools that run during the build (e.g. findlib, menhir, ppx).
-    # This compiler is cross-compiled because "host is not static" and "target is static".
-    ocaml = prev.ocaml.overrideAttrs (old: {
-      depsBuildBuild = (old.depsBuildBuild or [ ]) ++ [
-        pkgsBuildBuild.ocaml
-      ];
+    # This compiler must not be cross-compiled: bytecode artefacts expect target-specific stubs (e.g. dllunixbyt-<target>-<runtime-id>.so).
+    ocaml =
+      let
+        nativeStdenv = stdenv.override { targetPlatform = stdenv.hostPlatform; };
+      in
+      (prev.ocaml.override { stdenv = nativeStdenv; }).overrideAttrs (old: {
+        depsBuildBuild = (old.depsBuildBuild or [ ]) ++ [
+          pkgsBuildBuild.ocaml
+        ];
 
-      postConfigure = (old.postConfigure or "") + ''
-        sed -i \
-          -e "s#^let asm = .*#let asm = {|${as}/bin/as|}#" \
-          -e "s#^let ar = .*#let ar = {|${ar}/bin/ar|}#" \
-          -e "s#^let native_pack_linker = .*#let native_pack_linker = {|${ld}/bin/ld -r -o |}#" \
-          -e "s#gcc#${cc}/bin/gcc#g" \
-          utils/config.generated.ml
-      '';
+        postConfigure = (old.postConfigure or "") + ''
+          sed -i \
+            -e "s#^let asm = .*#let asm = {|${as}/bin/as|}#" \
+            -e "s#^let ar = .*#let ar = {|${ar}/bin/ar|}#" \
+            -e "s#^let native_pack_linker = .*#let native_pack_linker = {|${ld}/bin/ld -r -o |}#" \
+            -e "s#gcc#${cc}/bin/gcc#g" \
+            utils/config.generated.ml
+        '';
 
-      doCheck = false;
-    });
+        doCheck = false;
+      });
   })
   // (lib.optionalAttrs stdenv.hostPlatform.isStatic {
     # NOTE: This is the target compiler (pkgsStatic.ocamlPackages.ocaml)

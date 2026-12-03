@@ -1,4 +1,10 @@
-pins: final: prev: {
+pins: final: prev:
+let
+  ocamlPackages = prev.ocamlPackages.overrideScope (_: {
+    ocaml = final.callPackage ./ocaml.nix pins.ocaml;
+  });
+in
+{
   ocamlPackages = final.callPackage ./ocaml-static.nix {
     inherit (prev) lib ocamlPackages;
   };
