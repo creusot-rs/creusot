@@ -29,7 +29,7 @@ pub trait NthBitLogic {
 }
 
 macro_rules! mach_int {
-    ($t:ty, $ty_nm:expr, $zero:expr, $to_int:literal) => {
+    ($t:ty, $ty_nm:expr, $to_int:literal) => {
         extern_spec! {
             impl $t {
                 #[check(ghost)]
@@ -80,7 +80,7 @@ macro_rules! mach_int {
         extern_spec! {
             impl Default for $t {
                 #[check(ghost)]
-                #[ensures(result == $zero)]
+                #[ensures(result == 0 as $t)]
                 fn default() -> $t { 0 }
             }
 
@@ -218,29 +218,29 @@ macro_rules! mach_int {
     };
 }
 
-mach_int!(u8, "creusot.int.UInt8$BW$", 0u8, ".t'int");
-mach_int!(u16, "creusot.int.UInt16$BW$", 0u16, ".t'int");
-mach_int!(u32, "creusot.int.UInt32$BW$", 0u32, ".t'int");
-mach_int!(u64, "creusot.int.UInt64$BW$", 0u64, ".t'int");
-mach_int!(u128, "creusot.int.UInt128$BW$", 0u128, ".t'int");
+mach_int!(u8, "creusot.int.UInt8$BW$", ".t'int");
+mach_int!(u16, "creusot.int.UInt16$BW$", ".t'int");
+mach_int!(u32, "creusot.int.UInt32$BW$", ".t'int");
+mach_int!(u64, "creusot.int.UInt64$BW$", ".t'int");
+mach_int!(u128, "creusot.int.UInt128$BW$", ".t'int");
 #[cfg(target_pointer_width = "64")]
-mach_int!(usize, "creusot.int.UInt64$BW$", 0usize, ".t'int");
+mach_int!(usize, "creusot.int.UInt64$BW$", ".t'int");
 #[cfg(target_pointer_width = "32")]
-mach_int!(usize, "creusot.int.UInt32$BW$", 0usize, ".t'int");
+mach_int!(usize, "creusot.int.UInt32$BW$", ".t'int");
 #[cfg(target_pointer_width = "16")]
-mach_int!(usize, "creusot.int.UInt16$BW$", 0usize, ".t'int");
+mach_int!(usize, "creusot.int.UInt16$BW$", ".t'int");
 
-mach_int!(i8, "creusot.int.Int8$BW$", 0i8, ".to_int");
-mach_int!(i16, "creusot.int.Int16$BW$", 0i16, ".to_int");
-mach_int!(i32, "creusot.int.Int32$BW$", 0i32, ".to_int");
-mach_int!(i64, "creusot.int.Int64$BW$", 0i64, ".to_int");
-mach_int!(i128, "creusot.int.Int128$BW$", 0i128, ".to_int");
+mach_int!(i8, "creusot.int.Int8$BW$", ".to_int");
+mach_int!(i16, "creusot.int.Int16$BW$", ".to_int");
+mach_int!(i32, "creusot.int.Int32$BW$", ".to_int");
+mach_int!(i64, "creusot.int.Int64$BW$", ".to_int");
+mach_int!(i128, "creusot.int.Int128$BW$", ".to_int");
 #[cfg(target_pointer_width = "64")]
-mach_int!(isize, "creusot.int.Int64$BW$", 0isize, ".to_int");
+mach_int!(isize, "creusot.int.Int64$BW$", ".to_int");
 #[cfg(target_pointer_width = "32")]
-mach_int!(isize, "creusot.int.Int32$BW$", 0isize, ".to_int");
+mach_int!(isize, "creusot.int.Int32$BW$", ".to_int");
 #[cfg(target_pointer_width = "16")]
-mach_int!(isize, "creusot.int.Int16$BW$", 0isize, ".to_int");
+mach_int!(isize, "creusot.int.Int16$BW$", ".to_int");
 
 /// Adds specifications for checked, wrapping, saturating, and overflowing operations on the given
 /// integer type
@@ -324,15 +324,15 @@ pub trait NumExt {
 }
 
 macro_rules! spec_unsigned {
-    ($type:ty, $zero:expr, $one:expr) => {
+    ($type:ty) => {
         spec_type!($type);
 
         impl NumExt for $type {
             #[logic(opaque)]
             #[trusted]
             #[ensures(result <= $type::BITS)]
-            #[ensures((result != $type::BITS) == (self >> ($type::BITS - result - 1u32) == $one))]
-            #[ensures((result == $type::BITS) == (self == $zero))]
+            #[ensures((result != $type::BITS) == (self >> ($type::BITS - result - 1u32) == 1 as $type))]
+            #[ensures((result == $type::BITS) == (self == 0 as $type))]
             fn leading_zeros_logic(self) -> u32 {
                 dead
             }
@@ -340,8 +340,8 @@ macro_rules! spec_unsigned {
             #[logic(opaque)]
             #[trusted]
             #[ensures(result <= $type::BITS)]
-            #[ensures((result != $type::BITS) == (self << ($type::BITS - result - 1u32) == $one << ($type::BITS - 1u32)))]
-            #[ensures((result == $type::BITS) == (self == $zero))]
+            #[ensures((result != $type::BITS) == (self << ($type::BITS - result - 1u32) == (1 as $type) << ($type::BITS - 1u32)))]
+            #[ensures((result == $type::BITS) == (self == 0 as $type))]
             fn trailing_zeros_logic(self) -> u32 {
                 dead
             }
@@ -349,7 +349,7 @@ macro_rules! spec_unsigned {
             #[logic(opaque)]
             #[trusted]
             #[ensures(result <= $type::BITS)]
-            #[ensures((result != $type::BITS) == (!self >> ($type::BITS - result - 1u32) == $one))]
+            #[ensures((result != $type::BITS) == (!self >> ($type::BITS - result - 1u32) == 1 as $type))]
             #[ensures((result == $type::BITS) == (self == $type::MAX))]
             fn leading_ones_logic(self) -> u32 {
                 dead
@@ -358,7 +358,7 @@ macro_rules! spec_unsigned {
             #[logic(opaque)]
             #[trusted]
             #[ensures(result <= $type::BITS)]
-            #[ensures((result != $type::BITS) == (!self << ($type::BITS - result - 1u32) == $one << ($type::BITS - 1u32)))]
+            #[ensures((result != $type::BITS) == (!self << ($type::BITS - result - 1u32) == (1 as $type) << ($type::BITS - 1u32)))]
             #[ensures((result == $type::BITS) == (self == $type::MAX))]
             fn trailing_ones_logic(self) -> u32 {
                 dead
@@ -368,11 +368,11 @@ macro_rules! spec_unsigned {
         extern_spec! {
             impl $type {
                     #[check(ghost)]
-                    #[ensures(if self == $zero { result == (self == $zero) } else { result == (self@ % rhs@ == 0) })]
+                    #[ensures(if self == 0 as $type { result == (self == 0 as $type) } else { result == (self@ % rhs@ == 0) })]
                     fn is_multiple_of(self, rhs: Self) -> bool;
 
                     #[check(ghost)]
-                    #[ensures(result == (self != $zero && self & (self - $one) == $zero))]
+                    #[ensures(result == (self != 0 as $type && self & (self - 1 as $type) == 0 as $type))]
                     fn is_power_of_two(self) -> bool;
 
                     #[check(ghost)]
@@ -795,12 +795,12 @@ macro_rules! spec_abs_diff {
 
 spec_bits!(bool);
 
-spec_unsigned!(u8, 0u8, 1u8);
-spec_unsigned!(u16, 0u16, 1u16);
-spec_unsigned!(u32, 0u32, 1u32);
-spec_unsigned!(u64, 0u64, 1u64);
-spec_unsigned!(u128, 0u128, 1u128);
-spec_unsigned!(usize, 0usize, 1usize);
+spec_unsigned!(u8);
+spec_unsigned!(u16);
+spec_unsigned!(u32);
+spec_unsigned!(u64);
+spec_unsigned!(u128);
+spec_unsigned!(usize);
 
 spec_type!(i8);
 spec_type!(i16);
