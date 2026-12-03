@@ -245,13 +245,13 @@ mach_int!(isize, "creusot.int.Int16$BW$", ".to_int");
 /// Adds specifications for checked, wrapping, saturating, and overflowing operations on the given
 /// integer type
 macro_rules! spec_type {
-    ($type:ty) => {
+    ($signed:tt $type:ty) => {
         // Specify addition, subtraction and multiplication
         spec_op_common! {$type}
         spec_impl_common! {$type}
         spec_div_rem! {$type}
         spec_bits! {$type}
-        spec_shifts! {$type}
+        spec_shifts! {$signed $type}
 
         extern_spec! {
             impl $type {
@@ -325,7 +325,7 @@ pub trait NumExt {
 
 macro_rules! spec_unsigned {
     ($type:ty) => {
-        spec_type!($type);
+        spec_type!(unsigned $type);
 
         impl NumExt for $type {
             #[logic(opaque)]
@@ -634,20 +634,29 @@ macro_rules! spec_bits {
 }
 
 macro_rules! spec_shifts {
-    ($type:ty) => {
+    ($signed:tt $type:ty) => {
         spec_shifts! {$type, u8 u16 u32 u64 u128 usize i8 i16 i32 i64 i128 isize}
-        spec_shifts! {
-            @inherent $type, >>, unchecked_shr, wrapping_shr, unbounded_shr,
-            { unsafe { self.unchecked_shr(Self::BITS - 1) } }, { self >> (Self::BITS - 1u32) }
-        }
+        spec_shifts! {@shr $signed $type}
         spec_shifts! {
             @inherent $type, <<, unchecked_shl, wrapping_shl, unbounded_shl,
-            { 0 }, { (0u8 as $type) }
+            { 0 }, { 0u8 as $type }
         }
     };
     ($type:ty, $($rhs:ty)*) => {
         $(spec_shifts! {$type, $rhs, >>, Shr, shr, ShrAssign, shr_assign})*
         $(spec_shifts! {$type, $rhs, <<, Shl, shl, ShlAssign, shl_assign})*
+    };
+    (@shr signed $type:ty) => {
+        spec_shifts! {
+            @inherent $type, >>, unchecked_shr, wrapping_shr, unbounded_shr,
+            { self >> (Self::BITS - 1) }, { self >> (Self::BITS - 1u32) }
+        }
+    };
+    (@shr unsigned $type:ty) => {
+        spec_shifts! {
+            @inherent $type, >>, unchecked_shr, wrapping_shr, unbounded_shr,
+            { 0 }, { 0 as $type }
+        }
     };
     (@inherent $type:ty, $op:tt, $unc:ident, $w:ident, $ub:ident, {$($ubp:tt)*}, {$($ubl:tt)*}) => {
         extern_spec! {
@@ -802,12 +811,12 @@ spec_unsigned!(u64);
 spec_unsigned!(u128);
 spec_unsigned!(usize);
 
-spec_type!(i8);
-spec_type!(i16);
-spec_type!(i32);
-spec_type!(i64);
-spec_type!(i128);
-spec_type!(isize);
+spec_type!(signed i8);
+spec_type!(signed i16);
+spec_type!(signed i32);
+spec_type!(signed i64);
+spec_type!(signed i128);
+spec_type!(signed isize);
 
 spec_abs_diff!(u8, i8);
 spec_abs_diff!(u16, i16);

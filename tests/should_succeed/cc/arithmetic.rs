@@ -20,3 +20,13 @@ pub fn bitand_ref(a: &u8) -> u8 {
 pub fn shr_ref(a: &u8) -> u8 {
     a >> 1
 }
+
+#[bitwise_proof]
+pub fn shr_unbounded() {
+    let a = i8::MIN.unbounded_shr(8);
+    proof_assert! { a == -1i8 };
+    let b = 127i8.unbounded_shr(8);
+    proof_assert! { b == 0i8 };
+    let c = 255u8.unbounded_shr(8);
+    proof_assert! { c == 0u8 };
+}
