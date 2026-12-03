@@ -7,14 +7,15 @@ use int.Int
 
 predicate contains_Int (self: Seq.seq int) (x: int) = exists i: int. 0 <= i /\ i < Seq.length self /\ Seq.get self i = x
 
-predicate surj_on_range (self: Seq.seq int) (n: int) = forall j: int. 0 <= j /\ j < n -> contains_Int self j
+predicate surj_on_range (self: Seq.seq int) (m: int) (n: int) = forall j: int. m <= j /\ j < n -> contains_Int self j
 
-predicate inj_in_range (self: Seq.seq int) (n: int) =
-  (forall i: int. 0 <= i /\ i < Seq.length self -> 0 <= Seq.get self i /\ Seq.get self i < n)
-  /\ (forall i1: int, i2: int. 0 <= i1 /\ i1 <= i2 /\ i2 < Seq.length self
-    -> Seq.get self i1 = Seq.get self i2 -> i1 = i2)
+predicate injective_Int (self: Seq.seq int) =
+  forall i: int, j: int. 0 <= i /\ i <= j /\ j < Seq.length self -> Seq.get self i = Seq.get self j -> i = j
 
-predicate bij_with_range (self: Seq.seq int) (n: int) = inj_in_range self n /\ surj_on_range self n
+predicate inj_in_range (self: Seq.seq int) (m: int) (n: int) =
+  (forall i: int. 0 <= i /\ i < Seq.length self -> m <= Seq.get self i /\ Seq.get self i < n) /\ injective_Int self
+
+predicate bij_with_range (self: Seq.seq int) (m: int) (n: int) = inj_in_range self m n /\ surj_on_range self m n
 
 predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
 
@@ -28,7 +29,7 @@ axiom count_in_range_spec: forall self: Set.set int, a: int, b: int [count_in_ra
 function surj_aux (s: Seq.seq int) (a: int) (j: int) : ()
 
 axiom surj_aux_spec: forall s: Seq.seq int, a: int, j: int. a <= j
-    -> (forall k: int. a <= k /\ k < j -> contains_Int s k)
+    -> surj_on_range s a j
     -> ge_log_Int (count_in_range (fun (i: int) -> a <= Seq.get s i /\ Seq.get s i < j) 0 (Seq.length s)) (j - a)
 
 predicate contains_Int'0 [@inline:trivial] (self: Set.set int) (e: int) = Set.mem e self
@@ -42,18 +43,34 @@ axiom count_in_range_full_spec: forall self: Set.set int, a: int, b: int. a <= b
 
 type tup2_Int_Int = { f0: int; f1: int }
 
+type t_Option_tup2_Int_Int = None | Some tup2_Int_Int
+
 function such_that_tup2_Int_Int (p: Map.map tup2_Int_Int bool) : tup2_Int_Int
 
 axiom such_that_tup2_Int_Int_spec:
   forall p: Map.map tup2_Int_Int bool [such_that_tup2_Int_Int p]. (exists x: tup2_Int_Int. (@) p x)
     -> (@) p (such_that_tup2_Int_Int p)
 
-function surj_aux_ne (s: Seq.seq int) (n: int) (k: int) : ()
+function try_such_that_tup2_Int_Int (p: Map.map tup2_Int_Int bool) : t_Option_tup2_Int_Int =
+  if exists x: tup2_Int_Int. (@) p x then Some (such_that_tup2_Int_Int p) else None
 
-axiom surj_aux_ne_spec: forall s: Seq.seq int, n: int, k: int. (forall i: int. 0 <= i /\ i < Seq.length s
-        -> 0 <= Seq.get s i /\ Seq.get s i < n)
-    -> (forall j: int. 0 <= j /\ j < n -> contains_Int s j)
-    -> 0 <= k /\ k < n -> ge_log_Int (count_in_range (fun (i: int) -> Seq.get s i <> k) 0 (Seq.length s)) (n - 1)
+axiom try_such_that_tup2_Int_Int_spec:
+  forall p: Map.map tup2_Int_Int bool [try_such_that_tup2_Int_Int p]. match try_such_that_tup2_Int_Int p with
+      | Some v -> (@) p v
+      | None -> forall x: tup2_Int_Int. not (@) p x
+      end
+
+function inj_in_range_len (self: Seq.seq int) (m: int) (n: int) : ()
+
+axiom inj_in_range_len_spec: forall self: Seq.seq int, m: int, n: int. inj_in_range self m n
+    -> m <= n -> Seq.length self <= n - m
+
+function surj_aux_ne (s: Seq.seq int) (m: int) (n: int) (k: int) : ()
+
+axiom surj_aux_ne_spec: forall s: Seq.seq int, m: int, n: int, k: int. (forall i: int. 0 <= i /\ i < Seq.length s
+        -> m <= Seq.get s i /\ Seq.get s i < n)
+    -> surj_on_range s m n
+    -> m <= k /\ k < n -> ge_log_Int (count_in_range (fun (i: int) -> Seq.get s i <> k) 0 (Seq.length s)) (n - m - 1)
 
 function count_in_range_two (self: Set.set int) (a: int) (b: int) : ()
 
@@ -68,64 +85,68 @@ axiom count_in_range_add_spec: forall self: Set.set int, other: Set.set int, uni
     -> (forall i: int. a <= i /\ i < b -> contains_Int'0 union i = (contains_Int'0 self i \/ contains_Int'0 other i))
     -> count_in_range union a b = count_in_range self a b + count_in_range other a b
 
-function inj_in_range_len (self: Seq.seq int) (n: int) : ()
-
-axiom inj_in_range_len_spec: forall self: Seq.seq int, n: int. inj_in_range self n -> 0 <= n -> Seq.length self <= n
-
 meta "compute_max_steps" 1000000
 
 meta "select_lsinst" "all"
 
 constant self : Seq.seq int
 
+constant m : int
+
 constant n : int
 
-function surj_on_range_len_bij (self: Seq.seq int) (n: int) : ()
+function surj_on_range_len_bij (self: Seq.seq int) (m: int) (n: int) : ()
 
-goal vc_surj_on_range_len_bij: surj_on_range self n
-  -> Seq.length self <= n
-  -> ([@stop_split] [@expl:surj_aux requires] ([@stop_split] [@expl:surj_aux requires #0] 0 <= n)
-    /\ ([@stop_split] [@expl:surj_aux requires #1] forall k: int. 0 <= k /\ k < n -> contains_Int self k))
-  /\ (([@stop_split] [@expl:surj_aux ensures] ge_log_Int (count_in_range (fun (i: int) -> 0 <= Seq.get self i
-    /\ Seq.get self i < n) 0 (Seq.length self)) (n - 0))
-  -> (forall f: Map.map int bool. (forall i: int. if 0 <= Seq.get self i then
+goal vc_surj_on_range_len_bij: surj_on_range self m n
+  -> Seq.length self <= n - m
+  -> ([@stop_split] [@expl:surj_aux requires] ([@stop_split] [@expl:surj_aux requires #0] m <= n)
+    /\ ([@stop_split] [@expl:surj_aux requires #1] surj_on_range self m n))
+  /\ (([@stop_split] [@expl:surj_aux ensures] ge_log_Int (count_in_range (fun (i: int) -> m <= Seq.get self i
+    /\ Seq.get self i < n) 0 (Seq.length self)) (n - m))
+  -> (forall f: Map.map int bool. (forall i: int. if m <= Seq.get self i then
           (Seq.get self i < n) = f i
         else
           false = f i
       )
-    -> ([@stop_split] [@expl:count_in_range_full requires] 0 <= n)
-    /\ (([@stop_split] [@expl:count_in_range_full ensures] (count_in_range f 0 n = n - 0)
-      = (forall i: int. 0 <= i /\ i < n -> contains_Int'0 f i))
-    -> (forall i: int. 0 <= i /\ i < Seq.length self -> 0 <= Seq.get self i /\ Seq.get self i < n)
-    && (if exists i1: int, i2: int. 0 <= i1
-      /\ i1 <= i2 /\ i2 < Seq.length self /\ Seq.get self i1 = Seq.get self i2 /\ i1 <> i2 then
-      forall f'0: Map.map tup2_Int_Int bool. (forall _0: tup2_Int_Int. let {f0 = i1; f1 = i2} = _0 in if 0 <= i1 then
-              if i1 <= i2 then
-                if i2 < Seq.length self then
-                  if Seq.get self i1 = Seq.get self i2 then (i1 <> i2) = f'0 _0 else false = f'0 _0
-                else
-                  false = f'0 _0
-              
+    -> ([@stop_split] [@expl:count_in_range_full requires] m <= n)
+    /\ (([@stop_split] [@expl:count_in_range_full ensures] (count_in_range f m n = n - m)
+      = (forall i: int. m <= i /\ i < n -> contains_Int'0 f i))
+    -> (forall i: int. 0 <= i /\ i < Seq.length self -> m <= Seq.get self i /\ Seq.get self i < n)
+    && (forall f'0: Map.map tup2_Int_Int bool. (forall _0: tup2_Int_Int. let {f0 = i1; f1 = i2} = _0 in if 0 <= i1 then
+            if i1 <= i2 then
+              if i2 < Seq.length self then
+                if Seq.get self i1 = Seq.get self i2 then (i1 <> i2) = f'0 _0 else false = f'0 _0
               else
                 false = f'0 _0
             
             else
               false = f'0 _0
-          )
-        -> ([@stop_split] [@expl:such_that requires] exists x: tup2_Int_Int. (@) f'0 x)
-        /\ (([@stop_split] [@expl:such_that ensures] (@) f'0 (such_that_tup2_Int_Int f'0))
-        -> (let {f0 = i1; f1 = i2} = such_that_tup2_Int_Int f'0 in ([@stop_split] [@expl:surj_aux_ne requires] ([@stop_split] [@expl:surj_aux_ne requires #0] forall i: int. 0
+          
+          else
+            false = f'0 _0
+        )
+      -> ([@stop_split] [@expl:try_such_that ensures] match try_such_that_tup2_Int_Int f'0 with
+          | Some v -> (@) f'0 v
+          | None -> forall x: tup2_Int_Int. not (@) f'0 x
+          end)
+      -> match try_such_that_tup2_Int_Int f'0 with
+        | None -> ([@stop_split] [@expl:inj_in_range_len requires] ([@stop_split] [@expl:inj_in_range_len requires #0] inj_in_range self m n)
+          /\ ([@stop_split] [@expl:inj_in_range_len requires #1] m <= n))
+        /\ (([@stop_split] [@expl:inj_in_range_len ensures] Seq.length self <= n - m)
+        -> ([@stop_split] [@expl:surj_on_range_len_bij ensures] ([@stop_split] [@expl:surj_on_range_len_bij ensures #0] bij_with_range self m n)
+        /\ ([@stop_split] [@expl:surj_on_range_len_bij ensures #1] Seq.length self = n - m)))
+        | Some {f0 = i1; f1 = i2} -> ([@stop_split] [@expl:surj_aux_ne requires] ([@stop_split] [@expl:surj_aux_ne requires #0] forall i: int. 0
                   <= i
-                /\ i < Seq.length self -> 0 <= Seq.get self i /\ Seq.get self i < n)
-          /\ ([@stop_split] [@expl:surj_aux_ne requires #1] forall j: int. 0 <= j /\ j < n -> contains_Int self j)
-          /\ ([@stop_split] [@expl:surj_aux_ne requires #2] 0 <= Seq.get self i1 /\ Seq.get self i1 < n))
+                /\ i < Seq.length self -> m <= Seq.get self i /\ Seq.get self i < n)
+          /\ ([@stop_split] [@expl:surj_aux_ne requires #1] surj_on_range self m n)
+          /\ ([@stop_split] [@expl:surj_aux_ne requires #2] m <= Seq.get self i1 /\ Seq.get self i1 < n))
         /\ (([@stop_split] [@expl:surj_aux_ne ensures] ge_log_Int (count_in_range (fun (i: int) -> Seq.get self i
-          <> Seq.get self i1) 0 (Seq.length self)) (n - 1))
+          <> Seq.get self i1) 0 (Seq.length self)) (n - m - 1))
         -> (forall f'1: Map.map int bool. (forall i: int. (Seq.get self i <> Seq.get self i1) = f'1 i)
           -> (let ne_set = f'1 in ([@stop_split] [@expl:count_in_range requires] 0 <= Seq.length self)
           /\ (([@stop_split] [@expl:count_in_range ensures] 0 <= count_in_range ne_set 0 (Seq.length self)
             /\ count_in_range ne_set 0 (Seq.length self) <= Seq.length self - 0)
-          -> ge_log_Int (count_in_range ne_set 0 (Seq.length self)) (n - 1)
+          -> ge_log_Int (count_in_range ne_set 0 (Seq.length self)) (n - m - 1)
           && (forall f'2: Map.map int bool. (forall i: int. (Seq.get self i = Seq.get self i1) = f'2 i)
             -> (let eq_set = f'2 in ([@stop_split] [@expl:count_in_range_two requires] 0 <= Seq.length self)
             /\ (([@stop_split] [@expl:count_in_range_two ensures] ge_log_Int (count_in_range eq_set 0 (Seq.length self)) 2
@@ -143,7 +164,7 @@ goal vc_surj_on_range_len_bij: surj_on_range self n
               -> ([@stop_split] [@expl:count_in_range requires] 0 <= Seq.length self)
               /\ (([@stop_split] [@expl:count_in_range ensures] 0 <= count_in_range full_set 0 (Seq.length self)
                 /\ count_in_range full_set 0 (Seq.length self) <= Seq.length self - 0)
-              -> count_in_range full_set 0 (Seq.length self) = n
+              -> count_in_range full_set 0 (Seq.length self) = n - m
               && ([@stop_split] [@expl:count_in_range_add requires] ([@stop_split] [@expl:count_in_range_add requires #0] 0
                   <= Seq.length self)
                 /\ ([@stop_split] [@expl:count_in_range_add requires #1] forall i: int. 0 <= i /\ i < Seq.length self
@@ -152,12 +173,6 @@ goal vc_surj_on_range_len_bij: surj_on_range self n
                   -> contains_Int'0 full_set i = (contains_Int'0 ne_set i \/ contains_Int'0 eq_set i)))
               /\ (([@stop_split] [@expl:count_in_range_add ensures] count_in_range full_set 0 (Seq.length self)
                 = count_in_range ne_set 0 (Seq.length self) + count_in_range eq_set 0 (Seq.length self))
-              -> ([@stop_split] [@expl:surj_on_range_len_bij ensures] ([@stop_split] [@expl:surj_on_range_len_bij ensures #0] bij_with_range self n)
-              /\ ([@stop_split] [@expl:surj_on_range_len_bij ensures #1] Seq.length self = n)))))))))))))))))
-    else
-      ([@stop_split] [@expl:inj_in_range_len requires] ([@stop_split] [@expl:inj_in_range_len requires #0] inj_in_range self n)
-        /\ ([@stop_split] [@expl:inj_in_range_len requires #1] 0 <= n))
-      /\ (([@stop_split] [@expl:inj_in_range_len ensures] Seq.length self <= n)
-      -> ([@stop_split] [@expl:surj_on_range_len_bij ensures] ([@stop_split] [@expl:surj_on_range_len_bij ensures #0] bij_with_range self n)
-      /\ ([@stop_split] [@expl:surj_on_range_len_bij ensures #1] Seq.length self = n)))
-    ))))
+              -> ([@stop_split] [@expl:surj_on_range_len_bij ensures] ([@stop_split] [@expl:surj_on_range_len_bij ensures #0] bij_with_range self m n)
+              /\ ([@stop_split] [@expl:surj_on_range_len_bij ensures #1] Seq.length self = n - m)))))))))))))))
+        end))))

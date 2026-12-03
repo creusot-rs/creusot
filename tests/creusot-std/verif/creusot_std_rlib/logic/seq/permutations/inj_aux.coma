@@ -3,6 +3,12 @@ use set.Set
 use map.Map
 use int.Int
 
+predicate injective_Int (self: Seq.seq int) =
+  forall i: int, j: int. 0 <= i /\ i <= j /\ j < Seq.length self -> Seq.get self i = Seq.get self j -> i = j
+
+predicate inj_in_range (self: Seq.seq int) (m: int) (n: int) =
+  (forall i: int. 0 <= i /\ i < Seq.length self -> m <= Seq.get self i /\ Seq.get self i < n) /\ injective_Int self
+
 function count_in_range (self: Set.set int) (a: int) (b: int) : int
 
 axiom count_in_range_spec: forall self: Set.set int, a: int, b: int [count_in_range self a b]. a <= b
@@ -49,50 +55,48 @@ meta "select_lsinst" "all"
 
 constant s : Seq.seq int
 
+constant m : int
+
 constant n : int
 
 constant k : int
 
-function inj_aux (s: Seq.seq int) (n: int) (k: int) : ()
+function inj_aux (s: Seq.seq int) (m: int) (n: int) (k: int) : ()
 
-goal vc_inj_aux: 0 <= n
-  -> (forall i1: int, i2: int. 0 <= i1 /\ i1 <= i2 /\ i2 < Seq.length s -> Seq.get s i1 = Seq.get s i2 -> i1 = i2)
-  -> (forall i: int. 0 <= i /\ i < Seq.length s -> 0 <= Seq.get s i /\ Seq.get s i < n)
+goal vc_inj_aux: m <= n
+  -> inj_in_range s m n
   -> 0 <= k /\ k <= Seq.length s
   -> (if gt_log_Int k 0 then
     forall f: Map.map int bool. (forall j: int. (exists i: int. i = k - 1 /\ Seq.get s i = j) = f j)
-      -> (let new_set = f in ([@stop_split] [@expl:count_in_range_empty requires] 0 <= n)
-      /\ (([@stop_split] [@expl:count_in_range_empty ensures] (count_in_range new_set 0 n = 0)
-        = (forall i: int. 0 <= i /\ i < n -> not contains_Int new_set i))
-      -> ([@stop_split] [@expl:count_in_range_two requires] 0 <= n)
-      /\ (([@stop_split] [@expl:count_in_range_two ensures] ge_log_Int (count_in_range new_set 0 n) 2
-        = (exists i: int, j: int. 0 <= i /\ i < j /\ j < n /\ contains_Int new_set i /\ contains_Int new_set j))
-      -> ([@stop_split] [@expl:count_in_range requires] 0 <= n)
-      /\ (([@stop_split] [@expl:count_in_range ensures] 0 <= count_in_range new_set 0 n
-        /\ count_in_range new_set 0 n <= n - 0)
-      -> count_in_range new_set 0 n = 1
-      && (([@stop_split] [@expl:inj_aux requires] ([@stop_split] [@expl:inj_aux requires #0] 0 <= n)
-          /\ ([@stop_split] [@expl:inj_aux requires #1] forall i1: int, i2: int. 0 <= i1
-                /\ i1 <= i2 /\ i2 < Seq.length s -> Seq.get s i1 = Seq.get s i2 -> i1 = i2)
-          /\ ([@stop_split] [@expl:inj_aux requires #2] forall i: int. 0 <= i /\ i < Seq.length s
-              -> 0 <= Seq.get s i /\ Seq.get s i < n)
-          /\ ([@stop_split] [@expl:inj_aux requires #3] 0 <= k - 1 /\ k - 1 <= Seq.length s))
+      -> (let new_set = f in ([@stop_split] [@expl:count_in_range_empty requires] m <= n)
+      /\ (([@stop_split] [@expl:count_in_range_empty ensures] (count_in_range new_set m n = 0)
+        = (forall i: int. m <= i /\ i < n -> not contains_Int new_set i))
+      -> ([@stop_split] [@expl:count_in_range_two requires] m <= n)
+      /\ (([@stop_split] [@expl:count_in_range_two ensures] ge_log_Int (count_in_range new_set m n) 2
+        = (exists i: int, j: int. m <= i /\ i < j /\ j < n /\ contains_Int new_set i /\ contains_Int new_set j))
+      -> ([@stop_split] [@expl:count_in_range requires] m <= n)
+      /\ (([@stop_split] [@expl:count_in_range ensures] 0 <= count_in_range new_set m n
+        /\ count_in_range new_set m n <= n - m)
+      -> count_in_range new_set m n = 1
+      && (([@stop_split] [@expl:inj_aux requires] ([@stop_split] [@expl:inj_aux requires #0] m <= n)
+          /\ ([@stop_split] [@expl:inj_aux requires #1] inj_in_range s m n)
+          /\ ([@stop_split] [@expl:inj_aux requires #2] 0 <= k - 1 /\ k - 1 <= Seq.length s))
         /\ ([@expl:variant decreases] well_founded_relation_Int k (k - 1)))
       /\ (([@stop_split] [@expl:inj_aux ensures] k - 1
-        = count_in_range (fun (j: int) -> exists i: int. 0 <= i /\ i < k - 1 /\ Seq.get s i = j) 0 n)
+        = count_in_range (fun (j: int) -> exists i: int. 0 <= i /\ i < k - 1 /\ Seq.get s i = j) m n)
       -> (forall f'0: Map.map int bool. (forall j: int. (exists i: int. 0 <= i /\ i < k - 1 /\ Seq.get s i = j) = f'0 j)
         -> (forall f'1: Map.map int bool. (forall j: int. (exists i: int. 0 <= i /\ i < k /\ Seq.get s i = j) = f'1 j)
-          -> ([@stop_split] [@expl:count_in_range_add requires] ([@stop_split] [@expl:count_in_range_add requires #0] 0
+          -> ([@stop_split] [@expl:count_in_range_add requires] ([@stop_split] [@expl:count_in_range_add requires #0] m
               <= n)
-            /\ ([@stop_split] [@expl:count_in_range_add requires #1] forall i: int. 0 <= i /\ i < n
+            /\ ([@stop_split] [@expl:count_in_range_add requires #1] forall i: int. m <= i /\ i < n
                 -> not (contains_Int f'0 i /\ contains_Int new_set i))
-            /\ ([@stop_split] [@expl:count_in_range_add requires #2] forall i: int. 0 <= i /\ i < n
+            /\ ([@stop_split] [@expl:count_in_range_add requires #2] forall i: int. m <= i /\ i < n
               -> contains_Int f'1 i = (contains_Int f'0 i \/ contains_Int new_set i)))
-          /\ (([@stop_split] [@expl:count_in_range_add ensures] count_in_range f'1 0 n
-            = count_in_range f'0 0 n + count_in_range new_set 0 n)
+          /\ (([@stop_split] [@expl:count_in_range_add ensures] count_in_range f'1 m n
+            = count_in_range f'0 m n + count_in_range new_set m n)
           -> ([@stop_split] [@expl:inj_aux ensures] k
-          = count_in_range (fun (j: int) -> exists i: int. 0 <= i /\ i < k /\ Seq.get s i = j) 0 n)))))))))
+          = count_in_range (fun (j: int) -> exists i: int. 0 <= i /\ i < k /\ Seq.get s i = j) m n)))))))))
   else
     [@stop_split] [@expl:inj_aux ensures] k
-    = count_in_range (fun (j: int) -> exists i: int. 0 <= i /\ i < k /\ Seq.get s i = j) 0 n
+    = count_in_range (fun (j: int) -> exists i: int. 0 <= i /\ i < k /\ Seq.get s i = j) m n
   )

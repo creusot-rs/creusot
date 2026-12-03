@@ -5,6 +5,8 @@ use int.Int
 
 predicate contains_Int (self: Seq.seq int) (x: int) = exists i: int. 0 <= i /\ i < Seq.length self /\ Seq.get self i = x
 
+predicate surj_on_range (self: Seq.seq int) (m: int) (n: int) = forall j: int. m <= j /\ j < n -> contains_Int self j
+
 predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
 
 meta "rewrite_def" predicate ge_log_Int
@@ -52,10 +54,10 @@ constant j : int
 function surj_aux (s: Seq.seq int) (a: int) (j: int) : ()
 
 goal vc_surj_aux: a <= j
-  -> (forall k: int. a <= k /\ k < j -> contains_Int s k)
+  -> surj_on_range s a j
   -> (if a < j then
     (([@stop_split] [@expl:surj_aux requires] ([@stop_split] [@expl:surj_aux requires #0] a <= j - 1)
-        /\ ([@stop_split] [@expl:surj_aux requires #1] forall k: int. a <= k /\ k < j - 1 -> contains_Int s k))
+        /\ ([@stop_split] [@expl:surj_aux requires #1] surj_on_range s a (j - 1)))
       /\ ([@expl:variant decreases] well_founded_relation_Int (j - a) (j - 1 - a)))
     /\ (([@stop_split] [@expl:surj_aux ensures] ge_log_Int (count_in_range (fun (i: int) -> a <= Seq.get s i
       /\ Seq.get s i < j - 1) 0 (Seq.length s)) (j - 1 - a))

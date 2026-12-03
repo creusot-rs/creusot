@@ -436,6 +436,13 @@ impl<T> Seq<T> {
         Set::from_predicate(|i| self[i] == t).count_in_range_join(a, b, c);
     }
 
+    #[logic(open)]
+    pub fn injective(self) -> bool {
+        pearlite! {
+            forall<i, j> 0 <= i && i <= j && j < self.len() ==> self[i] == self[j] ==> i == j
+        }
+    }
+
     /// Returns `true` if `self` is sorted between `start` and `end`.
     #[logic(open)]
     pub fn sorted_range(self, start: Int, end: Int) -> bool

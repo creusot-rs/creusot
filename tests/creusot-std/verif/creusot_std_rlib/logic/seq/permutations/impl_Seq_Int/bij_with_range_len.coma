@@ -3,28 +3,31 @@
 use seq.Seq
 use int.Int
 
-predicate inj_in_range (self: Seq.seq int) (n: int) =
-  (forall i: int. 0 <= i /\ i < Seq.length self -> 0 <= Seq.get self i /\ Seq.get self i < n)
-  /\ (forall i1: int, i2: int. 0 <= i1 /\ i1 <= i2 /\ i2 < Seq.length self
-    -> Seq.get self i1 = Seq.get self i2 -> i1 = i2)
+predicate injective_Int (self: Seq.seq int) =
+  forall i: int, j: int. 0 <= i /\ i <= j /\ j < Seq.length self -> Seq.get self i = Seq.get self j -> i = j
+
+predicate inj_in_range (self: Seq.seq int) (m: int) (n: int) =
+  (forall i: int. 0 <= i /\ i < Seq.length self -> m <= Seq.get self i /\ Seq.get self i < n) /\ injective_Int self
 
 predicate contains_Int (self: Seq.seq int) (x: int) = exists i: int. 0 <= i /\ i < Seq.length self /\ Seq.get self i = x
 
-predicate surj_on_range (self: Seq.seq int) (n: int) = forall j: int. 0 <= j /\ j < n -> contains_Int self j
+predicate surj_on_range (self: Seq.seq int) (m: int) (n: int) = forall j: int. m <= j /\ j < n -> contains_Int self j
 
-predicate bij_with_range (self: Seq.seq int) (n: int) = inj_in_range self n /\ surj_on_range self n
+predicate bij_with_range (self: Seq.seq int) (m: int) (n: int) = inj_in_range self m n /\ surj_on_range self m n
 
-function inj_in_range_len (self: Seq.seq int) (n: int) : ()
+function inj_in_range_len (self: Seq.seq int) (m: int) (n: int) : ()
 
-axiom inj_in_range_len_spec: forall self: Seq.seq int, n: int. inj_in_range self n -> 0 <= n -> Seq.length self <= n
+axiom inj_in_range_len_spec: forall self: Seq.seq int, m: int, n: int. inj_in_range self m n
+    -> m <= n -> Seq.length self <= n - m
 
 predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
 
 meta "rewrite_def" predicate ge_log_Int
 
-function surj_on_range_len (self: Seq.seq int) (n: int) : ()
+function surj_on_range_len (self: Seq.seq int) (m: int) (n: int) : ()
 
-axiom surj_on_range_len_spec: forall self: Seq.seq int, n: int. surj_on_range self n -> ge_log_Int (Seq.length self) n
+axiom surj_on_range_len_spec: forall self: Seq.seq int, m: int, n: int. surj_on_range self m n
+    -> ge_log_Int (Seq.length self) (n - m)
 
 meta "compute_max_steps" 1000000
 
@@ -32,15 +35,17 @@ meta "select_lsinst" "all"
 
 constant self : Seq.seq int
 
+constant m : int
+
 constant n : int
 
-function bij_with_range_len (self: Seq.seq int) (n: int) : ()
+function bij_with_range_len (self: Seq.seq int) (m: int) (n: int) : ()
 
-goal vc_bij_with_range_len: bij_with_range self n
-  -> 0 <= n
-  -> ([@stop_split] [@expl:inj_in_range_len requires] ([@stop_split] [@expl:inj_in_range_len requires #0] inj_in_range self n)
-    /\ ([@stop_split] [@expl:inj_in_range_len requires #1] 0 <= n))
-  /\ (([@stop_split] [@expl:inj_in_range_len ensures] Seq.length self <= n)
-  -> ([@stop_split] [@expl:surj_on_range_len requires] surj_on_range self n)
-  /\ (([@stop_split] [@expl:surj_on_range_len ensures] ge_log_Int (Seq.length self) n)
-  -> ([@stop_split] [@expl:bij_with_range_len ensures] Seq.length self = n)))
+goal vc_bij_with_range_len: bij_with_range self m n
+  -> m <= n
+  -> ([@stop_split] [@expl:inj_in_range_len requires] ([@stop_split] [@expl:inj_in_range_len requires #0] inj_in_range self m n)
+    /\ ([@stop_split] [@expl:inj_in_range_len requires #1] m <= n))
+  /\ (([@stop_split] [@expl:inj_in_range_len ensures] Seq.length self <= n - m)
+  -> ([@stop_split] [@expl:surj_on_range_len requires] surj_on_range self m n)
+  /\ (([@stop_split] [@expl:surj_on_range_len ensures] ge_log_Int (Seq.length self) (n - m))
+  -> ([@stop_split] [@expl:bij_with_range_len ensures] Seq.length self = n - m)))

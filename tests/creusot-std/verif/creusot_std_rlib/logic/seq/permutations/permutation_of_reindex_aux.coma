@@ -5,10 +5,11 @@ use int.Int
 
 type t_T
 
-predicate inj_in_range (self: Seq.seq int) (n: int) =
-  (forall i: int. 0 <= i /\ i < Seq.length self -> 0 <= Seq.get self i /\ Seq.get self i < n)
-  /\ (forall i1: int, i2: int. 0 <= i1 /\ i1 <= i2 /\ i2 < Seq.length self
-    -> Seq.get self i1 = Seq.get self i2 -> i1 = i2)
+predicate injective_Int (self: Seq.seq int) =
+  forall i: int, j: int. 0 <= i /\ i <= j /\ j < Seq.length self -> Seq.get self i = Seq.get self j -> i = j
+
+predicate inj_in_range (self: Seq.seq int) (m: int) (n: int) =
+  (forall i: int. 0 <= i /\ i < Seq.length self -> m <= Seq.get self i /\ Seq.get self i < n) /\ injective_Int self
 
 function count_in_range (self: Set.set int) (a: int) (b: int) : int
 
@@ -78,13 +79,13 @@ constant k : int
 function permutation_of_reindex_aux_T (s1: Seq.seq t_T) (s2: Seq.seq t_T) (idx: Seq.seq int) (t: t_T) (k: int) : ()
 
 goal vc_permutation_of_reindex_aux_T: Seq.length idx = Seq.length s2
-  -> inj_in_range idx (Seq.length s1)
+  -> inj_in_range idx 0 (Seq.length s1)
   -> (forall i: int. 0 <= i /\ i < Seq.length idx -> Seq.get s2 i = Seq.get s1 (Seq.get idx i))
   -> 0 <= k /\ k <= Seq.length idx
   -> (if gt_log_Int k 0 then
     (([@stop_split] [@expl:permutation_of_reindex_aux requires] ([@stop_split] [@expl:permutation_of_reindex_aux requires #0] Seq.length idx
           = Seq.length s2)
-        /\ ([@stop_split] [@expl:permutation_of_reindex_aux requires #1] inj_in_range idx (Seq.length s1))
+        /\ ([@stop_split] [@expl:permutation_of_reindex_aux requires #1] inj_in_range idx 0 (Seq.length s1))
         /\ ([@stop_split] [@expl:permutation_of_reindex_aux requires #2] forall i: int. 0 <= i /\ i < Seq.length idx
             -> Seq.get s2 i = Seq.get s1 (Seq.get idx i))
         /\ ([@stop_split] [@expl:permutation_of_reindex_aux requires #3] 0 <= k - 1 /\ k - 1 <= Seq.length idx))

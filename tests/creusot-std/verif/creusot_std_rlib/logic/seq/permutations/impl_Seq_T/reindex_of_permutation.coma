@@ -44,16 +44,17 @@ axiom permutation_of_T_spec:
   forall self: Seq.seq t_T, other: Seq.seq t_T [permutation_of_T self other]. forall i: int, j: int. exchange_T self other i j
       -> permutation_of_T self other
 
-predicate inj_in_range (self: Seq.seq int) (n: int) =
-  (forall i: int. 0 <= i /\ i < Seq.length self -> 0 <= Seq.get self i /\ Seq.get self i < n)
-  /\ (forall i1: int, i2: int. 0 <= i1 /\ i1 <= i2 /\ i2 < Seq.length self
-    -> Seq.get self i1 = Seq.get self i2 -> i1 = i2)
+predicate injective_Int (self: Seq.seq int) =
+  forall i: int, j: int. 0 <= i /\ i <= j /\ j < Seq.length self -> Seq.get self i = Seq.get self j -> i = j
+
+predicate inj_in_range (self: Seq.seq int) (m: int) (n: int) =
+  (forall i: int. 0 <= i /\ i < Seq.length self -> m <= Seq.get self i /\ Seq.get self i < n) /\ injective_Int self
 
 predicate contains_Int (self: Seq.seq int) (x: int) = exists i: int. 0 <= i /\ i < Seq.length self /\ Seq.get self i = x
 
-predicate surj_on_range (self: Seq.seq int) (n: int) = forall j: int. 0 <= j /\ j < n -> contains_Int self j
+predicate surj_on_range (self: Seq.seq int) (m: int) (n: int) = forall j: int. m <= j /\ j < n -> contains_Int self j
 
-predicate bij_with_range (self: Seq.seq int) (n: int) = inj_in_range self n /\ surj_on_range self n
+predicate bij_with_range (self: Seq.seq int) (m: int) (n: int) = inj_in_range self m n /\ surj_on_range self m n
 
 function extract_indices_T (s: Seq.seq t_T) (t: t_T) (i: int) : Seq.seq int
 
@@ -89,13 +90,13 @@ predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
 
 meta "rewrite_def" predicate ge_log_Int
 
-function inj_in_range_len_bij (self: Seq.seq int) (n: int) : ()
+function inj_in_range_len_bij (self: Seq.seq int) (m: int) (n: int) : ()
 
-axiom inj_in_range_len_bij_spec: forall self: Seq.seq int, n: int. inj_in_range self n
-    -> ge_log_Int (Seq.length self) n -> 0 <= n -> bij_with_range self n
+axiom inj_in_range_len_bij_spec: forall self: Seq.seq int, m: int, n: int. inj_in_range self m n
+    -> ge_log_Int (Seq.length self) (n - m) -> m <= n -> bij_with_range self m n
 
-axiom inj_in_range_len_bij_spec'0: forall self: Seq.seq int, n: int. inj_in_range self n
-    -> ge_log_Int (Seq.length self) n -> 0 <= n -> Seq.length self = n
+axiom inj_in_range_len_bij_spec'0: forall self: Seq.seq int, m: int, n: int. inj_in_range self m n
+    -> ge_log_Int (Seq.length self) (n - m) -> m <= n -> Seq.length self = n - m
 
 meta "compute_max_steps" 1000000
 
@@ -150,14 +151,14 @@ goal vc_reindex_of_permutation_T: permutation_of_T self other
         else
           0 = f i
       )
-    -> (let res = Seq.create (Seq.length other) f in inj_in_range res (Seq.length self)
-    && ([@stop_split] [@expl:inj_in_range_len_bij requires] ([@stop_split] [@expl:inj_in_range_len_bij requires #0] inj_in_range res (Seq.length self))
-      /\ ([@stop_split] [@expl:inj_in_range_len_bij requires #1] ge_log_Int (Seq.length res) (Seq.length self))
+    -> (let res = Seq.create (Seq.length other) f in inj_in_range res 0 (Seq.length self)
+    && ([@stop_split] [@expl:inj_in_range_len_bij requires] ([@stop_split] [@expl:inj_in_range_len_bij requires #0] inj_in_range res 0 (Seq.length self))
+      /\ ([@stop_split] [@expl:inj_in_range_len_bij requires #1] ge_log_Int (Seq.length res) (Seq.length self - 0))
       /\ ([@stop_split] [@expl:inj_in_range_len_bij requires #2] 0 <= Seq.length self))
-    /\ (([@stop_split] [@expl:inj_in_range_len_bij ensures] ([@stop_split] [@expl:inj_in_range_len_bij ensures #0] bij_with_range res (Seq.length self))
-      /\ ([@stop_split] [@expl:inj_in_range_len_bij ensures #1] Seq.length res = Seq.length self))
+    /\ (([@stop_split] [@expl:inj_in_range_len_bij ensures] ([@stop_split] [@expl:inj_in_range_len_bij ensures #0] bij_with_range res 0 (Seq.length self))
+      /\ ([@stop_split] [@expl:inj_in_range_len_bij ensures #1] Seq.length res = Seq.length self - 0))
     -> (let result = res in [@stop_split] [@expl:reindex_of_permutation_T ensures] ([@stop_split] [@expl:reindex_of_permutation ensures #0] Seq.length result
       = Seq.length other)
-    /\ ([@stop_split] [@expl:reindex_of_permutation ensures #1] bij_with_range result (Seq.length self))
+    /\ ([@stop_split] [@expl:reindex_of_permutation ensures #1] bij_with_range result 0 (Seq.length self))
     /\ ([@stop_split] [@expl:reindex_of_permutation ensures #2] forall i: int. 0 <= i /\ i < Seq.length result
       -> Seq.get other i = Seq.get self (Seq.get result i))))))

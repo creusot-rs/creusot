@@ -7,16 +7,17 @@ use int.Int
 
 type t_T
 
-predicate inj_in_range (self: Seq.seq int) (n: int) =
-  (forall i: int. 0 <= i /\ i < Seq.length self -> 0 <= Seq.get self i /\ Seq.get self i < n)
-  /\ (forall i1: int, i2: int. 0 <= i1 /\ i1 <= i2 /\ i2 < Seq.length self
-    -> Seq.get self i1 = Seq.get self i2 -> i1 = i2)
+predicate injective_Int (self: Seq.seq int) =
+  forall i: int, j: int. 0 <= i /\ i <= j /\ j < Seq.length self -> Seq.get self i = Seq.get self j -> i = j
+
+predicate inj_in_range (self: Seq.seq int) (m: int) (n: int) =
+  (forall i: int. 0 <= i /\ i < Seq.length self -> m <= Seq.get self i /\ Seq.get self i < n) /\ injective_Int self
 
 predicate contains_Int (self: Seq.seq int) (x: int) = exists i: int. 0 <= i /\ i < Seq.length self /\ Seq.get self i = x
 
-predicate surj_on_range (self: Seq.seq int) (n: int) = forall j: int. 0 <= j /\ j < n -> contains_Int self j
+predicate surj_on_range (self: Seq.seq int) (m: int) (n: int) = forall j: int. m <= j /\ j < n -> contains_Int self j
 
-predicate bij_with_range (self: Seq.seq int) (n: int) = inj_in_range self n /\ surj_on_range self n
+predicate bij_with_range (self: Seq.seq int) (m: int) (n: int) = inj_in_range self m n /\ surj_on_range self m n
 
 predicate exchange_T (self: Seq.seq t_T) (other: Seq.seq t_T) (i: int) (j: int) =
   Seq.length self = Seq.length other
@@ -55,15 +56,16 @@ axiom permutation_of_T_spec:
   forall self: Seq.seq t_T, other: Seq.seq t_T [permutation_of_T self other]. forall i: int, j: int. exchange_T self other i j
       -> permutation_of_T self other
 
-function bij_with_range_len (self: Seq.seq int) (n: int) : ()
+function bij_with_range_len (self: Seq.seq int) (m: int) (n: int) : ()
 
-axiom bij_with_range_len_spec: forall self: Seq.seq int, n: int. bij_with_range self n -> 0 <= n -> Seq.length self = n
+axiom bij_with_range_len_spec: forall self: Seq.seq int, m: int, n: int. bij_with_range self m n
+    -> m <= n -> Seq.length self = n - m
 
 function permutation_of_reindex_aux_T (s1: Seq.seq t_T) (s2: Seq.seq t_T) (idx: Seq.seq int) (t: t_T) (k: int) : ()
 
 axiom permutation_of_reindex_aux_T_spec:
   forall s1: Seq.seq t_T, s2: Seq.seq t_T, idx: Seq.seq int, t: t_T, k: int. Seq.length idx = Seq.length s2
-    -> inj_in_range idx (Seq.length s1)
+    -> inj_in_range idx 0 (Seq.length s1)
     -> (forall i: int. 0 <= i /\ i < Seq.length idx -> Seq.get s2 i = Seq.get s1 (Seq.get idx i))
     -> 0 <= k /\ k <= Seq.length idx
     -> count_T s2 0 k t
@@ -93,14 +95,14 @@ constant idx : Seq.seq int
 function permutation_of_reindex_T (self: Seq.seq t_T) (other: Seq.seq t_T) (idx: Seq.seq int) : ()
 
 goal vc_permutation_of_reindex_T: Seq.length idx = Seq.length other
-  -> bij_with_range idx (Seq.length self)
+  -> bij_with_range idx 0 (Seq.length self)
   -> (forall i: int. 0 <= i /\ i < Seq.length idx -> Seq.get other i = Seq.get self (Seq.get idx i))
-  -> ([@stop_split] [@expl:bij_with_range_len requires] ([@stop_split] [@expl:bij_with_range_len requires #0] bij_with_range idx (Seq.length self))
+  -> ([@stop_split] [@expl:bij_with_range_len requires] ([@stop_split] [@expl:bij_with_range_len requires #0] bij_with_range idx 0 (Seq.length self))
     /\ ([@stop_split] [@expl:bij_with_range_len requires #1] 0 <= Seq.length self))
-  /\ (([@stop_split] [@expl:bij_with_range_len ensures] Seq.length idx = Seq.length self)
+  /\ (([@stop_split] [@expl:bij_with_range_len ensures] Seq.length idx = Seq.length self - 0)
   -> (forall t: t_T. ([@stop_split] [@expl:permutation_of_reindex_aux requires] ([@stop_split] [@expl:permutation_of_reindex_aux requires #0] Seq.length idx
           = Seq.length other)
-        /\ ([@stop_split] [@expl:permutation_of_reindex_aux requires #1] inj_in_range idx (Seq.length self))
+        /\ ([@stop_split] [@expl:permutation_of_reindex_aux requires #1] inj_in_range idx 0 (Seq.length self))
         /\ ([@stop_split] [@expl:permutation_of_reindex_aux requires #2] forall i: int. 0 <= i /\ i < Seq.length idx
             -> Seq.get other i = Seq.get self (Seq.get idx i))
         /\ ([@stop_split] [@expl:permutation_of_reindex_aux requires #3] 0 <= Seq.length idx
