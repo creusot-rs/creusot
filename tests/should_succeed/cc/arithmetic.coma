@@ -57,6 +57,56 @@ module M_shr_ref
     [ return (result: UInt8BW.t) -> {[@stop_split] [@expl:shr_ref ensures] result = shr_u8'0 a (1: UInt64BW.t)}
       (! return {result}) ]
 end
+module M_shr_unbounded
+  use creusot.int.Int8BW
+  use creusot.int.UInt32BW
+  use creusot.int.UInt8BW
+  use creusot.prelude.Any
+  
+  constant const_MIN: Int8BW.t = (128: Int8BW.t)
+  
+  constant const_BITS: UInt32BW.t = (8: UInt32BW.t)
+  
+  function shr_i8 [@inline:trivial] (self: Int8BW.t) (rhs: UInt32BW.t) : Int8BW.t =
+    Int8BW.shr self (Int8BW.of_BV256 (UInt32BW.to_BV256 rhs))
+  
+  meta "rewrite_def" function shr_i8
+  
+  let unbounded_shr (self: Int8BW.t) (rhs: UInt32BW.t) (return (x: Int8BW.t)) = any
+    [ return (result: Int8BW.t) -> {[@stop_split] [@expl:unbounded_shr ensures] result
+      = (if UInt32BW.lt rhs const_BITS then shr_i8 self rhs else shr_i8 self (UInt32BW.sub const_BITS (1: UInt32BW.t)))}
+      (! return {result}) ]
+  
+  constant const_BITS'0: UInt32BW.t = (8: UInt32BW.t)
+  
+  function shr_u8 [@inline:trivial] (self: UInt8BW.t) (rhs: UInt32BW.t) : UInt8BW.t =
+    UInt8BW.shr self (UInt8BW.of_BV256 (UInt32BW.to_BV256 rhs))
+  
+  meta "rewrite_def" function shr_u8
+  
+  let unbounded_shr'0 (self: UInt8BW.t) (rhs: UInt32BW.t) (return (x: UInt8BW.t)) = any
+    [ return (result: UInt8BW.t) -> {[@stop_split] [@expl:unbounded_shr ensures] result
+      = (if UInt32BW.lt rhs const_BITS'0 then shr_u8 self rhs else (0: UInt8BW.t))}
+      (! return {result}) ]
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let shr_unbounded (return (x: ())) = (! bb0
+    [ bb0 = s0
+      [ s0 = unbounded_shr {const_MIN} {(8: UInt32BW.t)} (fun (_x: Int8BW.t) -> [ &a <- _x ] s1)
+      | s1 = {[@expl:assertion] a = Int8BW.neg (1: Int8BW.t)} s2
+      | s2 = unbounded_shr {(127: Int8BW.t)} {(8: UInt32BW.t)} (fun (_x: Int8BW.t) -> [ &b <- _x ] s3)
+      | s3 = {[@expl:assertion] b = (0: Int8BW.t)} s4
+      | s4 = unbounded_shr'0 {(255: UInt8BW.t)} {(8: UInt32BW.t)} (fun (_x: UInt8BW.t) -> [ &c <- _x ] s5)
+      | s5 = {[@expl:assertion] c = (0: UInt8BW.t)} s6
+      | s6 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l ()
+    | & a: Int8BW.t = Any.any_l ()
+    | & b: Int8BW.t = Any.any_l ()
+    | & c: UInt8BW.t = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+end
 module M_test
   use creusot.int.UInt8BW
   use creusot.prelude.Any
