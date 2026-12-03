@@ -4,7 +4,7 @@ module M_insertion_sort
   use creusot.int.UInt64
   use seq.Seq
   use creusot.prelude.MutBorrow
-  use seq.Permut
+  use set.Set
   use creusot.prelude.Opaque
   use creusot.prelude.Any
   use int.Int
@@ -67,8 +67,44 @@ module M_insertion_sort
         end}
       (! return {result}) ]
   
+  predicate exchange_i32 (self: Seq.seq Int32.t) (other: Seq.seq Int32.t) (i: int) (j: int) =
+    Seq.length self = Seq.length other
+    /\ 0 <= i
+    /\ i < Seq.length self
+    /\ 0 <= j
+    /\ j < Seq.length self
+    /\ Seq.get other j = Seq.get self i
+    /\ Seq.get other i = Seq.get self j
+    /\ (forall k: int. 0 <= k /\ k < Seq.length self /\ k <> i /\ k <> j -> Seq.get other k = Seq.get self k)
+  
+  function count_in_range (self: Set.set int) (a: int) (b: int) : int
+  
+  axiom count_in_range_spec: forall self: Set.set int, a: int, b: int [count_in_range self a b]. a <= b
+      -> 0 <= count_in_range self a b /\ count_in_range self a b <= b - a
+  
+  function count_i32 (self: Seq.seq Int32.t) (a: int) (b: int) (t: Int32.t) : int =
+    count_in_range (fun (i: int) -> Seq.get self i = t) a b
+  
+  axiom count_i32_spec: forall self: Seq.seq Int32.t, a: int, b: int, t: Int32.t [count_i32 self a b t]. a <= b
+      -> 0 <= count_i32 self a b t /\ count_i32 self a b t <= b - a
+  
+  function permutation_of_exchange_i32 (s1: Seq.seq Int32.t) (s2: Seq.seq Int32.t) (i: int) (j: int) : ()
+  
+  axiom permutation_of_exchange_i32_spec:
+    forall s1: Seq.seq Int32.t, s2: Seq.seq Int32.t, i: int, j: int. exchange_i32 s1 s2 i j
+      -> Seq.length s1 = Seq.length s2
+  
+  axiom permutation_of_exchange_i32_spec'0:
+    forall s1: Seq.seq Int32.t, s2: Seq.seq Int32.t, i: int, j: int. exchange_i32 s1 s2 i j
+      -> (forall t: Int32.t. count_i32 s1 0 (Seq.length s1) t = count_i32 s2 0 (Seq.length s2) t)
+  
   predicate permutation_of_i32 (self: Seq.seq Int32.t) (other: Seq.seq Int32.t) =
-    Permut.permut self other 0 (Seq.length self)
+    Seq.length self = Seq.length other
+    /\ (forall t: Int32.t. count_i32 self 0 (Seq.length self) t = count_i32 other 0 (Seq.length other) t)
+  
+  axiom permutation_of_i32_spec:
+    forall self: Seq.seq Int32.t, other: Seq.seq Int32.t [permutation_of_i32 self other]. forall i: int, j: int. exchange_i32 self other i j
+        -> permutation_of_i32 self other
   
   predicate sorted_range_i32 (s: Seq.seq Int32.t) (l: int) (u: int) =
     forall i: int, j: int. l <= i /\ i < j /\ j < u -> Int32.le (Seq.get s i) (Seq.get s j)
@@ -101,7 +137,7 @@ module M_insertion_sort
     /\ ([@stop_split] [@expl:swap requires #1] UInt64.t'int b < Seq.length (Slice64.view self.current))}
     any
     [ return (result: ()) ->
-    {[@stop_split] [@expl:swap ensures] Permut.exchange (Slice64.view self.final) (Slice64.view self.current) (UInt64.t'int a) (UInt64.t'int b)}
+    {[@stop_split] [@expl:swap ensures] exchange_i32 (Slice64.view self.final) (Slice64.view self.current) (UInt64.t'int a) (UInt64.t'int b)}
       (! return {result}) ]
   
   predicate resolve_refmut_slice_i32 [@inline:trivial] (_1: MutBorrow.t (Slice64.slice Int32.t)) = _1.final = _1.current

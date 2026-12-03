@@ -1,6 +1,8 @@
 use crate::{logic::Mapping, prelude::*};
 use core::marker::PhantomData;
 
+mod count_in_range;
+
 /// A (possibly infinite) set type.
 #[opaque]
 #[builtin("set.Set.set")]

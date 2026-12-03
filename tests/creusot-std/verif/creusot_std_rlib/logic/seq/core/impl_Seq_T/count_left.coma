@@ -1,0 +1,50 @@
+(* logic::seq::core::Seq<T> *)
+
+use seq.Seq
+use set.Set
+use map.Map
+use int.Int
+
+type t_T
+
+function count_in_range (self: Set.set int) (a: int) (b: int) : int
+
+axiom count_in_range_spec: forall self: Set.set int, a: int, b: int [count_in_range self a b]. a <= b
+    -> 0 <= count_in_range self a b /\ count_in_range self a b <= b - a
+
+function count_T (self: Seq.seq t_T) (a: int) (b: int) (t: t_T) : int = count_in_range (fun (i: int) -> Seq.get self i
+  = t) a b
+
+axiom count_T_spec: forall self: Seq.seq t_T, a: int, b: int, t: t_T [count_T self a b t]. a <= b
+    -> 0 <= count_T self a b t /\ count_T self a b t <= b - a
+
+predicate contains_Int [@inline:trivial] (self: Set.set int) (e: int) = Set.mem e self
+
+meta "rewrite_def" predicate contains_Int
+
+function count_in_range_left (self: Set.set int) (a: int) (b: int) : ()
+
+axiom count_in_range_left_spec: forall self: Set.set int, a: int, b: int. a <= b
+    -> count_in_range self (a - 1) b = count_in_range self a b + (if contains_Int self (a - 1) then 1 else 0)
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : Seq.seq t_T
+
+constant a : int
+
+constant b : int
+
+constant t : t_T
+
+function count_left_T (self: Seq.seq t_T) (a: int) (b: int) (t: t_T) : ()
+
+goal vc_count_left_T: a <= b
+  -> (forall f: Map.map int bool. (forall i: int. (Seq.get self i = t) = f i)
+    -> ([@stop_split] [@expl:count_in_range_left requires] a <= b)
+    /\ (([@stop_split] [@expl:count_in_range_left ensures] count_in_range f (a - 1) b
+      = count_in_range f a b + (if contains_Int f (a - 1) then 1 else 0))
+    -> ([@stop_split] [@expl:count_left ensures] count_T self (a - 1) b t
+    = count_T self a b t + (if Seq.get self (a - 1) = t then 1 else 0))))

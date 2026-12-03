@@ -1,0 +1,96 @@
+use seq.Seq
+use set.Set
+use map.Map
+use int.Int
+
+predicate contains_Int (self: Seq.seq int) (x: int) = exists i: int. 0 <= i /\ i < Seq.length self /\ Seq.get self i = x
+
+predicate surj_on_range (self: Seq.seq int) (m: int) (n: int) = forall j: int. m <= j /\ j < n -> contains_Int self j
+
+predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
+
+meta "rewrite_def" predicate ge_log_Int
+
+function count_in_range (self: Set.set int) (a: int) (b: int) : int
+
+axiom count_in_range_spec: forall self: Set.set int, a: int, b: int [count_in_range self a b]. a <= b
+    -> 0 <= count_in_range self a b /\ count_in_range self a b <= b - a
+
+predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
+
+meta "rewrite_def" predicate gt_log_Int
+
+predicate well_founded_relation_Int [@inline:trivial] (self: int) (other: int) =
+  ge_log_Int self 0 /\ gt_log_Int self other
+
+meta "rewrite_def" predicate well_founded_relation_Int
+
+predicate contains_Int'0 [@inline:trivial] (self: Set.set int) (e: int) = Set.mem e self
+
+meta "rewrite_def" predicate contains_Int'0
+
+function count_in_range_empty (self: Set.set int) (a: int) (b: int) : ()
+
+axiom count_in_range_empty_spec: forall self: Set.set int, a: int, b: int. a <= b
+    -> (count_in_range self a b = 0) = (forall i: int. a <= i /\ i < b -> not contains_Int'0 self i)
+
+function count_in_range_add (self: Set.set int) (other: Set.set int) (union: Set.set int) (a: int) (b: int) : ()
+
+axiom count_in_range_add_spec: forall self: Set.set int, other: Set.set int, union: Set.set int, a: int, b: int. a <= b
+    -> (forall i: int. a <= i /\ i < b -> not (contains_Int'0 self i /\ contains_Int'0 other i))
+    -> (forall i: int. a <= i /\ i < b -> contains_Int'0 union i = (contains_Int'0 self i \/ contains_Int'0 other i))
+    -> count_in_range union a b = count_in_range self a b + count_in_range other a b
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant s : Seq.seq int
+
+constant a : int
+
+constant j : int
+
+function surj_aux (s: Seq.seq int) (a: int) (j: int) : ()
+
+goal vc_surj_aux: a <= j
+  -> surj_on_range s a j
+  -> (if a < j then
+    (([@stop_split] [@expl:surj_aux requires] ([@stop_split] [@expl:surj_aux requires #0] a <= j - 1)
+        /\ ([@stop_split] [@expl:surj_aux requires #1] surj_on_range s a (j - 1)))
+      /\ ([@expl:variant decreases] well_founded_relation_Int (j - a) (j - 1 - a)))
+    /\ (([@stop_split] [@expl:surj_aux ensures] ge_log_Int (count_in_range (fun (i: int) -> a <= Seq.get s i
+      /\ Seq.get s i < j - 1) 0 (Seq.length s)) (j - 1 - a))
+    -> contains_Int s (j - 1)
+    && (forall f: Map.map int bool. (forall i: int. (Seq.get s i = j - 1) = f i)
+      -> (let idx_set = f in ([@stop_split] [@expl:count_in_range_empty requires] 0 <= Seq.length s)
+      /\ (([@stop_split] [@expl:count_in_range_empty ensures] (count_in_range idx_set 0 (Seq.length s) = 0)
+        = (forall i: int. 0 <= i /\ i < Seq.length s -> not contains_Int'0 idx_set i))
+      -> ([@stop_split] [@expl:count_in_range requires] 0 <= Seq.length s)
+      /\ (([@stop_split] [@expl:count_in_range ensures] 0 <= count_in_range idx_set 0 (Seq.length s)
+        /\ count_in_range idx_set 0 (Seq.length s) <= Seq.length s - 0)
+      -> ge_log_Int (count_in_range idx_set 0 (Seq.length s)) 1
+      && (forall f'0: Map.map int bool. (forall i: int. if a <= Seq.get s i then
+              (Seq.get s i < j - 1) = f'0 i
+            else
+              false = f'0 i
+          )
+        -> (forall f'1: Map.map int bool. (forall i: int. if a <= Seq.get s i then
+                (Seq.get s i < j) = f'1 i
+              else
+                false = f'1 i
+            )
+          -> ([@stop_split] [@expl:count_in_range_add requires] ([@stop_split] [@expl:count_in_range_add requires #0] 0
+              <= Seq.length s)
+            /\ ([@stop_split] [@expl:count_in_range_add requires #1] forall i: int. 0 <= i /\ i < Seq.length s
+                -> not (contains_Int'0 idx_set i /\ contains_Int'0 f'0 i))
+            /\ ([@stop_split] [@expl:count_in_range_add requires #2] forall i: int. 0 <= i /\ i < Seq.length s
+              -> contains_Int'0 f'1 i = (contains_Int'0 idx_set i \/ contains_Int'0 f'0 i)))
+          /\ (([@stop_split] [@expl:count_in_range_add ensures] count_in_range f'1 0 (Seq.length s)
+            = count_in_range idx_set 0 (Seq.length s) + count_in_range f'0 0 (Seq.length s))
+          -> ([@stop_split] [@expl:surj_aux ensures] ge_log_Int (count_in_range (fun (i: int) -> a <= Seq.get s i
+          /\ Seq.get s i < j) 0 (Seq.length s)) (j - a))))))))))
+  else
+    [@stop_split] [@expl:surj_aux ensures] ge_log_Int (count_in_range (fun (i: int) -> a <= Seq.get s i
+    /\ Seq.get s i < j) 0 (Seq.length s)) (j - a)
+  )

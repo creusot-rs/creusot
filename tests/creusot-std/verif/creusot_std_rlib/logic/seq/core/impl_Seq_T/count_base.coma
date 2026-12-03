@@ -1,0 +1,32 @@
+(* logic::seq::core::Seq<T> *)
+
+use seq.Seq
+use set.Set
+use int.Int
+
+type t_T
+
+function count_in_range (self: Set.set int) (a: int) (b: int) : int
+
+axiom count_in_range_spec: forall self: Set.set int, a: int, b: int [count_in_range self a b]. a <= b
+    -> 0 <= count_in_range self a b /\ count_in_range self a b <= b - a
+
+function count_T (self: Seq.seq t_T) (a: int) (b: int) (t: t_T) : int = count_in_range (fun (i: int) -> Seq.get self i
+  = t) a b
+
+axiom count_T_spec: forall self: Seq.seq t_T, a: int, b: int, t: t_T [count_T self a b t]. a <= b
+    -> 0 <= count_T self a b t /\ count_T self a b t <= b - a
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : Seq.seq t_T
+
+constant a : int
+
+constant t : t_T
+
+function count_base_T (self: Seq.seq t_T) (a: int) (t: t_T) : ()
+
+goal vc_count_base_T: [@stop_split] [@expl:count_base ensures] count_T self a a t = 0

@@ -796,7 +796,6 @@ module M_my_reverse
   use creusot.int.UInt64
   use seq.Seq
   use creusot.prelude.MutBorrow
-  use seq.Permut
   use creusot.prelude.Any
   use seq.Reverse
   use int.Int
@@ -1029,13 +1028,23 @@ module M_my_reverse
         end}
       any) ]
   
+  predicate exchange_T (self: Seq.seq t_T) (other: Seq.seq t_T) (i: int) (j: int) =
+    Seq.length self = Seq.length other
+    /\ 0 <= i
+    /\ i < Seq.length self
+    /\ 0 <= j
+    /\ j < Seq.length self
+    /\ Seq.get other j = Seq.get self i
+    /\ Seq.get other i = Seq.get self j
+    /\ (forall k: int. 0 <= k /\ k < Seq.length self /\ k <> i /\ k <> j -> Seq.get other k = Seq.get self k)
+  
   let swap_T (self: MutBorrow.t (Slice64.slice t_T)) (a: UInt64.t) (b: UInt64.t) (return (x: ())) =
   {[@stop_split] [@expl:swap_T requires] ([@stop_split] [@expl:swap 'self' type invariant] inv_refmut_slice_T self)
     /\ ([@stop_split] [@expl:swap requires #0] UInt64.t'int a < Seq.length (Slice64.view self.current))
     /\ ([@stop_split] [@expl:swap requires #1] UInt64.t'int b < Seq.length (Slice64.view self.current))}
     any
     [ return (result: ()) ->
-    {[@stop_split] [@expl:swap ensures] Permut.exchange (Slice64.view self.final) (Slice64.view self.current) (UInt64.t'int a) (UInt64.t'int b)}
+    {[@stop_split] [@expl:swap ensures] exchange_T (Slice64.view self.final) (Slice64.view self.current) (UInt64.t'int a) (UInt64.t'int b)}
       (! return {result}) ]
   
   predicate resolve_Zip_Range_usize_Range_usize (_1: t_Zip_Range_usize_Range_usize)

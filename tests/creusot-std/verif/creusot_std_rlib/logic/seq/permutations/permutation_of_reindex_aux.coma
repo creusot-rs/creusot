@@ -1,0 +1,161 @@
+use seq.Seq
+use set.Set
+use map.Map
+use int.Int
+
+type t_T
+
+predicate injective_Int (self: Seq.seq int) =
+  forall i: int, j: int. 0 <= i /\ i <= j /\ j < Seq.length self -> Seq.get self i = Seq.get self j -> i = j
+
+predicate inj_in_range (self: Seq.seq int) (m: int) (n: int) =
+  (forall i: int. 0 <= i /\ i < Seq.length self -> m <= Seq.get self i /\ Seq.get self i < n) /\ injective_Int self
+
+function count_in_range (self: Set.set int) (a: int) (b: int) : int
+
+axiom count_in_range_spec: forall self: Set.set int, a: int, b: int [count_in_range self a b]. a <= b
+    -> 0 <= count_in_range self a b /\ count_in_range self a b <= b - a
+
+function count_T (self: Seq.seq t_T) (a: int) (b: int) (t: t_T) : int = count_in_range (fun (i: int) -> Seq.get self i
+  = t) a b
+
+axiom count_T_spec: forall self: Seq.seq t_T, a: int, b: int, t: t_T [count_T self a b t]. a <= b
+    -> 0 <= count_T self a b t /\ count_T self a b t <= b - a
+
+predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
+
+meta "rewrite_def" predicate gt_log_Int
+
+predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
+
+meta "rewrite_def" predicate ge_log_Int
+
+predicate well_founded_relation_Int [@inline:trivial] (self: int) (other: int) =
+  ge_log_Int self 0 /\ gt_log_Int self other
+
+meta "rewrite_def" predicate well_founded_relation_Int
+
+predicate contains_Int [@inline:trivial] (self: Set.set int) (e: int) = Set.mem e self
+
+meta "rewrite_def" predicate contains_Int
+
+function count_in_range_add (self: Set.set int) (other: Set.set int) (union: Set.set int) (a: int) (b: int) : ()
+
+axiom count_in_range_add_spec: forall self: Set.set int, other: Set.set int, union: Set.set int, a: int, b: int. a <= b
+    -> (forall i: int. a <= i /\ i < b -> not (contains_Int self i /\ contains_Int other i))
+    -> (forall i: int. a <= i /\ i < b -> contains_Int union i = (contains_Int self i \/ contains_Int other i))
+    -> count_in_range union a b = count_in_range self a b + count_in_range other a b
+
+function count_in_range_empty (self: Set.set int) (a: int) (b: int) : ()
+
+axiom count_in_range_empty_spec: forall self: Set.set int, a: int, b: int. a <= b
+    -> (count_in_range self a b = 0) = (forall i: int. a <= i /\ i < b -> not contains_Int self i)
+
+function count_in_range_two (self: Set.set int) (a: int) (b: int) : ()
+
+axiom count_in_range_two_spec: forall self: Set.set int, a: int, b: int. a <= b
+    -> ge_log_Int (count_in_range self a b) 2
+    = (exists i: int, j: int. a <= i /\ i < j /\ j < b /\ contains_Int self i /\ contains_Int self j)
+
+function count_right_T (self: Seq.seq t_T) (a: int) (b: int) (t: t_T) : ()
+
+axiom count_right_T_spec: forall self: Seq.seq t_T, a: int, b: int, t: t_T. a <= b
+    -> count_T self a (b + 1) t = count_T self a b t + (if Seq.get self b = t then 1 else 0)
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant s1 : Seq.seq t_T
+
+constant s2 : Seq.seq t_T
+
+constant idx : Seq.seq int
+
+constant t : t_T
+
+constant k : int
+
+function permutation_of_reindex_aux_T (s1: Seq.seq t_T) (s2: Seq.seq t_T) (idx: Seq.seq int) (t: t_T) (k: int) : ()
+
+goal vc_permutation_of_reindex_aux_T: Seq.length idx = Seq.length s2
+  -> inj_in_range idx 0 (Seq.length s1)
+  -> (forall i: int. 0 <= i /\ i < Seq.length idx -> Seq.get s2 i = Seq.get s1 (Seq.get idx i))
+  -> 0 <= k /\ k <= Seq.length idx
+  -> (if gt_log_Int k 0 then
+    (([@stop_split] [@expl:permutation_of_reindex_aux requires] ([@stop_split] [@expl:permutation_of_reindex_aux requires #0] Seq.length idx
+          = Seq.length s2)
+        /\ ([@stop_split] [@expl:permutation_of_reindex_aux requires #1] inj_in_range idx 0 (Seq.length s1))
+        /\ ([@stop_split] [@expl:permutation_of_reindex_aux requires #2] forall i: int. 0 <= i /\ i < Seq.length idx
+            -> Seq.get s2 i = Seq.get s1 (Seq.get idx i))
+        /\ ([@stop_split] [@expl:permutation_of_reindex_aux requires #3] 0 <= k - 1 /\ k - 1 <= Seq.length idx))
+      /\ ([@expl:variant decreases] well_founded_relation_Int k (k - 1)))
+    /\ (([@stop_split] [@expl:permutation_of_reindex_aux ensures] count_T s2 0 (k - 1) t
+      = count_in_range (fun (j: int) -> Seq.get s1 j = t
+      /\ (exists i: int. 0 <= i /\ i < k - 1 /\ Seq.get idx i = j)) 0 (Seq.length s1))
+    -> (forall f: Map.map int bool. (forall j: int. if Seq.get s1 j = t then
+            (Seq.get idx (k - 1) = j) = f j
+          else
+            false = f j
+        )
+      -> (let new_set = f in forall f'0: Map.map int bool. (forall j: int. if Seq.get s1 j = t then
+              (exists i: int. 0 <= i /\ i < k - 1 /\ Seq.get idx i = j) = f'0 j
+            else
+              false = f'0 j
+          )
+        -> (forall f'1: Map.map int bool. (forall j: int. if Seq.get s1 j = t then
+                (exists i: int. 0 <= i /\ i < k /\ Seq.get idx i = j) = f'1 j
+              else
+                false = f'1 j
+            )
+          -> ([@stop_split] [@expl:count_in_range_add requires] ([@stop_split] [@expl:count_in_range_add requires #0] 0
+              <= Seq.length s1)
+            /\ ([@stop_split] [@expl:count_in_range_add requires #1] forall i: int. 0 <= i /\ i < Seq.length s1
+                -> not (contains_Int new_set i /\ contains_Int f'0 i))
+            /\ ([@stop_split] [@expl:count_in_range_add requires #2] forall i: int. 0 <= i /\ i < Seq.length s1
+              -> contains_Int f'1 i = (contains_Int new_set i \/ contains_Int f'0 i)))
+          /\ (([@stop_split] [@expl:count_in_range_add ensures] count_in_range f'1 0 (Seq.length s1)
+            = count_in_range new_set 0 (Seq.length s1) + count_in_range f'0 0 (Seq.length s1))
+          -> ([@stop_split] [@expl:count_in_range_empty requires] 0 <= Seq.length s1)
+          /\ (([@stop_split] [@expl:count_in_range_empty ensures] (count_in_range new_set 0 (Seq.length s1) = 0)
+            = (forall i: int. 0 <= i /\ i < Seq.length s1 -> not contains_Int new_set i))
+          -> (if Seq.get s2 (k - 1) = t then
+            ([@stop_split] [@expl:count_in_range_two requires] 0 <= Seq.length s1)
+            /\ (([@stop_split] [@expl:count_in_range_two ensures] ge_log_Int (count_in_range new_set 0 (Seq.length s1)) 2
+              = (exists i: int, j: int. 0 <= i
+                /\ i < j /\ j < Seq.length s1 /\ contains_Int new_set i /\ contains_Int new_set j))
+            -> ([@stop_split] [@expl:count_in_range requires] 0 <= Seq.length s1)
+            /\ (([@stop_split] [@expl:count_in_range ensures] 0 <= count_in_range new_set 0 (Seq.length s1)
+              /\ count_in_range new_set 0 (Seq.length s1) <= Seq.length s1 - 0)
+            -> count_in_range new_set 0 (Seq.length s1) = 1
+            && ([@stop_split] [@expl:count_right requires] 0 <= k - 1)
+            /\ (([@stop_split] [@expl:count_right ensures] count_T s2 0 (k - 1 + 1) t
+              = count_T s2 0 (k - 1) t + (if Seq.get s2 (k - 1) = t then 1 else 0))
+            -> ([@stop_split] [@expl:permutation_of_reindex_aux ensures] count_T s2 0 k t
+            = count_in_range (fun (j: int) -> Seq.get s1 j = t
+            /\ (exists i: int. 0 <= i /\ i < k /\ Seq.get idx i = j)) 0 (Seq.length s1)))))
+          else
+            ([@stop_split] [@expl:count_in_range requires] 0 <= Seq.length s1)
+            /\ (([@stop_split] [@expl:count_in_range ensures] 0 <= count_in_range new_set 0 (Seq.length s1)
+              /\ count_in_range new_set 0 (Seq.length s1) <= Seq.length s1 - 0)
+            -> count_in_range new_set 0 (Seq.length s1) = 0
+            && ([@stop_split] [@expl:count_right requires] 0 <= k - 1)
+            /\ (([@stop_split] [@expl:count_right ensures] count_T s2 0 (k - 1 + 1) t
+              = count_T s2 0 (k - 1) t + (if Seq.get s2 (k - 1) = t then 1 else 0))
+            -> ([@stop_split] [@expl:permutation_of_reindex_aux ensures] count_T s2 0 k t
+            = count_in_range (fun (j: int) -> Seq.get s1 j = t
+            /\ (exists i: int. 0 <= i /\ i < k /\ Seq.get idx i = j)) 0 (Seq.length s1))))
+          )))))))
+  else
+    forall f: Map.map int bool. (forall j: int. if Seq.get s1 j = t then
+            (exists i: int. 0 <= i /\ i < k /\ Seq.get idx i = j) = f j
+          else
+            false = f j
+        )
+      -> ([@stop_split] [@expl:count_in_range_empty requires] 0 <= Seq.length s1)
+      /\ (([@stop_split] [@expl:count_in_range_empty ensures] (count_in_range f 0 (Seq.length s1) = 0)
+        = (forall i: int. 0 <= i /\ i < Seq.length s1 -> not contains_Int f i))
+      -> ([@stop_split] [@expl:permutation_of_reindex_aux ensures] count_T s2 0 k t
+      = count_in_range (fun (j: int) -> Seq.get s1 j = t
+      /\ (exists i: int. 0 <= i /\ i < k /\ Seq.get idx i = j)) 0 (Seq.length s1)))
+  )

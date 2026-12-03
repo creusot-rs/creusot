@@ -1,0 +1,209 @@
+use seq.Seq
+use set.Set
+use map.Map
+use int.Int
+
+type t_T
+
+predicate exchange_T (self: Seq.seq t_T) (other: Seq.seq t_T) (i: int) (j: int) =
+  Seq.length self = Seq.length other
+  /\ 0 <= i
+  /\ i < Seq.length self
+  /\ 0 <= j
+  /\ j < Seq.length self
+  /\ Seq.get other j = Seq.get self i
+  /\ Seq.get other i = Seq.get self j
+  /\ (forall k: int. 0 <= k /\ k < Seq.length self /\ k <> i /\ k <> j -> Seq.get other k = Seq.get self k)
+
+function count_in_range (self: Set.set int) (a: int) (b: int) : int
+
+axiom count_in_range_spec: forall self: Set.set int, a: int, b: int [count_in_range self a b]. a <= b
+    -> 0 <= count_in_range self a b /\ count_in_range self a b <= b - a
+
+function count_T (self: Seq.seq t_T) (a: int) (b: int) (t: t_T) : int = count_in_range (fun (i: int) -> Seq.get self i
+  = t) a b
+
+axiom count_T_spec: forall self: Seq.seq t_T, a: int, b: int, t: t_T [count_T self a b t]. a <= b
+    -> 0 <= count_T self a b t /\ count_T self a b t <= b - a
+
+function count_right_T (self: Seq.seq t_T) (a: int) (b: int) (t: t_T) : ()
+
+axiom count_right_T_spec: forall self: Seq.seq t_T, a: int, b: int, t: t_T. a <= b
+    -> count_T self a (b + 1) t = count_T self a b t + (if Seq.get self b = t then 1 else 0)
+
+function count_join_T (self: Seq.seq t_T) (a: int) (b: int) (c: int) (t: t_T) : ()
+
+axiom count_join_T_spec: forall self: Seq.seq t_T, a: int, b: int, c: int, t: t_T. a <= b /\ b <= c
+    -> count_T self a c t = count_T self a b t + count_T self b c t
+
+function count_congr_T (self: Seq.seq t_T) (other: Seq.seq t_T) (a: int) (b: int) (t: t_T) : ()
+
+axiom count_congr_T_spec: forall self: Seq.seq t_T, other: Seq.seq t_T, a: int, b: int, t: t_T. a <= b
+    -> (forall i: int. a <= i /\ i < b -> Seq.get self i = Seq.get other i) -> count_T self a b t = count_T other a b t
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant s1 : Seq.seq t_T
+
+constant s2 : Seq.seq t_T
+
+constant i : int
+
+constant j : int
+
+function permutation_of_exchange_T (s1: Seq.seq t_T) (s2: Seq.seq t_T) (i: int) (j: int) : ()
+
+goal vc_permutation_of_exchange_T: exchange_T s1 s2 i j
+  -> (forall t: t_T. if i < j then
+        ([@stop_split] [@expl:count_right requires] 0 <= i)
+        /\ (([@stop_split] [@expl:count_right ensures] count_T s1 0 (i + 1) t
+          = count_T s1 0 i t + (if Seq.get s1 i = t then 1 else 0))
+        -> ([@stop_split] [@expl:count_join requires] 0 <= i + 1 /\ i + 1 <= j)
+        /\ (([@stop_split] [@expl:count_join ensures] count_T s1 0 j t
+          = count_T s1 0 (i + 1) t + count_T s1 (i + 1) j t)
+        -> ([@stop_split] [@expl:count_right requires] 0 <= j)
+        /\ (([@stop_split] [@expl:count_right ensures] count_T s1 0 (j + 1) t
+          = count_T s1 0 j t + (if Seq.get s1 j = t then 1 else 0))
+        -> ([@stop_split] [@expl:count_join requires] 0 <= j + 1 /\ j + 1 <= Seq.length s1)
+        /\ (([@stop_split] [@expl:count_join ensures] count_T s1 0 (Seq.length s1) t
+          = count_T s1 0 (j + 1) t + count_T s1 (j + 1) (Seq.length s1) t)
+        -> ([@stop_split] [@expl:count_congr requires] ([@stop_split] [@expl:count_congr requires #0] 0 <= i)
+          /\ ([@stop_split] [@expl:count_congr requires #1] forall i'0: int. 0 <= i'0 /\ i'0 < i
+            -> Seq.get s1 i'0 = Seq.get s2 i'0))
+        /\ (([@stop_split] [@expl:count_congr ensures] count_T s1 0 i t = count_T s2 0 i t)
+        -> ([@stop_split] [@expl:count_congr requires] ([@stop_split] [@expl:count_congr requires #0] i + 1 <= j)
+          /\ ([@stop_split] [@expl:count_congr requires #1] forall i'0: int. i + 1 <= i'0 /\ i'0 < j
+            -> Seq.get s1 i'0 = Seq.get s2 i'0))
+        /\ (([@stop_split] [@expl:count_congr ensures] count_T s1 (i + 1) j t = count_T s2 (i + 1) j t)
+        -> ([@stop_split] [@expl:count_congr requires] ([@stop_split] [@expl:count_congr requires #0] j + 1
+            <= Seq.length s1)
+          /\ ([@stop_split] [@expl:count_congr requires #1] forall i'0: int. j + 1 <= i'0 /\ i'0 < Seq.length s1
+            -> Seq.get s1 i'0 = Seq.get s2 i'0))
+        /\ (([@stop_split] [@expl:count_congr ensures] count_T s1 (j + 1) (Seq.length s1) t
+          = count_T s2 (j + 1) (Seq.length s1) t)
+        -> ([@stop_split] [@expl:count requires] 0 <= Seq.length s1)
+        /\ (([@stop_split] [@expl:count ensures] 0 <= count_T s1 0 (Seq.length s1) t
+          /\ count_T s1 0 (Seq.length s1) t <= Seq.length s1 - 0)
+        -> ([@stop_split] [@expl:count requires] 0 <= Seq.length s2)
+        /\ (([@stop_split] [@expl:count ensures] 0 <= count_T s2 0 (Seq.length s2) t
+          /\ count_T s2 0 (Seq.length s2) t <= Seq.length s2 - 0)
+        -> count_T s1 0 (Seq.length s1) t = count_T s2 0 (Seq.length s2) t)))))))))
+      else
+        if j < i then
+          ([@stop_split] [@expl:count_right requires] 0 <= j)
+          /\ (([@stop_split] [@expl:count_right ensures] count_T s1 0 (j + 1) t
+            = count_T s1 0 j t + (if Seq.get s1 j = t then 1 else 0))
+          -> ([@stop_split] [@expl:count_join requires] 0 <= j + 1 /\ j + 1 <= i)
+          /\ (([@stop_split] [@expl:count_join ensures] count_T s1 0 i t
+            = count_T s1 0 (j + 1) t + count_T s1 (j + 1) i t)
+          -> ([@stop_split] [@expl:count_right requires] 0 <= i)
+          /\ (([@stop_split] [@expl:count_right ensures] count_T s1 0 (i + 1) t
+            = count_T s1 0 i t + (if Seq.get s1 i = t then 1 else 0))
+          -> ([@stop_split] [@expl:count_join requires] 0 <= i + 1 /\ i + 1 <= Seq.length s1)
+          /\ (([@stop_split] [@expl:count_join ensures] count_T s1 0 (Seq.length s1) t
+            = count_T s1 0 (i + 1) t + count_T s1 (i + 1) (Seq.length s1) t)
+          -> ([@stop_split] [@expl:count_congr requires] ([@stop_split] [@expl:count_congr requires #0] 0 <= j)
+            /\ ([@stop_split] [@expl:count_congr requires #1] forall i'0: int. 0 <= i'0 /\ i'0 < j
+              -> Seq.get s1 i'0 = Seq.get s2 i'0))
+          /\ (([@stop_split] [@expl:count_congr ensures] count_T s1 0 j t = count_T s2 0 j t)
+          -> ([@stop_split] [@expl:count_congr requires] ([@stop_split] [@expl:count_congr requires #0] j + 1 <= i)
+            /\ ([@stop_split] [@expl:count_congr requires #1] forall i'0: int. j + 1 <= i'0 /\ i'0 < i
+              -> Seq.get s1 i'0 = Seq.get s2 i'0))
+          /\ (([@stop_split] [@expl:count_congr ensures] count_T s1 (j + 1) i t = count_T s2 (j + 1) i t)
+          -> ([@stop_split] [@expl:count_congr requires] ([@stop_split] [@expl:count_congr requires #0] i + 1
+              <= Seq.length s1)
+            /\ ([@stop_split] [@expl:count_congr requires #1] forall i'0: int. i + 1 <= i'0 /\ i'0 < Seq.length s1
+              -> Seq.get s1 i'0 = Seq.get s2 i'0))
+          /\ (([@stop_split] [@expl:count_congr ensures] count_T s1 (i + 1) (Seq.length s1) t
+            = count_T s2 (i + 1) (Seq.length s1) t)
+          -> ([@stop_split] [@expl:count requires] 0 <= Seq.length s1)
+          /\ (([@stop_split] [@expl:count ensures] 0 <= count_T s1 0 (Seq.length s1) t
+            /\ count_T s1 0 (Seq.length s1) t <= Seq.length s1 - 0)
+          -> ([@stop_split] [@expl:count requires] 0 <= Seq.length s2)
+          /\ (([@stop_split] [@expl:count ensures] 0 <= count_T s2 0 (Seq.length s2) t
+            /\ count_T s2 0 (Seq.length s2) t <= Seq.length s2 - 0)
+          -> count_T s1 0 (Seq.length s1) t = count_T s2 0 (Seq.length s2) t)))))))))
+        else
+          ([@stop_split] [@expl:count_right requires] 0 <= i)
+          /\ (([@stop_split] [@expl:count_right ensures] count_T s1 0 (i + 1) t
+            = count_T s1 0 i t + (if Seq.get s1 i = t then 1 else 0))
+          -> ([@stop_split] [@expl:count_join requires] 0 <= i + 1 /\ i + 1 <= Seq.length s1)
+          /\ (([@stop_split] [@expl:count_join ensures] count_T s1 0 (Seq.length s1) t
+            = count_T s1 0 (i + 1) t + count_T s1 (i + 1) (Seq.length s1) t)
+          -> ([@stop_split] [@expl:count_congr requires] ([@stop_split] [@expl:count_congr requires #0] 0 <= i)
+            /\ ([@stop_split] [@expl:count_congr requires #1] forall i'0: int. 0 <= i'0 /\ i'0 < i
+              -> Seq.get s1 i'0 = Seq.get s2 i'0))
+          /\ (([@stop_split] [@expl:count_congr ensures] count_T s1 0 i t = count_T s2 0 i t)
+          -> ([@stop_split] [@expl:count_congr requires] ([@stop_split] [@expl:count_congr requires #0] i + 1
+              <= Seq.length s1)
+            /\ ([@stop_split] [@expl:count_congr requires #1] forall i'0: int. i + 1 <= i'0 /\ i'0 < Seq.length s1
+              -> Seq.get s1 i'0 = Seq.get s2 i'0))
+          /\ (([@stop_split] [@expl:count_congr ensures] count_T s1 (i + 1) (Seq.length s1) t
+            = count_T s2 (i + 1) (Seq.length s1) t)
+          -> ([@stop_split] [@expl:count requires] 0 <= Seq.length s1)
+          /\ (([@stop_split] [@expl:count ensures] 0 <= count_T s1 0 (Seq.length s1) t
+            /\ count_T s1 0 (Seq.length s1) t <= Seq.length s1 - 0)
+          -> ([@stop_split] [@expl:count requires] 0 <= Seq.length s2)
+          /\ (([@stop_split] [@expl:count ensures] 0 <= count_T s2 0 (Seq.length s2) t
+            /\ count_T s2 0 (Seq.length s2) t <= Seq.length s2 - 0)
+          -> count_T s1 0 (Seq.length s1) t = count_T s2 0 (Seq.length s2) t))))))
+      
+    )
+  /\ (forall f: Map.map t_T (). (forall t: t_T. if i < j then
+          ([@stop_split] [@expl:count_right ensures] count_T s1 0 (i + 1) t
+            = count_T s1 0 i t + (if Seq.get s1 i = t then 1 else 0))
+          /\ ([@stop_split] [@expl:count_join ensures] count_T s1 0 j t
+            = count_T s1 0 (i + 1) t + count_T s1 (i + 1) j t)
+          /\ ([@stop_split] [@expl:count_right ensures] count_T s1 0 (j + 1) t
+            = count_T s1 0 j t + (if Seq.get s1 j = t then 1 else 0))
+          /\ ([@stop_split] [@expl:count_join ensures] count_T s1 0 (Seq.length s1) t
+            = count_T s1 0 (j + 1) t + count_T s1 (j + 1) (Seq.length s1) t)
+          /\ ([@stop_split] [@expl:count_congr ensures] count_T s1 0 i t = count_T s2 0 i t)
+          /\ ([@stop_split] [@expl:count_congr ensures] count_T s1 (i + 1) j t = count_T s2 (i + 1) j t)
+          /\ ([@stop_split] [@expl:count_congr ensures] count_T s1 (j + 1) (Seq.length s1) t
+            = count_T s2 (j + 1) (Seq.length s1) t)
+          /\ ([@stop_split] [@expl:count ensures] 0 <= count_T s1 0 (Seq.length s1) t
+            /\ count_T s1 0 (Seq.length s1) t <= Seq.length s1 - 0)
+          /\ ([@stop_split] [@expl:count ensures] 0 <= count_T s2 0 (Seq.length s2) t
+            /\ count_T s2 0 (Seq.length s2) t <= Seq.length s2 - 0)
+          /\ count_T s1 0 (Seq.length s1) t = count_T s2 0 (Seq.length s2) t /\ () = f t
+        else
+          if j < i then
+            ([@stop_split] [@expl:count_right ensures] count_T s1 0 (j + 1) t
+              = count_T s1 0 j t + (if Seq.get s1 j = t then 1 else 0))
+            /\ ([@stop_split] [@expl:count_join ensures] count_T s1 0 i t
+              = count_T s1 0 (j + 1) t + count_T s1 (j + 1) i t)
+            /\ ([@stop_split] [@expl:count_right ensures] count_T s1 0 (i + 1) t
+              = count_T s1 0 i t + (if Seq.get s1 i = t then 1 else 0))
+            /\ ([@stop_split] [@expl:count_join ensures] count_T s1 0 (Seq.length s1) t
+              = count_T s1 0 (i + 1) t + count_T s1 (i + 1) (Seq.length s1) t)
+            /\ ([@stop_split] [@expl:count_congr ensures] count_T s1 0 j t = count_T s2 0 j t)
+            /\ ([@stop_split] [@expl:count_congr ensures] count_T s1 (j + 1) i t = count_T s2 (j + 1) i t)
+            /\ ([@stop_split] [@expl:count_congr ensures] count_T s1 (i + 1) (Seq.length s1) t
+              = count_T s2 (i + 1) (Seq.length s1) t)
+            /\ ([@stop_split] [@expl:count ensures] 0 <= count_T s1 0 (Seq.length s1) t
+              /\ count_T s1 0 (Seq.length s1) t <= Seq.length s1 - 0)
+            /\ ([@stop_split] [@expl:count ensures] 0 <= count_T s2 0 (Seq.length s2) t
+              /\ count_T s2 0 (Seq.length s2) t <= Seq.length s2 - 0)
+            /\ count_T s1 0 (Seq.length s1) t = count_T s2 0 (Seq.length s2) t /\ () = f t
+          else
+            ([@stop_split] [@expl:count_right ensures] count_T s1 0 (i + 1) t
+              = count_T s1 0 i t + (if Seq.get s1 i = t then 1 else 0))
+            /\ ([@stop_split] [@expl:count_join ensures] count_T s1 0 (Seq.length s1) t
+              = count_T s1 0 (i + 1) t + count_T s1 (i + 1) (Seq.length s1) t)
+            /\ ([@stop_split] [@expl:count_congr ensures] count_T s1 0 i t = count_T s2 0 i t)
+            /\ ([@stop_split] [@expl:count_congr ensures] count_T s1 (i + 1) (Seq.length s1) t
+              = count_T s2 (i + 1) (Seq.length s1) t)
+            /\ ([@stop_split] [@expl:count ensures] 0 <= count_T s1 0 (Seq.length s1) t
+              /\ count_T s1 0 (Seq.length s1) t <= Seq.length s1 - 0)
+            /\ ([@stop_split] [@expl:count ensures] 0 <= count_T s2 0 (Seq.length s2) t
+              /\ count_T s2 0 (Seq.length s2) t <= Seq.length s2 - 0)
+            /\ count_T s1 0 (Seq.length s1) t = count_T s2 0 (Seq.length s2) t /\ () = f t
+        
+      )
+    -> ([@stop_split] [@expl:permutation_of_exchange_T ensures] ([@stop_split] [@expl:permutation_of_exchange ensures #0] Seq.length s1
+      = Seq.length s2)
+    /\ ([@stop_split] [@expl:permutation_of_exchange ensures #1] forall t: t_T. count_T s1 0 (Seq.length s1) t
+      = count_T s2 0 (Seq.length s2) t)))

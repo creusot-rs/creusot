@@ -1,0 +1,50 @@
+(* logic::set::Set<logic::int::Int> *)
+
+use set.Set
+use int.Int
+
+predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
+
+meta "rewrite_def" predicate ge_log_Int
+
+predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
+
+meta "rewrite_def" predicate gt_log_Int
+
+predicate well_founded_relation_Int [@inline:trivial] (self: int) (other: int) =
+  ge_log_Int self 0 /\ gt_log_Int self other
+
+meta "rewrite_def" predicate well_founded_relation_Int
+
+predicate contains_Int [@inline:trivial] (self: Set.set int) (e: int) = Set.mem e self
+
+meta "rewrite_def" predicate contains_Int
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : Set.set int
+
+constant a : int
+
+constant b : int
+
+function count_in_range (self: Set.set int) (a: int) (b: int) : int
+
+goal vc_count_in_range: a <= b
+  -> (if ge_log_Int a b then
+    let result = 0 in [@stop_split] [@expl:count_in_range ensures] 0 <= result /\ result <= b - a
+  else
+    (([@stop_split] [@expl:count_in_range requires] a <= b - 1)
+      /\ ([@expl:variant decreases] well_founded_relation_Int (b - a) (b - 1 - a)))
+    /\ (([@stop_split] [@expl:count_in_range ensures] 0 <= count_in_range self a (b - 1)
+      /\ count_in_range self a (b - 1) <= b - 1 - a)
+    -> (if contains_Int self (b - 1) then
+      let result = count_in_range self a (b - 1) + 1 in [@stop_split] [@expl:count_in_range ensures] 0 <= result
+      /\ result <= b - a
+    else
+      let result = count_in_range self a (b - 1) + 0 in [@stop_split] [@expl:count_in_range ensures] 0 <= result
+      /\ result <= b - a
+    ))
+  )
