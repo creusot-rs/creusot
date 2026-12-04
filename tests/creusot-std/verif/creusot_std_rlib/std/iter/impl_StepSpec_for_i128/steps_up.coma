@@ -1,0 +1,28 @@
+(* <i128 as std::iter::StepSpec> *)
+
+use creusot.int.Int128
+use int.Int
+
+predicate steps_i128 [@inline:trivial] (self: Int128.t) (count: int) (other: Int128.t) =
+  Int128.to_int self + count = Int128.to_int other
+
+meta "rewrite_def" predicate steps_i128
+
+function deep_model_i128 [@inline:trivial] (self: Int128.t) : int = Int128.to_int self
+
+meta "rewrite_def" function deep_model_i128
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : Int128.t
+
+constant _count : int
+
+constant _other : Int128.t
+
+function steps_up_i128 (self: Int128.t) (_count: int) (_other: Int128.t) : ()
+
+goal vc_steps_up_i128: steps_i128 self _count _other
+  -> ([@stop_split] [@expl:steps_up ensures] (deep_model_i128 self < deep_model_i128 _other) = (0 < _count))

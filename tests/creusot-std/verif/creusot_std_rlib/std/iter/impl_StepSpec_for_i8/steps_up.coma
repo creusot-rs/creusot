@@ -1,0 +1,28 @@
+(* <i8 as std::iter::StepSpec> *)
+
+use creusot.int.Int8
+use int.Int
+
+predicate steps_i8 [@inline:trivial] (self: Int8.t) (count: int) (other: Int8.t) =
+  Int8.to_int self + count = Int8.to_int other
+
+meta "rewrite_def" predicate steps_i8
+
+function deep_model_i8 [@inline:trivial] (self: Int8.t) : int = Int8.to_int self
+
+meta "rewrite_def" function deep_model_i8
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : Int8.t
+
+constant _count : int
+
+constant _other : Int8.t
+
+function steps_up_i8 (self: Int8.t) (_count: int) (_other: Int8.t) : ()
+
+goal vc_steps_up_i8: steps_i8 self _count _other
+  -> ([@stop_split] [@expl:steps_up ensures] (deep_model_i8 self < deep_model_i8 _other) = (0 < _count))
