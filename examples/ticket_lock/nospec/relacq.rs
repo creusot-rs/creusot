@@ -1,7 +1,7 @@
 // COMASKIP
 
 #![feature(sync_unsafe_cell)]
-#![allow(creusot::contractless_external_function)]
+#![allow(creusot::unspecified_function)]
 
 use creusot_std::std::sync::SyncViewExt;
 use std::{
