@@ -147,7 +147,7 @@ fn detect_cvc4_version(cvc4: &Path) -> anyhow::Result<String> {
 fn detect_cvc5_version(cvc5: &Path) -> anyhow::Result<String> {
     let version_full = run(Command::new(&cvc5).arg("--version"))?;
     let version = version_full
-        .strip_prefix("This is cvc5 version ")
+        .strip_prefix("cvc5 ")
         .and_then(|version| version.split_ascii_whitespace().next().map(String::from));
     version.ok_or(anyhow!("bad CVC5 version: {}", version_full))
 }
