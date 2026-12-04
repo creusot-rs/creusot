@@ -1,0 +1,28 @@
+(* <std::num::NonZero<usize> as std::iter::StepSpec> *)
+
+use creusot.int.UInt64
+use int.Int
+
+function view_NonZero_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+meta "rewrite_def" function view_NonZero_usize
+
+predicate steps_NonZero_usize [@inline:trivial] (self: UInt64.t) (count: int) (other: UInt64.t) =
+  view_NonZero_usize self + count = view_NonZero_usize other
+
+meta "rewrite_def" predicate steps_NonZero_usize
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant _a : UInt64.t
+
+constant _ab : int
+
+constant _b : UInt64.t
+
+function steps_sym_NonZero_usize (_a: UInt64.t) (_ab: int) (_b: UInt64.t) : ()
+
+goal vc_steps_sym_NonZero_usize: steps_NonZero_usize _a _ab _b
+  -> ([@stop_split] [@expl:steps_sym ensures] steps_NonZero_usize _b (- _ab) _a)

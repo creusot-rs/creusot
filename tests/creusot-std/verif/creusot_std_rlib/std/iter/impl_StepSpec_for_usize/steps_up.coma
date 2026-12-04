@@ -1,0 +1,28 @@
+(* <usize as std::iter::StepSpec> *)
+
+use creusot.int.UInt64
+use int.Int
+
+predicate steps_usize [@inline:trivial] (self: UInt64.t) (count: int) (other: UInt64.t) =
+  UInt64.t'int self + count = UInt64.t'int other
+
+meta "rewrite_def" predicate steps_usize
+
+function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+meta "rewrite_def" function deep_model_usize
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : UInt64.t
+
+constant _count : int
+
+constant _other : UInt64.t
+
+function steps_up_usize (self: UInt64.t) (_count: int) (_other: UInt64.t) : ()
+
+goal vc_steps_up_usize: steps_usize self _count _other
+  -> ([@stop_split] [@expl:steps_up ensures] (deep_model_usize self < deep_model_usize _other) = (0 < _count))
