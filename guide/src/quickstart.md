@@ -83,22 +83,16 @@ The documentation for the Why3 IDE can be found [here](https://www.why3.org/doc/
 
 We also recommend section 2.3 of this [thesis](https://sarsko.github.io/_pages/SarekSkot%C3%A5m_thesis.pdf) for a brief overview of Why3 and Creusot proofs.
 
-### Troubleshooting
+## Use Creusot in an existing Rust project
 
-If you get an error like this
+If you want to use Creusot on an existing project, you can add `creusot-std` as a dependency using the following command in the project directory:
 
-```
-error: The `creusot_std` crate is loaded, but the following items are missing: <a list of identifiers> Maybe your version of `creusot-std` is wrong?
-```
-
-Add the following to your `Cargo.toml` file:
-
-```
-[patch.crates-io]
-creusot-std = { path = "/relative/or/absolute/path/to/creusot-std/in/creusot/directory" }
+```sh
+cargo creusot init
 ```
 
-And please notify the Creusot developers that the version of Creusot should be bumped to `NEXT_VERSION-dev` to prevent this error.
+If you are using a dev version of Creusot **not** installed with Nix, this command will also set up a local `.cargo/config.toml`
+pointing to your local version of `creusot-std`.
 
 ## Legacy workflow with Why3 IDE
 

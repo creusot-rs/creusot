@@ -83,8 +83,6 @@ enum Component {
     Provers,
     /// Install config files `why3.conf` and `why3find.json`
     Why3Conf,
-    /// Set up `.cargo/config.toml`
-    CargoCreusotConfig,
 }
 
 #[derive(Debug, ValueEnum, Clone, Copy, PartialEq)]
@@ -197,9 +195,6 @@ fn install(args: &Args) -> anyhow::Result<()> {
     }
     if args.contains(Why3Conf) {
         install_config(&paths, &args)?;
-    }
-    if args.contains(CargoCreusotConfig) {
-        cargo_creusot_config(args)?;
     }
     Ok(())
 }
@@ -423,12 +418,6 @@ fn install_config(paths: &CreusotPaths, args: &Args) -> anyhow::Result<()> {
         setup::update_why3_conf(paths, args.provers_parallelism)?;
     }
     Ok(())
-}
-
-fn cargo_creusot_config(args: &Args) -> anyhow::Result<()> {
-    let mut cmd = Command::new("cargo");
-    cmd.args(["creusot", "config", "--update"]);
-    args.run(cmd)
 }
 
 fn get_path(bin: Binary, args: &Args) -> anyhow::Result<PathBuf> {

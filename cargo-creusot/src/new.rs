@@ -1,12 +1,13 @@
-use crate::config::{CREUSOT_STD_VERSION, implicit_table, write};
-use anyhow::Result;
+use crate::CREUSOT_STD_VERSION;
+use anyhow::{Result, anyhow, bail};
 use clap::Parser;
 use creusot_setup::creusot_paths;
 use std::{
-    fs,
-    io::Write,
+    env, fs,
+    io::{ErrorKind::AlreadyExists, Write},
     path::{Path, PathBuf},
 };
+use toml_edit::{InlineTable, TableLike};
 
 #[derive(Debug, Parser)]
 pub struct NewArgs {
@@ -95,19 +96,19 @@ pub fn add_one(a: i64) -> i64 {
 pub fn new(args: NewArgs) -> Result<()> {
     validate_name(&args.name)?;
     if args.args.main && args.args.no_std {
-        return Err(anyhow::anyhow!(
+        return Err(anyhow!(
             "Cannot create main file in no-std mode, as 'fn main()' depends on 'std'."
         ));
     };
-    fs::create_dir(&args.name).map_err(|e| {
+    let path = Path::new(&args.name);
+    fs::create_dir(path).map_err(|e| {
         if e.kind() == std::io::ErrorKind::AlreadyExists {
-            anyhow::anyhow!("Directory '{}' already exists", args.name)
+            anyhow!("Directory '{}' already exists", path.display())
         } else {
             e.into()
         }
     })?;
-    std::env::set_current_dir(&args.name)?;
-    create_project(args.name, args.args)
+    create_project(&args.name, path, args.args)
 }
 
 pub fn init(args: InitArgs) -> Result<()> {
@@ -118,53 +119,60 @@ pub fn init(args: InitArgs) -> Result<()> {
             current_dir
                 .file_name()
                 .and_then(|name| name.to_str())
-                .ok_or_else(|| anyhow::anyhow!("Could not determine project name"))?
+                .ok_or_else(|| anyhow!("Could not determine project name"))?
                 .to_string()
         }
         Some(name) => name,
     };
     validate_name(&name)?;
-    create_project(name, args.args)
+    create_project(&name, Path::new(""), args.args)
 }
 
-pub fn create_project(name: String, args: NewInitArgs) -> Result<()> {
+pub fn create_project(name: &str, path: &Path, args: NewInitArgs) -> Result<()> {
     let paths = creusot_paths();
-    let cargo_toml = Path::new("Cargo.toml");
+    let cargo_toml = path.join("Cargo.toml");
     if cargo_toml.exists() {
-        patch_dep(cargo_toml)?;
+        patch_dep(&cargo_toml)?;
     } else {
         // Rust files are only generated if there wasn't already a Cargo.toml
-        write(cargo_toml, &cargo_template(&name, args.no_std));
+        write(&cargo_toml, &cargo_template(&name, args.no_std));
         if args.tests {
-            fs::create_dir_all("tests")?;
-            write("tests/test.rs", TEST_TEMPLATE);
+            let mut tests = path.join("tests");
+            println!("{}/", tests.display());
+            fs::create_dir_all(&tests)?;
+            tests.push("test.rs");
+            write(&tests, TEST_TEMPLATE);
         }
-        fs::create_dir_all("src")?;
+        let src = path.join("src");
+        println!("{}/", src.display());
+        fs::create_dir_all(src)?;
         if args.main {
-            write("src/main.rs", &bin_template(&name));
+            write(&path.join("src/main.rs"), &bin_template(&name));
         }
+        let lib = path.join("src/lib.rs");
         if args.no_std {
-            write("src/lib.rs", format!("#![no_std]\n{LIB_TEMPLATE}").as_str());
+            write(&lib, format!("#![no_std]\n{LIB_TEMPLATE}").as_str())
         } else {
-            write("src/lib.rs", LIB_TEMPLATE);
+            write(&lib, LIB_TEMPLATE)
         }
     }
-    let root = if let Some(mut parent) = find_parent_cargo_toml() {
+    let root = if let Some(mut parent) = find_parent_cargo_toml(path) {
         eprintln!("Info: It seems that you are in a workspace (found {}).", parent.display());
         parent.pop();
         parent
     } else {
-        PathBuf::new()
+        path.to_path_buf()
     };
     let why3find_json = paths.why3find_json();
-    copy(&why3find_json, root.join("why3find.json"));
-    write(root.join(".gitignore"), "target\n_creusot_erasure\n*.coma\n.why3find");
+    copy(&why3find_json, &root.join("why3find.json"));
+    write(&root.join(".gitignore"), "target\n_creusot_erasure\n*.coma\n.why3find\n.cargo");
+    update_cargo_config(path)?;
     Ok(())
 }
 
-fn find_parent_cargo_toml() -> Option<PathBuf> {
-    let mut path = std::env::current_dir().ok()?;
-    while path.pop() {
+fn find_parent_cargo_toml(mut path: &Path) -> Option<PathBuf> {
+    while let Some(parent) = path.parent() {
+        path = parent;
         let cargo_toml = path.join("Cargo.toml");
         if cargo_toml.exists() {
             return Some(cargo_toml);
@@ -175,7 +183,7 @@ fn find_parent_cargo_toml() -> Option<PathBuf> {
 
 fn validate_name(name: &str) -> Result<()> {
     if !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
-        return Err(anyhow::anyhow!(
+        return Err(anyhow!(
             "Invalid name {name}, must contain only 'a-z', 'A-Z', '0-9', '-', or '_'",
         ));
     }
@@ -183,14 +191,13 @@ fn validate_name(name: &str) -> Result<()> {
 }
 
 /// Do nothing if the target exists.
-fn copy(src: impl AsRef<Path>, dst: impl AsRef<Path>) {
-    let dst = dst.as_ref();
+fn copy(src: &Path, dst: &Path) {
     if dst.exists() {
         return;
     }
-    let src = src.as_ref();
-    if let Err(err) = fs::copy(src, dst) {
-        panic!("Error copying {} to {}: {err}", src.display(), dst.display());
+    println!("{}: created", dst.display());
+    if let Err(e) = fs::copy(src, dst) {
+        panic!("{}: error ({e})", dst.display());
     }
 }
 
@@ -200,31 +207,12 @@ fn copy(src: impl AsRef<Path>, dst: impl AsRef<Path>) {
 /// [dependencies]
 /// creusot-std = "X.Y.Z"
 /// ```
-fn patch_dep(cargo_toml_path: impl AsRef<Path>) -> Result<()> {
-    let cargo_toml_path = cargo_toml_path.as_ref();
+fn patch_dep(cargo_toml_path: &Path) -> Result<()> {
     let cargo_toml = std::fs::read_to_string(cargo_toml_path)?;
     let mut cargo_toml = cargo_toml.parse::<toml_edit::DocumentMut>()?;
     if cargo_toml.contains_key("package") {
         implicit_table(cargo_toml.as_table_mut(), "dependencies")["creusot-std"] =
             toml_edit::value(CREUSOT_STD_VERSION);
-        // Remove legacy [patch.crates-io]
-        // FIXME: remove after 0.12
-        if let Some(toml_edit::Item::Table(patch)) = cargo_toml.get_mut("patch")
-            && let toml_edit::Item::Table(ref mut crates_io) = patch["crates-io"]
-        {
-            if let Some(_) = crates_io.remove("creusot-std") {
-                eprintln!(
-                    "Removed [patch.crates-io.creusot-std] in {} (you should update $HOME/.cargo/config.toml instead with `cargo creusot config --update`)",
-                    cargo_toml_path.display()
-                );
-                if crates_io.is_empty() {
-                    patch.remove("crates-io");
-                    if patch.is_empty() {
-                        cargo_toml.remove("patch");
-                    }
-                }
-            }
-        }
     } else {
         eprintln!(
             "No [package] found in Cargo.toml. Not updating dependencies. If this is a Cargo workspace, you may update the dependencies of a package in <DIR> individually with `cargo creusot new <DIR>`"
@@ -233,4 +221,103 @@ fn patch_dep(cargo_toml_path: impl AsRef<Path>) -> Result<()> {
     let mut file = std::fs::File::create(cargo_toml_path)?;
     file.write_all(cargo_toml.to_string().as_bytes())?;
     Ok(())
+}
+
+fn update_cargo_config(path: &Path) -> Result<()> {
+    if env::var("CREUSOT_DISABLE_INIT_CONFIG").is_ok() {
+        return Ok(());
+    }
+    let mut config_path = path.join(".cargo");
+    fs::create_dir_all(&config_path)?;
+    config_path.push("config.toml");
+    let creusot_std_path = if CREUSOT_STD_VERSION.ends_with("dev") {
+        Some(Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().join("creusot-std"))
+    } else {
+        None
+    };
+    if config_path.exists() {
+        patch_cargo_config(&config_path, creusot_std_path)?;
+    } else if let Some(creusot_std_path) = creusot_std_path {
+        write(
+            &config_path,
+            &format!(
+                "[patch.crates-io]\ncreusot-std = {{ path = \"{}\" }}",
+                creusot_std_path.display()
+            ),
+        )
+    }
+    Ok(())
+}
+
+fn patch_cargo_config(config_path: &Path, creusot_std_path: Option<PathBuf>) -> Result<()> {
+    let mut config = std::fs::read_to_string(config_path)?.parse::<toml_edit::DocumentMut>()?;
+    if let Some(creusot_std_path) = creusot_std_path {
+        let Some(patch) = implicit_table(config.as_table_mut(), "patch").as_table_like_mut() else {
+            bail!("[patch] is not a table")
+        };
+        let Some(crates_io) = implicit_table(patch, "crates-io").as_table_like_mut() else {
+            bail!("[patch.crates-io] is not a table")
+        };
+        let creusot_std =
+            crates_io.entry("creusot-std").or_insert_with(|| InlineTable::new().into());
+        let creusot_std_path = creusot_std_path.to_str().unwrap();
+        let cur_path = &mut creusot_std["path"];
+        if cur_path.as_str() == Some(creusot_std_path) {
+            return Ok(());
+        }
+        *cur_path = creusot_std_path.into();
+    } else {
+        let Some(patch) = config.as_table_mut().get_mut("patch") else { return Ok(()) };
+        let Some(patch) = patch.as_table_mut() else { return Ok(()) };
+        let Some(crates_io) = patch.get_mut("crates-io") else { return Ok(()) };
+        let Some(crates_io) = crates_io.as_table_mut() else { return Ok(()) };
+        crates_io.remove("creusot-std");
+        if crates_io.is_empty() {
+            patch.remove("crates-io");
+        }
+        if patch.is_empty() {
+            config.as_table_mut().remove("patch");
+        }
+    }
+    if config.is_empty() {
+        println!("{}: removed", config_path.display());
+        fs::remove_file(config_path)?;
+    } else {
+        println!("{}: updated", config_path.display());
+        fs::write(config_path, config.to_string())?;
+    }
+    Ok(())
+}
+
+/// Do not overwrite existing file.
+/// Warn if writing fails, then return.
+fn write(path: &Path, contents: &str) {
+    match fs::File::create_new(path).and_then(|mut file| file.write_all(contents.as_ref())) {
+        Ok(()) => {
+            println!("{}: created", path.display())
+        }
+        Err(e) => {
+            if e.kind() != AlreadyExists {
+                println!("{}: error ({e})", path.display())
+            }
+        }
+    }
+}
+
+/// Get the value for the key if it exists.
+/// If the key doesn't exist, insert a `Table` and mark it implicit.
+///
+/// We don't just use `Index` (`toml[key]`) because it creates an
+/// `InlineTable` instead of a `Table`.
+/// And we call `set_implicit` because otherwise we would get an empty `[patch]`
+/// table next to `[patch.crates-io]` to appear in our generated toml file.
+fn implicit_table<'a, T: TableLike + ?Sized>(
+    toml: &'a mut T,
+    key: &'a str,
+) -> &'a mut toml_edit::Item {
+    toml.entry(key).or_insert_with(|| {
+        let mut table = toml_edit::Table::new();
+        table.set_implicit(true);
+        table.into()
+    })
 }
