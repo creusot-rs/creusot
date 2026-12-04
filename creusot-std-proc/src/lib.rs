@@ -120,6 +120,12 @@ pub fn derive_eq(tokens: TS1) -> TS1 {
 }
 
 #[cfg(feature = "creusot")]
+#[proc_macro_derive(Hash)]
+pub fn derive_hash(tokens: TS1) -> TS1 {
+    creusot::derive_hash(tokens)
+}
+
+#[cfg(feature = "creusot")]
 #[proc_macro_derive(PartialOrd)]
 pub fn derive_partial_ord(tokens: TS1) -> TS1 {
     creusot::derive_partial_ord(tokens)

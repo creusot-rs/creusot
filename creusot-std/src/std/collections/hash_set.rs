@@ -1,7 +1,10 @@
 use crate::{
     logic::FSet,
     prelude::*,
-    std::iter::{ExactSizeIteratorSpec, IteratorSpec},
+    std::{
+        hash::HashSpec,
+        iter::{ExactSizeIteratorSpec, IteratorSpec},
+    },
 };
 #[cfg(feature = "nightly")]
 use std::alloc::Allocator;
@@ -49,7 +52,7 @@ extern_spec! {
     }
 
 
-    impl<T: Eq + Hash + DeepModel, S: BuildHasher + Default> FromIterator<T> for HashSet<T, S> {
+    impl<T: Eq + Hash + HashSpec, S: BuildHasher + Default> FromIterator<T> for HashSet<T, S> {
         #[requires(I::into_iter.precondition((iter,)))]
         #[ensures(exists<into_iter: I::IntoIter, prod: Seq<T>, done: &mut I::IntoIter>
             I::into_iter.postcondition((iter,), into_iter) &&
