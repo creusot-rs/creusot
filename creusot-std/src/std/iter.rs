@@ -404,8 +404,8 @@ impl StepSpec for char {
     fn steps(self, count: Int, other: Self) -> bool {
         pearlite! {
             (self@ < 0xD800 && other@ < 0xD800 || self@ >= 0xE000 && other@ >= 0xE000 ==> self@ + count == other@)
-            && (self@ < 0xD800 && 0xE000 <= other@ ==> self@ + count + 0x200 == other@)
-            && (other@ < 0xD800 && 0xE000 <= self@ ==> self@ + count - 0x200 == other@)
+            && (self@ < 0xD800 && 0xE000 <= other@ ==> self@ + count + 0x800 == other@)
+            && (other@ < 0xD800 && 0xE000 <= self@ ==> self@ + count - 0x800 == other@)
         }
     }
 
