@@ -569,7 +569,6 @@ where
                 let Some(entry) = entries.lock().unwrap().next() else {
                     return;
                 };
-                test_count.fetch_add(1, SeqCst);
                 let entry = entry.unwrap();
 
                 if !args.filter.is_empty()
@@ -580,7 +579,7 @@ where
                 {
                     continue;
                 }
-
+                test_count.fetch_add(1, SeqCst);
                 let entry_name = entry.file_stem().unwrap().to_str().unwrap();
 
                 let output = match command_builder(&entry) {
