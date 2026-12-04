@@ -1,15 +1,15 @@
-mod contractless_external_function;
 mod experimental_types;
 mod result_param;
 mod trusted;
+mod unspecified_function;
 
 use rustc_lint::LintStore;
 use rustc_macros::Diagnostic;
 use rustc_session::Session;
 use rustc_span::{Span, Symbol};
 
-pub(crate) use contractless_external_function::CONTRACTLESS_EXTERNAL_FUNCTION;
 pub(crate) use result_param::RESULT_PARAM;
+pub(crate) use unspecified_function::UNSPECIFIED_FUNCTION;
 
 use crate::validate;
 
@@ -23,10 +23,8 @@ pub(crate) enum Diagnostics {
     /// Since the lint is emmited at a "weird" time (during translation to
     /// fmir), we cannot do this, so this structure will be used with the
     /// `TyCtxt::emit_node_span_lint` function.
-    #[diag(
-        "calling external function `{$name}` with no contract will yield an impossible precondition"
-    )]
-    ContractlessExternalFunction {
+    #[diag("calling unspecified function `{$name}` will yield an impossible precondition")]
+    UnspecifiedFunction {
         /// Name of the function
         name: Symbol,
         /// Location of the call
@@ -44,7 +42,7 @@ pub(crate) enum Diagnostics {
 pub fn register_lints(_sess: &Session, store: &mut LintStore) {
     store.register_lints(&[
         experimental_types::EXPERIMENTAL,
-        contractless_external_function::CONTRACTLESS_EXTERNAL_FUNCTION,
+        unspecified_function::UNSPECIFIED_FUNCTION,
         trusted::TRUSTED_CODE,
         result_param::RESULT_PARAM,
     ]);

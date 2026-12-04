@@ -3,7 +3,7 @@ use crate::{
     backend::projections::projections_term,
     contracts_items::Intrinsic,
     ctx::{HasTyCtxt as _, TranslationCtx},
-    lints::{CONTRACTLESS_EXTERNAL_FUNCTION, Diagnostics},
+    lints::{Diagnostics, UNSPECIFIED_FUNCTION},
     resolution::TraitResolved,
     translation::{
         fmir::{self, *},
@@ -93,25 +93,25 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
                         let (fun_def_id, subst) =
                             tr_res.to_opt(fun_def_id, subst).expect("could not find instance");
                         let contract = &self.ctx.sig(fun_def_id).contract;
-                        if contract.extern_no_spec()
-                            && !matches!(tr_res, TraitResolved::UnknownFound)
+                        if !matches!(tr_res, TraitResolved::UnknownFound)
+                            && contract.unspecified()
                             && let Some(lint_root) =
                                 self.body.source_info(loc).scope.lint_root(&self.body.source_scopes)
                         {
                             let name = self.ctx.tcx.item_name(fun_def_id);
                             self.ctx.emit_node_span_lint(
-                                CONTRACTLESS_EXTERNAL_FUNCTION,
+                                UNSPECIFIED_FUNCTION,
                                 lint_root,
                                 span,
-                                Diagnostics::ContractlessExternalFunction { name, span },
+                                Diagnostics::UnspecifiedFunction { name, span },
                             );
                         }
-                        if contract.is_requires_false()
+                        if !matches!(tr_res, TraitResolved::UnknownFound)
+                            && contract.is_requires_false()
                             && !matches!(
                                 self.ctx.intrinsic(fun_def_id),
                                 Intrinsic::GhostDerefMut | Intrinsic::GhostDeref,
                             )
-                            && !matches!(tr_res, TraitResolved::UnknownFound)
                         {
                             target = None
                         } else {

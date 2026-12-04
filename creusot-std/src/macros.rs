@@ -503,6 +503,19 @@ pub use base_macros::open_inv_result;
 /// the bitvector theory of SMT solvers.
 pub use base_macros::bitwise_proof;
 
+/// Mark a function as unspecified.
+///
+/// This is logically equivalent to `#[requires(false)]` but also conveys the intention that the function should not
+/// be called directly from verified code. No verification conditions are generated for it and calling it in a
+/// verified function will result in a warning.
+///
+/// External crates that don't depend on `creusot-std` are unspecified by default (unless an extern spec is given).
+///
+/// This attribute is especially useful for trait method declarations: there is no
+/// [contract refinement or inheritance](https://guide.creusot.rs/basic_concepts/requires_ensures.html#contracts-in-traits)
+/// for `#[unspecified]` methods.
+pub use base_macros::unspecified;
+
 /// This attribute indicates that a logic function or a type should be translated to a specific type in Why3.
 pub use base_macros::builtin;
 

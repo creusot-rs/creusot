@@ -1,6 +1,6 @@
 // COMASKIP
 
-#![allow(creusot::contractless_external_function)]
+#![allow(creusot::unspecified_function)]
 
 use std::{
     sync::atomic::{AtomicI32, Ordering},

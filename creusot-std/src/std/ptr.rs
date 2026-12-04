@@ -910,11 +910,11 @@ impl<T> PtrLive<'_, T> {
 /// which prevents out-of-bounds access and overflow.
 pub trait PtrAddExt<'a, T> {
     /// Implementations refine this with a non-trivial precondition.
-    #[requires(false)]
+    #[unspecified]
     unsafe fn add_live(self, offset: usize, live: Ghost<PtrLive<'a, T>>) -> Self;
 
     /// Implementations refine this with a non-trivial precondition.
-    #[requires(false)]
+    #[unspecified]
     unsafe fn offset_live(self, offset: isize, live: Ghost<PtrLive<'a, T>>) -> Self;
 }
 

@@ -1,7 +1,7 @@
 // COMASKIP
 
 #![feature(sync_unsafe_cell)]
-#![allow(creusot::contractless_external_function)]
+#![allow(creusot::unspecified_function)]
 
 use core::sync::atomic::{AtomicU32, AtomicUsize, Ordering, fence};
 

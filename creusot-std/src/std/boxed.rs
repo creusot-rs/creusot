@@ -84,12 +84,6 @@ extern_spec! {
     }
 
     impl<T: ?Sized> Box<T> {
-        // Postulate `check(ghost)`.
-        // It is used in a `#[trusted]` primitive in `ptr`.
-        #[check(ghost)]
-        #[requires(false)]
-        unsafe fn from_raw(raw: *mut T) -> Box<T>;
-
         #[check(ghost)]
         fn into_raw(self) -> *const T;
     }

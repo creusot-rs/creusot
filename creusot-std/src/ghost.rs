@@ -175,7 +175,7 @@ impl<T: ?Sized> Ghost<T> {
     #[trusted]
     #[erasure(_)]
     #[check(ghost)]
-    #[requires(false)]
+    #[unspecified]
     pub fn conjure() -> Self {
         Ghost(PhantomData)
     }

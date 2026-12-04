@@ -9,7 +9,7 @@ pub(crate) mod traits;
 
 use crate::{
     backend::{Why3Generator, is_trusted_item},
-    contracts_items::is_no_translate,
+    contracts_items::{is_no_translate, is_unspecified},
     ctx::{TranslationCtx, gather_params_open_inv},
     metadata,
     translated_item::FileModule,
@@ -35,7 +35,7 @@ pub(crate) fn before_analysis<'tcx>(tcx: TyCtxt<'tcx>) -> HashMap<DefId, DenseBi
 }
 
 fn should_translate(tcx: TyCtxt, mut def_id: DefId) -> bool {
-    if is_trusted_item(tcx, def_id) {
+    if is_trusted_item(tcx, def_id) || is_unspecified(tcx, def_id) {
         return false;
     }
     loop {
