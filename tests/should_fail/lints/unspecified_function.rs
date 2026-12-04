@@ -1,7 +1,7 @@
 extern crate creusot_std;
 use creusot_std::prelude::*;
 
-#[deny(creusot::contractless_external_function)]
+#[deny(creusot::unspecified_function)]
 #[requires(true)]
 pub fn f() {
     // We will probably never specify `transmute`, so it is a good target to showcase this lint

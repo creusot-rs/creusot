@@ -4,7 +4,7 @@
 // https://sites.google.com/site/1024cores/home/lock-free-algorithms/queues/bounded-mpmc-queue
 
 #![feature(sync_unsafe_cell)]
-#![allow(creusot::contractless_external_function)]
+#![allow(creusot::unspecified_function)]
 
 use core::mem::{MaybeUninit, replace};
 use creusot_std::std::sync::SyncViewExt;
