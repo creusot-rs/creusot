@@ -1,0 +1,28 @@
+(* <std::num::NonZero<u128> as std::iter::StepSpec> *)
+
+use creusot.int.UInt128
+use int.Int
+
+function view_NonZero_u128 [@inline:trivial] (self: UInt128.t) : int = UInt128.t'int self
+
+meta "rewrite_def" function view_NonZero_u128
+
+predicate steps_NonZero_u128 [@inline:trivial] (self: UInt128.t) (count: int) (other: UInt128.t) =
+  view_NonZero_u128 self + count = view_NonZero_u128 other
+
+meta "rewrite_def" predicate steps_NonZero_u128
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant _a : UInt128.t
+
+constant _ab : int
+
+constant _b : UInt128.t
+
+function steps_sym_NonZero_u128 (_a: UInt128.t) (_ab: int) (_b: UInt128.t) : ()
+
+goal vc_steps_sym_NonZero_u128: steps_NonZero_u128 _a _ab _b
+  -> ([@stop_split] [@expl:steps_sym ensures] steps_NonZero_u128 _b (- _ab) _a)

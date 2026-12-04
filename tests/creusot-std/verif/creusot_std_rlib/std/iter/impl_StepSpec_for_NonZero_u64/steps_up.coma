@@ -1,0 +1,37 @@
+(* <std::num::NonZero<u64> as std::iter::StepSpec> *)
+
+use creusot.int.UInt64
+use int.Int
+
+function view_NonZero_u64 [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+meta "rewrite_def" function view_NonZero_u64
+
+predicate steps_NonZero_u64 [@inline:trivial] (self: UInt64.t) (count: int) (other: UInt64.t) =
+  view_NonZero_u64 self + count = view_NonZero_u64 other
+
+meta "rewrite_def" predicate steps_NonZero_u64
+
+function deep_model_u64 [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+meta "rewrite_def" function deep_model_u64
+
+function deep_model_NonZero_u64 [@inline:trivial] (self: UInt64.t) : int = deep_model_u64 self
+
+meta "rewrite_def" function deep_model_NonZero_u64
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : UInt64.t
+
+constant _count : int
+
+constant _other : UInt64.t
+
+function steps_up_NonZero_u64 (self: UInt64.t) (_count: int) (_other: UInt64.t) : ()
+
+goal vc_steps_up_NonZero_u64: steps_NonZero_u64 self _count _other
+  -> ([@stop_split] [@expl:steps_up ensures] (deep_model_NonZero_u64 self < deep_model_NonZero_u64 _other)
+  = (0 < _count))

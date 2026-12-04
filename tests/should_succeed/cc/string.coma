@@ -1,3 +1,253 @@
+module M_chars
+  use creusot.prelude.Char
+  use creusot.prelude.MutBorrow
+  use seq.Seq
+  use creusot.prelude.Any
+  use creusot.int.UInt64
+  use int.Int
+  
+  constant const_MAX: Char.t = Char.of_int 1114111
+  
+  type t_Range_char = { start: Char.t; end': Char.t }
+  
+  type t_Option_char = None | Some Char.t
+  
+  function deep_model_char [@inline:trivial] (self: Char.t) : int = Char.to_int self
+  
+  meta "rewrite_def" function deep_model_char
+  
+  predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
+  
+  meta "rewrite_def" predicate gt_log_Int
+  
+  predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
+  
+  meta "rewrite_def" predicate ge_log_Int
+  
+  predicate steps_char [@inline:trivial] (self: Char.t) (count: int) (other: Char.t) =
+    (Char.to_int self < 55296 /\ Char.to_int other < 55296
+        \/ ge_log_Int (Char.to_int self) 57344 /\ ge_log_Int (Char.to_int other) 57344
+      -> Char.to_int self + count = Char.to_int other)
+    /\ (Char.to_int self < 55296 /\ 57344 <= Char.to_int other -> Char.to_int self + count + 2048 = Char.to_int other)
+    /\ (Char.to_int other < 55296 /\ 57344 <= Char.to_int self -> Char.to_int self + count - 2048 = Char.to_int other)
+  
+  meta "rewrite_def" predicate steps_char
+  
+  predicate produces_Range_char (self: t_Range_char) (visited: Seq.seq Char.t) (o: t_Range_char) =
+    self.end' = o.end'
+    /\ deep_model_char self.start <= deep_model_char o.start
+    /\ (gt_log_Int (Seq.length visited) 0 -> deep_model_char o.start <= deep_model_char o.end')
+    /\ steps_char self.start (Seq.length visited) o.start
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> steps_char self.start i (Seq.get visited i))
+  
+  function produces_trans_Range_char (a: t_Range_char) (ab: Seq.seq Char.t) (b: t_Range_char) (bc: Seq.seq Char.t) (c: t_Range_char) : ()
+  
+  axiom produces_trans_Range_char_spec:
+    forall a: t_Range_char, ab: Seq.seq Char.t, b: t_Range_char, bc: Seq.seq Char.t, c: t_Range_char. produces_Range_char a ab b
+      -> produces_Range_char b bc c -> produces_Range_char a (Seq.(++) ab bc) c
+  
+  function produces_refl_Range_char (self: t_Range_char) : ()
+  
+  axiom produces_refl_Range_char_spec:
+    forall self: t_Range_char. produces_Range_char self (Seq.empty: Seq.seq Char.t) self
+  
+  predicate resolve_refmut_Range_char [@inline:trivial] (_1: MutBorrow.t t_Range_char) = _1.final = _1.current
+  
+  meta "rewrite_def" predicate resolve_refmut_Range_char
+  
+  predicate completed_Range_char (self: MutBorrow.t t_Range_char) =
+    resolve_refmut_Range_char self
+    /\ ge_log_Int (deep_model_char self.current.start) (deep_model_char self.current.end')
+  
+  let next_Range_char (self: MutBorrow.t t_Range_char) (return (x: t_Option_char)) = any
+    [ return (result: t_Option_char) -> {[@stop_split] [@expl:next ensures] match result with
+        | None -> completed_Range_char self
+        | Some v -> produces_Range_char self.current (Seq.singleton v) self.final
+        end}
+      (! return {result}) ]
+  
+  type tup2_ref_Option_char_ref_Option_char = { f0: t_Option_char; f1: t_Option_char }
+  
+  type t_Option_Int = None'0 | Some'0 int
+  
+  function deep_model_Option_char [@inline:trivial] (self: t_Option_char) : t_Option_Int = match self with
+      | Some t -> Some'0 (deep_model_char t)
+      | None -> None'0
+      end
+  
+  meta "rewrite_def" function deep_model_Option_char
+  
+  function deep_model_ref_Option_char [@inline:trivial] (self: t_Option_char) : t_Option_Int =
+    deep_model_Option_char self
+  
+  meta "rewrite_def" function deep_model_ref_Option_char
+  
+  let eq_Option_char (self: t_Option_char) (other: t_Option_char) (return (x: bool)) = any
+    [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result
+      = (deep_model_ref_Option_char self = deep_model_ref_Option_char other)}
+      (! return {result}) ]
+  
+  let backward_checked_char (start'0: Char.t) (count: UInt64.t) (return (x: t_Option_char)) = any
+    [ return (result: t_Option_char) -> {[@stop_split] [@expl:backward_checked ensures] match result with
+        | None -> forall end''0: Char.t. not steps_char start'0 (- UInt64.t'int count) end''0
+        | Some end''0 -> steps_char start'0 (- UInt64.t'int count) end''0
+        end}
+      (! return {result}) ]
+  
+  type t_AssertKind = Eq | Ne | Match
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let chars (return (x: ())) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &r <- { start = Char.of_int 55295; end' = const_MAX } ] s1
+      | s1 = MutBorrow.borrow_mut <t_Range_char> {r}
+          (fun (_bor: MutBorrow.t t_Range_char) -> [ &_6 <- _bor ] [ &r <- _bor.final ] s2)
+      | s2 = next_Range_char {_6} (fun (_x: t_Option_char) -> [ &_5 <- _x ] s3)
+      | s3 = bb0'0
+        [ bb0'0 = s0'0
+          [ s0'0 = [ &_1 <- Some (Char.of_int 55295) ] s1'0
+          | s1'0 = [ &_ret'0 <- _1 ] s2'0
+          | s2'0 = _const_ret {_ret'0} ] ]
+        [ & _ret'0: t_Option_char = Any.any_l () | & _1: t_Option_char = Any.any_l () ]
+        [ _const_ret (_const: t_Option_char) -> [ &_110 <- _const ] s4 ]
+      | s4 = [ &_3 <- { f0 = _5; f1 = _110 } ] s5
+      | s5 = [ &left_val <- _3.f0 ] s6
+      | s6 = [ &right_val <- _3.f1 ] s7
+      | s7 = eq_Option_char {left_val} {right_val} (fun (_x: bool) -> [ &_11 <- _x ] s8)
+      | s8 = any [ br0 -> {_11 = false} (! bb4) | br1 -> {_11} (! bb3) ] ]
+    | bb3 = s0
+      [ s0 = MutBorrow.borrow_mut <t_Range_char> {r}
+          (fun (_bor: MutBorrow.t t_Range_char) -> [ &_27 <- _bor ] [ &r <- _bor.final ] s1)
+      | s1 = next_Range_char {_27} (fun (_x: t_Option_char) -> [ &_26 <- _x ] s2)
+      | s2 = bb0'0
+        [ bb0'0 = s0'0
+          [ s0'0 = [ &_1 <- Some (Char.of_int 57344) ] s1'0
+          | s1'0 = [ &_ret'0 <- _1 ] s2'0
+          | s2'0 = _const_ret {_ret'0} ] ]
+        [ & _ret'0: t_Option_char = Any.any_l () | & _1: t_Option_char = Any.any_l () ]
+        [ _const_ret (_const: t_Option_char) -> [ &_109 <- _const ] s3 ]
+      | s3 = [ &_24 <- { f0 = _26; f1 = _109 } ] s4
+      | s4 = [ &left_val'0 <- _24.f0 ] s5
+      | s5 = [ &right_val'0 <- _24.f1 ] s6
+      | s6 = eq_Option_char {left_val'0} {right_val'0} (fun (_x: bool) -> [ &_32 <- _x ] s7)
+      | s7 = any [ br0 -> {_32 = false} (! bb8) | br1 -> {_32} (! bb7) ] ]
+    | bb7 = s0
+      [ s0 = backward_checked_char {Char.of_int 57344} {(1: UInt64.t)} (fun (_x: t_Option_char) -> [ &_47 <- _x ] s1)
+      | s1 = bb0'0
+        [ bb0'0 = s0'0
+          [ s0'0 = [ &_1 <- Some (Char.of_int 55295) ] s1'0
+          | s1'0 = [ &_ret'0 <- _1 ] s2'0
+          | s2'0 = _const_ret {_ret'0} ] ]
+        [ & _ret'0: t_Option_char = Any.any_l () | & _1: t_Option_char = Any.any_l () ]
+        [ _const_ret (_const: t_Option_char) -> [ &_108 <- _const ] s2 ]
+      | s2 = [ &_45 <- { f0 = _47; f1 = _108 } ] s3
+      | s3 = [ &left_val'1 <- _45.f0 ] s4
+      | s4 = [ &right_val'1 <- _45.f1 ] s5
+      | s5 = eq_Option_char {left_val'1} {right_val'1} (fun (_x: bool) -> [ &_52 <- _x ] s6)
+      | s6 = any [ br0 -> {_52 = false} (! bb12) | br1 -> {_52} (! bb11) ] ]
+    | bb11 = s0
+      [ s0 = [ &_69 <- { start = const_MAX; end' = const_MAX } ] s1
+      | s1 = MutBorrow.borrow_mut <t_Range_char> {_69}
+          (fun (_bor: MutBorrow.t t_Range_char) -> [ &_68 <- _bor ] [ &_69 <- _bor.final ] s2)
+      | s2 = next_Range_char {_68} (fun (_x: t_Option_char) -> [ &_67 <- _x ] s3)
+      | s3 = bb0'0
+        [ bb0'0 = s0'0 [ s0'0 = [ &_1 <- None ] s1'0 | s1'0 = [ &_ret'0 <- _1 ] s2'0 | s2'0 = _const_ret {_ret'0} ] ]
+        [ & _ret'0: t_Option_char = Any.any_l () | & _1: t_Option_char = Any.any_l () ]
+        [ _const_ret (_const: t_Option_char) -> [ &_107 <- _const ] s4 ]
+      | s4 = [ &_65 <- { f0 = _67; f1 = _107 } ] s5
+      | s5 = [ &left_val'2 <- _65.f0 ] s6
+      | s6 = [ &right_val'2 <- _65.f1 ] s7
+      | s7 = eq_Option_char {left_val'2} {right_val'2} (fun (_x: bool) -> [ &_74 <- _x ] s8)
+      | s8 = any [ br0 -> {_74 = false} (! bb16) | br1 -> {_74} (! bb15) ] ]
+    | bb15 = s0
+      [ s0 = backward_checked_char {Char.of_int 0} {(1: UInt64.t)} (fun (_x: t_Option_char) -> [ &_89 <- _x ] s1)
+      | s1 = bb0'0
+        [ bb0'0 = s0'0 [ s0'0 = [ &_1 <- None ] s1'0 | s1'0 = [ &_ret'0 <- _1 ] s2'0 | s2'0 = _const_ret {_ret'0} ] ]
+        [ & _ret'0: t_Option_char = Any.any_l () | & _1: t_Option_char = Any.any_l () ]
+        [ _const_ret (_const: t_Option_char) -> [ &_106 <- _const ] s2 ]
+      | s2 = [ &_87 <- { f0 = _89; f1 = _106 } ] s3
+      | s3 = [ &left_val'3 <- _87.f0 ] s4
+      | s4 = [ &right_val'3 <- _87.f1 ] s5
+      | s5 = eq_Option_char {left_val'3} {right_val'3} (fun (_x: bool) -> [ &_94 <- _x ] s6)
+      | s6 = any [ br0 -> {_94 = false} (! bb20) | br1 -> {_94} (! bb19) ] ]
+    | bb19 = return {_ret}
+    | bb20 = s0
+      [ s0 = [ &kind'3 <- Eq ] s1
+      | s1 = [ &_102 <- left_val'3 ] s2
+      | s2 = [ &_104 <- right_val'3 ] s3
+      | s3 = {false} any ]
+    | bb16 = s0
+      [ s0 = [ &kind'2 <- Eq ] s1
+      | s1 = [ &_82 <- left_val'2 ] s2
+      | s2 = [ &_84 <- right_val'2 ] s3
+      | s3 = {false} any ]
+    | bb12 = s0
+      [ s0 = [ &kind'1 <- Eq ] s1
+      | s1 = [ &_60 <- left_val'1 ] s2
+      | s2 = [ &_62 <- right_val'1 ] s3
+      | s3 = {false} any ]
+    | bb8 = s0
+      [ s0 = [ &kind'0 <- Eq ] s1
+      | s1 = [ &_40 <- left_val'0 ] s2
+      | s2 = [ &_42 <- right_val'0 ] s3
+      | s3 = {false} any ]
+    | bb4 = s0
+      [ s0 = [ &kind <- Eq ] s1 | s1 = [ &_19 <- left_val ] s2 | s2 = [ &_21 <- right_val ] s3 | s3 = {false} any ] ]
+    [ & _ret: () = Any.any_l ()
+    | & r: t_Range_char = Any.any_l ()
+    | & _3: tup2_ref_Option_char_ref_Option_char = Any.any_l ()
+    | & _5: t_Option_char = Any.any_l ()
+    | & _6: MutBorrow.t t_Range_char = Any.any_l ()
+    | & left_val: t_Option_char = Any.any_l ()
+    | & right_val: t_Option_char = Any.any_l ()
+    | & _11: bool = Any.any_l ()
+    | & kind: t_AssertKind = Any.any_l ()
+    | & _19: t_Option_char = Any.any_l ()
+    | & _21: t_Option_char = Any.any_l ()
+    | & _24: tup2_ref_Option_char_ref_Option_char = Any.any_l ()
+    | & _26: t_Option_char = Any.any_l ()
+    | & _27: MutBorrow.t t_Range_char = Any.any_l ()
+    | & left_val'0: t_Option_char = Any.any_l ()
+    | & right_val'0: t_Option_char = Any.any_l ()
+    | & _32: bool = Any.any_l ()
+    | & kind'0: t_AssertKind = Any.any_l ()
+    | & _40: t_Option_char = Any.any_l ()
+    | & _42: t_Option_char = Any.any_l ()
+    | & _45: tup2_ref_Option_char_ref_Option_char = Any.any_l ()
+    | & _47: t_Option_char = Any.any_l ()
+    | & left_val'1: t_Option_char = Any.any_l ()
+    | & right_val'1: t_Option_char = Any.any_l ()
+    | & _52: bool = Any.any_l ()
+    | & kind'1: t_AssertKind = Any.any_l ()
+    | & _60: t_Option_char = Any.any_l ()
+    | & _62: t_Option_char = Any.any_l ()
+    | & _65: tup2_ref_Option_char_ref_Option_char = Any.any_l ()
+    | & _67: t_Option_char = Any.any_l ()
+    | & _68: MutBorrow.t t_Range_char = Any.any_l ()
+    | & _69: t_Range_char = Any.any_l ()
+    | & left_val'2: t_Option_char = Any.any_l ()
+    | & right_val'2: t_Option_char = Any.any_l ()
+    | & _74: bool = Any.any_l ()
+    | & kind'2: t_AssertKind = Any.any_l ()
+    | & _82: t_Option_char = Any.any_l ()
+    | & _84: t_Option_char = Any.any_l ()
+    | & _87: tup2_ref_Option_char_ref_Option_char = Any.any_l ()
+    | & _89: t_Option_char = Any.any_l ()
+    | & left_val'3: t_Option_char = Any.any_l ()
+    | & right_val'3: t_Option_char = Any.any_l ()
+    | & _94: bool = Any.any_l ()
+    | & kind'3: t_AssertKind = Any.any_l ()
+    | & _102: t_Option_char = Any.any_l ()
+    | & _104: t_Option_char = Any.any_l ()
+    | & _106: t_Option_char = Any.any_l ()
+    | & _107: t_Option_char = Any.any_l ()
+    | & _108: t_Option_char = Any.any_l ()
+    | & _109: t_Option_char = Any.any_l ()
+    | & _110: t_Option_char = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+end
 module M_test_split_at
   use seq.Seq
   use creusot.prelude.Char

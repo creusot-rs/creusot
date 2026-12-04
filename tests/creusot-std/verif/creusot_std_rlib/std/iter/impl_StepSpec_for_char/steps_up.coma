@@ -1,0 +1,36 @@
+(* <char as std::iter::StepSpec> *)
+
+use creusot.prelude.Char
+use int.Int
+
+predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
+
+meta "rewrite_def" predicate ge_log_Int
+
+predicate steps_char [@inline:trivial] (self: Char.t) (count: int) (other: Char.t) =
+  (Char.to_int self < 55296 /\ Char.to_int other < 55296
+      \/ ge_log_Int (Char.to_int self) 57344 /\ ge_log_Int (Char.to_int other) 57344
+    -> Char.to_int self + count = Char.to_int other)
+  /\ (Char.to_int self < 55296 /\ 57344 <= Char.to_int other -> Char.to_int self + count + 2048 = Char.to_int other)
+  /\ (Char.to_int other < 55296 /\ 57344 <= Char.to_int self -> Char.to_int self + count - 2048 = Char.to_int other)
+
+meta "rewrite_def" predicate steps_char
+
+function deep_model_char [@inline:trivial] (self: Char.t) : int = Char.to_int self
+
+meta "rewrite_def" function deep_model_char
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : Char.t
+
+constant _count : int
+
+constant _other : Char.t
+
+function steps_up_char (self: Char.t) (_count: int) (_other: Char.t) : ()
+
+goal vc_steps_up_char: steps_char self _count _other
+  -> ([@stop_split] [@expl:steps_up ensures] (deep_model_char self < deep_model_char _other) = (0 < _count))

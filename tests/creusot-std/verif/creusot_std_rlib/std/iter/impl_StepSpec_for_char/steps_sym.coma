@@ -1,0 +1,31 @@
+(* <char as std::iter::StepSpec> *)
+
+use creusot.prelude.Char
+use int.Int
+
+predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
+
+meta "rewrite_def" predicate ge_log_Int
+
+predicate steps_char [@inline:trivial] (self: Char.t) (count: int) (other: Char.t) =
+  (Char.to_int self < 55296 /\ Char.to_int other < 55296
+      \/ ge_log_Int (Char.to_int self) 57344 /\ ge_log_Int (Char.to_int other) 57344
+    -> Char.to_int self + count = Char.to_int other)
+  /\ (Char.to_int self < 55296 /\ 57344 <= Char.to_int other -> Char.to_int self + count + 2048 = Char.to_int other)
+  /\ (Char.to_int other < 55296 /\ 57344 <= Char.to_int self -> Char.to_int self + count - 2048 = Char.to_int other)
+
+meta "rewrite_def" predicate steps_char
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant _a : Char.t
+
+constant _ab : int
+
+constant _b : Char.t
+
+function steps_sym_char (_a: Char.t) (_ab: int) (_b: Char.t) : ()
+
+goal vc_steps_sym_char: steps_char _a _ab _b -> ([@stop_split] [@expl:steps_sym ensures] steps_char _b (- _ab) _a)
