@@ -160,17 +160,6 @@ Everything Creusot needs to run.
 
     - `share/why3find/packages/creusot/creusot/`: the Creusot prelude (a Coma library).
 
-- Only if you are installing a `X.Y.Z-dev` version, some additional configuration is required:
-
-    - `$HOME/.cargo/config.toml` containing a `[patch.crates-io]` section with a local path to `creusot-std`.
-
-        ```toml
-        [patch.crates-io]
-        creusot-std = { path = "/YOUR/PATH/TO/creusot/creusot-std" }
-        ```
-
-      As a shortcut, you can run `cargo creusot config --update` to set up this configuration.
-
 ## Why3
 
 The Why3 configuration consists of two parts:
@@ -205,19 +194,26 @@ If you are just getting started with Creusot, we recommend that you install Creu
 from the default `master` branch.
 This is the "dev version" `X.Y.Z-dev` where `X.Y.Z` is the upcoming version number.
 The main benefit is to allow you to get fixes quicker if you run into issues.
+
 The drawback is that your projects must then depend on the dev version of
 the `creusot-std` crate. In particular, you cannot get it from crates.io,
-and you have to apply "patches" in the Cargo config. This is handled
-automatically by the installation instructions above (using `nix` or the `INSTALL` script),
-but if you are installing everything manually, or you want to double-check your installation,
+and you have to apply "patches" in the Cargo config.
+
+For the `nix` installation this is handled automatically.
+
+If you installed Creusot using the `INSTALL` script, or manually,
 if you have installed a `X.Y.Z-dev` version (`0.12.0-dev` or later),
-make sure to have a file `~/.cargo/config.toml` containing the following:
+you must initialize each Rust project where you want to use Creusot with
+a file `.cargo/config.toml` containing the following:
 
 ```toml
 [patch.crates-io]
 creusot-std = { path = "/YOUR/PATH/TO/creusot/creusot-std" }
 ```
 
+You can use the command `cargo creusot init` on your Rust project to do this automatically.
+
 We make a new release of Creusot every month, providing a clearly defined version
 for your projects to depend on (as opposed to having to remember a specific commit hash).
-This also enables getting the `creusot-std` crate from crates.io.
+This also enables getting the `creusot-std` crate from crates.io and avoids the above
+local configuration.

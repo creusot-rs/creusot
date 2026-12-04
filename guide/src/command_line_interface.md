@@ -131,31 +131,17 @@ which ensures that the Coma artifacts are always up to date.
 ### `new`
 
 ```
-cargo creusot new <NAME> [--main] [--tests] [--no-std] [--creusot-path <PATH>]
+cargo creusot new <NAME> [--main] [--tests] [--no-std]
 ```
 
 Create or update package named `<NAME>`.
 
-Create directory `<NAME>` if it doesn't already exist, and run `cargo creusot init` inside it.
-
-#### Options
-
-- `--main`: Create `main.rs` for an executable crate. (By default, only a library crate `lib.rs` is created.)
-- `--creusot-path <PATH>`: Path to local `creusot` repository, used to find dev
-    versions of `creusot-std`, `creusot-std-proc`, and `pearlite-syn`.
-    - This creates a symlink `creusot` pointing to `<PATH>` in the newly created project,
-      and a file `.cargo/config.toml` that points to `creusot/creusot-std`,
-      going through that symlink to find `creusot-std` (and thus the other crates as well).
-    - This option has a default value so you shouldn't need to set this normally.
-        + For non-Nix installations, this defaults to a path hard-coded during the
-          compilation of `cargo-creusot`, so it should work as long as you didn't move it.
-        + In a Nix shell, this option is set via the environment variable `CREUSOT_PATH`.
-    - This option is ignored in released versions of Creusot.
+Create directory `<NAME>` if it doesn't already exist, and run `cargo creusot init` inside it (see below).
 
 ### `init`
 
 ```
-cargo creusot init [<NAME>] [--main]
+cargo creusot init [<NAME>] [--main] [--tests] [--no-std]
 ```
 
 Create or update package in the current directory.
@@ -168,15 +154,13 @@ If `Cargo.toml` exists, update an existing package for verification with Creusot
 
     For released versions of Creusot, this is equivalent to `cargo add creusot-std@<VERSION>` just with the right version.
 
-    For a development version of Creusot (prerelease version `-dev`), this also creates
+    For a development version of Creusot (prerelease version `-dev`), this also creates a local
     `.cargo/config.toml` with these contents:
 
     ```
     [patch.crates-io]
-    creusot-std = { path = "creusot/creusot-std" }
+    creusot-std = { path = "/YOUR/PATH/TO/creusot/creusot-std" }
     ```
-
-    and a `creusot` symlink to the Creusot repository.
 
     The `[patch.crates-io]` setting is documented in [The Cargo Book: Overriding Dependencies](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html).
 
@@ -186,7 +170,8 @@ If `Cargo.toml` exists, update an existing package for verification with Creusot
 
 - `<NAME>`: Name of the package. (By default, it is the name of the directory.)
 - `--main`: Create `main.rs` for an executable crate. (By default, only a library crate `lib.rs` is created.)
-- `--creusot-path <PATH>`: Path to local `creusot` repository.
+- `--tests`: Create a test suite `tests/test.rs`.
+- `--no-std`: Set up a no-std project.
 
 ## Configuration
 

@@ -11,8 +11,6 @@ use std::{
     process::{Command, exit},
 };
 
-mod config;
-use config::*;
 mod why3_launcher;
 use why3_launcher::*;
 mod why3find_wrapper;
@@ -29,7 +27,6 @@ fn main() -> Result<()> {
         Some(Init(args)) => init(args),
         Some(Clean(args)) => clean(args),
         Some(Why3(args)) => why3(args),
-        Some(Config(args)) => config(args),
         Some(Version) => version(),
     }
 }
@@ -299,8 +296,6 @@ pub enum CargoCreusotSubCommand {
     Clean(CleanArgs),
     /// Run Why3
     Why3(Why3Args),
-    /// Check or update `~/.cargo/config.toml` with patch for `creusot-std`
-    Config(ConfigArgs),
     /// Show version information of Creusot and its dependencies
     Version,
 }
@@ -468,6 +463,9 @@ fn find_dangling_rec(dir: &Path) -> Result<Option<Vec<FileOrDirectory>>> {
     }
     if all_dangling { Ok(None) } else { Ok(Some(dangling)) }
 }
+
+/// Only remember the version string at compile-time
+const CREUSOT_STD_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 fn check_contracts_version(metadata: &Metadata) -> Result<()> {
     use std::cmp::Ordering;

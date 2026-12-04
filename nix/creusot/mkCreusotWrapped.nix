@@ -111,7 +111,7 @@ buildEnv {
     wrapProgram $out/bin/cargo-creusot \
       --set CARGO $out/bin/cargo \
       --set CREUSOT_DATA_HOME $out \
-      --set CREUSOT_PATH $out/share/ \
+      --set CREUSOT_DISABLE_INIT_CONFIG 1 \
       --set CREUSOT_RUSTC $out/bin/creusot-rustc
 
     wrapProgram $out/bin/creusot-rustc \
