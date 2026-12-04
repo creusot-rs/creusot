@@ -22,6 +22,69 @@ impl<K: DeepModel, V, S, A: Allocator> View for HashMap<K, V, S, A> {
     }
 }
 
+/// A generalized projection for use in `seq_map`.
+/// `Self` is either `V`, `&V`, `&mut V`.
+pub trait ToValue<N, V> {
+    #[logic(prophetic)]
+    fn to_value(self) -> V;
+}
+
+impl<V> ToValue<(), V> for V {
+    #[logic(open, inline)]
+    fn to_value(self) -> V {
+        pearlite! { self }
+    }
+}
+
+impl<V> ToValue<(), V> for &V {
+    #[logic(open, inline)]
+    fn to_value(self) -> V {
+        pearlite! { *self }
+    }
+}
+
+pub struct Cur;
+pub struct Fin;
+
+impl<V> ToValue<Cur, V> for &'_ mut V {
+    #[logic(open, inline)]
+    fn to_value(self) -> V {
+        pearlite! { *self }
+    }
+}
+
+impl<V> ToValue<Fin, V> for &'_ mut V {
+    #[logic(open, prophetic, inline)]
+    fn to_value(self) -> V {
+        pearlite! { ^self }
+    }
+}
+
+/// The map `m` and the sequence `s` contain the same key-value pairs
+/// up to some projections
+#[logic(open, prophetic)]
+pub fn seq_map<K: DeepModel, V, V1, N>(_: N, m: FMap<K::DeepModelTy, V>, s: Seq<(K, V1)>) -> bool
+where
+    V1: ToValue<N, V>,
+{
+    pearlite! {
+        m.len() == s.len()
+        && (forall<k0, v1> s.contains((k0, v1)) ==> m.lookup(k0.deep_model()) == Some(v1.to_value()))
+        && forall<k: K::DeepModelTy, v: V>
+            m.lookup(k) == Some(v)
+            ==> exists<k0, v1> s.contains((k0, v1)) && k0.deep_model() == k && v1.to_value() == v
+    }
+}
+
+#[logic(open)]
+pub fn unique_key<K: DeepModel, V>(s: Seq<(K, V)>) -> bool {
+    pearlite! {
+        forall<i, j> 0 <= i && i < s.len() && 0 <= j && j < s.len()
+            && s[i].0.deep_model() == s[j].0.deep_model()
+            ==> i == j
+    }
+}
+
 extern_spec! {
     impl<K: DeepModel, V> HashMap<K, V, RandomState> {
         #[ensures(result@ == FMap::empty())]
@@ -44,36 +107,32 @@ extern_spec! {
     }
 
     impl<K: DeepModel, V, S, A: Allocator> HashMap<K, V, S, A> {
-        // #[ensures(self@ == result@)] // TODO
+        #[ensures(seq_map((), self@, result@))]
+        #[ensures(unique_key(result@))]
         fn iter(&self) -> Iter<'_, K, V>;
 
-        // TODO
-        // #[ensures(forall<k: K::DeepModelTy> (*self)@.contains(&k) == (^self)@.contains(&k))]
-        // #[ensures(forall<k: K::DeepModelTy> (*self)@.contains(&k) == result@.contains(&k))]
-        // #[ensures(forall<k: K::DeepModelTy> (*self)@.contains(&k) ==> (*self)@[k] == *result@[k] && (^self)@[k] == ^result@[k])]
+        #[ensures(seq_map(Cur, (*self)@, result@))]
+        #[ensures(seq_map(Fin, (^self)@, result@))]
+        #[ensures(unique_key(result@))]
         fn iter_mut(&mut self) -> IterMut<'_, K, V>;
     }
 
     impl<K: DeepModel, V, S, A: Allocator> IntoIterator for HashMap<K, V, S, A> {
-        #[ensures(forall<k: K::DeepModelTy, v: V>
-            (self@.lookup(k) == Some(v)) == exists<k0> result@.contains((k0, v)) && k0.deep_model() == k
-        )]
-        #[ensures(forall<i, j> 0 <= i && i < self@.len() && 0 <= j && j < self@.len()
-            && result@[i].0.deep_model() == result@[j].0.deep_model()
-            ==> i == j)]
+        #[ensures(seq_map((), self@, result@))]
+        #[ensures(unique_key(result@))]
         fn into_iter(self) -> IntoIter<K, V, A>;
     }
 
     impl<'a, K: DeepModel, V, S, A: Allocator> IntoIterator for &'a HashMap<K, V, S, A> {
-        // #[ensures(self@ == result@)] // TODO
+        #[ensures(seq_map((), self@, result@))]
+        #[ensures(unique_key(result@))]
         fn into_iter(self) -> Iter<'a, K, V>;
     }
 
     impl<'a, K: DeepModel, V, S, A: Allocator> IntoIterator for &'a mut HashMap<K, V, S, A> {
-        // TODO
-        // #[ensures(forall<k: K::DeepModelTy> (*self)@.contains(&k) == (^self)@.contains(&k))]
-        // #[ensures(forall<k: K::DeepModelTy> (*self)@.contains(&k) == result@.contains(&k))]
-        // #[ensures(forall<k: K::DeepModelTy> (*self)@.contains(&k) ==> (*self)@[k] == *result@[k] && (^self)@[k] == ^result@[k])]
+        #[ensures(seq_map(Cur, (*self)@, result@))]
+        #[ensures(seq_map(Fin, (^self)@, result@))]
+        #[ensures(unique_key(result@))]
         fn into_iter(self) -> IterMut<'a, K, V>;
     }
 
