@@ -1,7 +1,10 @@
 use crate::{
     logic::FMap,
     prelude::*,
-    std::iter::{ExactSizeIteratorSpec, IteratorSpec},
+    std::{
+        hash::HashSpec,
+        iter::{ExactSizeIteratorSpec, IteratorSpec},
+    },
 };
 #[cfg(feature = "nightly")]
 use std::alloc::Allocator;
@@ -50,7 +53,7 @@ extern_spec! {
         fn into_iter(self) -> IterMut<'a, K, V>;
     }
 
-    impl<K: Eq + Hash + DeepModel, V, S: BuildHasher + Default> FromIterator<(K, V)>
+    impl<K: Eq + Hash + HashSpec, V, S: BuildHasher + Default> FromIterator<(K, V)>
         for HashMap<K, V, S>
     {
         #[requires(T::into_iter.precondition((iter,)))]

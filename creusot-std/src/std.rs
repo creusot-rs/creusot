@@ -9,6 +9,7 @@ pub mod cmp;
 pub mod convert;
 pub mod default;
 pub mod fmt;
+pub mod hash;
 pub mod hint;
 pub mod intrinsics;
 pub mod iter;
