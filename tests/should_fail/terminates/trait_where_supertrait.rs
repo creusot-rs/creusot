@@ -14,7 +14,7 @@ trait P<T>: Q<T> {}
 impl<T> Q<i32> for T {
     #[logic]
     #[ensures(false)]
-    fn f(self, x: i32)
+    fn f(self, _x: i32)
     where
         Self: P<Self>,
     {

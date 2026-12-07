@@ -71,7 +71,6 @@ macro_rules! impl_atomic {
 
             #[logic(law)]
             #[trusted]
-            #[allow(unused_variables)]
             fn get_timestamp_monotonic(self, x: SyncView, y: SyncView) {}
         }
 
@@ -83,7 +82,6 @@ macro_rules! impl_atomic {
             #[trusted]
             #[check(terminates)]
             #[erasure(core::sync::atomic::$atomic_type$(::<$T>)?::new)]
-            #[allow(unused_variables)]
             pub fn new(val: $type, sync_view: Ghost<&mut SyncView>) -> (Self, Ghost<Perm<$atomic_type $(< $T >)?>>) {
                 (Self(core::sync::atomic::$atomic_type::new(val)), Ghost::conjure())
             }
@@ -99,7 +97,6 @@ macro_rules! impl_atomic {
             #[trusted]
             #[check(terminates)]
             #[erasure(core::sync::atomic::$atomic_type$(::<$T>)?::into_inner)]
-            #[allow(unused_variables)]
             pub fn into_inner(self, own: Ghost<Perm<$atomic_type $(< $T >)?>>) -> ($type, Ghost<SyncView>) {
                 (self.0.into_inner(), Ghost::conjure())
             }
@@ -120,7 +117,6 @@ macro_rules! impl_atomic {
             #[inline(always)]
             #[trusted]
             #[check(terminates)]
-            #[allow(unused_variables)]
             pub fn refresh(&mut self, own: Ghost<&mut Perm<$atomic_type $(< $T >)?>>, sync_view: Ghost<&mut SyncView>) {}
 
             #[doc = concat!("Wrapper for [`std::sync::atomic::", stringify!($atomic_type), "::compare_exchange`].")]
@@ -157,7 +153,6 @@ macro_rules! impl_atomic {
             #[inline(always)]
             #[trusted]
             #[erasure(core::sync::atomic::$atomic_type$(::<$T>)?::compare_exchange)]
-            #[allow(unused_variables)]
             pub fn compare_exchange<F, Success: UpdateOrdering, Failure: LoadOrdering>(&self, current: $type, new: $type, success: Ordering, failure: Ordering, f: Ghost<F>) -> Result<$type, $type>
             where
                 F: FnGhost + FnOnce(Result<
@@ -204,7 +199,6 @@ macro_rules! impl_atomic {
             #[inline(always)]
             #[trusted]
             #[erasure(core::sync::atomic::$atomic_type$(::<$T>)?::compare_exchange_weak)]
-            #[allow(unused_variables)]
             pub fn compare_exchange_weak<F, Success: UpdateOrdering, Failure: LoadOrdering>(&self, current: $type, new: $type, success: Ordering, failure: Ordering, f: Ghost<F>) -> Result<$type, $type>
             where
                 F: FnGhost + FnOnce(Result<
@@ -232,7 +226,6 @@ macro_rules! impl_atomic {
             #[inline(always)]
             #[trusted]
             #[erasure(core::sync::atomic::$atomic_type$(::< $T >)?::load)]
-            #[allow(unused_variables)]
             pub fn load<F, Load: LoadOrdering>(&self, order: Ordering, f: Ghost<F>) -> $type
             where
                 F: FnGhost + FnOnce(&Committer<Self, $type, Load, ()>),
@@ -253,7 +246,6 @@ macro_rules! impl_atomic {
             #[inline(always)]
             #[trusted]
             #[erasure(core::sync::atomic::$atomic_type$(::< $T >)?::store)]
-            #[allow(unused_variables)]
             pub fn store<F, Store: StoreOrdering>(&self, val: $type, order: Ordering, f: Ghost<F>)
             where
                 F: FnGhost + FnOnce(&mut Committer<Self, $type, (), Store>),
@@ -287,7 +279,6 @@ macro_rules! impl_atomic_int {
             #[inline(always)]
             #[trusted]
             #[erasure(core::sync::atomic::$atomic_type::fetch_add)]
-            #[allow(unused_variables)]
             pub fn fetch_add<F, Ord: UpdateOrdering>(&self, val: $int_type, order: Ordering, f: Ghost<F>) -> $int_type
             where
                 F: FnGhost + FnOnce(&mut Committer<Self, $int_type, Ord::Load, Ord::Store>),
@@ -327,7 +318,6 @@ impl_atomic_int!((isize, AtomicIsize), (usize, AtomicUsize));
 #[ensures(*sync_view == result@)]
 #[trusted]
 #[erasure(core::sync::atomic::fence)]
-#[allow(unused_variables)]
 pub fn fence_release(ordering: Ordering, sync_view: Ghost<SyncView>) -> Ghost<ReleaseSyncView> {
     fence(Ordering::Release);
     Ghost::conjure()
@@ -337,7 +327,6 @@ pub fn fence_release(ordering: Ordering, sync_view: Ghost<SyncView>) -> Ghost<Re
 #[ensures(acq_view@ == *result)]
 #[trusted]
 #[erasure(core::sync::atomic::fence)]
-#[allow(unused_variables)]
 pub fn fence_acquire(ordering: Ordering, acq_view: Ghost<AcquireSyncView>) -> Ghost<SyncView> {
     fence(Ordering::Acquire);
     Ghost::conjure()
@@ -347,7 +336,6 @@ pub fn fence_acquire(ordering: Ordering, acq_view: Ghost<AcquireSyncView>) -> Gh
 #[ensures(acq_view@ == result@)]
 #[trusted]
 #[erasure(core::sync::atomic::fence)]
-#[allow(unused_variables)]
 pub fn fence_acqrel(
     ordering: Ordering,
     acq_view: Ghost<AcquireSyncView>,

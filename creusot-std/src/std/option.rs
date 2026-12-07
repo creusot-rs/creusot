@@ -126,7 +126,7 @@ extern_spec! {
         #[check(ghost)]
         #[requires(self != None)]
         #[ensures(Some(result) == self)]
-        fn expect(self, msg: &str) -> T {
+        fn expect(self, _msg: &str) -> T {
             match self {
                 None => panic!(),
                 Some(t) => t,
@@ -653,7 +653,6 @@ impl<T: PartialOrdLogic> PartialOrdLogic for Option<T> {
 
 impl<T: OrdLogic> OrdLogic for Option<T> {
     #[logic(law)]
-    #[allow(unused_variables)]
     fn lt_log_total(self, other: Self) {
         let _ = T::lt_log_total;
     }
@@ -686,7 +685,6 @@ impl<T> IteratorSpec for IntoIter<T> {
     fn produces_refl(self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
         let _ = Seq::<T>::concat_empty;
     }
@@ -702,7 +700,6 @@ extern_spec! {
 
 impl<T> ExactSizeIteratorSpec for IntoIter<T> {
     #[logic(law)]
-    #[allow(unused_variables)]
     fn size_hint_exact(&self, r: (usize, Option<usize>)) {}
 }
 
@@ -733,7 +730,6 @@ impl<T> IteratorSpec for Iter<'_, T> {
     fn produces_refl(self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
         let _ = Seq::<T>::concat_empty;
     }
@@ -749,7 +745,6 @@ extern_spec! {
 
 impl<T> ExactSizeIteratorSpec for Iter<'_, T> {
     #[logic(law)]
-    #[allow(unused_variables)]
     fn size_hint_exact(&self, r: (usize, Option<usize>)) {}
 }
 
@@ -764,8 +759,7 @@ impl<'a, T> View for IterMut<'a, T> {
 
 impl<T: Plain> Plain for Option<T> {
     #[check(ghost)]
-    #[allow(unused_variables)]
-    fn into_ghost(snap: Snapshot<Self>) -> Ghost<Self> {
+    fn into_ghost(#[allow(unused_variables)] snap: Snapshot<Self>) -> Ghost<Self> {
         ghost! {
             let c: Snapshot<bool> = snapshot!(*snap == None);
             if *c.into_ghost() {
@@ -796,7 +790,6 @@ impl<T> IteratorSpec for IterMut<'_, T> {
     fn produces_refl(self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
         let _ = Seq::<T>::concat_empty;
     }
@@ -812,7 +805,6 @@ extern_spec! {
 
 impl<T> ExactSizeIteratorSpec for IterMut<'_, T> {
     #[logic(law)]
-    #[allow(unused_variables)]
     fn size_hint_exact(&self, r: (usize, Option<usize>)) {}
 }
 

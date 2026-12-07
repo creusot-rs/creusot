@@ -41,7 +41,7 @@ impl ThreadToken {
     #[trusted]
     #[requires(tokens.contains(THREAD_TOKEN()))]
     #[check(ghost)]
-    pub fn get_thread_token<'a>(#[allow(unused)] tokens: Tokens<'a>) -> &'a mut Self {
+    pub fn get_thread_token<'a>(tokens: Tokens<'a>) -> &'a mut Self {
         panic!("ghost only")
     }
 
@@ -53,6 +53,5 @@ impl ThreadToken {
     #[check(ghost)]
     #[trusted]
     #[ensures(thread_tokens.len() <= Self::max_live_threads())]
-    #[allow(unused_variables)]
     pub fn bound_thread_number(thread_tokens: &Seq<Self>) {}
 }

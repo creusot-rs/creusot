@@ -24,7 +24,6 @@ impl Symmetric for () {
     }
 
     #[logic(open, law)]
-    #[allow(unused_variables)]
     fn reflexive(a: Self, b: Self) {}
 }
 

@@ -94,7 +94,6 @@ impl<T, const N: usize> IteratorSpec for IntoIter<T, N> {
     }
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn produces_trans(a: Self, ab: Seq<T>, b: Self, bc: Seq<T>, c: Self) {
         let _ = ab.reverse_concat(bc);
         let _ = Seq::<T>::concat_assoc;
@@ -111,7 +110,6 @@ extern_spec! {
 
 impl<T, const N: usize> ExactSizeIteratorSpec for IntoIter<T, N> {
     #[logic(law)]
-    #[allow(unused_variables)]
     fn size_hint_exact(&self, r: (usize, Option<usize>)) {}
 }
 
@@ -135,14 +133,12 @@ impl<T, const N: usize> DoubleEndedIteratorSpec for IntoIter<T, N> {
     }
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn produces_back_trans(a: Self, ab: Seq<T>, b: Self, bc: Seq<T>, c: Self) {
         let _ = ab.reverse_concat(bc);
         let _ = Seq::<T>::concat_assoc;
     }
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn size_hint_back_spec(&self, r: (usize, Option<usize>)) {}
 }
 

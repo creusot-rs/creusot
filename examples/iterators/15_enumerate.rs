@@ -32,7 +32,6 @@ impl<I: Iterator> Iterator for Enumerate<I> {
     fn produces_refl(self) {}
 
     #[logic(open, law)]
-    #[allow(unused_variables)]
     fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 
     fn next(&mut self) -> Option<Self::Item> {

@@ -30,7 +30,7 @@ pub struct Ö {
     Ø: Σ,
 }
 
-#[allow(non_snake_case, unused_variables)]
+#[allow(non_snake_case)]
 pub fn _ώ() -> (i32, Ö, i8, u16) {
     let A = 0;
     let Ω = Ö { Ø: Σ::Ω };

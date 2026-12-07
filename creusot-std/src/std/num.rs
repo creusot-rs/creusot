@@ -71,7 +71,6 @@ macro_rules! mach_int {
             #[trusted]
             #[ensures(*result == *snap)]
             #[check(ghost)]
-            #[allow(unused_variables)]
             fn into_ghost(snap: Snapshot<Self>) -> Ghost<Self> {
                 Ghost::conjure()
             }
@@ -112,7 +111,6 @@ macro_rules! mach_int {
             type Output = Self;
             #[logic]
             #[builtin(concat!($ty_nm, ".add"))]
-            #[allow(unused_variables)]
             fn add_logic(self, other: Self) -> Self {
                 dead
             }
@@ -122,7 +120,6 @@ macro_rules! mach_int {
             type Output = Self;
             #[logic]
             #[builtin(concat!($ty_nm, ".sub"))]
-            #[allow(unused_variables)]
             fn sub_logic(self, other: Self) -> Self {
                 dead
             }
@@ -132,7 +129,6 @@ macro_rules! mach_int {
             type Output = Self;
             #[logic]
             #[builtin(concat!($ty_nm, ".mul"))]
-            #[allow(unused_variables)]
             fn mul_logic(self, other: Self) -> Self {
                 dead
             }
@@ -151,7 +147,6 @@ macro_rules! mach_int {
             type Output = Self;
             #[logic]
             #[builtin(concat!($ty_nm, ".shl"))]
-            #[allow(unused_variables)]
             fn shl_logic(self, other: Self) -> Self {
                 dead
             }
@@ -161,7 +156,6 @@ macro_rules! mach_int {
             type Output = Self;
             #[logic]
             #[builtin(concat!($ty_nm, ".shr"))]
-            #[allow(unused_variables)]
             fn shr_logic(self, other: Self) -> Self {
                 dead
             }
@@ -171,7 +165,6 @@ macro_rules! mach_int {
             type Output = Self;
             #[logic]
             #[builtin(concat!($ty_nm, ".bw_and"))]
-            #[allow(unused_variables)]
             fn bitand_logic(self, other: Self) -> Self {
                 dead
             }
@@ -181,7 +174,6 @@ macro_rules! mach_int {
             type Output = Self;
             #[logic]
             #[builtin(concat!($ty_nm, ".bw_or"))]
-            #[allow(unused_variables)]
             fn bitor_logic(self, other: Self) -> Self {
                 dead
             }
@@ -191,7 +183,6 @@ macro_rules! mach_int {
             type Output = Self;
             #[logic]
             #[builtin(concat!($ty_nm, ".bw_xor"))]
-            #[allow(unused_variables)]
             fn bitxor_logic(self, other: Self) -> Self {
                 dead
             }
@@ -201,7 +192,6 @@ macro_rules! mach_int {
             type Output = Self;
             #[logic]
             #[builtin(concat!($ty_nm, ".bw_not"))]
-            #[allow(unused_variables)]
             fn not_logic(self) -> Self {
                 dead
             }
@@ -210,7 +200,6 @@ macro_rules! mach_int {
         impl NthBitLogic for $t {
             #[logic]
             #[builtin(concat!($ty_nm, ".nth"))]
-            #[allow(unused_variables)]
             fn nth_bit(self, n: Int) -> bool {
                 dead
             }

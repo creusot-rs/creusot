@@ -38,12 +38,11 @@ impl<T: UnitRA> ViewRel for AuthViewRel<T> {
     }
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn rel_mono(a: Option<T>, f1: T, f2: T) {}
 
     #[logic(law)]
     #[ensures(Self::rel(None, f))]
-    fn rel_none(a: Option<T>, f: T) {}
+    fn rel_none(_: Option<T>, f: T) {}
 
     #[logic(law)]
     #[ensures(Self::rel(a, T::unit()))]

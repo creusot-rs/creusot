@@ -297,7 +297,6 @@ impl Plain for bool {
     #[trusted]
     #[ensures(*result == *snap)]
     #[check(ghost)]
-    #[allow(unused_variables)]
     fn into_ghost(snap: Snapshot<Self>) -> Ghost<Self> {
         Ghost::conjure()
     }
@@ -307,7 +306,6 @@ impl<T> Plain for *const T {
     #[trusted]
     #[ensures(*result == *snap)]
     #[check(ghost)]
-    #[allow(unused_variables)]
     fn into_ghost(snap: Snapshot<Self>) -> Ghost<Self> {
         Ghost::conjure()
     }
@@ -317,7 +315,6 @@ impl<T> Plain for *mut T {
     #[trusted]
     #[ensures(*result == *snap)]
     #[check(ghost)]
-    #[allow(unused_variables)]
     fn into_ghost(snap: Snapshot<Self>) -> Ghost<Self> {
         Ghost::conjure()
     }

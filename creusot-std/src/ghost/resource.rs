@@ -60,7 +60,6 @@ mod m {
     #[trusted]
     impl<R> Objective for Resource<R> {}
 
-    #[allow(unused_variables)]
     impl<R: RA> Resource<R> {
         /// Get the id for this resource.
         ///
@@ -262,16 +261,16 @@ mod m {
         #[ensures((^self).id() == self.id())]
         #[ensures((^self).val() == upd.update(self.val(), *result))]
         pub fn update<U: Update<R>>(&mut self, upd: U) -> Snapshot<U::Choice> {
-            let v = snapshot!(self.val());
-            let target_s = snapshot!(Set::from_predicate(|r| exists<ch> upd.update(*v, ch) == r));
-            proof_assert!(target_s.contains(upd.update(*v, any())));
+            let _v = snapshot!(self.val());
+            let target_s = snapshot!(Set::from_predicate(|r| exists<ch> upd.update(*_v, ch) == r));
+            proof_assert!(target_s.contains(upd.update(*_v, any())));
             proof_assert!(
-                forall<f: R> v.op(f) != None ==>
-                    upd.update(*v, upd.frame_preserving(*v, f)).op(f) != None
+                forall<f: R> _v.op(f) != None ==>
+                    upd.update(*_v, upd.frame_preserving(*_v, f)).op(f) != None
             );
             let _ = snapshot!(U::frame_preserving);
-            let r = self.update_raw(target_s);
-            snapshot!(such_that(|ch| upd.update(*v, ch) == *r))
+            let _r = self.update_raw(target_s);
+            snapshot!(such_that(|ch| upd.update(*_v, ch) == *_r))
         }
     }
 

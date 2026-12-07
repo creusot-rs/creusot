@@ -24,7 +24,6 @@ impl RA for PositiveReal {
     }
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn commutative(a: Self, b: Self) {
         let _ = PositiveReal::ext_eq;
     }
@@ -49,7 +48,6 @@ impl RA for PositiveReal {
     fn core_idemp(self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn core_is_maximal_idemp(self, i: Self) {}
 
     #[logic(open)]

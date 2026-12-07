@@ -72,7 +72,7 @@ impl Seq<Int> {
                 None => {
                     self.inj_in_range_len(m, n);
                 }
-                Some((i1, i2)) => {
+                Some((i1, _i2)) => {
                     surj_aux_ne(self, m, n, self[i1]);
                     let ne_set = Set::from_predicate(|i| self[i] != self[i1]);
                     proof_assert!(ne_set.count_in_range(0, self.len()) >= n - m - 1);

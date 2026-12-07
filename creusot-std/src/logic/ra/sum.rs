@@ -55,11 +55,9 @@ impl<R1: RA, R2: RA> RA for Sum<R1, R2> {
     }
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn commutative(a: Self, b: Self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn associative(a: Self, b: Self, c: Self) {}
 
     #[logic(open)]

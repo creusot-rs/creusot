@@ -27,7 +27,6 @@ impl<Idx: DeepModel<DeepModelTy = Int> + Step> IteratorSpec for Range<Idx> {
     fn produces_refl(self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 }
 
@@ -50,7 +49,6 @@ macro_rules! impl_exact_size_range {
     ($($t:ty)*) => ($(
         impl ExactSizeIteratorSpec for Range<$t> {
             #[logic(law)]
-            #[allow(unused_variables)]
             fn size_hint_exact(&self, r: (usize, Option<usize>)) {}
         }
     )*)
@@ -85,11 +83,9 @@ impl<Idx: DeepModel<DeepModelTy = Int> + Step> DoubleEndedIteratorSpec for Range
     fn produces_back_refl(self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn produces_back_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn size_hint_back_spec(&self, r: (usize, Option<usize>)) {}
 }
 
@@ -123,7 +119,6 @@ impl<Idx: DeepModel<DeepModelTy = Int> + Step> IteratorSpec for RangeInclusive<I
     fn produces_refl(self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 }
 
@@ -143,7 +138,6 @@ macro_rules! impl_exact_size_range_inclusive {
     ($($t:ty)*) => ($(
         impl ExactSizeIteratorSpec for RangeInclusive<$t> {
             #[logic(law)]
-            #[allow(unused_variables)]
             fn size_hint_exact(&self, r: (usize, Option<usize>)) {}
         }
     )*)
@@ -176,11 +170,9 @@ impl<Idx: DeepModel<DeepModelTy = Int> + Step> DoubleEndedIteratorSpec for Range
     fn produces_back_refl(self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn produces_back_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn size_hint_back_spec(&self, r: (usize, Option<usize>)) {}
 }
 

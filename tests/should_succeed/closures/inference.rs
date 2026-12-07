@@ -4,7 +4,7 @@ use creusot_std::prelude::*;
 
 #[requires(f.precondition((1i32,)))]
 #[ensures(f.postcondition((1i32,), result))]
-fn call_with_one<F: Fn(i32) -> i32>(mut f: F) -> i32 {
+fn call_with_one<F: Fn(i32) -> i32>(f: F) -> i32 {
     f(1)
 }
 
@@ -16,7 +16,7 @@ fn call_with_one_mut<F: FnMut(i32) -> i32>(f: &mut F) -> i32 {
 
 #[requires(f.precondition((1i32,)))]
 #[ensures(f.postcondition_once((1i32,), result))]
-fn call_with_one_once<F: FnOnce(i32) -> i32>(mut f: F) -> i32 {
+fn call_with_one_once<F: FnOnce(i32) -> i32>(f: F) -> i32 {
     f(1)
 }
 

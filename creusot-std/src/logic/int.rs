@@ -42,7 +42,6 @@ impl Plain for Int {
     #[trusted]
     #[ensures(*result == *snap)]
     #[check(ghost)]
-    #[allow(unused_variables)]
     fn into_ghost(snap: Snapshot<Self>) -> Ghost<Self> {
         Ghost::conjure()
     }
@@ -56,7 +55,6 @@ macro_rules! cast_int {
             #[check(ghost)]
             #[requires($t::MIN@ <= self && self <= $t::MAX@)]
             #[logic_alias(Int::$f_log)]
-            #[allow(unused_variables)]
             fn into(self) -> $t {
                 panic!()
             }
@@ -89,7 +87,6 @@ impl Int {
     /// ```
     #[logic]
     #[builtin("int.Power.power")]
-    #[allow(unused_variables)]
     pub fn pow(self, p: Int) -> Int {
         dead
     }
@@ -104,7 +101,6 @@ impl Int {
     /// ```
     #[logic]
     #[builtin("bv.Pow2int.pow2")]
-    #[allow(unused_variables)]
     pub fn pow2(self) -> Int {
         dead
     }
@@ -119,7 +115,6 @@ impl Int {
     /// ```
     #[logic]
     #[builtin("int.MinMax.max")]
-    #[allow(unused_variables)]
     pub fn max(self, x: Int) -> Int {
         dead
     }
@@ -134,7 +129,6 @@ impl Int {
     /// ```
     #[logic]
     #[builtin("int.MinMax.min")]
-    #[allow(unused_variables)]
     pub fn min(self, x: Int) -> Int {
         dead
     }
@@ -149,7 +143,6 @@ impl Int {
     /// ```
     #[logic]
     #[builtin("int.EuclideanDivision.div")]
-    #[allow(unused_variables)]
     pub fn div_euclid(self, d: Int) -> Int {
         dead
     }
@@ -164,7 +157,6 @@ impl Int {
     /// ```
     #[logic]
     #[builtin("int.EuclideanDivision.mod")]
-    #[allow(unused_variables)]
     pub fn rem_euclid(self, d: Int) -> Int {
         dead
     }
@@ -210,7 +202,6 @@ impl AddLogic for Int {
     type Output = Self;
     #[logic]
     #[builtin("int.Int.(+)")]
-    #[allow(unused_variables)]
     fn add_logic(self, other: Self) -> Self {
         dead
     }
@@ -220,7 +211,6 @@ impl SubLogic for Int {
     type Output = Self;
     #[logic]
     #[builtin("int.Int.(-)")]
-    #[allow(unused_variables)]
     fn sub_logic(self, other: Self) -> Self {
         dead
     }
@@ -230,7 +220,6 @@ impl MulLogic for Int {
     type Output = Self;
     #[logic]
     #[builtin("int.Int.(*)")]
-    #[allow(unused_variables)]
     fn mul_logic(self, other: Self) -> Self {
         dead
     }
@@ -240,7 +229,6 @@ impl DivLogic for Int {
     type Output = Self;
     #[logic]
     #[builtin("int.ComputerDivision.div")]
-    #[allow(unused_variables)]
     fn div_logic(self, other: Self) -> Self {
         dead
     }
@@ -250,7 +238,6 @@ impl RemLogic for Int {
     type Output = Self;
     #[logic]
     #[builtin("int.ComputerDivision.mod")]
-    #[allow(unused_variables)]
     fn rem_logic(self, other: Self) -> Self {
         dead
     }
@@ -287,7 +274,6 @@ impl Int {
     #[check(ghost)]
     #[ensures(*result == value@)]
     #[allow(unreachable_code)]
-    #[allow(unused_variables)]
     pub fn new(value: i128) -> Ghost<Self> {
         Ghost::conjure()
     }
@@ -318,7 +304,6 @@ impl PartialEq for Int {
     #[trusted]
     #[check(ghost)]
     #[ensures(result == (*self == *other))]
-    #[allow(unused_variables)]
     fn eq(&self, other: &Self) -> bool {
         panic!()
     }
@@ -334,7 +319,6 @@ impl PartialOrd for Int {
     #[trusted]
     #[check(ghost)]
     #[ensures(result == Some((*self).cmp_log(*other)))]
-    #[allow(unused_variables)]
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         panic!()
     }
@@ -342,7 +326,6 @@ impl PartialOrd for Int {
     #[trusted]
     #[check(ghost)]
     #[ensures(result == (*self < *other))]
-    #[allow(unused_variables)]
     fn lt(&self, other: &Self) -> bool {
         panic!()
     }
@@ -350,7 +333,6 @@ impl PartialOrd for Int {
     #[trusted]
     #[check(ghost)]
     #[ensures(result == (*self <= *other))]
-    #[allow(unused_variables)]
     fn le(&self, other: &Self) -> bool {
         panic!()
     }
@@ -358,7 +340,6 @@ impl PartialOrd for Int {
     #[trusted]
     #[check(ghost)]
     #[ensures(result == (*self > *other))]
-    #[allow(unused_variables)]
     fn gt(&self, other: &Self) -> bool {
         panic!()
     }
@@ -366,7 +347,6 @@ impl PartialOrd for Int {
     #[trusted]
     #[check(ghost)]
     #[ensures(result == (*self >= *other))]
-    #[allow(unused_variables)]
     fn ge(&self, other: &Self) -> bool {
         panic!()
     }
@@ -377,7 +357,6 @@ impl Add for Int {
     #[trusted]
     #[check(ghost)]
     #[ensures(result == self + other)]
-    #[allow(unused_variables)]
     fn add(self, other: Int) -> Self {
         panic!()
     }
@@ -388,7 +367,6 @@ impl Sub for Int {
     #[trusted]
     #[check(ghost)]
     #[ensures(result == self - other)]
-    #[allow(unused_variables)]
     fn sub(self, other: Int) -> Self {
         panic!()
     }
@@ -399,7 +377,6 @@ impl Mul for Int {
     #[trusted]
     #[check(ghost)]
     #[ensures(result == self * other)]
-    #[allow(unused_variables)]
     fn mul(self, other: Int) -> Self {
         panic!()
     }
@@ -411,7 +388,6 @@ impl Div for Int {
     #[check(ghost)]
     #[requires(other != 0)]
     #[ensures(result == self / other)]
-    #[allow(unused_variables)]
     fn div(self, other: Int) -> Self {
         panic!()
     }
@@ -423,7 +399,6 @@ impl Rem for Int {
     #[check(ghost)]
     #[requires(other != 0)]
     #[ensures(result == self % other)]
-    #[allow(unused_variables)]
     fn rem(self, other: Int) -> Self {
         panic!()
     }
@@ -532,7 +507,6 @@ impl Clone for Nat {
 impl Plain for Nat {
     #[check(ghost)]
     #[ensures(*result == *s)]
-    #[allow(unused_variables)]
     fn into_ghost(s: Snapshot<Self>) -> Ghost<Self> {
         ghost! {
             let n: Snapshot<Int> = snapshot!(s@);
@@ -591,11 +565,9 @@ impl PartialOrdLogic for Nat {
     fn irreflexive(self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn transitive(x: Self, y: Self, z: Self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn le_lt_log(self, other: Self) {
         let _ = Nat::ext_eq;
     }
@@ -603,7 +575,6 @@ impl PartialOrdLogic for Nat {
 
 impl OrdLogic for Nat {
     #[logic(law)]
-    #[allow(unused_variables)]
     fn lt_log_total(self, other: Self) {}
 }
 
@@ -657,7 +628,6 @@ impl Clone for Positive {
 impl Plain for Positive {
     #[check(ghost)]
     #[ensures(*result == *s)]
-    #[allow(unused_variables)]
     fn into_ghost(s: Snapshot<Self>) -> Ghost<Self> {
         ghost! {
             let n: Snapshot<Int> = snapshot!(s@);
@@ -718,11 +688,9 @@ impl PartialOrdLogic for Positive {
     fn irreflexive(self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn transitive(x: Self, y: Self, z: Self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn le_lt_log(self, other: Self) {
         let _ = Positive::ext_eq;
     }
@@ -730,7 +698,6 @@ impl PartialOrdLogic for Positive {
 
 impl OrdLogic for Positive {
     #[logic(law)]
-    #[allow(unused_variables)]
     fn lt_log_total(self, other: Self) {
         let _ = Positive::ext_eq;
     }

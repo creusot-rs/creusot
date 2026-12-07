@@ -26,7 +26,6 @@ impl Plain for Id {
     #[trusted]
     #[ensures(*result == *snap)]
     #[check(ghost)]
-    #[allow(unused_variables)]
     fn into_ghost(snap: Snapshot<Self>) -> Ghost<Self> {
         Ghost::conjure()
     }
@@ -36,7 +35,6 @@ impl PartialEq for Id {
     #[trusted]
     #[check(ghost)]
     #[ensures(result == (*self == *other))]
-    #[allow(unused_variables)]
     fn eq(&self, other: &Self) -> bool {
         panic!()
     }

@@ -59,17 +59,14 @@ impl PartialOrdLogic for Real {
     fn irreflexive(self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn transitive(x: Self, y: Self, z: Self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn le_lt_log(self, other: Self) {}
 }
 
 impl OrdLogic for Real {
     #[logic]
-    #[allow(unused_variables)]
     fn lt_log_total(self, other: Self) {}
 }
 
@@ -77,7 +74,6 @@ impl AddLogic for Real {
     type Output = Self;
     #[logic]
     #[builtin("real.Real.(+)")]
-    #[allow(unused_variables)]
     fn add_logic(self, other: Self) -> Self {
         dead
     }
@@ -87,7 +83,6 @@ impl SubLogic for Real {
     type Output = Self;
     #[logic]
     #[builtin("real.Real.(-)")]
-    #[allow(unused_variables)]
     fn sub_logic(self, other: Self) -> Self {
         dead
     }
@@ -97,7 +92,6 @@ impl MulLogic for Real {
     type Output = Self;
     #[logic]
     #[builtin("real.Real.(*)")]
-    #[allow(unused_variables)]
     fn mul_logic(self, other: Self) -> Self {
         dead
     }
@@ -107,7 +101,6 @@ impl DivLogic for Real {
     type Output = Self;
     #[logic]
     #[builtin("real.Real.(/)")]
-    #[allow(unused_variables)]
     fn div_logic(self, other: Self) -> Self {
         dead
     }
@@ -189,11 +182,9 @@ impl PartialOrdLogic for PositiveReal {
     fn irreflexive(self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn transitive(x: Self, y: Self, z: Self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn le_lt_log(self, other: Self) {
         let _ = PositiveReal::ext_eq;
     }
@@ -201,7 +192,6 @@ impl PartialOrdLogic for PositiveReal {
 
 impl OrdLogic for PositiveReal {
     #[logic(law)]
-    #[allow(unused_variables)]
     fn lt_log_total(self, other: Self) {
         let _ = PositiveReal::ext_eq;
     }

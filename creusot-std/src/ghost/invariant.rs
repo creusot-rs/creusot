@@ -65,8 +65,6 @@
 //! For now, [`Tokens`] must be explicitely passed to [`open`](NonAtomicInvariant::open).
 //! We plan to relax this limitation at some point.
 
-#![allow(unused_variables)]
-
 use crate::{
     ghost::{FnGhost, Plain},
     invariant::{GuardRef, Guarded},
@@ -111,7 +109,6 @@ impl Plain for Namespace {
     #[trusted]
     #[ensures(*result == *snap)]
     #[check(ghost)]
-    #[allow(unused_variables)]
     fn into_ghost(snap: Snapshot<Self>) -> Ghost<Self> {
         Ghost::conjure()
     }

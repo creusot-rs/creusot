@@ -18,13 +18,11 @@ impl RA for Positive {
     }
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn commutative(a: Self, b: Self) {
         let _ = Self::ext_eq;
     }
 
     #[logic]
-    #[allow(unused_variables)]
     fn associative(a: Self, b: Self, c: Self) {
         let _ = Self::ext_eq;
     }
@@ -38,7 +36,6 @@ impl RA for Positive {
     fn core_idemp(self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn core_is_maximal_idemp(self, i: Self) {}
 
     #[logic(open)]

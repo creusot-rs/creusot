@@ -99,7 +99,6 @@ where
     #[ensures(own.val().lookup(self.timestamp()) == Some((self.val_load(), result@)))]
     #[check(ghost)]
     #[trusted]
-    #[allow(unused_variables)]
     pub fn shoot_load(&self, own: &Perm<C>, sync_view: &mut SyncView) -> AcquireSyncView {
         panic!("Should not be called outside ghost code")
     }
@@ -123,7 +122,6 @@ where
     })]
     #[check(ghost)]
     #[trusted]
-    #[allow(unused_variables)]
     pub fn shoot_load(&self, own: &Perm<C>, sync_view: &mut SyncView) {
         panic!("Should not be called outside ghost code")
     }
@@ -143,7 +141,6 @@ where
     #[ensures(self.val_load() == own.val())]
     #[check(ghost)]
     #[trusted]
-    #[allow(unused_variables)]
     pub fn shoot_load(&self, own: &Perm<C>) {
         panic!("Should not be called outside ghost code")
     }
@@ -168,7 +165,6 @@ where
     #[ensures((^own).val() == (*own).val().add(self.timestamp() + 1, ((*self).val_store(), rel_view@)))]
     #[check(ghost)]
     #[trusted]
-    #[allow(unused_variables)]
     pub fn shoot_store(
         &mut self,
         own: &mut Perm<C>,
@@ -198,7 +194,6 @@ where
     #[ensures((^own).val() == (*own).val().add(self.timestamp() + 1, ((*self).val_store(), ^sync_view)))]
     #[check(ghost)]
     #[trusted]
-    #[allow(unused_variables)]
     pub fn shoot_store(&mut self, own: &mut Perm<C>, sync_view: &mut SyncView) {
         panic!("Should not be called outside ghost code")
     }
@@ -221,7 +216,6 @@ where
     #[ensures((^own).val() == (*self).val_store())]
     #[check(ghost)]
     #[trusted]
-    #[allow(unused_variables)]
     pub fn shoot_store(&mut self, own: &mut Perm<C>) {
         panic!("Should not be called outside ghost code")
     }

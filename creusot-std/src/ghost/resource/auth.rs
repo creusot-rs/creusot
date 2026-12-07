@@ -79,7 +79,6 @@ impl<R: UnitRA> Authority<R> {
     /// Create a new, empty authority.
     #[check(ghost)]
     #[ensures(result@ == R::unit())]
-    #[allow(unused_variables)]
     pub fn alloc() -> Ghost<Self> {
         ghost!(Self(Resource::alloc(snapshot!(Auth::new_auth(R::unit()))).into_inner()))
     }
@@ -121,7 +120,6 @@ impl<R: UnitRA> Authority<R> {
     #[ensures(frag@.incl(self@))]
     #[ensures((^self)@ == upd.update(self@, frag@).0)]
     #[ensures((^frag)@ == upd.update(self@, frag@).1)]
-    #[allow(unused_variables)]
     pub fn update<U: LocalUpdate<R>>(&mut self, frag: &mut Fragment<R>, upd: U) {
         self.0.valid_op_lemma(&frag.0);
         let from = snapshot!(Auth::new(Some(self@), frag@));
@@ -129,11 +127,9 @@ impl<R: UnitRA> Authority<R> {
         // Discard the spurious frag part of the auth
         self.0.weaken(from);
         self.0.update(AuthUpdate(upd));
-        let rs = snapshot!((
-            Auth::new_frag(self.0.val().frag()),
-            Auth::new(self.0.val().auth(), R::unit())
-        ));
-        frag.0 = self.0.split_off(snapshot!(rs.0), snapshot!(rs.1));
+        let rs_frag = snapshot!(Auth::new_frag(self.0.val().frag()));
+        let rs_auth = snapshot!(Auth::new(self.0.val().auth(), R::unit()));
+        frag.0 = self.0.split_off(rs_frag, rs_auth);
     }
 
     /// Add a piece to the authority, and return a new fragment corresponding to this piece.
@@ -144,7 +140,6 @@ impl<R: UnitRA> Authority<R> {
     #[ensures((^self)@ == self@.op(*frag).unwrap_logic())]
     #[ensures(result@ == *frag)]
     #[ensures(result.id() == self.id() && (^self).id() == self.id())]
-    #[allow(unused_variables)]
     pub fn add_fragment(&mut self, frag: Snapshot<R>) -> Fragment<R> {
         let mut unit: Fragment<R> = Fragment::new_unit(self.id());
         self.update(&mut unit, OpLocalUpdate(frag));
@@ -199,7 +194,6 @@ impl<R: UnitRA> Fragment<R> {
     #[ensures(result.0.id() == self.id() && result.1.id() == self.id())]
     #[ensures(result.0@ == *a)]
     #[ensures(result.1@ == *b)]
-    #[allow(unused_variables)]
     pub fn split(self, a: Snapshot<R>, b: Snapshot<R>) -> (Self, Self) {
         let (r1, r2) = self.0.split(snapshot!(Auth::new_frag(*a)), snapshot!(Auth::new_frag(*b)));
         (Fragment(r1), Fragment(r2))
@@ -211,7 +205,6 @@ impl<R: UnitRA> Fragment<R> {
     #[ensures((^self).id() == self.id() && result.id() == self.id())]
     #[ensures((^self)@ == *s)]
     #[ensures(result@ == *r)]
-    #[allow(unused_variables)]
     pub fn split_off(&mut self, r: Snapshot<R>, s: Snapshot<R>) -> Self {
         Fragment(self.0.split_off(snapshot!(Auth::new_frag(*r)), snapshot!(Auth::new_frag(*s))))
     }
@@ -241,7 +234,6 @@ impl<R: UnitRA> Fragment<R> {
     #[requires(target.incl(self@))]
     #[ensures((^self).id() == self.id())]
     #[ensures((^self)@ == *target)]
-    #[allow(unused_variables)]
     pub fn weaken(&mut self, target: Snapshot<R>) {
         self.0.weaken(snapshot! { Auth::new_frag(*target) });
     }

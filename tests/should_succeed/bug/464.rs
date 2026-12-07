@@ -28,7 +28,6 @@ impl Trait for Struct {
     type Assoc = AssocStruct;
 
     #[logic(open)]
-    #[allow(unused_variables)]
     fn invariant(self, assoc: AssocStruct) -> bool {
         true
     }

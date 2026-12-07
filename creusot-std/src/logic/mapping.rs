@@ -24,7 +24,6 @@ impl<A: ?Sized, B> Mapping<A, B> {
     /// Returns a new mapping, where `a` is now mapped to `b`.
     #[logic]
     #[builtin("map.Map.set")]
-    #[allow(unused_variables)]
     pub fn set(self, a: A, b: B) -> Self {
         dead
     }
@@ -32,7 +31,6 @@ impl<A: ?Sized, B> Mapping<A, B> {
     /// Create a mapping, where every value of type `a` is mapped to `b`.
     #[logic]
     #[builtin("map.Const.const")]
-    #[allow(unused_variables)]
     pub fn cst(b: B) -> Self {
         dead
     }
@@ -44,7 +42,6 @@ impl<A: ?Sized, B> Mapping<A, B> {
     /// This is in fact equivalent with normal equality.
     #[logic]
     #[builtin("map.MapExt.(==)")]
-    #[allow(unused_variables)]
     pub fn ext_eq(self, x: Self) -> bool {
         dead
     }
@@ -56,7 +53,6 @@ impl<A: ?Sized, B> IndexLogic<A> for Mapping<A, B> {
     /// Get the value associated with `a` in the map.
     #[logic]
     #[builtin("(@)")]
-    #[allow(unused_variables)]
     fn index_logic(self, a: A) -> B {
         dead
     }

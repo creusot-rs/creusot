@@ -36,15 +36,12 @@ impl<K, V> ViewRel for MapRelation<K, V> {
     }
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn rel_mono(a: Option<Self::Auth>, f1: Self::Frag, f2: Self::Frag) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn rel_none(a: Option<Self::Auth>, f: Self::Frag) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn rel_unit(a: Option<Self::Auth>) {}
 }
 
@@ -118,7 +115,6 @@ impl<K, V> Authority<K, V> {
     #[ensures(result@ == (*k, *v))]
     #[ensures(result.id() == self.id())]
     #[check(ghost)]
-    #[allow(unused_variables)]
     pub fn insert(&mut self, k: Snapshot<K>, v: Snapshot<V>) -> Fragment<K, V> {
         let auth = snapshot!(self@.add(*k, *v));
         let frag = snapshot!(FMap::singleton(*k, Ag(*v)));
@@ -135,7 +131,6 @@ impl<K, V> Authority<K, V> {
     #[requires(self.id() == frag.id())]
     #[ensures(self@.lookup(frag@.0) == Some(frag@.1))]
     #[check(ghost)]
-    #[allow(unused_variables)]
     pub fn contains(&self, frag: &Fragment<K, V>) {
         let new_resource = self.0.join_shared(&frag.0);
         proof_assert!(new_resource.val().frag().lookup(frag@.0) == Some(Ag(frag@.1)));

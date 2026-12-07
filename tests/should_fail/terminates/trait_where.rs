@@ -14,7 +14,7 @@ pub trait Tr<T>: Sized {
 impl<U> Tr<i32> for U {
     #[logic]
     #[ensures(false)]
-    fn f(&self, x: &i32)
+    fn f(&self, _x: &i32)
     where
         U: Tr<U>,
     {

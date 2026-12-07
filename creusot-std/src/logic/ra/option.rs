@@ -41,13 +41,11 @@ impl<T: RA> RA for Option<T> {
     }
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn commutative(a: Self, b: Self) {
         let _ = <T as RA>::commutative;
     }
 
     #[logic]
-    #[allow(unused_variables)]
     fn associative(a: Self, b: Self, c: Self) {}
 
     #[logic(open)]

@@ -1,5 +1,3 @@
-#![allow(unused_variables)]
-
 extern crate creusot_std;
 use creusot_std::{logic::Int, prelude::*};
 
@@ -9,17 +7,20 @@ pub struct A {}
 
 impl A {
     #[logic]
+    #[allow(unused_variables)]
     pub fn invariant(self, b: bool, c: u64) -> bool {
         true
     }
 
     #[logic]
+    #[allow(unused_variables)]
     pub fn inv2(self, b: Int) -> bool {
         true
     }
 }
 
 #[logic]
+#[allow(unused_variables)]
 pub fn other_inv(a: A, b: bool) -> bool {
     true
 }

@@ -18,7 +18,6 @@ impl<T> IteratorSpec for Empty<T> {
     fn produces_refl(self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn produces_trans(a: Self, ab: Seq<T>, b: Self, bc: Seq<T>, c: Self) {
         proof_assert!(Seq::<T>::empty().concat(Seq::empty()) == Seq::empty())
     }
@@ -38,6 +37,5 @@ extern_spec! {
 
 impl<T> ExactSizeIteratorSpec for Empty<T> {
     #[logic(law)]
-    #[allow(unused_variables)]
     fn size_hint_exact(&self, r: (usize, Option<usize>)) {}
 }

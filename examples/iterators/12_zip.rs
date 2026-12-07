@@ -38,7 +38,6 @@ impl<A: Iterator, B: Iterator> Iterator for Zip<A, B> {
     fn produces_refl(self) {}
 
     #[logic(open, law)]
-    #[allow(unused_variables)]
     fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 
     #[ensures(match result {
@@ -90,7 +89,6 @@ impl<A: Iterator, B: Iterator> Iterator for Zip<A, B> {
 
 impl<A: ExactSizeIterator, B: ExactSizeIterator> ExactSizeIterator for Zip<A, B> {
     #[logic(law)]
-    #[allow(unused_variables)]
     fn size_hint_exact(&self, r: (usize, Option<usize>)) {
         let _ = A::size_hint_exact;
         let _ = B::size_hint_exact;

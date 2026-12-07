@@ -46,7 +46,7 @@ pub fn metadata_matches<T: ?Sized>(_value: T, _metadata: <T as Pointee>::Metadat
 }
 
 /// Definition of [`metadata_matches`] for slices.
-#[allow(unused)]
+#[allow(dead_code)]
 #[logic]
 #[intrinsic("metadata_matches_slice")]
 fn metadata_matches_slice<T>(value: [T], len: usize) -> bool {
@@ -54,7 +54,7 @@ fn metadata_matches_slice<T>(value: [T], len: usize) -> bool {
 }
 
 /// Definition of [`metadata_matches`] for string slices.
-#[allow(unused)]
+#[allow(dead_code)]
 #[logic]
 #[intrinsic("metadata_matches_str")]
 fn metadata_matches_str(value: str, len: usize) -> bool {
@@ -72,15 +72,15 @@ fn metadata_matches_str(value: str, len: usize) -> bool {
 /// - For `T = str`, specializes to `true`.
 ///
 /// [is_aligned]: https://doc.rust-lang.org/std/primitive.pointer.html#method.is_aligned
-#[allow(unused_variables)]
 #[logic(open, inline)]
 #[intrinsic("is_aligned_logic")]
+#[allow(unused_variables)]
 pub fn is_aligned_logic<T: ?Sized>(ptr: *const T) -> bool {
     dead
 }
 
 /// Definition of [`is_aligned_logic`] for `T: Sized`.
-#[allow(unused)]
+#[allow(dead_code)]
 #[logic]
 #[intrinsic("is_aligned_logic_sized")]
 fn is_aligned_logic_sized<T>(ptr: *const T) -> bool {
@@ -88,7 +88,7 @@ fn is_aligned_logic_sized<T>(ptr: *const T) -> bool {
 }
 
 /// Definition of [`is_aligned_logic`] for `[T]`.
-#[allow(unused)]
+#[allow(dead_code)]
 #[logic]
 #[intrinsic("is_aligned_logic_slice")]
 fn is_aligned_logic_slice<T>(ptr: *const [T]) -> bool {
@@ -247,10 +247,9 @@ impl<T> SizedPointerExt<T> for *const T {
     #[ensures(self.offset_logic(offset1).offset_logic(offset2) == self.offset_logic(offset1 + offset2))]
     fn offset_logic_assoc(self, offset1: Int, offset2: Int) {}
 
-    #[allow(unused)]
     #[trusted]
     #[logic(opaque)]
-    fn sub_logic(self, rhs: Self) -> Int {
+    fn sub_logic(self, _rhs: Self) -> Int {
         dead
     }
 
@@ -623,7 +622,6 @@ impl<T: ?Sized> Perm<*const T> {
     #[check(terminates)]
     #[requires(ptr == *own.ward())]
     #[ensures(*result == *own.val_unsized())]
-    #[allow(unused_variables)]
     #[intrinsic("perm_as_ref")]
     pub unsafe fn as_ref(ptr: *const T, own: Ghost<&Perm<*const T>>) -> &T {
         unsafe { &*ptr }
@@ -649,7 +647,6 @@ impl<T: ?Sized> Perm<*const T> {
     /// ```
     #[trusted]
     #[check(terminates)]
-    #[allow(unused_variables)]
     #[requires(ptr as *const T == *own.ward())]
     #[ensures(*result == *own.val_unsized())]
     #[ensures((^own).ward() == own.ward())]
@@ -671,7 +668,6 @@ impl<T: ?Sized> Perm<*const T> {
     #[check(terminates)]
     #[requires(ptr as *const T == *own.ward())]
     #[ensures(*result == *own.val_unsized())]
-    #[allow(unused_variables)]
     #[erasure(Box::<T>::from_raw)]
     #[cfg(feature = "std")]
     pub unsafe fn to_box(ptr: *mut T, own: Ghost<Perm<*const T>>) -> Box<T> {
@@ -734,7 +730,7 @@ impl<T> Perm<*const [T]> {
     #[ensures((^self).val_unsized()@ == (^result.0.inner).val_unsized()@.concat((^result.1.inner).val_unsized()@))]
     pub fn split_at_mut<'a>(
         &'a mut self,
-        #[allow(unused)] index: Int,
+        index: Int,
     ) -> (
         Guarded<&'a mut Perm<*const [T]>, *const [T]>,
         Guarded<&'a mut Perm<*const [T]>, *const [T]>,

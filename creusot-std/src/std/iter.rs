@@ -69,7 +69,6 @@ pub trait ExactSizeIteratorSpec: ExactSizeIterator + IteratorSpec {
     #[logic(law)]
     #[requires(Self::size_hint.postcondition((self,), r))]
     #[ensures(r.1 == Some(r.0))]
-    #[allow(unused_variables)]
     fn size_hint_exact(&self, r: (usize, Option<usize>));
 }
 
@@ -288,7 +287,6 @@ impl<I: IteratorSpec + ?Sized> IteratorSpec for &mut I {
     fn produces_refl(self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 }
 

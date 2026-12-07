@@ -185,7 +185,7 @@ mod implementation {
     #[ensures((^uf).domain() == uf.domain().add(result))]
     #[ensures((^uf).roots_map() == uf.roots_map().set(result, result))]
     #[ensures((^uf).payloads_map() == uf.payloads_map().set(result, payload))]
-    pub fn make<T>(mut uf: Ghost<&mut UnionFind<T>>, payload: T) -> Element<T> {
+    pub fn make<T>(uf: Ghost<&mut UnionFind<T>>, payload: T) -> Element<T> {
         let payload_snap = snapshot!(payload);
         let (value, perm) = PCell::new(Node::Root { rank: PeanoInt::new(), payload });
         let elt = Element(Rc::new(value));

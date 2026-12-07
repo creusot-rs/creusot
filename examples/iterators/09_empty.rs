@@ -23,7 +23,6 @@ impl<T> Iterator for Empty<T> {
     fn produces_refl(self) {}
 
     #[logic(open, law)]
-    #[allow(unused_variables)]
     fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 
     fn next(&mut self) -> Option<T> {
@@ -38,6 +37,5 @@ impl<T> Iterator for Empty<T> {
 
 impl<T> ExactSizeIterator for Empty<T> {
     #[logic(law)]
-    #[allow(unused_variables)]
     fn size_hint_exact(&self, r: (usize, Option<usize>)) {}
 }
