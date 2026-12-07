@@ -104,7 +104,7 @@ pub fn derive_deep_model(tokens: TS1) -> TS1 {
 }
 
 #[cfg(feature = "creusot")]
-#[proc_macro_derive(Clone)]
+#[proc_macro_derive(Clone, attributes(use_DeepModel))]
 pub fn derive_clone(tokens: TS1) -> TS1 {
     creusot::derive_clone(tokens)
 }
@@ -125,6 +125,12 @@ pub fn derive_partial_eq(tokens: TS1) -> TS1 {
 #[proc_macro_derive(Eq)]
 pub fn derive_eq(tokens: TS1) -> TS1 {
     creusot::derive_eq(tokens)
+}
+
+#[cfg(feature = "creusot")]
+#[proc_macro_derive(Hash)]
+pub fn derive_hash(tokens: TS1) -> TS1 {
+    creusot::derive_hash(tokens)
 }
 
 #[cfg(feature = "creusot")]

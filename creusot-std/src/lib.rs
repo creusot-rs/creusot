@@ -47,7 +47,14 @@
 #![cfg_attr(feature = "nightly", allow(incomplete_features, internal_features))]
 #![cfg_attr(
     feature = "nightly",
-    feature(step_trait, unboxed_closures, tuple_trait, edition_panic, sync_unsafe_cell)
+    feature(
+        step_trait,
+        unboxed_closures,
+        tuple_trait,
+        edition_panic,
+        sync_unsafe_cell,
+        hasher_prefixfree_extras
+    )
 )]
 #![cfg_attr(all(feature = "nightly", feature = "std"), feature(allocator_ext))]
 #![cfg_attr(
@@ -127,6 +134,7 @@ mod base_prelude {
         clone::Clone,
         cmp::{Ord, PartialEq, PartialOrd},
         default::Default,
+        hash::Hash,
     };
 
     #[cfg(feature = "std")]
