@@ -1,9 +1,10 @@
-use super::visibility;
+use super::visibility::{self, VisibilityExt};
 use proc_macro2::{Ident, TokenStream};
 use quote::{format_ident, quote, quote_spanned};
+use std::mem;
 use syn::{
-    Data, DeriveInput, Fields, GenericParam, Generics, Index, parse_macro_input, parse_quote,
-    spanned::Spanned,
+    Data, DeriveInput, Fields, GenericParam, Generics, Index, Visibility, parse_macro_input,
+    parse_quote, spanned::Spanned,
 };
 
 pub fn derive_clone(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
@@ -18,16 +19,40 @@ pub fn derive_clone(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
         Ok(b) => b,
         Err(e) => return e.into_compile_error().into(),
     };
-    let post = match post(&name, &input.data, &input.vis) {
+
+    let internal = Ident::new("internal_clone_postcondition", proc_macro::Span::def_site().into());
+
+    let (post, internal_exprs, vis) = match post(&name, &input.data, &input.vis) {
         Ok(p) => p,
         Err(e) => return e.into_compile_error().into(),
     };
 
-    let expanded = quote! {
-        impl #impl_generics ::core::clone::Clone for #name #ty_generics #where_clause {
-            #[::creusot_std::macros::ensures(#post)]
-            fn clone(&self) -> Self {
-                #body
+    let expanded = if internal_exprs.is_empty() {
+        quote! {
+            impl #impl_generics ::core::clone::Clone for #name #ty_generics #where_clause {
+                #[::creusot_std::macros::ensures(#post)]
+                fn clone(&self) -> Self {
+                    #body
+                }
+            }
+        }
+    } else {
+        let transparency = vis.format_transparency();
+
+        quote! {
+            impl #impl_generics ::core::clone::Clone for #name #ty_generics #where_clause {
+                #[::creusot_std::macros::ensures(#post)]
+                #[::creusot_std::macros::ensures(self.#internal(result))]
+                fn clone(&self) -> Self {
+                    #body
+                }
+            }
+
+            impl #impl_generics #name #ty_generics #where_clause {
+                #[::creusot_std::macros::logic(#transparency, inline, prophetic)]
+                fn #internal(&self, result: Self) -> bool {
+                    #(#internal_exprs) && *
+                }
             }
         }
     };
@@ -119,59 +144,80 @@ fn gen_match_arm<'a, I: Iterator<Item = &'a syn::Field>>(fields: I) -> ArmAcc {
     acc
 }
 
-fn post(base_ident: &Ident, data: &Data, vis: &syn::Visibility) -> syn::Result<TokenStream> {
+fn post(
+    base_ident: &Ident,
+    data: &Data,
+    vis: &syn::Visibility,
+) -> syn::Result<(TokenStream, Vec<TokenStream>, syn::Visibility)> {
+    let mut internal_post = Vec::new();
+    let mut most_restrictive_vis = vis.clone();
     match *data {
-        Data::Struct(ref data) => Ok(match data.fields {
-            Fields::Named(ref fields) if fields.named.len() == 0 => {
-                quote! { true }
-            }
-            Fields::Named(ref fields) => {
-                let mut conjuncts = fields.named.iter().filter_map(|f| {
-                    // This takes care of structs where a field's visibility is greater than that
-                    // of the struct
-                    let effective_vis = visibility::intersection(f.vis.clone(), vis);
-                    if effective_vis == *vis {
+        Data::Struct(ref data) => {
+            let post = match data.fields {
+                Fields::Named(ref fields) if fields.named.len() == 0 => {
+                    quote! { true }
+                }
+                Fields::Named(ref fields) => {
+                    let mut conjuncts = fields.named.iter().filter_map(|f| {
                         let name = &f.ident;
                         let ty = &f.ty;
-                        Some(quote_spanned! {f.span()=>
+                        let post_expr = quote_spanned! {f.span()=>
                             <#ty as ::core::clone::Clone>::clone.postcondition((&self.#name,), result.#name)
-                        })
+                        };
+
+                        let mrv = mem::replace(&mut most_restrictive_vis, Visibility::Inherited);
+                        most_restrictive_vis = visibility::intersection(mrv, &f.vis);
+
+                        // This takes care of structs where a field's visibility is greater than that
+                        // of the struct
+                        let effective_vis = visibility::intersection(f.vis.clone(), vis);
+                        if effective_vis == *vis {
+                            Some(post_expr)
+                        } else {
+                            internal_post.push(post_expr);
+                            None
+                        }
+                    }).peekable();
+                    if conjuncts.peek().is_some() {
+                        quote! { #(#conjuncts) && * }
                     } else {
-                        None
+                        quote! { true }
                     }
-                }).peekable();
-                if conjuncts.peek().is_some() {
-                    quote! { #(#conjuncts) && * }
-                } else {
+                }
+                Fields::Unnamed(ref fields) if fields.unnamed.len() == 0 => {
                     quote! { true }
                 }
-            }
-            Fields::Unnamed(ref fields) if fields.unnamed.len() == 0 => {
-                quote! { true }
-            }
-            Fields::Unnamed(ref fields) => {
-                let mut conjuncts = fields.unnamed.iter().enumerate().filter_map(|(i, f)| {
-                    // This takes care of structs where a field's visibility is greater than that
-                    // of the struct
-                    let effective_vis = visibility::intersection(f.vis.clone(), vis);
-                    if effective_vis == *vis {
+                Fields::Unnamed(ref fields) => {
+                    let mut conjuncts = fields.unnamed.iter().enumerate().filter_map(|(i, f)| {
                         let index = Index::from(i);
                         let ty = &f.ty;
-                        Some(quote_spanned! {f.span()=>
+                        let post_expr = quote_spanned! {f.span()=>
                             <#ty as ::core::clone::Clone>::clone.postcondition((&self.#index,), result.#index)
-                        })
+                        };
+
+                        let mrv = mem::replace(&mut most_restrictive_vis, Visibility::Inherited);
+                        most_restrictive_vis = visibility::intersection(mrv, &f.vis);
+
+                        // This takes care of structs where a field's visibility is greater than that
+                        // of the struct
+                        let effective_vis = visibility::intersection(f.vis.clone(), vis);
+                        if effective_vis == *vis {
+                            Some(post_expr)
+                        } else {
+                            internal_post.push(post_expr);
+                            None
+                        }
+                    }).peekable();
+                    if conjuncts.peek().is_some() {
+                        quote! { #(#conjuncts) && * }
                     } else {
-                        None
+                        quote! { true }
                     }
-                }).peekable();
-                if conjuncts.peek().is_some() {
-                    quote! { #(#conjuncts) && * }
-                } else {
-                    quote! { true }
                 }
-            }
-            Fields::Unit => quote! { true },
-        }),
+                Fields::Unit => quote! { true },
+            };
+            Ok((post, internal_post, most_restrictive_vis))
+        }
         Data::Enum(ref data) => {
             let arms = data.variants.iter().map(|v| {
                 let ident = &v.ident;
@@ -194,12 +240,13 @@ fn post(base_ident: &Ident, data: &Data, vis: &syn::Visibility) -> syn::Result<T
                 }
             });
 
-            Ok(quote! {
+            let post = quote! {
                 match (*self, result) {
                     #(#arms,)*
                     _ => false
                 }
-            })
+            };
+            Ok((post, internal_post, most_restrictive_vis))
         }
         Data::Union(_) => {
             Err(syn::Error::new(base_ident.span(), "cannot derive `Clone` on a union"))
