@@ -654,18 +654,13 @@ impl<T: PartialOrdLogic> PartialOrdLogic for Seq<T> {
     }
 
     #[logic(law)]
-    #[ensures(!(self < self))]
     fn irreflexive(self) {}
 
     #[logic(law)]
-    #[requires(x < y)]
-    #[requires(y < z)]
-    #[ensures(x < z)]
-    fn transitive(x: Self, y: Self, z: Self) {}
+    fn transitive(_: Self, _: Self, _: Self) {}
 
     #[logic(law)]
-    #[ensures((self <= other) == (self < other || self == other))]
-    fn le_lt_log(self, other: Self) {}
+    fn le_lt_log(self, _: Self) {}
 }
 
 impl<T: OrdLogic> Seq<T> {

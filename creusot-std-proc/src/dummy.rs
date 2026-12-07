@@ -98,6 +98,10 @@ pub fn builtin(_: TS1, tokens: TS1) -> TS1 {
     tokens
 }
 
+pub fn unspecified(_: TS1, tokens: TS1) -> TS1 {
+    tokens
+}
+
 pub fn extern_spec(_: TS1) -> TS1 {
     TS1::new()
 }

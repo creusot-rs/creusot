@@ -40,10 +40,6 @@ impl<T> Iterator for Iter<T> {
     type Item = T;
 
     #[check(ghost)]
-    #[ensures(match result {
-        None => self.completed(),
-        Some(v) => (*self).produces(Seq::singleton(v), ^self)
-    })]
     fn next(&mut self) -> Option<T> {
         self.0.pop_front()
     }
@@ -61,14 +57,10 @@ impl<T> IteratorSpec for Iter<T> {
     }
 
     #[logic(law)]
-    #[ensures(self.produces(Seq::empty(), self))]
     fn produces_refl(self) {}
 
     #[logic(law)]
-    #[requires(a.produces(ab, b))]
-    #[requires(b.produces(bc, c))]
-    #[ensures(a.produces(ab.concat(bc), c))]
-    fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
+    fn produces_trans(_a: Self, _ab: Seq<Self::Item>, _b: Self, _bc: Seq<Self::Item>, _c: Self) {}
 }
 
 impl<T> IntoIterator for Seq<T> {
