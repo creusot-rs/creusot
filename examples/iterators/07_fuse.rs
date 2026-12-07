@@ -48,7 +48,6 @@ impl<I: Iterator> Iterator for Fuse<I> {
     fn produces_refl(self) {}
 
     #[logic(open, law)]
-    #[allow(unused_variables)]
     fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 
     #[ensures(match self.iter {
@@ -65,7 +64,6 @@ impl<I: Iterator> Iterator for Fuse<I> {
 
 impl<I: ExactSizeIterator> ExactSizeIterator for Fuse<I> {
     #[logic(law)]
-    #[allow(unused_variables)]
     fn size_hint_exact(&self, r: (usize, Option<usize>)) {
         let _ = I::size_hint_exact;
     }
@@ -83,6 +81,5 @@ pub trait FusedIterator: Iterator {
 
 impl<I: Iterator> FusedIterator for Fuse<I> {
     #[logic(open, law)]
-    #[allow(unused_variables)]
     fn is_fused(&mut self, steps: Seq<Self::Item>, next: Self) {}
 }

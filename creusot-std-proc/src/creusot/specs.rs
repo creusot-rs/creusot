@@ -41,12 +41,9 @@ pub fn requires(attr: TS1, tokens: TS1) -> TS1 {
 
             let mut companion = TokenStream::new();
             if let Some(b) = fn_or_meth.body.as_mut() {
-                mark_unused(&mut fn_or_meth.sig);
                 b.stmts.insert(0, Stmt::Item(Item::Verbatim(requires_tokens)));
             } else {
                 assert!(fn_or_meth.is_trait_signature());
-                // Note: Don't add `#[allow(unused)]` to parameters of the trait method signature `fn_or_meth`!
-                // The Rust parser has a temporary bug where this clobbers the function's own attributes.
                 let mut sig = fn_or_meth.sig.clone();
                 sig.ident = req_name.clone();
                 mark_unused(&mut sig);
@@ -174,12 +171,9 @@ fn ensures_inner(attr: TS1, tokens: TS1, has_logic_alias: Option<bool>) -> TS1 {
 
             let mut companion = TokenStream::new();
             if let Some(b) = fn_or_meth.body.as_mut() {
-                mark_unused(&mut fn_or_meth.sig);
                 b.stmts.insert(0, Stmt::Item(Item::Verbatim(ensures_tokens)));
             } else {
                 assert!(fn_or_meth.is_trait_signature());
-                // Note: Don't add `#[allow(unused)]` to parameters of the trait method signature `fn_or_meth`!
-                // The Rust parser has a temporary bug where this clobbers the function's own attributes.
                 let mut sig = fn_or_meth.sig.clone();
                 sig.ident = ens_name;
                 mark_unused(&mut sig);

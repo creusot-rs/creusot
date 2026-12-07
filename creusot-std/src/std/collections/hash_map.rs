@@ -104,7 +104,6 @@ impl<K: DeepModel, V, A: Allocator> IteratorSpec for IntoIter<K, V, A> {
     fn produces_refl(self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
         proof_assert! { forall<i> 0 <= i && i < bc.len() ==> bc[i] == ab.concat(bc)[ab.len() + i] }
     }
@@ -121,7 +120,6 @@ extern_spec! {
 #[cfg(feature = "nightly")]
 impl<K: DeepModel, V, A: Allocator> ExactSizeIteratorSpec for IntoIter<K, V, A> {
     #[logic(law)]
-    #[allow(unused_variables)]
     fn size_hint_exact(&self, r: (usize, Option<usize>)) {}
 }
 
@@ -162,7 +160,6 @@ impl<'a, K: DeepModel, V> IteratorSpec for Iter<'a, K, V> {
     fn produces_refl(self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
         proof_assert! { forall<i> 0 <= i && i < bc.len() ==> bc[i] == ab.concat(bc)[ab.len() + i] }
     }
@@ -178,7 +175,6 @@ extern_spec! {
 
 impl<'a, K: DeepModel, V> ExactSizeIteratorSpec for Iter<'a, K, V> {
     #[logic(law)]
-    #[allow(unused_variables)]
     fn size_hint_exact(&self, r: (usize, Option<usize>)) {}
 }
 
@@ -219,7 +215,6 @@ impl<'a, K: DeepModel, V> IteratorSpec for IterMut<'a, K, V> {
     fn produces_refl(self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
         proof_assert! { forall<i> 0 <= i && i < bc.len() ==> bc[i] == ab.concat(bc)[ab.len() + i] }
     }
@@ -235,7 +230,6 @@ extern_spec! {
 
 impl<'a, K: DeepModel, V> ExactSizeIteratorSpec for IterMut<'a, K, V> {
     #[logic(law)]
-    #[allow(unused_variables)]
     fn size_hint_exact(&self, r: (usize, Option<usize>)) {}
 }
 

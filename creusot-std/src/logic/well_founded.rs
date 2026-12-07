@@ -45,7 +45,6 @@ impl WellFounded for Int {
 
     #[trusted]
     #[logic(opaque)]
-    #[allow(unused_variables)]
     fn no_infinite_decreasing_sequence(s: Mapping<Int, Self>) -> Int {
         dead
     }
@@ -109,7 +108,6 @@ impl WellFounded for () {
     }
 
     #[logic]
-    #[allow(unused_variables)]
     fn no_infinite_decreasing_sequence(s: Mapping<Int, Self>) -> Int {
         0
     }
@@ -118,7 +116,6 @@ impl WellFounded for () {
 macro_rules! impl_tuple_to_pair {
     ( $t1:ident = $idx1:tt, $($ts:ident = $idxs:tt,)* ) => {
         #[cfg(creusot)]
-        #[allow(unused_parens)]
         impl<$t1, $($ts),*> TupleToPair for ($t1, $($ts,)*) {
             type Target = ($t1, ($($ts,)*));
             #[logic]

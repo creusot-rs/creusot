@@ -57,7 +57,6 @@ impl<'a, I: IteratorSpec<Item = &'a T>, T: Clone + 'a> IteratorSpec for Cloned<I
     fn produces_refl(self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn produces_trans(a: Self, ab: Seq<T>, b: Self, bc: Seq<T>, c: Self) {}
 }
 

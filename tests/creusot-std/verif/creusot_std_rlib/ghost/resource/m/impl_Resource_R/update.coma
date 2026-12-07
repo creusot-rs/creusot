@@ -120,35 +120,35 @@ let update_R (self: MutBorrow.t t_Resource_R) (upd: t_U) (return (x: t_Choice)) 
   [ bb0 = s0
     [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_U upd} any) ]
     | s1 = -{resolve_U upd}- s2
-    | s2 = [ &v <- val_R self.current ] s3
-    | s3 = [ &target_s <- fun (r'0: t_R) -> exists ch: t_Choice. update_U upd v ch = r'0 ] s4
-      [ _ck -> (! {forall r'0: t_R. forall ch: t_Choice. [@stop_split] [@expl:update requires] premise_U upd v} any) ]
-    | s4 = {[@expl:assertion] contains_R target_s (update_U upd v any_Choice)} s5
-    | s5 = {[@expl:assertion] forall f: t_R. op_R v f <> None
-        -> op_R (update_U upd v (frame_preserving_U upd v f)) f <> None}
+    | s2 = [ &_v <- val_R self.current ] s3
+    | s3 = [ &target_s <- fun (r: t_R) -> exists ch: t_Choice. update_U upd _v ch = r ] s4
+      [ _ck -> (! {forall r: t_R. forall ch: t_Choice. [@stop_split] [@expl:update requires] premise_U upd _v} any) ]
+    | s4 = {[@expl:assertion] contains_R target_s (update_U upd _v any_Choice)} s5
+    | s5 = {[@expl:assertion] forall f: t_R. op_R _v f <> None
+        -> op_R (update_U upd _v (frame_preserving_U upd _v f)) f <> None}
       s6
     | s6 = [ &_27 <- () ] s7
     | s7 = MutBorrow.borrow_final <t_Resource_R> {self.current} {MutBorrow.get_id self}
         (fun (_bor: MutBorrow.t t_Resource_R) -> [ &_30 <- _bor ] [ &self <- { self with current = _bor.final } ] s8)
-    | s8 = update_raw_R {_30} {target_s} (fun (_x: t_R) -> [ &r <- _x ] s9)
+    | s8 = update_raw_R {_30} {target_s} (fun (_x: t_R) -> [ &_r <- _x ] s9)
     | s9 = -{resolve_refmut_Resource_R self}- s10
     | s10 = any
-      [ any_ (_dest: t_Choice) -> (! -{exists f: Map.map t_Choice bool. (forall ch: t_Choice. (update_U upd v ch = r)
+      [ any_ (_dest: t_Choice) -> (! -{exists f: Map.map t_Choice bool. (forall ch: t_Choice. (update_U upd _v ch = _r)
               = f ch)
           /\ ([@stop_split] [@expl:such_that ensures] (@) f (such_that_Choice f)) /\ _dest = such_that_Choice f}-
         [ &_ret <- _dest ] s11) ]
-      [ _ck -> (! {(forall ch: t_Choice. [@stop_split] [@expl:update requires] premise_U upd v)
-        /\ (forall f: Map.map t_Choice bool. (forall ch: t_Choice. (update_U upd v ch = r) = f ch)
+      [ _ck -> (! {(forall ch: t_Choice. [@stop_split] [@expl:update requires] premise_U upd _v)
+        /\ (forall f: Map.map t_Choice bool. (forall ch: t_Choice. (update_U upd _v ch = _r) = f ch)
           -> ([@stop_split] [@expl:such_that requires] exists x: t_Choice. (@) f x))}
         any) ]
     | s11 = return {_ret} ] ]
   [ & _ret: t_Choice = Any.any_l ()
   | & self: MutBorrow.t t_Resource_R = self
   | & upd: t_U = upd
-  | & v: t_R = Any.any_l ()
+  | & _v: t_R = Any.any_l ()
   | & target_s: Set.set t_R = Any.any_l ()
   | & _27: () = Any.any_l ()
-  | & r: t_R = Any.any_l ()
+  | & _r: t_R = Any.any_l ()
   | & _30: MutBorrow.t t_Resource_R = Any.any_l () ])
   [ return (result: t_Choice) ->
   {[@stop_split] [@expl:update_R ensures] ([@stop_split] [@expl:update ensures #0] id_R self.final = id_R self.current)

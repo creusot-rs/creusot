@@ -41,7 +41,6 @@ pub trait ExactSizeIterator: Iterator {
     #[logic(law)]
     #[requires(Self::size_hint.postcondition((self,), r))]
     #[ensures(r.1 == Some(r.0))]
-    #[allow(unused_variables)]
     fn size_hint_exact(&self, r: (usize, Option<usize>));
 
     #[ensures(Self::size_hint.postcondition((self,), (result, Some(result))))]

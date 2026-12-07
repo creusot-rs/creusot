@@ -30,11 +30,9 @@ impl<$($t : RA),*> RA for ($($t),*) {
     }
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn commutative(a: Self, b: Self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn associative(a: Self, b: Self, c: Self) {}
 
     #[logic(open)]

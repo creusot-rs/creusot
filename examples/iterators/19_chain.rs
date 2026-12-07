@@ -41,7 +41,6 @@ impl<A: Iterator, B: Iterator<Item = A::Item>> Iterator for Chain<A, B> {
     fn produces_refl(self) {}
 
     #[logic(law, prophetic)]
-    #[allow(unused_variables)]
     fn produces_trans(x: Self, xy: Seq<Self::Item>, y: Self, yz: Seq<Self::Item>, z: Self) {
         let _ = Self::produces_inner_trans;
     }
@@ -125,7 +124,6 @@ impl<A: DoubleEndedIterator, B: DoubleEndedIterator<Item = A::Item>> DoubleEnded
     fn produces_back_refl(self) {}
 
     #[logic(law, prophetic)]
-    #[allow(unused_variables)]
     fn produces_back_trans(x: Self, xy: Seq<Self::Item>, y: Self, yz: Seq<Self::Item>, z: Self) {
         let _ = Self::produces_inner_back_trans;
     }
@@ -142,7 +140,6 @@ impl<A: DoubleEndedIterator, B: DoubleEndedIterator<Item = A::Item>> DoubleEnded
     }
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn size_hint_back_spec(&self, r: (usize, Option<usize>)) {}
 }
 

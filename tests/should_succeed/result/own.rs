@@ -77,7 +77,7 @@ impl<T, E> OwnResult<T, E> {
 
     #[requires(exists<t: T> self == OwnResult::Ok(t))]
     #[ensures(OwnResult::Ok(result) == self)]
-    pub fn expect(self, msg: &str) -> T
+    pub fn expect(self, _msg: &str) -> T
     where
         E: ::std::fmt::Debug,
     {

@@ -18,11 +18,9 @@ impl<T> RA for Ag<T> {
     }
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn commutative(a: Self, b: Self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn associative(a: Self, b: Self, c: Self) {}
 
     #[logic(open)]
@@ -39,7 +37,6 @@ impl<T> RA for Ag<T> {
     fn core_idemp(self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn core_is_maximal_idemp(self, i: Self) {}
 
     #[logic(open)]

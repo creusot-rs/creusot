@@ -35,7 +35,6 @@ impl Plain for char {
     #[trusted]
     #[ensures(*result == *snap)]
     #[check(ghost)]
-    #[allow(unused_variables)]
     fn into_ghost(snap: Snapshot<Self>) -> Ghost<Self> {
         Ghost::conjure()
     }

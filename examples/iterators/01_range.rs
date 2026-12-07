@@ -68,7 +68,6 @@ impl Iterator for Range {
 
 impl ExactSizeIterator for Range {
     #[logic(law)]
-    #[allow(unused_variables)]
     fn size_hint_exact(&self, r: (usize, Option<usize>)) {}
 }
 
@@ -92,11 +91,9 @@ impl DoubleEndedIterator for Range {
     fn produces_back_refl(self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn produces_back_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn size_hint_back_spec(&self, r: (usize, Option<usize>)) {}
 
     fn next_back(&mut self) -> Option<isize> {
@@ -178,7 +175,6 @@ impl Iterator for RangeInclusive {
     fn produces_refl(self) {}
 
     #[logic(open, law)]
-    #[allow(unused_variables)]
     fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 
     fn next(&mut self) -> Option<i32> {
@@ -213,7 +209,6 @@ impl Iterator for RangeInclusive {
 
 impl ExactSizeIterator for RangeInclusive {
     #[logic(law)]
-    #[allow(unused_variables)]
     fn size_hint_exact(&self, r: (usize, Option<usize>)) {}
 }
 
@@ -237,11 +232,9 @@ impl DoubleEndedIterator for RangeInclusive {
     fn produces_back_refl(self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn produces_back_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn size_hint_back_spec(&self, r: (usize, Option<usize>)) {}
 
     fn next_back(&mut self) -> Option<i32> {

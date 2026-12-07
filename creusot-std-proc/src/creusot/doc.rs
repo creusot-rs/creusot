@@ -1,8 +1,7 @@
 use proc_macro::{Delimiter, Span, TokenStream as TS1, TokenTree};
 use proc_macro2::TokenStream;
 use syn::{
-    Attribute, Expr, GenericArgument, Generics, Ident, Lifetime, Path, PathArguments, QSelf,
-    ReturnType, Type,
+    Expr, GenericArgument, Generics, Ident, Lifetime, Path, PathArguments, QSelf, ReturnType, Type,
 };
 
 /// The body of a logical function or a spec.
@@ -177,24 +176,6 @@ fn stream_span(stream: TS1) -> Option<Span> {
         }
     }
     span
-}
-
-pub(crate) fn is_opaque(attrs: &[Attribute]) -> bool {
-    for attr in attrs {
-        let path = attr.path();
-
-        if path.is_ident("opaque")
-            || (path.segments.len() == 3
-                && path
-                    .segments
-                    .iter()
-                    .zip(["creusot", "decl", "opaque"])
-                    .all(|(s1, s2)| s1.ident == s2))
-        {
-            return true;
-        }
-    }
-    false
 }
 
 /// Create an item name from a type or a trait.

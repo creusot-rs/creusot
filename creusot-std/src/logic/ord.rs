@@ -99,7 +99,6 @@ pub trait PartialOrdLogic {
 }
 
 /// Types that implement this trait must have a total order ([`Ord`] trait in Rust).
-#[allow(unused)]
 pub trait OrdLogic: PartialOrdLogic {
     /// The order is total
     #[logic(law)]
@@ -213,7 +212,6 @@ impl<T: PartialOrdLogic> PartialOrdLogic for &T {
 
 impl<T: OrdLogic> OrdLogic for &T {
     #[logic]
-    #[allow(unused_variables)]
     fn lt_log_total(self, other: Self) {
         let _ = T::lt_log_total;
     }
@@ -236,17 +234,14 @@ impl PartialOrdLogic for Int {
     fn irreflexive(self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn transitive(x: Self, y: Self, z: Self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn le_lt_log(self, other: Self) {}
 }
 
 impl OrdLogic for Int {
     #[logic]
-    #[allow(unused_variables)]
     fn lt_log_total(self, other: Self) {}
 }
 
@@ -269,17 +264,14 @@ macro_rules! ord_logic_impl {
             fn irreflexive(self) {}
 
             #[logic]
-            #[allow(unused_variables)]
             fn transitive(x: Self, y: Self, z: Self) {}
 
             #[logic]
-            #[allow(unused_variables)]
             fn le_lt_log(self, other: Self) {}
         }
 
         impl OrdLogic for $t {
             #[logic]
-            #[allow(unused_variables)]
             fn lt_log_total(self, other: Self) {}
         }
     };
@@ -298,11 +290,9 @@ impl PartialOrdLogic for f32 {
     fn irreflexive(self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn transitive(x: Self, y: Self, z: Self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn le_lt_log(self, other: Self) {}
 }
 
@@ -319,11 +309,9 @@ impl PartialOrdLogic for f64 {
     fn irreflexive(self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn transitive(x: Self, y: Self, z: Self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn le_lt_log(self, other: Self) {}
 }
 
@@ -370,7 +358,6 @@ impl<A: PartialOrdLogic, B: PartialOrdLogic> PartialOrdLogic for (A, B) {
 
 impl<A: OrdLogic, B: OrdLogic> OrdLogic for (A, B) {
     #[logic]
-    #[allow(unused_variables)]
     fn lt_log_total(self, other: Self) {
         let _ = A::lt_log_total;
         let _ = B::lt_log_total;
@@ -408,16 +395,13 @@ impl PartialOrdLogic for () {
     fn irreflexive(self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn transitive(x: Self, y: Self, z: Self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn le_lt_log(self, other: Self) {}
 }
 
 impl OrdLogic for () {
     #[logic]
-    #[allow(unused_variables)]
     fn lt_log_total(self, other: Self) {}
 }

@@ -59,17 +59,14 @@ impl PartialOrdLogic for PeanoInt {
     fn irreflexive(self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn transitive(x: Self, y: Self, z: Self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn le_lt_log(self, other: Self) {}
 }
 
 impl OrdLogic for PeanoInt {
     #[logic]
-    #[allow(unused_variables)]
     fn lt_log_total(self, other: Self) {}
 }
 

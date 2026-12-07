@@ -28,7 +28,6 @@ impl<A: Clone> Iterator for Repeat<A> {
     fn produces_refl(self) {}
 
     #[logic(open, law)]
-    #[allow(unused_variables)]
     fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 
     fn next(&mut self) -> Option<A> {

@@ -147,7 +147,6 @@ impl<R: ViewRel> RA for View<R> {
     }
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn commutative(a: Self, b: Self) {}
 
     #[logic]

@@ -1134,7 +1134,6 @@ impl<T> core::ops::Index<(Int, Int)> for Seq<T> {
     #[check(ghost)]
     #[requires(0 <= index.0 && index.0 < self.len() && 0 <= index.1 && index.1 < self.len())]
     #[ensures(result.0 == self[index.0] && result.1 == self[index.1])]
-    #[allow(unused_variables)]
     fn index(&self, index: (Int, Int)) -> &Self::Output {
         panic!()
     }
@@ -1149,7 +1148,6 @@ impl<T> core::ops::IndexMut<(Int, Int)> for Seq<T> {
            && (^result).0 == (^self)[index.0] && (^result).1 == (^self)[index.1])]
     #[ensures(forall<i> i != index.0 && i != index.1 ==> (*self).get(i) == (^self).get(i))]
     #[ensures((*self).len() == (^self).len())]
-    #[allow(unused_variables)]
     fn index_mut(&mut self, index: (Int, Int)) -> &mut Self::Output {
         panic!()
     }
@@ -1170,7 +1168,6 @@ impl<T: Plain> Plain for Seq<T> {
     #[requires(inv(*snap))]
     #[ensures(*result == *snap)]
     #[check(ghost)]
-    #[allow(unused_variables)]
     fn into_ghost(snap: Snapshot<Self>) -> Ghost<Self> {
         ghost! {
             let mut res = Seq::new().into_inner();

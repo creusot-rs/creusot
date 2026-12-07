@@ -1,12 +1,15 @@
-use crate::contracts_items::{is_logic, is_no_translate, is_opaque};
+use crate::{
+    contracts_items::{is_logic, is_no_translate},
+    translation::specification::inherits_spec,
+};
 use indexmap::IndexSet;
 use rustc_abi::FieldIdx;
 use rustc_hir::def_id::{DefId, LocalDefId};
 use rustc_index::IndexVec;
 use rustc_middle::{
     mir::{
-        self, AggregateKind, BasicBlock, BasicBlockData, Body, Local, Location, Rvalue, SourceInfo,
-        StatementKind, Terminator, TerminatorKind, visit::MutVisitor,
+        self, AggregateKind, BasicBlock, BasicBlockData, Body, Local, Location, Place, Rvalue,
+        SourceInfo, StatementKind, Terminator, TerminatorKind, visit::MutVisitor,
     },
     ty::TyCtxt,
 };
@@ -31,9 +34,6 @@ pub(crate) fn restore_mir_for_liveness_check<'tcx>(tcx: TyCtxt<'tcx>, local_id: 
     // This is only used for warnings about unused variables.
     let mut mir = mir.risky_hack_borrow_mut();
     if is_no_translate(tcx, def_id) || is_logic(tcx, def_id) {
-        if is_opaque(tcx, def_id) {
-            return;
-        }
         let bbs = PEARLITE_MIR.lock().unwrap().remove(&local_id).unwrap();
         // SAFETY: The target lifetime 'tcx is the actual lifetime of the data before it was put in PEARLITE_MIR.
         *mir.basic_blocks_mut() = unsafe { std::mem::transmute(bbs) };
@@ -42,6 +42,21 @@ pub(crate) fn restore_mir_for_liveness_check<'tcx>(tcx: TyCtxt<'tcx>, local_id: 
         let removed = REMOVED_MIR.lock().unwrap().remove(&local_id).unwrap();
         let removed = unsafe { std::mem::transmute(removed) };
         restore_statements(&mut mir, removed);
+    }
+    // An inherited contract may use parameters that the body does not use. Since we cannot see
+    // that contract here, pretend that every parameter is used.
+    if inherits_spec(tcx, def_id) {
+        let uses: Vec<_> = mir
+            .args_iter()
+            .map(|arg| {
+                let source_info = mir.local_decls[arg].source_info;
+                mir::Statement::new(
+                    source_info,
+                    StatementKind::PlaceMention(Box::new(Place::from(arg))),
+                )
+            })
+            .collect();
+        mir.basic_blocks_mut()[mir::START_BLOCK].statements.splice(0..0, uses);
     }
 }
 

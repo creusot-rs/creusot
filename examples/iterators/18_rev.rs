@@ -25,7 +25,6 @@ impl<I: DoubleEndedIterator> Iterator for Rev<I> {
     fn produces_refl(self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 
     fn next(&mut self) -> Option<Self::Item> {
@@ -53,7 +52,6 @@ impl<I: DoubleEndedIterator> DoubleEndedIterator for Rev<I> {
     fn produces_back_refl(self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn produces_back_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 
     fn next_back(&mut self) -> Option<Self::Item> {
@@ -61,7 +59,6 @@ impl<I: DoubleEndedIterator> DoubleEndedIterator for Rev<I> {
     }
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn size_hint_back_spec(&self, r: (usize, Option<usize>)) {}
 }
 

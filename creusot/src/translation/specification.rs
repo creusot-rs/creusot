@@ -2,7 +2,7 @@ use crate::{
     backend::closures::ClosSubst,
     contracts_items::{
         Intrinsic, creusot_clause_attrs, get_builtin, has_logic_alias, is_check_ghost,
-        is_check_terminates, is_trusted_ghost, is_trusted_terminates, is_unspecified,
+        is_check_terminates, is_logic, is_trusted_ghost, is_trusted_terminates, is_unspecified,
     },
     ctx::*,
     lints::{Diagnostics, RESULT_PARAM},
@@ -407,37 +407,62 @@ pub(crate) fn inherited_extern_spec<'tcx, 'a>(
     Some((spec, subst))
 }
 
+/// Whether `def_id` inherits the contract of the trait item it implements (see `inherited_spec`).
+///
+/// Unlike `inherited_spec`, this only looks at attributes, so it can be called before the
+/// translation context exists (e.g., during the liveness check). Contracts inherited from extern
+/// specs (`inherited_extern_spec`) are not taken into account.
+pub(crate) fn inherits_spec(tcx: TyCtxt, def_id: DefId) -> bool {
+    let has_user_contract = |def_id| {
+        ["requires", "ensures", "variant"]
+            .into_iter()
+            .any(|clause| creusot_clause_attrs(tcx, def_id, clause).next().is_some())
+    };
+    !has_user_contract(def_id)
+        && !is_unspecified(tcx, def_id)
+        && get_builtin(tcx, def_id).is_none()
+        && tcx
+            .trait_item_of(def_id)
+            .is_some_and(|trait_id| has_user_contract(trait_id) && !is_unspecified(tcx, trait_id))
+}
+
 fn inherited_spec<'tcx, 'a>(
     ctx: &'a TranslationCtx<'tcx>,
     def_id: DefId,
     has_user_contract: bool,
 ) -> Option<(&'a PreSignature<'tcx>, GenericArgs<'tcx>)> {
-    let is_builtin = get_builtin(ctx.tcx, def_id).is_some();
-    // FIXME: find a better place for these checks
-    if has_user_contract && is_builtin {
-        ctx.crash_and_error(
-            ctx.def_span(def_id),
-            "cannot specify both `builtin` and a contract on the same definition",
-        );
-    } else if has_user_contract || is_builtin {
-        return None;
+    let res: Option<_> = try {
+        let is_builtin = get_builtin(ctx.tcx, def_id).is_some();
+        // FIXME: find a better place for these checks
+        if has_user_contract && is_builtin {
+            ctx.crash_and_error(
+                ctx.def_span(def_id),
+                "cannot specify both `builtin` and a contract on the same definition",
+            );
+        } else if has_user_contract || is_builtin {
+            None?;
+        }
+
+        let assoc = ctx.opt_associated_item(def_id)?;
+        let sig = ctx.sig(assoc.trait_item_def_id()?);
+        if sig.contract.unspecified() || !sig.contract.has_user_contract() {
+            None?;
+        }
+
+        let impl_id = assoc.impl_container(ctx.tcx)?;
+        let trait_ref = ctx
+            .impl_opt_trait_ref(impl_id)?
+            .instantiate(ctx.tcx, erased_identity_for_item(ctx.tcx, impl_id))
+            .skip_normalization();
+        let subst =
+            erased_identity_for_item(ctx.tcx, def_id).rebase_onto(ctx.tcx, impl_id, trait_ref.args);
+
+        (sig, subst)
+    };
+    if is_logic(ctx.tcx, def_id) {
+        assert_eq!(res.is_some(), inherits_spec(ctx.tcx, def_id));
     }
-
-    let assoc = ctx.opt_associated_item(def_id)?;
-    let sig = ctx.sig(assoc.trait_item_def_id()?);
-    if sig.contract.unspecified() || !sig.contract.has_user_contract() {
-        return None;
-    }
-
-    let impl_id = assoc.impl_container(ctx.tcx)?;
-    let trait_ref = ctx
-        .impl_opt_trait_ref(impl_id)?
-        .instantiate(ctx.tcx, erased_identity_for_item(ctx.tcx, impl_id))
-        .skip_normalization();
-    let subst =
-        erased_identity_for_item(ctx.tcx, def_id).rebase_onto(ctx.tcx, impl_id, trait_ref.args);
-
-    Some((sig, subst))
+    res
 }
 
 pub(crate) fn contract_of<'tcx>(ctx: &TranslationCtx<'tcx>, def_id: DefId) -> PreSignature<'tcx> {

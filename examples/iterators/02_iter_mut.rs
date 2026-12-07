@@ -35,7 +35,6 @@ impl<'a, T> Iterator for IterMut<'a, T> {
     }
 
     #[logic(open, law)]
-    #[allow(unused_variables)]
     fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
         let _ = Seq::<Self::Item>::concat_assoc;
     }
@@ -66,7 +65,6 @@ impl<'a, T> ExactSizeIterator for IterMut<'a, T> {
     }
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn size_hint_exact(&self, r: (usize, Option<usize>)) {}
 }
 
@@ -88,14 +86,12 @@ impl<'a, T> DoubleEndedIterator for IterMut<'a, T> {
     }
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn produces_back_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
         let _ = ab.reverse_concat(bc);
         let _ = Seq::<Self::Item>::concat_assoc;
     }
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn size_hint_back_spec(&self, r: (usize, Option<usize>)) {}
 
     fn next_back(&mut self) -> Option<Self::Item> {

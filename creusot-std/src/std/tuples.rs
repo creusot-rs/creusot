@@ -29,8 +29,7 @@ macro_rules! tuple_impls {
 
         impl<$($name: Plain),+> Plain for ($($name,)+) {
             #[check(ghost)]
-            #[allow(unused_variables)]
-            fn into_ghost(snap: Snapshot<Self>) -> Ghost<Self> {
+            fn into_ghost(#[allow(unused_variables)] snap: Snapshot<Self>) -> Ghost<Self> {
                 ghost! {
                     ($({
                         let x: Snapshot<$name> = snapshot!(snap.$idx);

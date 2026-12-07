@@ -18,11 +18,9 @@ impl<T: ord::SemiLattice> RA for SemiLattice<T> {
     }
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn commutative(a: Self, b: Self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn associative(a: Self, b: Self, c: Self) {}
 
     #[logic(open, inline)]
@@ -34,6 +32,5 @@ impl<T: ord::SemiLattice> RA for SemiLattice<T> {
     fn core_idemp(self) {}
 
     #[logic]
-    #[allow(unused_variables)]
     fn core_is_maximal_idemp(self, i: Self) {}
 }

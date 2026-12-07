@@ -1,3 +1,5 @@
+#![allow(unused_variables)]
+
 extern crate creusot_std;
 
 use creusot_std::{logic::Int, prelude::*};

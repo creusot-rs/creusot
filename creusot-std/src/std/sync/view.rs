@@ -42,7 +42,6 @@ impl SyncView {
     #[trusted]
     #[requires(*to <= *self)]
     #[ensures(^self == *to)]
-    #[allow(unused_variables)]
     pub fn weaken(&mut self, to: Snapshot<SyncView>) {
         panic!("Should not be called outside ghost code")
     }
@@ -85,11 +84,9 @@ impl PartialOrdLogic for SyncView {
 
     #[logic(law)]
     #[trusted]
-    #[allow(unused_variables)]
     fn transitive(x: Self, y: Self, z: Self) {}
 
     #[logic(law)]
-    #[allow(unused_variables)]
     fn le_lt_log(self, other: Self) {}
 }
 
@@ -113,7 +110,6 @@ impl From<ReleaseSyncView> for SyncView {
     #[check(ghost)]
     #[ensures(result == value@)]
     #[trusted]
-    #[allow(unused_variables)]
     fn from(value: ReleaseSyncView) -> Self {
         panic!("Should not be called outside ghost code")
     }
@@ -130,7 +126,6 @@ impl ReleaseSyncView {
     #[trusted]
     #[requires(*to <= (*self)@)]
     #[ensures((^self)@ == *to)]
-    #[allow(unused_variables)]
     pub fn weaken(&mut self, to: Snapshot<SyncView>) {
         panic!("Should not be called outside ghost code")
     }
@@ -164,7 +159,6 @@ impl From<SyncView> for AcquireSyncView {
     #[check(ghost)]
     #[ensures(result@ == value)]
     #[trusted]
-    #[allow(unused_variables)]
     fn from(value: SyncView) -> Self {
         panic!("Should not be called outside ghost code")
     }
@@ -181,7 +175,6 @@ impl AcquireSyncView {
     #[trusted]
     #[requires(*to <= (*self)@)]
     #[ensures((^self)@ == *to)]
-    #[allow(unused_variables)]
     pub fn weaken(&mut self, to: Snapshot<SyncView>) {
         panic!("Should not be called outside ghost code")
     }
@@ -220,7 +213,6 @@ impl<T> AtView<T> {
     #[check(ghost)]
     #[trusted]
     #[ensures(result.0 == result.1.view() && result.1.val() == *val)]
-    #[allow(unused_variables)]
     pub fn new(val: Ghost<T>) -> Ghost<(SyncView, Self)> {
         Ghost::conjure()
     }
@@ -229,7 +221,6 @@ impl<T> AtView<T> {
     #[trusted]
     #[requires(self.view() <= sync_view)]
     #[ensures(result == self.val())]
-    #[allow(unused_variables)]
     pub fn sync(self, sync_view: SyncView) -> T {
         panic!("Should not be called outside ghost code")
     }
@@ -239,7 +230,6 @@ impl<T> AtView<T> {
     #[requires(self.view() <= *to)]
     #[ensures((^self).view() == *to)]
     #[ensures((*self).val() == (^self).val())]
-    #[allow(unused_variables)]
     pub fn weaken(&mut self, to: Snapshot<SyncView>) {
         panic!("Should not be called outside ghost code")
     }

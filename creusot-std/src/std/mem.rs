@@ -166,27 +166,29 @@ pub fn size_of_logic<T>() -> Int {
 /// [`size_of_val`] as a logic `Int` value.
 #[trusted]
 #[logic(open, inline)]
+#[allow(unused_variables)]
 #[intrinsic("size_of_val_logic")]
 #[ensures(0 <= result)]
 pub fn size_of_val_logic<T: ?Sized>(val: T) -> Int {
     dead
 }
 
-#[allow(unused)]
+#[allow(dead_code)]
 #[logic]
+#[allow(unused_variables)]
 #[intrinsic("size_of_val_logic_sized")]
-fn size_of_val_logic_sized<T>(_val: T) -> Int {
+fn size_of_val_logic_sized<T>(val: T) -> Int {
     size_of_logic::<T>()
 }
 
-#[allow(unused)]
+#[allow(dead_code)]
 #[logic]
 #[intrinsic("size_of_val_logic_slice")]
 fn size_of_val_logic_slice<T>(val: [T]) -> Int {
     pearlite! { size_of_logic::<T>() * val@.len() }
 }
 
-#[allow(unused)]
+#[allow(dead_code)]
 #[logic]
 #[intrinsic("size_of_val_logic_str")]
 fn size_of_val_logic_str(val: str) -> Int {

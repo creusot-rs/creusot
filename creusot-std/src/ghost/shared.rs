@@ -26,7 +26,6 @@ impl<T> GhostShared<T> {
     #[trusted]
     #[check(ghost)]
     #[ensures(**result == *val)]
-    #[allow(unused_variables)]
     pub fn new(val: Ghost<T>) -> Ghost<Self> {
         Ghost::conjure()
     }

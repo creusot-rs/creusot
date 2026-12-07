@@ -82,7 +82,6 @@ impl<K, V: RA> RA for FMap<K, V> {
     }
 
     #[logic]
-    #[allow(unused_variables)]
     fn core_is_maximal_idemp(self, i: Self) {
         let _ = V::core_is_maximal_idemp;
     }
@@ -166,7 +165,6 @@ impl<K, V: RA> LocalUpdate<FMap<K, V>> for FMapInsertLocalUpdate<K, V> {
     }
 
     #[logic]
-    #[allow(unused)]
     #[requires(self.premise(from_auth, from_frag))]
     #[requires(Some(from_frag).op(frame) == Some(Some(from_auth)))]
     #[ensures({
@@ -211,7 +209,6 @@ impl<K, V: RA, U: LocalUpdate<V>> LocalUpdate<FMap<K, V>> for FMapKeyLocalUpdate
     }
 
     #[logic]
-    #[allow(unused)]
     #[requires(self.premise(from_auth, from_frag))]
     #[requires(Some(from_frag).op(frame) == Some(Some(from_auth)))]
     #[ensures({
