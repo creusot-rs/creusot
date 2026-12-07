@@ -393,7 +393,7 @@ impl<'tcx> AnfOp<'tcx> {
         Self::by_value(OpTag::Call(fun_id, subst), args)
     }
 
-    fn const_(const_id: DefId, subst: ty::GenericArgsRef<'tcx>) -> Self {
+    fn const_(const_id: DefId, subst: ty::GenericArgs<'tcx>) -> Self {
         Self::by_value(OpTag::Const(const_id, subst.into()), vec![])
     }
 
@@ -719,13 +719,13 @@ impl<'a, 'tcx> AnfBuilder<'a, 'tcx> {
     ) -> Self {
         let alias = HashMap::new();
         let scope_tree = tcx.region_scope_tree(def_id);
-        let typing_env = ty::TypingEnv::post_analysis(tcx, def_id);
+        let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(tcx, def_id);
         AnfBuilder { tcx, ctx, def_id, typing_env, thir, scope_tree, alias, level }
     }
 
     fn new_thir(&self, def_id: LocalDefId, thir: &'a Thir<'tcx>) -> Self {
         let scope_tree = self.tcx.region_scope_tree(def_id);
-        let typing_env = ty::TypingEnv::post_analysis(self.tcx, def_id);
+        let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(self.tcx, def_id);
         AnfBuilder {
             tcx: self.tcx,
             ctx: self.ctx,
@@ -1081,7 +1081,7 @@ impl<'a, 'tcx> AnfBuilder<'a, 'tcx> {
                 let value = self.a_normal_form_expr(lhs, stmts)?.0;
                 AnfValue::Field(variant_index, name, value.into())
             }
-            NamedConst { def_id, args, .. } => bind_var(stmts, AnfOp::const_(*def_id, args)),
+            NamedConst { def_id, args, .. } => bind_var(stmts, AnfOp::const_(*def_id, *args)),
             PointerCoercion { cast: MutToConstPointer, source, .. } => {
                 self.a_normal_form_expr(*source, stmts)?.0
             }

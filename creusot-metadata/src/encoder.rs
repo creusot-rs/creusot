@@ -25,9 +25,9 @@ use std::{
     sync::Arc,
 };
 
-pub struct MetadataEncoder<'a, 'tcx> {
+pub struct MetadataEncoder<'tcx> {
     tcx: TyCtxt<'tcx>,
-    pub opaque: FileEncoder<'a>,
+    pub opaque: FileEncoder,
     type_shorthands: FxHashMap<Ty<'tcx>, usize>,
     predicate_shorthands: FxHashMap<PredicateKind<'tcx>, usize>,
     file_to_file_index: FxHashMap<*const SourceFile, SourceFileIndex>,
@@ -37,7 +37,7 @@ pub struct MetadataEncoder<'a, 'tcx> {
     local_expn_id_remapping: HygieneRemappingResults<LocalExpnId, u32>,
 }
 
-impl<'a, 'tcx> MetadataEncoder<'a, 'tcx> {
+impl<'tcx> MetadataEncoder<'tcx> {
     pub fn finish(mut self) -> Result<usize, (PathBuf, Error)> {
         self.opaque.finish()
     }
@@ -81,7 +81,7 @@ macro_rules! encoder_methods {
         })*
     }
 }
-impl<'a, 'tcx> Encoder for MetadataEncoder<'a, 'tcx> {
+impl<'tcx> Encoder for MetadataEncoder<'tcx> {
     encoder_methods! {
         emit_usize(usize);
         emit_u128(u128);
@@ -105,7 +105,7 @@ impl<'a, 'tcx> Encoder for MetadataEncoder<'a, 'tcx> {
 }
 
 use rustc_span::SpanEncoder;
-impl SpanEncoder for MetadataEncoder<'_, '_> {
+impl SpanEncoder for MetadataEncoder<'_> {
     fn encode_span(&mut self, span: Span) {
         let span = span.data();
         span.ctxt.encode(self);
@@ -166,7 +166,7 @@ impl SpanEncoder for MetadataEncoder<'_, '_> {
     }
 }
 
-impl<'a, 'tcx> TyEncoder<'tcx> for MetadataEncoder<'a, 'tcx> {
+impl<'tcx> TyEncoder<'tcx> for MetadataEncoder<'tcx> {
     // Whether crate-local information can be cleared while encoding
     const CLEAR_CROSS_CRATE: bool = true;
 
@@ -187,7 +187,7 @@ impl<'a, 'tcx> TyEncoder<'tcx> for MetadataEncoder<'a, 'tcx> {
     }
 }
 
-pub fn encode_metadata<'tcx, T: for<'a> Encodable<MetadataEncoder<'a, 'tcx>>>(
+pub fn encode_metadata<'tcx, T: Encodable<MetadataEncoder<'tcx>>>(
     tcx: TyCtxt<'tcx>,
     path: &Path,
     x: T,
@@ -241,8 +241,8 @@ pub fn encode_metadata<'tcx, T: for<'a> Encodable<MetadataEncoder<'a, 'tcx>>>(
     let (syntax_context_remapping, local_expn_id_remapping) =
         tcx.with_stable_hashing_context(|mut ctx| {
             (
-                SyntaxContextRemapper::with(|r| r.remapping_results(&mut ctx)),
-                LocalExpnIdRemapper::with(|r| r.remapping_results(&mut ctx)),
+                SyntaxContextRemapper::with(|mut r| r.remapping_results(&mut ctx)),
+                LocalExpnIdRemapper::with(|mut r| r.remapping_results(&mut ctx)),
             )
         });
 

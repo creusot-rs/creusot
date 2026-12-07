@@ -204,7 +204,7 @@ impl<'body, 'tcx> BodyTranslator<'body, 'tcx> {
                 self.translate_statement(statement, loc);
                 loc = loc.successor_within_block();
             }
-            self.translate_terminator(bbd.terminator(), loc);
+            self.translate_terminator(&bbd.terminator, loc);
 
             let block = fmir::Block {
                 invariants,
@@ -295,7 +295,7 @@ impl<'body, 'tcx> BodyTranslator<'body, 'tcx> {
             && let Some(vi) = place_ty.variant_index
             && adt_def.variant(vi).fields.iter().all(|f| {
                 self.skip_resolve_type(
-                    self.tcx().normalize_erasing_regions(self.typing_env, f.ty(self.tcx(), subst)),
+                    self.tcx().normalize_erasing_regions(self.typing_env, f.ty(self.tcx(), *subst)),
                 )
             })
         {
@@ -463,6 +463,7 @@ impl<'body, 'tcx> BodyTranslator<'body, 'tcx> {
                 OpaqueCast(ty) => OpaqueCast(ty),
                 UnwrapUnsafeBinder(ty) => UnwrapUnsafeBinder(ty),
                 PhantomDeref => PhantomDeref,
+                Wrap(w) => Wrap(w),
             })
             .collect::<Box<[_]>>();
         fmir::Place { local: self.locals[&pl.local], projection: projections }

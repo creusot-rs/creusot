@@ -118,7 +118,7 @@ pub(crate) fn projections_to_expr<'tcx, 'a>(
                         .fields
                         .iter()
                         .map(|f| {
-                            let ty = names.normalize(f.ty(names.tcx(), subst));
+                            let ty = names.normalize(f.ty(names.tcx(), *subst));
                             Param::Term(
                                 Ident::fresh_local(format!("r{}", f.name)),
                                 translate_ty(ctx, names, span, ty),
@@ -126,7 +126,7 @@ pub(crate) fn projections_to_expr<'tcx, 'a>(
                         })
                         .collect();
 
-                    let acc_name = names.eliminator(variant.def_id, subst);
+                    let acc_name = names.eliminator(variant.def_id, *subst);
                     let args = Box::new([Arg::Term(focus.call(istmts))]);
                     istmts.push(IntermediateStmt::Call(
                         fields.clone(),
@@ -139,7 +139,7 @@ pub(crate) fn projections_to_expr<'tcx, 'a>(
                     focus = Focus::new(|_| foc);
 
                     constructor = Box::new(move |is, t| {
-                        let constr = Exp::var(names.item_ident(variant.def_id, subst));
+                        let constr = Exp::var(names.item_ident(variant.def_id, *subst));
                         let mut fields: Box<[_]> =
                             fields.into_iter().map(|f| Exp::var(f.as_term().0)).collect();
                         fields[ix.as_usize()] = t;
@@ -152,12 +152,12 @@ pub(crate) fn projections_to_expr<'tcx, 'a>(
                     let focus1 = focus.clone();
 
                     focus = Focus::new(move |is| {
-                        focus.call(is).field(Name::local(names.field(def.did(), subst, ix)))
+                        focus.call(is).field(Name::local(names.field(def.did(), *subst, ix)))
                     });
 
                     constructor = Box::new(move |is, t| {
                         let updates =
-                            Box::new([(Name::local(names.field(def.did(), subst, ix)), t)]);
+                            Box::new([(Name::local(names.field(def.did(), *subst, ix)), t)]);
                         if def.all_fields().count() == 1 {
                             constructor(is, Exp::Record { fields: updates })
                         } else {
@@ -184,11 +184,11 @@ pub(crate) fn projections_to_expr<'tcx, 'a>(
                     let focus1 = focus.clone();
 
                     focus = Focus::new(move |is| {
-                        focus.call(is).field(Name::local(names.field(*id, subst, ix)))
+                        focus.call(is).field(Name::local(names.field(*id, *subst, ix)))
                     });
 
                     constructor = Box::new(move |is, t| {
-                        let updates = Box::new([(Name::local(names.field(*id, subst, ix)), t)]);
+                        let updates = Box::new([(Name::local(names.field(*id, *subst, ix)), t)]);
                         if subst.as_closure().upvar_tys().len() == 1 {
                             constructor(is, Exp::Record { fields: updates })
                         } else {
@@ -245,7 +245,8 @@ pub(crate) fn projections_to_expr<'tcx, 'a>(
             | Subslice { .. }
             | OpaqueCast(_)
             | UnwrapUnsafeBinder(_)
-            | PhantomDeref => ctx.dcx().span_bug(span, format!("Unsupported projection {elem:?}")),
+            | PhantomDeref
+            | Wrap(_) => ctx.dcx().span_bug(span, format!("Unsupported projection {elem:?}")),
         }
     }
 
@@ -303,7 +304,11 @@ pub(crate) fn borrow_generated_id<'tcx, V: Debug>(
                 }
                 add_inherit_id(idx)
             }
-            ConstantIndex { .. } | Subslice { .. } | UnwrapUnsafeBinder(_) | PhantomDeref => {
+            ConstantIndex { .. }
+            | Subslice { .. }
+            | UnwrapUnsafeBinder(_)
+            | PhantomDeref
+            | Wrap(_) => {
                 // those should inherit a different id instead
                 ctx.dcx().span_bug(span, format!("Unsupported projection {proj:?} in reborrow"))
             }
@@ -390,7 +395,7 @@ pub(crate) fn projections_term<'tcx, 'a, V: Debug>(
             (ConstantIndex { .. } | Subslice { .. }, _) => {
                 ctx.dcx().span_bug(span, "Array and slice patterns are currently not supported")
             }
-            (OpaqueCast(_) | UnwrapUnsafeBinder(_) | PhantomDeref, _) => {
+            (OpaqueCast(_) | UnwrapUnsafeBinder(_) | PhantomDeref | Wrap(_), _) => {
                 unreachable!("{el:?} unsupported projection.")
             }
         }

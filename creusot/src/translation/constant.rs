@@ -164,7 +164,7 @@ fn try_scalar_to_literal<'tcx>(
 /// ```
 pub fn try_const_to_term<'tcx>(
     def_id: DefId,
-    subst: ty::GenericArgsRef<'tcx>,
+    subst: ty::GenericArgs<'tcx>,
     ctx: &TranslationCtx<'tcx>,
     typing_env: TypingEnv<'tcx>,
     source_id: DefId,
@@ -283,7 +283,7 @@ fn simple_body_const<'tcx>(
         return None;
     }
     let block = &body.basic_blocks[mir::BasicBlock::from_usize(0)];
-    if block.statements.len() != 1 || !matches!(block.terminator().kind, TerminatorKind::Return) {
+    if block.statements.len() != 1 || !matches!(block.terminator.kind, TerminatorKind::Return) {
         return None;
     }
     let mir::StatementKind::Assign((lhs, rhs)) = &block.statements[0].kind else { return None };
