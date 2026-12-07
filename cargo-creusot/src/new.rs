@@ -166,7 +166,7 @@ pub fn create_project(name: &str, path: &Path, args: NewInitArgs) -> Result<()> 
     let why3find_json = paths.why3find_json();
     copy(&why3find_json, &root.join("why3find.json"));
     write(&root.join(".gitignore"), "target\n_creusot_erasure\n*.coma\n.why3find\n.cargo");
-    update_cargo_config(path)?;
+    update_cargo_config(&root)?;
     Ok(())
 }
 
@@ -227,9 +227,18 @@ fn update_cargo_config(path: &Path) -> Result<()> {
     if env::var("CREUSOT_DISABLE_INIT_CONFIG").is_ok() {
         return Ok(());
     }
-    let mut config_path = path.join(".cargo");
-    fs::create_dir_all(&config_path)?;
-    config_path.push("config.toml");
+    let config_path = path.join(".cargo/config.toml");
+    if !config_path.exists() {
+        // Skip update if config.toml exists outside of the project
+        let mut path = path;
+        while let Some(parent) = path.parent() {
+            path = parent;
+            if parent.join(".cargo/config.toml").exists() {
+                return Ok(());
+            }
+        }
+    }
+    fs::create_dir_all(&config_path.parent().unwrap())?;
     let creusot_std_path = if CREUSOT_STD_VERSION.ends_with("dev") {
         Some(Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().join("creusot-std"))
     } else {
