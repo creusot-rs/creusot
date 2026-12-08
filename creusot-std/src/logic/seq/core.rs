@@ -360,7 +360,11 @@ impl<T> Seq<T> {
     /// let s = snapshot!(seq![7, 8, 9]);
     /// proof_assert!(removed(*s, 1) == seq![7, 9]);
     /// ```
-    #[logic(open)]
+    #[logic]
+    #[requires(0 <= index && index < self.len())]
+    #[ensures(self.len() == result.len() + 1)]
+    #[ensures(forall<i> 0 <= i && i < index ==> result[i] == self[i])]
+    #[ensures(forall<i> index <= i && i < result.len() ==> result[i] == self[i + 1])]
     pub fn removed(self, index: Int) -> Self {
         pearlite! { self[..index].concat(self[index+1..]) }
     }
