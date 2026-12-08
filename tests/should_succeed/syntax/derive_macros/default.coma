@@ -1,3 +1,65 @@
+module M_check_default_private
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+  
+  type t_WithHiddenField = { f0: UInt32.t }
+  
+  predicate postcondition_default (self: ()) (args: ()) (result: UInt32.t) = let () = args in result = (0: UInt32.t)
+  
+  meta "rewrite_def" predicate postcondition_default
+  
+  predicate internal_default_postcondition [@inline:trivial] (result: t_WithHiddenField) =
+    postcondition_default () () result.f0
+  
+  meta "rewrite_def" predicate internal_default_postcondition
+  
+  let default_WithHiddenField (return (x: t_WithHiddenField)) = any
+    [ return (result: t_WithHiddenField) ->
+    {[@stop_split] [@expl:default ensures #1] internal_default_postcondition result}
+      (! return {result}) ]
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let check_default_private (return (x: ())) = (! bb0
+    [ bb0 = s0
+      [ s0 = default_WithHiddenField (fun (_x: t_WithHiddenField) -> [ &x <- _x ] s1)
+      | s1 = {[@expl:assertion] UInt32.t'int x.f0 = 0} s2
+      | s2 = return {_ret} ] ] [ & _ret: () = Any.any_l () | & x: t_WithHiddenField = Any.any_l () ])
+    [ return (result: ()) -> (! return {result}) ]
+end
+module M_check_default_pub_crate
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+  
+  type t_WithHiddenField = { f0: UInt32.t }
+  
+  predicate postcondition_default (self: ()) (args: ()) (result: UInt32.t) = let () = args in result = (0: UInt32.t)
+  
+  meta "rewrite_def" predicate postcondition_default
+  
+  predicate internal_default_postcondition [@inline:trivial] (result: t_WithHiddenField) =
+    postcondition_default () () result.f0
+  
+  meta "rewrite_def" predicate internal_default_postcondition
+  
+  let default_WithHiddenField (return (x: t_WithHiddenField)) = any
+    [ return (result: t_WithHiddenField) ->
+    {[@stop_split] [@expl:default ensures #1] internal_default_postcondition result}
+      (! return {result}) ]
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let check_default_pub_crate (return (x: ())) = (! bb0
+    [ bb0 = s0
+      [ s0 = default_WithHiddenField (fun (_x: t_WithHiddenField) -> [ &x <- _x ] s1)
+      | s1 = {[@expl:assertion] UInt32.t'int x.f0 = 0} s2
+      | s2 = return {_ret} ] ] [ & _ret: () = Any.any_l () | & x: t_WithHiddenField = Any.any_l () ])
+    [ return (result: ()) -> (! return {result}) ]
+end
 module M_impl_Default_for_ENamed_T_U__default (* <ENamed<T, U> as std::default::Default> *)
   use creusot.prelude.Any
   
@@ -347,4 +409,66 @@ module M_impl_Default_for_Unit__default (* <Unit as std::default::Default> *)
   let default_Unit (return (x: ())) = (! bb0
     [ bb0 = s0 [ s0 = [ &_ret <- () ] s1 | s1 = return {_ret} ] ] [ & _ret: () = Any.any_l () ])
     [ return (result: ()) -> (! return {result}) ]
+end
+module M_impl_Default_for_WithHiddenField__default (* <WithHiddenField as std::default::Default> *)
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+  
+  let default_u32 (return (x: UInt32.t)) = any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:default ensures] result = (0: UInt32.t)} (! return {result}) ]
+  
+  type t_WithHiddenField = { f0: UInt32.t }
+  
+  predicate postcondition_default (self: ()) (args: ()) (result: UInt32.t) = let () = args in result = (0: UInt32.t)
+  
+  meta "rewrite_def" predicate postcondition_default
+  
+  predicate internal_default_postcondition [@inline:trivial] (result: t_WithHiddenField) =
+    postcondition_default () () result.f0
+  
+  meta "rewrite_def" predicate internal_default_postcondition
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let default_WithHiddenField (return (x: t_WithHiddenField)) = (! bb0
+    [ bb0 = s0
+      [ s0 = default_u32 (fun (_x: UInt32.t) -> [ &_3 <- _x ] s1)
+      | s1 = [ &_ret <- { f0 = _3 } ] s2
+      | s2 = return {_ret} ] ] [ & _ret: t_WithHiddenField = Any.any_l () | & _3: UInt32.t = Any.any_l () ])
+    [ return (result: t_WithHiddenField) ->
+    {[@stop_split] [@expl:default ensures #1] internal_default_postcondition result}
+      (! return {result}) ]
+end
+module M_module__impl_Default_for_WithHiddenField__default (* <module::WithHiddenField as std::default::Default> *)
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+  
+  let default_u32 (return (x: UInt32.t)) = any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:default ensures] result = (0: UInt32.t)} (! return {result}) ]
+  
+  type t_WithHiddenField = { f0: UInt32.t }
+  
+  predicate postcondition_default (self: ()) (args: ()) (result: UInt32.t) = let () = args in result = (0: UInt32.t)
+  
+  meta "rewrite_def" predicate postcondition_default
+  
+  predicate internal_default_postcondition [@inline:trivial] (result: t_WithHiddenField) =
+    postcondition_default () () result.f0
+  
+  meta "rewrite_def" predicate internal_default_postcondition
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let default_WithHiddenField (return (x: t_WithHiddenField)) = (! bb0
+    [ bb0 = s0
+      [ s0 = default_u32 (fun (_x: UInt32.t) -> [ &_3 <- _x ] s1)
+      | s1 = [ &_ret <- { f0 = _3 } ] s2
+      | s2 = return {_ret} ] ] [ & _ret: t_WithHiddenField = Any.any_l () | & _3: UInt32.t = Any.any_l () ])
+    [ return (result: t_WithHiddenField) ->
+    {[@stop_split] [@expl:default ensures #1] internal_default_postcondition result}
+      (! return {result}) ]
 end
