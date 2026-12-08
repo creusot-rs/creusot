@@ -112,6 +112,18 @@ meta "rewrite_def" predicate resolve_refmut_Seq_T
 function removed_T (self: Seq.seq t_T) (index: int) : Seq.seq t_T =
   Seq.(++) (index_Seq_T self { end' = index }) (index_Seq_T'0 self { start = index + 1 })
 
+axiom removed_T_spec: forall self: Seq.seq t_T, index: int [removed_T self index]. 0 <= index /\ index < Seq.length self
+    -> Seq.length self = Seq.length (removed_T self index) + 1
+
+axiom removed_T_spec'0: forall self: Seq.seq t_T, index: int [removed_T self index]. 0 <= index
+      /\ index < Seq.length self
+    -> (forall i: int. 0 <= i /\ i < index -> Seq.get (removed_T self index) i = Seq.get self i)
+
+axiom removed_T_spec'1: forall self: Seq.seq t_T, index: int [removed_T self index]. 0 <= index
+      /\ index < Seq.length self
+    -> (forall i: int. index <= i /\ i < Seq.length (removed_T self index)
+      -> Seq.get (removed_T self index) i = Seq.get self (i + 1))
+
 meta "compute_max_steps" 1000000
 
 meta "select_lsinst" "all"
