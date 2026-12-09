@@ -547,21 +547,21 @@ module M_message_passing
     c1'5: MutBorrow.t t_Option_Resource_Excl_unit;
     c2'5: MutBorrow.t t_Option_Perm_PCell_i32 }
   
-  predicate val_load_AtomicBool'0 (self: t_Committer_AtomicBool_bool_SeqCst_unit)
-  
-  let val_load_AtomicBool'1 (self: t_Committer_AtomicBool_bool_SeqCst_unit) (return (x: bool)) = any
-    [ return (result: bool) -> {[@stop_split] [@expl:val_load ensures] result = val_load_AtomicBool'0 self}
-      (! return {result}) ]
-  
   predicate shot_store_AtomicBool'0 (self: t_Committer_AtomicBool_bool_SeqCst_unit)
   
   function ward_AtomicBool'1 (self: t_Committer_AtomicBool_bool_SeqCst_unit) : t_AtomicBool
+  
+  predicate val_load_AtomicBool'0 (self: t_Committer_AtomicBool_bool_SeqCst_unit)
   
   let shoot_load_AtomicBool (self: t_Committer_AtomicBool_bool_SeqCst_unit) (own: t_Perm_AtomicBool) (return (x: ())) =
   {[@stop_split] [@expl:shoot_load_AtomicBool requires] ([@stop_split] [@expl:shoot_load requires #0] not shot_store_AtomicBool'0 self)
     /\ ([@stop_split] [@expl:shoot_load requires #1] ward_AtomicBool'1 self = ward_AtomicBool own)}
     any
     [ return (result: ()) -> {[@stop_split] [@expl:shoot_load ensures] val_load_AtomicBool'0 self = val_AtomicBool own}
+      (! return {result}) ]
+  
+  let val_load_AtomicBool'1 (self: t_Committer_AtomicBool_bool_SeqCst_unit) (return (x: bool)) = any
+    [ return (result: bool) -> {[@stop_split] [@expl:val_load ensures] result = val_load_AtomicBool'0 self}
       (! return {result}) ]
   
   let elim_Readable (_x: t_State) (return (f0'6: t_Resource_Excl_unit)) = any
@@ -674,17 +674,17 @@ module M_message_passing
   
   let closure0'2 [@coma:extspec] (self: MutBorrow.t closure0'3) (inv: MutBorrow.t t_MPInv) (return (x: ())) = bb0
     [ bb0 = s0
-      [ s0 = val_load_AtomicBool'1 {self.current.c0'5} (fun (_x: bool) -> [ &_4 <- _x ] s1)
-      | s1 = any [ br0 -> {_4 = false} (! bb3) | br1 -> {_4} (! bb2) ] ]
-    | bb2 = s0
-      [ s0 = [ &_10 <- inv.current.flag_perm ] s1
-      | s1 = shoot_load_AtomicBool {self.current.c0'5} {_10} (fun (_x: ()) -> [ &_7 <- _x ] s2)
-      | s2 = [ &_12 <- inv.current.state ] s3
-      | s3 = any
+      [ s0 = [ &_6 <- inv.current.flag_perm ] s1
+      | s1 = shoot_load_AtomicBool {self.current.c0'5} {_6} (fun (_x: ()) -> [ &_3 <- _x ] s2)
+      | s2 = val_load_AtomicBool'1 {self.current.c0'5} (fun (_x: bool) -> [ &_8 <- _x ] s3)
+      | s3 = any [ br0 -> {_8 = false} (! bb4) | br1 -> {_8} (! bb3) ] ]
+    | bb3 = s0
+      [ s0 = [ &_12 <- inv.current.state ] s1
+      | s1 = any
         [ br0 -> {_12 = NotWrittenYet} (! bb12)
         | br1 (x0: t_Perm_PCell_i32) -> {_12 = Synchronisation x0} (! bb12)
-        | br2 (x0: t_Resource_Excl_unit) -> {_12 = Readable x0} (! bb6) ] ]
-    | bb6 = s0
+        | br2 (x0: t_Resource_Excl_unit) -> {_12 = Readable x0} (! bb7) ] ]
+    | bb7 = s0
       [ s0 = elim_Readable {_12} (fun (r0: t_Resource_Excl_unit) -> [ &read_token <- r0 ] s1)
       | s1 = MutBorrow.borrow_mut <t_Option_Resource_Excl_unit> {self.current.c1'5.current}
           (fun (_bor: MutBorrow.t t_Option_Resource_Excl_unit) ->
@@ -747,14 +747,14 @@ module M_message_passing
       | s5 = -{resolve_refmut_Option_Perm_PCell_i32 _37}- s6
       | s6 = -{resolve_refmut_closure0 self}- s7
       | s7 = return {_ret} ]
-    | bb3 = s0
+    | bb4 = s0
       [ s0 = -{resolve_refmut_MPInv inv}- s1 | s1 = -{resolve_refmut_closure0 self}- s2 | s2 = return {_ret} ] ]
     [ & _ret: () = Any.any_l ()
     | & self: MutBorrow.t closure0'3 = self
     | & inv: MutBorrow.t t_MPInv = inv
-    | & _4: bool = Any.any_l ()
-    | & _7: () = Any.any_l ()
-    | & _10: t_Perm_AtomicBool = Any.any_l ()
+    | & _3: () = Any.any_l ()
+    | & _6: t_Perm_AtomicBool = Any.any_l ()
+    | & _8: bool = Any.any_l ()
     | & _11: () = Any.any_l ()
     | & _12: t_State = Any.any_l ()
     | & read_token: t_Resource_Excl_unit = Any.any_l ()

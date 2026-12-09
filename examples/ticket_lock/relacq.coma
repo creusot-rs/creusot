@@ -3228,7 +3228,30 @@ module M_impl_TicketLock_T__lock (* TicketLock<T> *)
     c3'2: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T;
     c4'2: MutBorrow.t t_Resource_Option_Excl_unit }
   
+  predicate shot_store_AtomicU32'0 (self: t_Committer_AtomicU32_u32_Acquire_unit)
+  
+  function ward_AtomicU32'1 (self: t_Committer_AtomicU32_u32_Acquire_unit) : t_AtomicU32
+  
+  function timestamp_AtomicU32'0 (self: t_Committer_AtomicU32_u32_Acquire_unit) : int
+  
   function val_load_AtomicU32'0 (self: t_Committer_AtomicU32_u32_Acquire_unit) : UInt32.t
+  
+  let shoot_load_AtomicU32'0 (self: t_Committer_AtomicU32_u32_Acquire_unit) (own: t_Perm_AtomicU32)
+    (sync_view: MutBorrow.t t_SyncView) (return (x: ())) =
+  {[@stop_split] [@expl:shoot_load_AtomicU32 requires] ([@stop_split] [@expl:shoot_load requires #0] not shot_store_AtomicU32'0 self)
+    /\ ([@stop_split] [@expl:shoot_load requires #1] ward_AtomicU32'1 self = ward_AtomicU32'0 own)}
+    any
+    [ return (result: ()) ->
+    {[@stop_split] [@expl:shoot_load_AtomicU32 ensures] ([@stop_split] [@expl:shoot_load ensures #0] le_log_SyncView sync_view.current sync_view.final)
+      /\ ([@stop_split] [@expl:shoot_load ensures #1] get_timestamp_AtomicU32 (ward_AtomicU32'1 self) sync_view.current
+        <= timestamp_AtomicU32'0 self)
+      /\ ([@stop_split] [@expl:shoot_load ensures #2] timestamp_AtomicU32'0 self
+        <= get_timestamp_AtomicU32 (ward_AtomicU32'1 self) sync_view.final)
+      /\ ([@stop_split] [@expl:shoot_load ensures #3] match lookup_Int (val_AtomicU32 own) (timestamp_AtomicU32'0 self) with
+        | Some'2 {f0 = v; f1 = v_view} -> v = val_load_AtomicU32'0 self /\ le_log_SyncView v_view sync_view.final
+        | None'2 -> false
+        end)}
+      (! return {result}) ]
   
   let val_load_AtomicU32'1 (self: t_Committer_AtomicU32_u32_Acquire_unit) (return (x: UInt32.t)) = any
     [ return (result: UInt32.t) -> {[@stop_split] [@expl:val_load ensures] result = val_load_AtomicU32'0 self}
@@ -3263,29 +3286,6 @@ module M_impl_TicketLock_T__lock (* TicketLock<T> *)
   predicate resolve_refmut_closure0 [@inline:trivial] (_1: MutBorrow.t closure0) = _1.final = _1.current
   
   meta "rewrite_def" predicate resolve_refmut_closure0
-  
-  predicate shot_store_AtomicU32'0 (self: t_Committer_AtomicU32_u32_Acquire_unit)
-  
-  function ward_AtomicU32'1 (self: t_Committer_AtomicU32_u32_Acquire_unit) : t_AtomicU32
-  
-  function timestamp_AtomicU32'0 (self: t_Committer_AtomicU32_u32_Acquire_unit) : int
-  
-  let shoot_load_AtomicU32'0 (self: t_Committer_AtomicU32_u32_Acquire_unit) (own: t_Perm_AtomicU32)
-    (sync_view: MutBorrow.t t_SyncView) (return (x: ())) =
-  {[@stop_split] [@expl:shoot_load_AtomicU32 requires] ([@stop_split] [@expl:shoot_load requires #0] not shot_store_AtomicU32'0 self)
-    /\ ([@stop_split] [@expl:shoot_load requires #1] ward_AtomicU32'1 self = ward_AtomicU32'0 own)}
-    any
-    [ return (result: ()) ->
-    {[@stop_split] [@expl:shoot_load_AtomicU32 ensures] ([@stop_split] [@expl:shoot_load ensures #0] le_log_SyncView sync_view.current sync_view.final)
-      /\ ([@stop_split] [@expl:shoot_load ensures #1] get_timestamp_AtomicU32 (ward_AtomicU32'1 self) sync_view.current
-        <= timestamp_AtomicU32'0 self)
-      /\ ([@stop_split] [@expl:shoot_load ensures #2] timestamp_AtomicU32'0 self
-        <= get_timestamp_AtomicU32 (ward_AtomicU32'1 self) sync_view.final)
-      /\ ([@stop_split] [@expl:shoot_load ensures #3] match lookup_Int (val_AtomicU32 own) (timestamp_AtomicU32'0 self) with
-        | Some'2 {f0 = v; f1 = v_view} -> v = val_load_AtomicU32'0 self /\ le_log_SyncView v_view sync_view.final
-        | None'2 -> false
-        end)}
-      (! return {result}) ]
   
   type t_Option_refmut_Fragment_FMap_Int_Excl_unit = None'7 | Some'7 (MutBorrow.t t_Fragment_FMap_Int_Excl_unit)
   
@@ -3584,155 +3584,155 @@ module M_impl_TicketLock_T__lock (* TicketLock<T> *)
     /\ ([@stop_split] [@expl:closure 'inner_inv' type invariant] inv_refmut_TicketLockInv_T inner_inv'0)}
     bb0
     [ bb0 = s0
-      [ s0 = val_load_AtomicU32'1 {self.current.c0'2} (fun (_x: UInt32.t) -> [ &_5 <- _x ] s1)
-      | s1 = [ &_4 <- _5 <> self.current.c1'2 ] s2
-      | s2 = any [ br0 -> {_4 = false} (! bb3) | br1 -> {_4} (! bb2) ] ]
-    | bb2 = s0
+      [ s0 = new (fun (_x: t_SyncView) -> [ &view <- _x ] s1)
+      | s1 = [ &_7 <- inner_inv'0.current.now_serving_perm'0 ] s2
+      | s2 = MutBorrow.borrow_mut <t_SyncView> {view}
+          (fun (_bor: MutBorrow.t t_SyncView) -> [ &_11 <- _bor ] [ &view <- _bor.final ] s3)
+      | s3 = deref_mut_Ghost_SyncView {_11} (fun (_x: MutBorrow.t t_SyncView) -> [ &_10 <- _x ] s4)
+      | s4 = MutBorrow.borrow_final <t_SyncView> {_10.current} {MutBorrow.get_id _10}
+          (fun (_bor: MutBorrow.t t_SyncView) -> [ &_9 <- _bor ] [ &_10 <- { _10 with current = _bor.final } ] s5)
+      | s5 = MutBorrow.borrow_final <t_SyncView> {_9.current} {MutBorrow.get_id _9}
+          (fun (_bor: MutBorrow.t t_SyncView) -> [ &_8 <- _bor ] [ &_9 <- { _9 with current = _bor.final } ] s6)
+      | s6 = shoot_load_AtomicU32'0 {self.current.c0'2} {_7} {_8} (fun (_x: ()) -> [ &_4 <- _x ] s7)
+      | s7 = -{resolve_refmut_SyncView _10}- s8
+      | s8 = -{resolve_refmut_SyncView _9}- s9
+      | s9 = val_load_AtomicU32'1 {self.current.c0'2} (fun (_x: UInt32.t) -> [ &_14 <- _x ] s10)
+      | s10 = [ &_13 <- _14 <> self.current.c1'2 ] s11
+      | s11 = any [ br0 -> {_13 = false} (! bb6) | br1 -> {_13} (! bb5) ] ]
+    | bb5 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_refmut_TicketLockInv_T inner_inv'0} any) ]
       | s1 = -{resolve_refmut_TicketLockInv_T inner_inv'0}- s2
       | s2 = s3 [ _ck -> (! {[@expl:type invariant] inv_refmut_closure0 self} any) ]
       | s3 = -{resolve_refmut_closure0 self}- s4
       | s4 = return {_ret} ]
-    | bb3 = s0
-      [ s0 = new (fun (_x: t_SyncView) -> [ &view <- _x ] s1)
-      | s1 = [ &_13 <- inner_inv'0.current.now_serving_perm'0 ] s2
-      | s2 = MutBorrow.borrow_mut <t_SyncView> {view}
-          (fun (_bor: MutBorrow.t t_SyncView) -> [ &_17 <- _bor ] [ &view <- _bor.final ] s3)
-      | s3 = deref_mut_Ghost_SyncView {_17} (fun (_x: MutBorrow.t t_SyncView) -> [ &_16 <- _x ] s4)
-      | s4 = MutBorrow.borrow_final <t_SyncView> {_16.current} {MutBorrow.get_id _16}
-          (fun (_bor: MutBorrow.t t_SyncView) -> [ &_15 <- _bor ] [ &_16 <- { _16 with current = _bor.final } ] s5)
-      | s5 = MutBorrow.borrow_final <t_SyncView> {_15.current} {MutBorrow.get_id _15}
-          (fun (_bor: MutBorrow.t t_SyncView) -> [ &_14 <- _bor ] [ &_15 <- { _15 with current = _bor.final } ] s6)
-      | s6 = shoot_load_AtomicU32'0 {self.current.c0'2} {_13} {_14} (fun (_x: ()) -> [ &_10 <- _x ] s7)
-      | s7 = -{resolve_refmut_SyncView _16}- s8
-      | s8 = -{resolve_refmut_SyncView _15}- s9
-      | s9 = [ &auth_tickets_snap <- inner_inv'0.current.auth_tickets'0 ] s10
-      | s10 = MutBorrow.borrow_mut <t_Option_Fragment_FMap_Int_Excl_unit> {self.current.c2'2.current}
+    | bb6 = s0
+      [ s0 = [ &auth_tickets_snap <- inner_inv'0.current.auth_tickets'0 ] s1
+      | s1 = MutBorrow.borrow_mut <t_Option_Fragment_FMap_Int_Excl_unit> {self.current.c2'2.current}
           (fun (_bor: MutBorrow.t t_Option_Fragment_FMap_Int_Excl_unit) ->
             [ &_28 <- _bor ] -{inv_Ghost_Option_Fragment_FMap_Int_Excl_unit _bor.final}-
             [ &self <- { self with current = { self.current with c2'2 = { self.current.c2'2 with current = _bor.final } } } ]
-            s11)
+            s2)
         [ _ck -> (! {[@expl:type invariant] inv_Ghost_Option_Fragment_FMap_Int_Excl_unit self.current.c2'2.current}
           any) ]
-      | s11 = deref_mut_Ghost_Option_Fragment_FMap_Int_Excl_unit {_28}
-          (fun (_x: MutBorrow.t t_Option_Fragment_FMap_Int_Excl_unit) -> [ &_27 <- _x ] s12)
-      | s12 = MutBorrow.borrow_final <t_Option_Fragment_FMap_Int_Excl_unit> {_27.current} {MutBorrow.get_id _27}
+      | s2 = deref_mut_Ghost_Option_Fragment_FMap_Int_Excl_unit {_28}
+          (fun (_x: MutBorrow.t t_Option_Fragment_FMap_Int_Excl_unit) -> [ &_27 <- _x ] s3)
+      | s3 = MutBorrow.borrow_final <t_Option_Fragment_FMap_Int_Excl_unit> {_27.current} {MutBorrow.get_id _27}
           (fun (_bor: MutBorrow.t t_Option_Fragment_FMap_Int_Excl_unit) ->
             [ &_26 <- _bor ] -{inv_Option_Fragment_FMap_Int_Excl_unit _bor.final}-
-            [ &_27 <- { _27 with current = _bor.final } ] s13)
+            [ &_27 <- { _27 with current = _bor.final } ] s4)
         [ _ck -> (! {[@expl:type invariant] inv_Option_Fragment_FMap_Int_Excl_unit _27.current} any) ]
-      | s13 = as_mut_Fragment_FMap_Int_Excl_unit {_26}
-          (fun (_x: t_Option_refmut_Fragment_FMap_Int_Excl_unit) -> [ &_25 <- _x ] s14)
-      | s14 = unwrap_refmut_Fragment_FMap_Int_Excl_unit {_25}
-          (fun (_x: MutBorrow.t t_Fragment_FMap_Int_Excl_unit) -> [ &_24 <- _x ] s15)
-      | s15 = [ &_29 <- () ] s16
-      | s16 = MutBorrow.borrow_final <t_Authority_FMap_Int_Excl_unit> {inner_inv'0.current.auth_tickets'0}
+      | s4 = as_mut_Fragment_FMap_Int_Excl_unit {_26}
+          (fun (_x: t_Option_refmut_Fragment_FMap_Int_Excl_unit) -> [ &_25 <- _x ] s5)
+      | s5 = unwrap_refmut_Fragment_FMap_Int_Excl_unit {_25}
+          (fun (_x: MutBorrow.t t_Fragment_FMap_Int_Excl_unit) -> [ &_24 <- _x ] s6)
+      | s6 = [ &_29 <- () ] s7
+      | s7 = MutBorrow.borrow_final <t_Authority_FMap_Int_Excl_unit> {inner_inv'0.current.auth_tickets'0}
           {MutBorrow.inherit_id (MutBorrow.get_id inner_inv'0) 5}
           (fun (_bor: MutBorrow.t t_Authority_FMap_Int_Excl_unit) ->
             [ &_22 <- _bor ] -{inv_Authority_FMap_Int_Excl_unit _bor.final}-
             [ &inner_inv'0 <- { inner_inv'0 with current = { inner_inv'0.current with auth_tickets'0 = _bor.final } } ]
-            s17)
+            s8)
         [ _ck -> (! {[@expl:type invariant] inv_Authority_FMap_Int_Excl_unit inner_inv'0.current.auth_tickets'0} any) ]
-      | s17 = MutBorrow.borrow_final <t_Fragment_FMap_Int_Excl_unit> {_24.current} {MutBorrow.get_id _24}
+      | s8 = MutBorrow.borrow_final <t_Fragment_FMap_Int_Excl_unit> {_24.current} {MutBorrow.get_id _24}
           (fun (_bor: MutBorrow.t t_Fragment_FMap_Int_Excl_unit) ->
             [ &_23 <- _bor ] -{inv_Fragment_FMap_Int_Excl_unit _bor.final}-
-            [ &_24 <- { _24 with current = _bor.final } ] s18)
+            [ &_24 <- { _24 with current = _bor.final } ] s9)
         [ _ck -> (! {[@expl:type invariant] inv_Fragment_FMap_Int_Excl_unit _24.current} any) ]
-      | s18 = update_FMap_Int_Excl_unit {_22} {_23} {_29} (fun (_x: ()) -> [ &_21 <- _x ] s19)
-      | s19 = s20 [ _ck -> (! {[@expl:type invariant] inv_refmut_Option_Fragment_FMap_Int_Excl_unit _27} any) ]
-      | s20 = -{resolve_refmut_Option_Fragment_FMap_Int_Excl_unit _27}- s21
-      | s21 = s22 [ _ck -> (! {[@expl:type invariant] inv_refmut_Fragment_FMap_Int_Excl_unit _24} any) ]
-      | s22 = -{resolve_refmut_Fragment_FMap_Int_Excl_unit _24}- s23
-      | s23 =
+      | s9 = update_FMap_Int_Excl_unit {_22} {_23} {_29} (fun (_x: ()) -> [ &_21 <- _x ] s10)
+      | s10 = s11 [ _ck -> (! {[@expl:type invariant] inv_refmut_Option_Fragment_FMap_Int_Excl_unit _27} any) ]
+      | s11 = -{resolve_refmut_Option_Fragment_FMap_Int_Excl_unit _27}- s12
+      | s12 = s13 [ _ck -> (! {[@expl:type invariant] inv_refmut_Fragment_FMap_Int_Excl_unit _24} any) ]
+      | s13 = -{resolve_refmut_Fragment_FMap_Int_Excl_unit _24}- s14
+      | s14 =
         {[@expl:assertion] exists m: t_FMap_Int_Excl_unit. op_FMap_Int_Excl_unit (view_Authority_FMap_Int_Excl_unit inner_inv'0.current.auth_tickets'0) m
           = Some'4 (view_Authority_FMap_Int_Excl_unit auth_tickets_snap)}
-        s24
-      | s24 =
+        s15
+      | s15 =
         {[@expl:assertion] forall k: int. contains_Int'0 (view_Authority_FMap_Int_Excl_unit inner_inv'0.current.auth_tickets'0) k
           -> contains_Int'0 (view_Authority_FMap_Int_Excl_unit auth_tickets_snap) k
           /\ k <> UInt32.t'int self.current.c1'2}
-        s25
-      | s25 =
+        s16
+      | s16 =
         {[@expl:assertion] contains_Int'0 (view_Authority_FMap_Int_Excl_unit auth_tickets_snap) (UInt32.t'int self.current.c1'2)}
-        s26
-      | s26 = [ &_43 <- None'1 ] s27
-      | s27 = [ &inner_inv'0 <- { inner_inv'0 with current = { inner_inv'0.current with ts_now_serving'0 = _43 } } ] s28
-      | s28 = MutBorrow.borrow_final <t_Option_AtView_Guarded_FullBorrow_Perm_PCell_T_PCell_T>
+        s17
+      | s17 = [ &_43 <- None'1 ] s18
+      | s18 = [ &inner_inv'0 <- { inner_inv'0 with current = { inner_inv'0.current with ts_now_serving'0 = _43 } } ] s19
+      | s19 = MutBorrow.borrow_final <t_Option_AtView_Guarded_FullBorrow_Perm_PCell_T_PCell_T>
           {inner_inv'0.current.data_perm'0} {MutBorrow.inherit_id (MutBorrow.get_id inner_inv'0) 2}
           (fun (_bor: MutBorrow.t t_Option_AtView_Guarded_FullBorrow_Perm_PCell_T_PCell_T) ->
             [ &_48 <- _bor ] -{inv_Option_AtView_Guarded_FullBorrow_Perm_PCell_T_PCell_T _bor.final}-
             [ &inner_inv'0 <- { inner_inv'0 with current = { inner_inv'0.current with data_perm'0 = _bor.final } } ]
-            s29)
+            s20)
         [ _ck ->
         (! {[@expl:type invariant] inv_Option_AtView_Guarded_FullBorrow_Perm_PCell_T_PCell_T inner_inv'0.current.data_perm'0}
           any) ]
-      | s29 = take_AtView_Guarded_FullBorrow_Perm_PCell_T_PCell_T {_48}
-          (fun (_x: t_Option_AtView_Guarded_FullBorrow_Perm_PCell_T_PCell_T) -> [ &_47 <- _x ] s30)
-      | s30 = unwrap_AtView_Guarded_FullBorrow_Perm_PCell_T_PCell_T {_47}
-          (fun (_x: t_AtView_Guarded_FullBorrow_Perm_PCell_T_PCell_T) -> [ &_46 <- _x ] s31)
-      | s31 = deref_Ghost_SyncView {view} (fun (_x: t_SyncView) -> [ &_50 <- _x ] s32)
-      | s32 = sync_Guarded_FullBorrow_Perm_PCell_T_PCell_T {_46} {_50}
-          (fun (_x: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) -> [ &_45 <- _x ] s33)
-      | s33 = [ &_44 <- Some'6 _45 ] s34
-      | s34 = MutBorrow.borrow_mut <t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T> {self.current.c3'2.current}
+      | s20 = take_AtView_Guarded_FullBorrow_Perm_PCell_T_PCell_T {_48}
+          (fun (_x: t_Option_AtView_Guarded_FullBorrow_Perm_PCell_T_PCell_T) -> [ &_47 <- _x ] s21)
+      | s21 = unwrap_AtView_Guarded_FullBorrow_Perm_PCell_T_PCell_T {_47}
+          (fun (_x: t_AtView_Guarded_FullBorrow_Perm_PCell_T_PCell_T) -> [ &_46 <- _x ] s22)
+      | s22 = deref_Ghost_SyncView {view} (fun (_x: t_SyncView) -> [ &_50 <- _x ] s23)
+      | s23 = sync_Guarded_FullBorrow_Perm_PCell_T_PCell_T {_46} {_50}
+          (fun (_x: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) -> [ &_45 <- _x ] s24)
+      | s24 = [ &_44 <- Some'6 _45 ] s25
+      | s25 = MutBorrow.borrow_mut <t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T> {self.current.c3'2.current}
           (fun (_bor: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) ->
             [ &_53 <- _bor ] -{inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _bor.final}-
             [ &self <- { self with current = { self.current with c3'2 = { self.current.c3'2 with current = _bor.final } } } ]
-            s35)
+            s26)
         [ _ck ->
         (! {[@expl:type invariant] inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T self.current.c3'2.current}
           any) ]
-      | s35 = deref_mut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T {_53}
-          (fun (_x: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) -> [ &_52 <- _x ] s36)
-      | s36 = s37
+      | s26 = deref_mut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T {_53}
+          (fun (_x: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) -> [ &_52 <- _x ] s27)
+      | s27 = s28
         [ _ck -> (! {[@expl:type invariant] inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _52.current} any) ]
-      | s37 = -{resolve_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _52.current}- s38
-      | s38 = [ &_52 <- { _52 with current = _44 } ] s39
-      | s39 = s40
+      | s28 = -{resolve_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _52.current}- s29
+      | s29 = [ &_52 <- { _52 with current = _44 } ] s30
+      | s30 = s31
         [ _ck -> (! {[@expl:type invariant] inv_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _52} any) ]
-      | s40 = -{resolve_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _52}- s41
-      | s41 = MutBorrow.borrow_final <t_Resource_Option_Excl_unit> {inner_inv'0.current.token'0}
+      | s31 = -{resolve_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _52}- s32
+      | s32 = MutBorrow.borrow_final <t_Resource_Option_Excl_unit> {inner_inv'0.current.token'0}
           {MutBorrow.inherit_id (MutBorrow.get_id inner_inv'0) 9}
           (fun (_bor: MutBorrow.t t_Resource_Option_Excl_unit) ->
             [ &_56 <- _bor ]
-            [ &inner_inv'0 <- { inner_inv'0 with current = { inner_inv'0.current with token'0 = _bor.final } } ] s42)
-      | s42 = MutBorrow.borrow_mut <t_Resource_Option_Excl_unit> {self.current.c4'2.current}
+            [ &inner_inv'0 <- { inner_inv'0 with current = { inner_inv'0.current with token'0 = _bor.final } } ] s33)
+      | s33 = MutBorrow.borrow_mut <t_Resource_Option_Excl_unit> {self.current.c4'2.current}
           (fun (_bor: MutBorrow.t t_Resource_Option_Excl_unit) ->
             [ &_60 <- _bor ]
             [ &self <- { self with current = { self.current with c4'2 = { self.current.c4'2 with current = _bor.final } } } ]
-            s43)
-      | s43 = deref_mut_Ghost_Resource_Option_Excl_unit {_60}
-          (fun (_x: MutBorrow.t t_Resource_Option_Excl_unit) -> [ &_59 <- _x ] s44)
-      | s44 = MutBorrow.borrow_final <t_Resource_Option_Excl_unit> {_59.current} {MutBorrow.get_id _59}
+            s34)
+      | s34 = deref_mut_Ghost_Resource_Option_Excl_unit {_60}
+          (fun (_x: MutBorrow.t t_Resource_Option_Excl_unit) -> [ &_59 <- _x ] s35)
+      | s35 = MutBorrow.borrow_final <t_Resource_Option_Excl_unit> {_59.current} {MutBorrow.get_id _59}
           (fun (_bor: MutBorrow.t t_Resource_Option_Excl_unit) ->
-            [ &_58 <- _bor ] [ &_59 <- { _59 with current = _bor.final } ] s45)
-      | s45 = MutBorrow.borrow_final <t_Resource_Option_Excl_unit> {_56.current} {MutBorrow.get_id _56}
+            [ &_58 <- _bor ] [ &_59 <- { _59 with current = _bor.final } ] s36)
+      | s36 = MutBorrow.borrow_final <t_Resource_Option_Excl_unit> {_56.current} {MutBorrow.get_id _56}
           (fun (_bor: MutBorrow.t t_Resource_Option_Excl_unit) ->
-            [ &_55 <- _bor ] [ &_56 <- { _56 with current = _bor.final } ] s46)
-      | s46 = MutBorrow.borrow_final <t_Resource_Option_Excl_unit> {_58.current} {MutBorrow.get_id _58}
+            [ &_55 <- _bor ] [ &_56 <- { _56 with current = _bor.final } ] s37)
+      | s37 = MutBorrow.borrow_final <t_Resource_Option_Excl_unit> {_58.current} {MutBorrow.get_id _58}
           (fun (_bor: MutBorrow.t t_Resource_Option_Excl_unit) ->
-            [ &_57 <- _bor ] [ &_58 <- { _58 with current = _bor.final } ] s47)
-      | s47 = swap_Resource_Option_Excl_unit {_55} {_57} (fun (_x: ()) -> [ &_54 <- _x ] s48)
-      | s48 = -{resolve_refmut_Resource_Option_Excl_unit _59}- s49
-      | s49 = -{resolve_refmut_Resource_Option_Excl_unit _58}- s50
-      | s50 = -{resolve_refmut_Resource_Option_Excl_unit _56}- s51
-      | s51 = s52 [ _ck -> (! {[@expl:type invariant] inv_refmut_TicketLockInv_T inner_inv'0} any) ]
-      | s52 = -{resolve_refmut_TicketLockInv_T inner_inv'0}- s53
-      | s53 = s54 [ _ck -> (! {[@expl:type invariant] inv_refmut_closure0 self} any) ]
-      | s54 = -{resolve_refmut_closure0 self}- s55
-      | s55 = return {_ret} ] ]
+            [ &_57 <- _bor ] [ &_58 <- { _58 with current = _bor.final } ] s38)
+      | s38 = swap_Resource_Option_Excl_unit {_55} {_57} (fun (_x: ()) -> [ &_54 <- _x ] s39)
+      | s39 = -{resolve_refmut_Resource_Option_Excl_unit _59}- s40
+      | s40 = -{resolve_refmut_Resource_Option_Excl_unit _58}- s41
+      | s41 = -{resolve_refmut_Resource_Option_Excl_unit _56}- s42
+      | s42 = s43 [ _ck -> (! {[@expl:type invariant] inv_refmut_TicketLockInv_T inner_inv'0} any) ]
+      | s43 = -{resolve_refmut_TicketLockInv_T inner_inv'0}- s44
+      | s44 = s45 [ _ck -> (! {[@expl:type invariant] inv_refmut_closure0 self} any) ]
+      | s45 = -{resolve_refmut_closure0 self}- s46
+      | s46 = return {_ret} ] ]
     [ & _ret: () = Any.any_l ()
     | & self: MutBorrow.t closure0 = self
     | & inner_inv'0: MutBorrow.t t_TicketLockInv_T = inner_inv'0
-    | & _4: bool = Any.any_l ()
-    | & _5: UInt32.t = Any.any_l ()
     | & view: t_SyncView = Any.any_l ()
-    | & _10: () = Any.any_l ()
-    | & _13: t_Perm_AtomicU32 = Any.any_l ()
-    | & _14: MutBorrow.t t_SyncView = Any.any_l ()
-    | & _15: MutBorrow.t t_SyncView = Any.any_l ()
-    | & _16: MutBorrow.t t_SyncView = Any.any_l ()
-    | & _17: MutBorrow.t t_SyncView = Any.any_l ()
+    | & _4: () = Any.any_l ()
+    | & _7: t_Perm_AtomicU32 = Any.any_l ()
+    | & _8: MutBorrow.t t_SyncView = Any.any_l ()
+    | & _9: MutBorrow.t t_SyncView = Any.any_l ()
+    | & _10: MutBorrow.t t_SyncView = Any.any_l ()
+    | & _11: MutBorrow.t t_SyncView = Any.any_l ()
+    | & _13: bool = Any.any_l ()
+    | & _14: UInt32.t = Any.any_l ()
     | & auth_tickets_snap: t_Authority_FMap_Int_Excl_unit = Any.any_l ()
     | & _21: () = Any.any_l ()
     | & _22: MutBorrow.t t_Authority_FMap_Int_Excl_unit = Any.any_l ()

@@ -131,12 +131,12 @@ pub fn message_passing() {
                 Ordering::Relaxed,
                 ghost! { |c: &LoadCommitter| {
                     inv.open(tokens.reborrow(), |inv: &mut MPInv| {
+                        let mut view = *SyncView::new();
+                        *acq_view = Some(c.shoot_load(&inv.flag_perm, &mut view));
+
                         if !c.val_load() {
                             return
                         }
-
-                        let mut view = *SyncView::new();
-                        *acq_view = Some(c.shoot_load(&inv.flag_perm, &mut view));
 
                         if let State::Readable(_, read_token) = &inv.state {
                             read_excl.as_mut().unwrap().valid_op_lemma(read_token);

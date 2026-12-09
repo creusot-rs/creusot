@@ -97,11 +97,11 @@ pub fn message_passing() {
                 Ordering::SeqCst,
                 ghost! { |c: &LoadCommitter| {
                     inv.open(tokens.reborrow(), |inv: &mut MPInv| {
+                        c.shoot_load(&mut inv.flag_perm);
+
                         if !c.val_load() {
                             return
                         }
-
-                        c.shoot_load(&mut inv.flag_perm);
 
                         read_excl.valid_op_lemma(&inv.read_token);
 

@@ -229,11 +229,13 @@ impl<T> TicketLock<T> {
         #[invariant(token.id() == self.inner_inv.public().2)]
         while self.now_serving.load(Ordering::Acquire, ghost! { |c: &LoadCommitter| {
             self.inner_inv.open(tokens.reborrow(), |inner_inv: &mut TicketLockInv<T>| {
+                let mut view = SyncView::new();
+                c.shoot_load(&inner_inv.now_serving_perm, &mut *view);
+
                 if c.val_load() != ticket {
                     return;
                 }
-                let mut view = SyncView::new();
-                c.shoot_load(&inner_inv.now_serving_perm, &mut *view);
+
                 let auth_tickets_snap = snapshot!(inner_inv.auth_tickets);
                 inner_inv.auth_tickets.update(ticket_own.as_mut().unwrap(), CancelLocalUpdateUnit);
                 proof_assert!(exists<m> inner_inv.auth_tickets@.op(m) == Some(auth_tickets_snap@));

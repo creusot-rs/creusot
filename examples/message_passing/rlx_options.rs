@@ -115,6 +115,9 @@ pub fn message_passing() {
                 Ordering::Relaxed,
                 ghost! { |c: &LoadCommitter| {
                     inv.open(tokens.reborrow(), |inv: &mut MPInv| {
+                        let mut view = *SyncView::new();
+                        *acq_view = Some(c.shoot_load(&inv.flag_perm, &mut view));
+
                         if !c.val_load() {
                             return
                         }
@@ -122,8 +125,6 @@ pub fn message_passing() {
                         read_excl.valid_op_lemma(&inv.read_token);
                         swap(&mut inv.read_token, &mut *read_excl);
 
-                        let mut view = *SyncView::new();
-                        *acq_view = Some(c.shoot_load(&inv.flag_perm, &mut view));
                         *data_perm = Some(inv.data_perm.take().unwrap())
                     })
                 }},
