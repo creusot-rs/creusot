@@ -116,12 +116,12 @@ pub fn message_passing() {
                 Ordering::Acquire,
                 ghost! { |c: &LoadCommitter| {
                     inv.open(tokens.reborrow(), |inv: &mut MPInv| {
+                        let mut sync_view = *SyncView::new();
+                        c.shoot_load(&inv.flag_perm, &mut sync_view);
+
                         if !c.val_load() {
                             return
                         }
-
-                        let mut sync_view = *SyncView::new();
-                        c.shoot_load(&inv.flag_perm, &mut sync_view);
 
                         read_excl.valid_op_lemma(&inv.read_token);
 

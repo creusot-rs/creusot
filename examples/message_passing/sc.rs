@@ -103,11 +103,11 @@ pub fn message_passing() {
                 Ordering::SeqCst,
                 ghost! { |c: &LoadCommitter| {
                     inv.open(tokens.reborrow(), |inv: &mut MPInv| {
+                        c.shoot_load(&inv.flag_perm);
+
                         if !c.val_load() {
                             return
                         }
-
-                        c.shoot_load(&inv.flag_perm);
 
                         if let State::Readable(read_token) = &inv.state {
                             read_excl.as_mut().unwrap().valid_op_lemma(read_token)

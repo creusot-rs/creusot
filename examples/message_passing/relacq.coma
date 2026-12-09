@@ -886,6 +886,9 @@ module M_message_passing
       /\ self.final = self.current}
       (! return {result}) ]
   
+  let deref_Ghost_SyncView (self: t_SyncView) (return (x: t_SyncView)) = any
+    [ return (result: t_SyncView) -> {[@stop_split] [@expl:deref ensures] result = self} (! return {result}) ]
+  
   type t_Committer_AtomicBool_bool_Acquire_unit
   
   type closure0'3 = {
@@ -893,20 +896,13 @@ module M_message_passing
     c1'5: MutBorrow.t t_Option_Resource_Excl_unit;
     c2'5: MutBorrow.t t_Option_Perm_PCell_i32 }
   
-  predicate val_load_AtomicBool'0 (self: t_Committer_AtomicBool_bool_Acquire_unit)
-  
-  let val_load_AtomicBool'1 (self: t_Committer_AtomicBool_bool_Acquire_unit) (return (x: bool)) = any
-    [ return (result: bool) -> {[@stop_split] [@expl:val_load ensures] result = val_load_AtomicBool'0 self}
-      (! return {result}) ]
-  
-  let deref_Ghost_SyncView (self: t_SyncView) (return (x: t_SyncView)) = any
-    [ return (result: t_SyncView) -> {[@stop_split] [@expl:deref ensures] result = self} (! return {result}) ]
-  
   predicate shot_store_AtomicBool'0 (self: t_Committer_AtomicBool_bool_Acquire_unit)
   
   function ward_AtomicBool'1 (self: t_Committer_AtomicBool_bool_Acquire_unit) : t_AtomicBool
   
   function timestamp_AtomicBool'0 (self: t_Committer_AtomicBool_bool_Acquire_unit) : int
+  
+  predicate val_load_AtomicBool'0 (self: t_Committer_AtomicBool_bool_Acquire_unit)
   
   let shoot_load_AtomicBool (self: t_Committer_AtomicBool_bool_Acquire_unit) (own: t_Perm_AtomicBool)
     (sync_view: MutBorrow.t t_SyncView) (return (x: ())) =
@@ -923,6 +919,10 @@ module M_message_passing
         | Some {f0'0 = v; f1'0 = v_view} -> v = val_load_AtomicBool'0 self /\ le_log_SyncView v_view sync_view.final
         | None -> false
         end)}
+      (! return {result}) ]
+  
+  let val_load_AtomicBool'1 (self: t_Committer_AtomicBool_bool_Acquire_unit) (return (x: bool)) = any
+    [ return (result: bool) -> {[@stop_split] [@expl:val_load ensures] result = val_load_AtomicBool'0 self}
       (! return {result}) ]
   
   let deref_mut_Ghost_Option_Resource_Excl_unit (self: MutBorrow.t t_Option_Resource_Excl_unit)
@@ -1018,26 +1018,26 @@ module M_message_passing
   {[@stop_split] [@expl:closure 'inv' type invariant] inv_refmut_MPInv inv}
     bb0
     [ bb0 = s0
-      [ s0 = val_load_AtomicBool'1 {self.current.c0'5} (fun (_x: bool) -> [ &_4 <- _x ] s1)
-      | s1 = any [ br0 -> {_4 = false} (! bb3) | br1 -> {_4} (! bb2) ] ]
-    | bb2 = s0
-      [ s0 = new (fun (_x: t_SyncView) -> [ &_10 <- _x ] s1)
-      | s1 = deref_Ghost_SyncView {_10} (fun (_x: t_SyncView) -> [ &_8 <- _x ] s2)
-      | s2 = [ &sync_view <- _8 ] s3
-      | s3 = [ &_14 <- inv.current.flag_perm ] s4
+      [ s0 = new (fun (_x: t_SyncView) -> [ &_6 <- _x ] s1)
+      | s1 = deref_Ghost_SyncView {_6} (fun (_x: t_SyncView) -> [ &_4 <- _x ] s2)
+      | s2 = [ &sync_view <- _4 ] s3
+      | s3 = [ &_10 <- inv.current.flag_perm ] s4
       | s4 = MutBorrow.borrow_mut <t_SyncView> {sync_view}
-          (fun (_bor: MutBorrow.t t_SyncView) -> [ &_16 <- _bor ] [ &sync_view <- _bor.final ] s5)
-      | s5 = MutBorrow.borrow_final <t_SyncView> {_16.current} {MutBorrow.get_id _16}
-          (fun (_bor: MutBorrow.t t_SyncView) -> [ &_15 <- _bor ] [ &_16 <- { _16 with current = _bor.final } ] s6)
-      | s6 = shoot_load_AtomicBool {self.current.c0'5} {_14} {_15} (fun (_x: ()) -> [ &_11 <- _x ] s7)
-      | s7 = -{resolve_refmut_SyncView _16}- s8
-      | s8 = [ &_18 <- inv.current.state ] s9
-      | s9 = any
+          (fun (_bor: MutBorrow.t t_SyncView) -> [ &_12 <- _bor ] [ &sync_view <- _bor.final ] s5)
+      | s5 = MutBorrow.borrow_final <t_SyncView> {_12.current} {MutBorrow.get_id _12}
+          (fun (_bor: MutBorrow.t t_SyncView) -> [ &_11 <- _bor ] [ &_12 <- { _12 with current = _bor.final } ] s6)
+      | s6 = shoot_load_AtomicBool {self.current.c0'5} {_10} {_11} (fun (_x: ()) -> [ &_7 <- _x ] s7)
+      | s7 = -{resolve_refmut_SyncView _12}- s8
+      | s8 = val_load_AtomicBool'1 {self.current.c0'5} (fun (_x: bool) -> [ &_14 <- _x ] s9)
+      | s9 = any [ br0 -> {_14 = false} (! bb6) | br1 -> {_14} (! bb5) ] ]
+    | bb5 = s0
+      [ s0 = [ &_18 <- inv.current.state ] s1
+      | s1 = any
         [ br0 -> {_18 = NotWrittenYet} (! bb14)
         | br1 (x0: t_AtView_Perm_PCell_i32) (x1: t_Resource_Excl_unit) -> {_18 = Synchronisation x0 x1} (! bb14)
-        | br2 (x0: t_Resource_Excl_unit) (x1: t_Resource_Excl_unit) -> {_18 = Readable x0 x1} (! bb8)
+        | br2 (x0: t_Resource_Excl_unit) (x1: t_Resource_Excl_unit) -> {_18 = Readable x0 x1} (! bb9)
         | br3 -> {_18 = Invalid} (! bb14) ] ]
-    | bb8 = s0
+    | bb9 = s0
       [ s0 = elim_Readable {_18} (fun (r0: t_Resource_Excl_unit) (r1: t_Resource_Excl_unit) -> [ &read_token <- r1 ] s1)
       | s1 = MutBorrow.borrow_mut <t_Option_Resource_Excl_unit> {self.current.c1'5.current}
           (fun (_bor: MutBorrow.t t_Option_Resource_Excl_unit) ->
@@ -1133,7 +1133,7 @@ module M_message_passing
       | s19 = -{resolve_refmut_Option_Perm_PCell_i32 _49}- s20
       | s20 = -{resolve_refmut_closure0 self}- s21
       | s21 = return {_ret} ]
-    | bb3 = s0
+    | bb6 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_refmut_MPInv inv} any) ]
       | s1 = -{resolve_refmut_MPInv inv}- s2
       | s2 = -{resolve_refmut_closure0 self}- s3
@@ -1141,14 +1141,14 @@ module M_message_passing
     [ & _ret: () = Any.any_l ()
     | & self: MutBorrow.t closure0'3 = self
     | & inv: MutBorrow.t t_MPInv = inv
-    | & _4: bool = Any.any_l ()
     | & sync_view: t_SyncView = Any.any_l ()
-    | & _8: t_SyncView = Any.any_l ()
-    | & _10: t_SyncView = Any.any_l ()
-    | & _11: () = Any.any_l ()
-    | & _14: t_Perm_AtomicBool = Any.any_l ()
-    | & _15: MutBorrow.t t_SyncView = Any.any_l ()
-    | & _16: MutBorrow.t t_SyncView = Any.any_l ()
+    | & _4: t_SyncView = Any.any_l ()
+    | & _6: t_SyncView = Any.any_l ()
+    | & _7: () = Any.any_l ()
+    | & _10: t_Perm_AtomicBool = Any.any_l ()
+    | & _11: MutBorrow.t t_SyncView = Any.any_l ()
+    | & _12: MutBorrow.t t_SyncView = Any.any_l ()
+    | & _14: bool = Any.any_l ()
     | & _18: t_State = Any.any_l ()
     | & read_token: t_Resource_Excl_unit = Any.any_l ()
     | & _21: () = Any.any_l ()

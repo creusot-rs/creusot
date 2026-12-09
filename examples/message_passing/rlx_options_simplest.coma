@@ -598,12 +598,6 @@ module M_message_passing
   
   type closure0'3 = { c0'5: t_Committer_AtomicBool_bool_Relaxed_unit; c1'5: MutBorrow.t t_SyncView }
   
-  predicate val_load_AtomicBool'0 (self: t_Committer_AtomicBool_bool_Relaxed_unit)
-  
-  let val_load_AtomicBool'1 (self: t_Committer_AtomicBool_bool_Relaxed_unit) (return (x: bool)) = any
-    [ return (result: bool) -> {[@stop_split] [@expl:val_load ensures] result = val_load_AtomicBool'0 self}
-      (! return {result}) ]
-  
   type t_AcquireSyncView
   
   predicate shot_store_AtomicBool'0 (self: t_Committer_AtomicBool_bool_Relaxed_unit)
@@ -611,6 +605,8 @@ module M_message_passing
   function ward_AtomicBool'1 (self: t_Committer_AtomicBool_bool_Relaxed_unit) : t_AtomicBool
   
   function timestamp_AtomicBool'0 (self: t_Committer_AtomicBool_bool_Relaxed_unit) : int
+  
+  predicate val_load_AtomicBool'0 (self: t_Committer_AtomicBool_bool_Relaxed_unit)
   
   function view_AcquireSyncView (self: t_AcquireSyncView) : t_SyncView
   
@@ -633,45 +629,46 @@ module M_message_passing
   
   meta "rewrite_def" predicate resolve_refmut_closure0'0
   
+  let val_load_AtomicBool'1 (self: t_Committer_AtomicBool_bool_Relaxed_unit) (return (x: bool)) = any
+    [ return (result: bool) -> {[@stop_split] [@expl:val_load ensures] result = val_load_AtomicBool'0 self}
+      (! return {result}) ]
+  
   predicate hist_inv_closure0'0 (self: closure0'3) (result_state: closure0'3) =
     result_state.c0'5 = self.c0'5 /\ result_state.c1'5.final = self.c1'5.final
   
   let closure0'2 [@coma:extspec] (self: MutBorrow.t closure0'3) (inv: MutBorrow.t t_MPInv) (return (x: ())) = bb0
     [ bb0 = s0
-      [ s0 = val_load_AtomicBool'1 {self.current.c0'5} (fun (_x: bool) -> [ &_4 <- _x ] s1)
-      | s1 = any [ br0 -> {_4 = false} (! bb3) | br1 -> {_4} (! bb2) ] ]
-    | bb2 = s0
-      [ s0 = [ &_8 <- self.current.c0'5 ] s1
+      [ s0 = [ &_4 <- self.current.c0'5 ] s1
       | s1 = -{resolve_refmut_MPInv inv}- s2
-      | s2 = [ &_10 <- inv.current.flag_perm ] s3
+      | s2 = [ &_6 <- inv.current.flag_perm ] s3
       | s3 = MutBorrow.borrow_mut <t_SyncView> {self.current.c1'5.current}
           (fun (_bor: MutBorrow.t t_SyncView) ->
-            [ &_14 <- _bor ]
+            [ &_10 <- _bor ]
             [ &self <- { self with current = { self.current with c1'5 = { self.current.c1'5 with current = _bor.final } } } ]
             s4)
-      | s4 = deref_mut_Ghost_SyncView {_14} (fun (_x: MutBorrow.t t_SyncView) -> [ &_13 <- _x ] s5)
-      | s5 = MutBorrow.borrow_final <t_SyncView> {_13.current} {MutBorrow.get_id _13}
-          (fun (_bor: MutBorrow.t t_SyncView) -> [ &_12 <- _bor ] [ &_13 <- { _13 with current = _bor.final } ] s6)
-      | s6 = MutBorrow.borrow_final <t_SyncView> {_12.current} {MutBorrow.get_id _12}
-          (fun (_bor: MutBorrow.t t_SyncView) -> [ &_11 <- _bor ] [ &_12 <- { _12 with current = _bor.final } ] s7)
-      | s7 = shoot_load_AtomicBool {_8} {_10} {_11} (fun (_x: t_AcquireSyncView) -> [ &_7 <- _x ] s8)
-      | s8 = -{resolve_refmut_SyncView _13}- s9
-      | s9 = -{resolve_refmut_SyncView _12}- s10
+      | s4 = deref_mut_Ghost_SyncView {_10} (fun (_x: MutBorrow.t t_SyncView) -> [ &_9 <- _x ] s5)
+      | s5 = MutBorrow.borrow_final <t_SyncView> {_9.current} {MutBorrow.get_id _9}
+          (fun (_bor: MutBorrow.t t_SyncView) -> [ &_8 <- _bor ] [ &_9 <- { _9 with current = _bor.final } ] s6)
+      | s6 = MutBorrow.borrow_final <t_SyncView> {_8.current} {MutBorrow.get_id _8}
+          (fun (_bor: MutBorrow.t t_SyncView) -> [ &_7 <- _bor ] [ &_8 <- { _8 with current = _bor.final } ] s7)
+      | s7 = shoot_load_AtomicBool {_4} {_6} {_7} (fun (_x: t_AcquireSyncView) -> [ &_3 <- _x ] s8)
+      | s8 = -{resolve_refmut_SyncView _9}- s9
+      | s9 = -{resolve_refmut_SyncView _8}- s10
       | s10 = -{resolve_refmut_closure0'0 self}- s11
-      | s11 = return {_ret} ]
-    | bb3 = s0
-      [ s0 = -{resolve_refmut_MPInv inv}- s1 | s1 = -{resolve_refmut_closure0'0 self}- s2 | s2 = return {_ret} ] ]
+      | s11 = val_load_AtomicBool'1 {self.current.c0'5} (fun (_x: bool) -> [ &_11 <- _x ] s12)
+      | s12 = any [ br0 -> {_11 = false} (! bb6) | br1 -> {_11} (! bb6) ] ]
+    | bb6 = return {_ret} ]
     [ & _ret: () = Any.any_l ()
     | & self: MutBorrow.t closure0'3 = self
     | & inv: MutBorrow.t t_MPInv = inv
-    | & _4: bool = Any.any_l ()
-    | & _7: t_AcquireSyncView = Any.any_l ()
-    | & _8: t_Committer_AtomicBool_bool_Relaxed_unit = Any.any_l ()
-    | & _10: t_Perm_AtomicBool = Any.any_l ()
-    | & _11: MutBorrow.t t_SyncView = Any.any_l ()
-    | & _12: MutBorrow.t t_SyncView = Any.any_l ()
-    | & _13: MutBorrow.t t_SyncView = Any.any_l ()
-    | & _14: MutBorrow.t t_SyncView = Any.any_l () ]
+    | & _3: t_AcquireSyncView = Any.any_l ()
+    | & _4: t_Committer_AtomicBool_bool_Relaxed_unit = Any.any_l ()
+    | & _6: t_Perm_AtomicBool = Any.any_l ()
+    | & _7: MutBorrow.t t_SyncView = Any.any_l ()
+    | & _8: MutBorrow.t t_SyncView = Any.any_l ()
+    | & _9: MutBorrow.t t_SyncView = Any.any_l ()
+    | & _10: MutBorrow.t t_SyncView = Any.any_l ()
+    | & _11: bool = Any.any_l () ]
     [ return (result: ()) -> {[@stop_split] [@expl:closure hist_inv post] hist_inv_closure0'0 self.current self.final}
       return {result} ]
   

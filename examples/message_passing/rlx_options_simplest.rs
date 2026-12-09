@@ -80,11 +80,11 @@ pub fn message_passing() {
                 Ordering::Relaxed,
                 ghost! { |c: &LoadCommitter| {
                     inv.open(tokens.reborrow(), |inv: &mut MPInv| {
+                        c.shoot_load(&inv.flag_perm, &mut *view);
+
                         if !c.val_load() {
                             return
                         }
-
-                        c.shoot_load(&inv.flag_perm, &mut *view);
                     })
                 }},
             ) {}

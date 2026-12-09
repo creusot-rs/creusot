@@ -600,21 +600,21 @@ module M_message_passing
     c1'5: MutBorrow.t t_Resource_Option_Excl_unit;
     c2'5: MutBorrow.t t_Option_Perm_PCell_i32 }
   
-  predicate val_load_AtomicBool'0 (self: t_Committer_AtomicBool_bool_SeqCst_unit)
-  
-  let val_load_AtomicBool'1 (self: t_Committer_AtomicBool_bool_SeqCst_unit) (return (x: bool)) = any
-    [ return (result: bool) -> {[@stop_split] [@expl:val_load ensures] result = val_load_AtomicBool'0 self}
-      (! return {result}) ]
-  
   predicate shot_store_AtomicBool'0 (self: t_Committer_AtomicBool_bool_SeqCst_unit)
   
   function ward_AtomicBool'1 (self: t_Committer_AtomicBool_bool_SeqCst_unit) : t_AtomicBool
+  
+  predicate val_load_AtomicBool'0 (self: t_Committer_AtomicBool_bool_SeqCst_unit)
   
   let shoot_load_AtomicBool (self: t_Committer_AtomicBool_bool_SeqCst_unit) (own: t_Perm_AtomicBool) (return (x: ())) =
   {[@stop_split] [@expl:shoot_load_AtomicBool requires] ([@stop_split] [@expl:shoot_load requires #0] not shot_store_AtomicBool'0 self)
     /\ ([@stop_split] [@expl:shoot_load requires #1] ward_AtomicBool'1 self = ward_AtomicBool own)}
     any
     [ return (result: ()) -> {[@stop_split] [@expl:shoot_load ensures] val_load_AtomicBool'0 self = val_AtomicBool own}
+      (! return {result}) ]
+  
+  let val_load_AtomicBool'1 (self: t_Committer_AtomicBool_bool_SeqCst_unit) (return (x: bool)) = any
+    [ return (result: bool) -> {[@stop_split] [@expl:val_load ensures] result = val_load_AtomicBool'0 self}
       (! return {result}) ]
   
   let deref_mut_Ghost_Resource_Option_Excl_unit (self: MutBorrow.t t_Resource_Option_Excl_unit)
@@ -672,77 +672,77 @@ module M_message_passing
   
   let closure0'2 [@coma:extspec] (self: MutBorrow.t closure0'3) (inv: MutBorrow.t t_MPInv) (return (x: ())) = bb0
     [ bb0 = s0
-      [ s0 = val_load_AtomicBool'1 {self.current.c0'5} (fun (_x: bool) -> [ &_4 <- _x ] s1)
-      | s1 = any [ br0 -> {_4 = false} (! bb3) | br1 -> {_4} (! bb2) ] ]
-    | bb2 = s0
       [ s0 = MutBorrow.borrow_final <t_Perm_AtomicBool> {inv.current.flag_perm}
           {MutBorrow.inherit_id (MutBorrow.get_id inv) 0}
           (fun (_bor: MutBorrow.t t_Perm_AtomicBool) ->
-            [ &_10 <- _bor ] [ &inv <- { inv with current = { inv.current with flag_perm = _bor.final } } ] s1)
-      | s1 = -{resolve_refmut_Perm_AtomicBool _10}- s2
-      | s2 = shoot_load_AtomicBool {self.current.c0'5} {_10.current} (fun (_x: ()) -> [ &_7 <- _x ] s3)
-      | s3 = MutBorrow.borrow_mut <t_Resource_Option_Excl_unit> {self.current.c1'5.current}
+            [ &_6 <- _bor ] [ &inv <- { inv with current = { inv.current with flag_perm = _bor.final } } ] s1)
+      | s1 = -{resolve_refmut_Perm_AtomicBool _6}- s2
+      | s2 = shoot_load_AtomicBool {self.current.c0'5} {_6.current} (fun (_x: ()) -> [ &_3 <- _x ] s3)
+      | s3 = val_load_AtomicBool'1 {self.current.c0'5} (fun (_x: bool) -> [ &_8 <- _x ] s4)
+      | s4 = any [ br0 -> {_8 = false} (! bb4) | br1 -> {_8} (! bb3) ] ]
+    | bb3 = s0
+      [ s0 = MutBorrow.borrow_mut <t_Resource_Option_Excl_unit> {self.current.c1'5.current}
           (fun (_bor: MutBorrow.t t_Resource_Option_Excl_unit) ->
             [ &_14 <- _bor ]
             [ &self <- { self with current = { self.current with c1'5 = { self.current.c1'5 with current = _bor.final } } } ]
-            s4)
-      | s4 = deref_mut_Ghost_Resource_Option_Excl_unit {_14}
-          (fun (_x: MutBorrow.t t_Resource_Option_Excl_unit) -> [ &_13 <- _x ] s5)
-      | s5 = [ &_16 <- inv.current.read_token ] s6
-      | s6 = MutBorrow.borrow_final <t_Resource_Option_Excl_unit> {_13.current} {MutBorrow.get_id _13}
+            s1)
+      | s1 = deref_mut_Ghost_Resource_Option_Excl_unit {_14}
+          (fun (_x: MutBorrow.t t_Resource_Option_Excl_unit) -> [ &_13 <- _x ] s2)
+      | s2 = [ &_16 <- inv.current.read_token ] s3
+      | s3 = MutBorrow.borrow_final <t_Resource_Option_Excl_unit> {_13.current} {MutBorrow.get_id _13}
           (fun (_bor: MutBorrow.t t_Resource_Option_Excl_unit) ->
-            [ &_12 <- _bor ] [ &_13 <- { _13 with current = _bor.final } ] s7)
-      | s7 = valid_op_lemma_Option_Excl_unit {_12} {_16} (fun (_x: ()) -> [ &_11 <- _x ] s8)
-      | s8 = -{resolve_refmut_Resource_Option_Excl_unit _13}- s9
-      | s9 = MutBorrow.borrow_final <t_Resource_Option_Excl_unit> {inv.current.read_token}
+            [ &_12 <- _bor ] [ &_13 <- { _13 with current = _bor.final } ] s4)
+      | s4 = valid_op_lemma_Option_Excl_unit {_12} {_16} (fun (_x: ()) -> [ &_11 <- _x ] s5)
+      | s5 = -{resolve_refmut_Resource_Option_Excl_unit _13}- s6
+      | s6 = MutBorrow.borrow_final <t_Resource_Option_Excl_unit> {inv.current.read_token}
           {MutBorrow.inherit_id (MutBorrow.get_id inv) 2}
           (fun (_bor: MutBorrow.t t_Resource_Option_Excl_unit) ->
-            [ &_19 <- _bor ] [ &inv <- { inv with current = { inv.current with read_token = _bor.final } } ] s10)
-      | s10 = MutBorrow.borrow_mut <t_Resource_Option_Excl_unit> {self.current.c1'5.current}
+            [ &_19 <- _bor ] [ &inv <- { inv with current = { inv.current with read_token = _bor.final } } ] s7)
+      | s7 = MutBorrow.borrow_mut <t_Resource_Option_Excl_unit> {self.current.c1'5.current}
           (fun (_bor: MutBorrow.t t_Resource_Option_Excl_unit) ->
             [ &_23 <- _bor ]
             [ &self <- { self with current = { self.current with c1'5 = { self.current.c1'5 with current = _bor.final } } } ]
-            s11)
-      | s11 = deref_mut_Ghost_Resource_Option_Excl_unit {_23}
-          (fun (_x: MutBorrow.t t_Resource_Option_Excl_unit) -> [ &_22 <- _x ] s12)
-      | s12 = MutBorrow.borrow_final <t_Resource_Option_Excl_unit> {_22.current} {MutBorrow.get_id _22}
+            s8)
+      | s8 = deref_mut_Ghost_Resource_Option_Excl_unit {_23}
+          (fun (_x: MutBorrow.t t_Resource_Option_Excl_unit) -> [ &_22 <- _x ] s9)
+      | s9 = MutBorrow.borrow_final <t_Resource_Option_Excl_unit> {_22.current} {MutBorrow.get_id _22}
           (fun (_bor: MutBorrow.t t_Resource_Option_Excl_unit) ->
-            [ &_21 <- _bor ] [ &_22 <- { _22 with current = _bor.final } ] s13)
-      | s13 = MutBorrow.borrow_final <t_Resource_Option_Excl_unit> {_19.current} {MutBorrow.get_id _19}
+            [ &_21 <- _bor ] [ &_22 <- { _22 with current = _bor.final } ] s10)
+      | s10 = MutBorrow.borrow_final <t_Resource_Option_Excl_unit> {_19.current} {MutBorrow.get_id _19}
           (fun (_bor: MutBorrow.t t_Resource_Option_Excl_unit) ->
-            [ &_18 <- _bor ] [ &_19 <- { _19 with current = _bor.final } ] s14)
-      | s14 = MutBorrow.borrow_final <t_Resource_Option_Excl_unit> {_21.current} {MutBorrow.get_id _21}
+            [ &_18 <- _bor ] [ &_19 <- { _19 with current = _bor.final } ] s11)
+      | s11 = MutBorrow.borrow_final <t_Resource_Option_Excl_unit> {_21.current} {MutBorrow.get_id _21}
           (fun (_bor: MutBorrow.t t_Resource_Option_Excl_unit) ->
-            [ &_20 <- _bor ] [ &_21 <- { _21 with current = _bor.final } ] s15)
-      | s15 = swap_Resource_Option_Excl_unit {_18} {_20} (fun (_x: ()) -> [ &_17 <- _x ] s16)
-      | s16 = -{resolve_refmut_Resource_Option_Excl_unit _22}- s17
-      | s17 = -{resolve_refmut_Resource_Option_Excl_unit _21}- s18
-      | s18 = -{resolve_refmut_Resource_Option_Excl_unit _19}- s19
-      | s19 = MutBorrow.borrow_final <t_Option_Perm_PCell_i32> {inv.current.data_perm}
+            [ &_20 <- _bor ] [ &_21 <- { _21 with current = _bor.final } ] s12)
+      | s12 = swap_Resource_Option_Excl_unit {_18} {_20} (fun (_x: ()) -> [ &_17 <- _x ] s13)
+      | s13 = -{resolve_refmut_Resource_Option_Excl_unit _22}- s14
+      | s14 = -{resolve_refmut_Resource_Option_Excl_unit _21}- s15
+      | s15 = -{resolve_refmut_Resource_Option_Excl_unit _19}- s16
+      | s16 = MutBorrow.borrow_final <t_Option_Perm_PCell_i32> {inv.current.data_perm}
           {MutBorrow.inherit_id (MutBorrow.get_id inv) 1}
           (fun (_bor: MutBorrow.t t_Option_Perm_PCell_i32) ->
-            [ &_25 <- _bor ] [ &inv <- { inv with current = { inv.current with data_perm = _bor.final } } ] s20)
-      | s20 = take_Perm_PCell_i32 {_25} (fun (_x: t_Option_Perm_PCell_i32) -> [ &_24 <- _x ] s21)
-      | s21 = -{resolve_refmut_MPInv inv}- s22
-      | s22 = MutBorrow.borrow_mut <t_Option_Perm_PCell_i32> {self.current.c2'5.current}
+            [ &_25 <- _bor ] [ &inv <- { inv with current = { inv.current with data_perm = _bor.final } } ] s17)
+      | s17 = take_Perm_PCell_i32 {_25} (fun (_x: t_Option_Perm_PCell_i32) -> [ &_24 <- _x ] s18)
+      | s18 = -{resolve_refmut_MPInv inv}- s19
+      | s19 = MutBorrow.borrow_mut <t_Option_Perm_PCell_i32> {self.current.c2'5.current}
           (fun (_bor: MutBorrow.t t_Option_Perm_PCell_i32) ->
             [ &_27 <- _bor ]
             [ &self <- { self with current = { self.current with c2'5 = { self.current.c2'5 with current = _bor.final } } } ]
-            s23)
-      | s23 = deref_mut_Ghost_Option_Perm_PCell_i32 {_27}
-          (fun (_x: MutBorrow.t t_Option_Perm_PCell_i32) -> [ &_26 <- _x ] s24)
-      | s24 = [ &_26 <- { _26 with current = _24 } ] s25
-      | s25 = -{resolve_refmut_Option_Perm_PCell_i32 _26}- s26
-      | s26 = -{resolve_refmut_closure0 self}- s27
-      | s27 = return {_ret} ]
-    | bb3 = s0
+            s20)
+      | s20 = deref_mut_Ghost_Option_Perm_PCell_i32 {_27}
+          (fun (_x: MutBorrow.t t_Option_Perm_PCell_i32) -> [ &_26 <- _x ] s21)
+      | s21 = [ &_26 <- { _26 with current = _24 } ] s22
+      | s22 = -{resolve_refmut_Option_Perm_PCell_i32 _26}- s23
+      | s23 = -{resolve_refmut_closure0 self}- s24
+      | s24 = return {_ret} ]
+    | bb4 = s0
       [ s0 = -{resolve_refmut_MPInv inv}- s1 | s1 = -{resolve_refmut_closure0 self}- s2 | s2 = return {_ret} ] ]
     [ & _ret: () = Any.any_l ()
     | & self: MutBorrow.t closure0'3 = self
     | & inv: MutBorrow.t t_MPInv = inv
-    | & _4: bool = Any.any_l ()
-    | & _7: () = Any.any_l ()
-    | & _10: MutBorrow.t t_Perm_AtomicBool = Any.any_l ()
+    | & _3: () = Any.any_l ()
+    | & _6: MutBorrow.t t_Perm_AtomicBool = Any.any_l ()
+    | & _8: bool = Any.any_l ()
     | & _11: () = Any.any_l ()
     | & _12: MutBorrow.t t_Resource_Option_Excl_unit = Any.any_l ()
     | & _13: MutBorrow.t t_Resource_Option_Excl_unit = Any.any_l ()
