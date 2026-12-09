@@ -194,14 +194,11 @@ pub fn try_const_to_term<'tcx>(
             return valtree_to_term(val, ctx, ty, typing_env, span);
         }
     }
-    if matches!(kind, DefKind::AssocConst { .. }) {
-        return None;
-    }
-    // Calling `trivial_const` here (and it returning None) makes `mir_for_ctfe` available in
-    // `instance_mir` and prevents it from panicking, idk why.
-    // I just found this from reverse engineering `const_eval_resolve_for_typeck`
     if let Some((val, ty)) = ctx.trivial_const(def_id) {
         return Some(value_to_term(val, ty, ctx, ctx.def_span(source_id)));
+    }
+    if matches!(kind, DefKind::AssocConst { .. }) {
+        return None;
     }
     // Handle const definitions of the form `const N = M;` where `M` is another constant.
     // We can generate a simple definition `constant N = M` instead of a Coma setter.

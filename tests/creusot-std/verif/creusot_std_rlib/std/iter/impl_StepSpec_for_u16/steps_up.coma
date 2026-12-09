@@ -1,0 +1,28 @@
+(* <u16 as std::iter::StepSpec> *)
+
+use creusot.int.UInt16
+use int.Int
+
+predicate steps_u16 [@inline:trivial] (self: UInt16.t) (count: int) (other: UInt16.t) =
+  UInt16.t'int self + count = UInt16.t'int other
+
+meta "rewrite_def" predicate steps_u16
+
+function deep_model_u16 [@inline:trivial] (self: UInt16.t) : int = UInt16.t'int self
+
+meta "rewrite_def" function deep_model_u16
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : UInt16.t
+
+constant _count : int
+
+constant _other : UInt16.t
+
+function steps_up_u16 (self: UInt16.t) (_count: int) (_other: UInt16.t) : ()
+
+goal vc_steps_up_u16: steps_u16 self _count _other
+  -> ([@stop_split] [@expl:steps_up ensures] (deep_model_u16 self < deep_model_u16 _other) = (0 < _count))
