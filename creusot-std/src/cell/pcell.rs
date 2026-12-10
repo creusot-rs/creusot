@@ -34,8 +34,15 @@ impl<T: ?Sized> PermTarget for PCell<T> {
     type Objectiveness = NotObjective;
 }
 
-#[trusted]
-unsafe impl<T: ?Sized> Send for PCell<T> {}
+// Note: `Send` is an auto trait, so we get automatically `Send` for `PCell<T>` if `T` is `Send`.
+// However, we cannot unconditionally implement `Send` for `PCell<T>`: even though `Perm<PCell<T>>`
+// protects reads and writes (and `Perm<PCell<T>>` is not `Send` when `T` is not `Send`), dropping a
+// `PCell<T>` in another thread is not safe. `PCell<Rc<T>>` is such an example.
+//
+// We may consider disabling `Drop` for `PCell`, and this would make this possible again.
+// #[trusted]
+// unsafe impl<T: ?Sized> Send for PCell<T> {}
+
 #[trusted]
 unsafe impl<T: ?Sized> Sync for PCell<T> {}
 
