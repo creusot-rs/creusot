@@ -6,8 +6,8 @@ use crate::{
         projections::{borrow_generated_id, projections_term},
         signature::lower_contract,
         term::{
-            binop_to_binop, cast_int, lower_literal, lower_pat, lower_pure, tyconst_to_term_final,
-            unsupported_cast,
+            binop_to_binop, cast_int, lower_literal, lower_pat, lower_pure, lower_trigger,
+            tyconst_to_term_final, unsupported_cast,
         },
         ty::{constructor, translate_ty, ty_to_prelude},
     },
@@ -308,8 +308,10 @@ impl<'tcx, N: Namer<'tcx>> VCGenCtx<'_, 'tcx, N> {
             // VC_safety(|x| A(x), Q) = (forall<x>, VC_safety(A(x), true)) /\ VC_nosafety(|x| A(x), Q)
             // VC_nosafety(|x| A(x), Q) = forall<f> (forall<x>, !VC_nosafety(A(x), r. r != f x)) -> Q(f)
             &TermKind::Closure { arg, arg_ty, ref body } => {
+                let trig = Vec::from_iter(body.triggers.iter().map(|t| lower_trigger(self.ctx, self.names, t)));
+
                 let safe = if self.safety {
-                    let safe_body = self.build_wp(&body, &|_| Exp::mk_true());
+                    let safe_body = self.build_wp(&body.term, &|_| Exp::mk_true());
                     Exp::forall([(arg.0, self.ty(arg_ty, t.span))], safe_body)
                 } else {
                     Exp::mk_true()
@@ -317,9 +319,9 @@ impl<'tcx, N: Namer<'tcx>> VCGenCtx<'_, 'tcx, N> {
 
                 let f = Ident::fresh_local("f");
                 let mut post_body = VCGenCtx { vcgen: self.vcgen, safety: false }
-                    .build_wp(&body, &|exp| exp.neq(Exp::var(f).app([Exp::var(arg.0)])));
+                    .build_wp(&body.term, &|exp| exp.neq(Exp::var(f).app([Exp::var(arg.0)])));
                 post_body.smart_not();
-                let post = Exp::forall([(arg.0, self.ty(arg_ty, t.span))], post_body); // TODO trigger
+                let post = Exp::forall_trig([(arg.0, self.ty(arg_ty, t.span))], trig, post_body);
                 let post_all = Exp::forall([(f, self.ty(t.ty, t.span))], post.implies(k(Exp::var(f))));
                 safe.log_and(post_all)
             }
