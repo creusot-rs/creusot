@@ -51,18 +51,11 @@ module M_call_omg
 end
 module M_omg
   use creusot.int.UInt64
-  use creusot.int.Int64
   use creusot.slice.Slice64
+  use creusot.int.Int64
   use seq.Seq
   use creusot.prelude.Any
   use int.Int
-  
-  type t_UsesArray = { f0: Slice64.array Int64.t }
-  
-  function index_array_i64_5 [@inline:trivial] (self: Slice64.array Int64.t) (ix: int) : Int64.t =
-    Seq.get (Slice64.view self) ix
-  
-  meta "rewrite_def" function index_array_i64_5
   
   predicate inv_Seq_i64 [@inline:trivial] (_1: Seq.seq Int64.t) = true
   
@@ -75,9 +68,16 @@ module M_omg
   
   meta "rewrite_def" predicate inv_array_i64_5
   
+  type t_UsesArray = { f0: Slice64.array Int64.t }
+  
   predicate inv_UsesArray (_1: t_UsesArray)
   
   axiom inv_axiom [@rewrite]: forall _1: t_UsesArray [inv_UsesArray _1]. inv_UsesArray _1 = inv_array_i64_5 _1.f0
+  
+  function index_array_i64_5 [@inline:trivial] (self: Slice64.array Int64.t) (ix: int) : Int64.t =
+    Seq.get (Slice64.view self) ix
+  
+  meta "rewrite_def" function index_array_i64_5
   
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
   
@@ -96,12 +96,14 @@ module M_omg
     (! bb0
     [ bb0 = s0
       [ s0 = [ &_4 <- (0: UInt64.t) ] s1
-      | s1 = [ &_5 <- UInt64.lt _4 (5: UInt64.t) ] s2
-      | s2 = {[@expl:index in bounds] _5} s3
-      | s3 = Slice64.set <Int64.t> {x.f0} {_4} {(5: Int64.t)}
-          (fun (r: Slice64.array Int64.t) -> [ &x <- { f0 = r } ] s4)
-      | s4 = {[@expl:assertion] Int64.to_int (index_array_i64_5 x.f0 0) = 5} s5
-      | s5 = return {_ret} ] ]
+      | s1 = s2 [ _ck -> (! {[@expl:type invariant] inv_UsesArray x} any) ]
+      | s2 = [ &_5 <- UInt64.lt _4 (5: UInt64.t) ] s3
+      | s3 = {[@expl:index in bounds] _5} s4
+      | s4 = Slice64.set <Int64.t> {x.f0} {_4} {(5: Int64.t)}
+          (fun (r: Slice64.array Int64.t) -> [ &x <- { f0 = r } ] s5)
+      | s5 = s6 [ _ck -> (! {[@expl:type invariant] inv_UsesArray x} any) ]
+      | s6 = {[@expl:assertion] Int64.to_int (index_array_i64_5 x.f0 0) = 5} s7
+      | s7 = return {_ret} ] ]
     [ & _ret: () = Any.any_l () | & x: t_UsesArray = x | & _4: UInt64.t = Any.any_l () | & _5: bool = Any.any_l () ])
     [ return (result: ()) -> (! return {result}) ]
 end
