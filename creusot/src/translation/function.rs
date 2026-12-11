@@ -281,9 +281,9 @@ impl<'body, 'tcx> BodyTranslator<'body, 'tcx> {
         span: Span,
         dest: &mut Vec<fmir::Statement<'tcx>>,
     ) {
+        use ResolvedPlace::*;
         let pl = match rpl {
-            ResolvedPlace::All(pl) => pl,
-            ResolvedPlace::PrivateFields(pl) => pl,
+            All(pl) | PrivateFields(pl) | Invariant(pl) => pl,
         };
 
         let place_ty = pl.ty(self.body, self.tcx());
@@ -311,10 +311,10 @@ impl<'body, 'tcx> BodyTranslator<'body, 'tcx> {
                 Term::var(pl.local, self.vars[&pl.local].ty),
                 &pl.projection,
                 |e| match rpl {
-                    ResolvedPlace::All(_) => {
+                    All(_) | Invariant(_) => {
                         inv_call(self.ctx, self.typing_env(), self.body_id.def_id, e).unwrap()
                     }
-                    ResolvedPlace::PrivateFields(_) => Term {
+                    PrivateFields(_) => Term {
                         kind: TermKind::PrivateInv { term: Box::new(e) },
                         ty: self.ctx.types.bool,
                         span: DUMMY_SP,
@@ -335,8 +335,10 @@ impl<'body, 'tcx> BodyTranslator<'body, 'tcx> {
             })
         }
 
+        if matches!(rpl, Invariant(_)) {
+            return;
+        }
         let mut res_triv = true;
-
         let cond = projections_term(
             self.ctx,
             self.typing_env(),
@@ -344,14 +346,13 @@ impl<'body, 'tcx> BodyTranslator<'body, 'tcx> {
             &pl.projection,
             |e| {
                 let r = match rpl {
-                    ResolvedPlace::All(_) => {
-                        self.ctx.resolve(self.body_id.def_id, self.typing_env(), e)
-                    }
-                    ResolvedPlace::PrivateFields(_) => Term {
+                    All(_) => self.ctx.resolve(self.body_id.def_id, self.typing_env(), e),
+                    PrivateFields(_) => Term {
                         kind: TermKind::PrivateResolve { term: Box::new(e) },
                         ty: self.ctx.types.bool,
                         span: DUMMY_SP,
                     },
+                    Invariant(_) => unreachable!(),
                 };
                 res_triv = res_triv && r.is_true();
                 r

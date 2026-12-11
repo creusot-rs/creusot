@@ -38,7 +38,7 @@ use crate::{
         no_guarded_move::GuardedMoveVisitor,
         resolve::{HasMoveDataExt as _, Resolver},
     },
-    backend::closures::ClosSubst,
+    backend::{closures::ClosSubst, ty_inv::is_tyinv_trivial},
     callbacks::{self, BorrowckBody},
     contracts_items::{is_erasure, is_snapshot_closure, is_spec},
     ctx::{HasTyCtxt, TranslationCtx},
@@ -59,6 +59,7 @@ use crate::{
 pub enum ResolvedPlace<'tcx> {
     All(Place<'tcx>),
     PrivateFields(Place<'tcx>),
+    Invariant(Place<'tcx>),
 }
 
 type Resolves<'tcx> = Vec<ResolvedPlace<'tcx>>;
@@ -390,6 +391,9 @@ impl<'a, 'tcx> Analysis<'a, 'tcx> {
                 // We have written to a place which is not a move path. We check if the move path should be
                 // resolved after the statement. If yes, then we resolve it.
                 if resolved_next.contains(mp) {
+                    if let Some(pl) = self.deferred_inv_check(mp, |imp| imp == mp, &resolved_next) {
+                        self.current_resolved.push(ResolvedPlace::Invariant(pl));
+                    }
                     self.emit_resolve(self.move_data().move_paths[mp].place);
                 }
             }
@@ -409,6 +413,66 @@ impl<'a, 'tcx> Analysis<'a, 'tcx> {
 
     fn emit_resolve(&mut self, pl: Place<'tcx>) {
         self.current_resolved.push(ResolvedPlace::All(pl));
+    }
+
+    /// A struct whose fields are all transparent and which dies while some of its fields are
+    /// still live is only resolved partially, without checking its invariant (e.g., that of
+    /// `Guarded`). That check is done when its last live descendant dies.
+    ///
+    /// `mp` is dying now, as are the places satisfying `dying`. This returns the topmost
+    /// ancestor of `mp` whose invariant must therefore be checked now, if any. Checking only
+    /// the topmost one is enough, since the invariant of a value implies that of its fields.
+    fn deferred_inv_check(
+        &self,
+        mp: MovePathIndex,
+        dying: impl Fn(MovePathIndex) -> bool,
+        resolved: &MixedBitSet<MovePathIndex>,
+    ) -> Option<Place<'tcx>> {
+        let mut res = None;
+        let mut parent = self.move_data().move_paths[mp].parent;
+        while let Some(anc) = parent {
+            parent = self.move_data().move_paths[anc].parent;
+            let mut all_dead = true;
+            on_all_children_bits(self.move_data(), anc, |imp| {
+                if !dying(imp) && !resolved.contains(imp) {
+                    all_dead = false
+                }
+            });
+            if !all_dead {
+                // `anc` has a live descendant, and so do its ancestors.
+                break;
+            }
+            if dying(anc) {
+                // `anc` is fully resolved now, which checks its invariant.
+                res = None;
+            } else {
+                let pl = self.move_data().move_paths[anc].place;
+                if self.needs_deferred_inv_check(pl) {
+                    res = Some(pl);
+                }
+            }
+        }
+        res
+    }
+
+    /// Whether `pl` is a struct with a non-trivial invariant and only transparent fields.
+    /// Such a struct may be resolved partially without its invariant being checked
+    /// (there is no `PrivateFields` resolve for it), so the check must be done separately.
+    fn needs_deferred_inv_check(&self, pl: Place<'tcx>) -> bool {
+        if self.body_specs.erased_locals.contains(pl.local) {
+            return false;
+        }
+        let tcx = self.tcx();
+        let scope = self.body().source.def_id();
+        let ty = pl.ty(&self.body().local_decls, tcx).ty;
+        let TyKind::Adt(adt_def, _) = ty.kind() else { return false };
+        adt_def.is_struct()
+            && adt_def
+                .non_enum_variant()
+                .fields
+                .iter()
+                .all(|fd| self.resolver.ctx.field_is_transparent_from(fd, scope))
+            && !is_tyinv_trivial(self.resolver.ctx, scope, self.typing_env, ty, tcx.def_span(scope))
     }
 
     /// We try to coalesce resolutions for places, if possible
@@ -441,6 +505,15 @@ impl<'a, 'tcx> Analysis<'a, 'tcx> {
             }
         }
 
+        let mut inv_checks = vec![];
+        for mp in to_resolve.iter() {
+            if let Some(pl) = self.deferred_inv_check(mp, |imp| to_resolve.contains(imp), resolved)
+                && !inv_checks.contains(&pl)
+            {
+                inv_checks.push(pl);
+            }
+        }
+
         // to_resolve_partial contains places that we want to resolve paritally. I.e., some of their
         // children should not be resolved.
         // For these places, we resolve all the fields which are not registered as move paths
@@ -450,7 +523,6 @@ impl<'a, 'tcx> Analysis<'a, 'tcx> {
             on_all_children_bits(self.move_data(), mp, |imp| {
                 to_resolve_partial.remove(imp);
             });
-
             let pl = self.move_data().move_paths[mp].place;
             if !self.body_specs.erased_locals.contains(pl.local) {
                 res.push(All(pl));
@@ -560,11 +632,11 @@ impl<'a, 'tcx> Analysis<'a, 'tcx> {
                 true
             }
         }));
+        res.extend(inv_checks.into_iter().map(Invariant));
 
         // TODO determine resolution order based on outlives relation?
         res.sort_by_key(|pl| match pl {
-            All(p) => p.local,
-            PrivateFields(p) => p.local,
+            All(p) | PrivateFields(p) | Invariant(p) => p.local,
         });
         self.current_resolved.extend(res.into_iter().rev());
     }
