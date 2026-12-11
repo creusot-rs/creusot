@@ -51,17 +51,24 @@ module M_take_first_mut
   
   meta "rewrite_def" predicate inv_refmut_refmut_slice_T
   
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
+  
   predicate postcondition_default (self: ()) (args: ()) (result: MutBorrow.t (Slice64.slice t_T)) =
     let () = args in inv_refmut_slice_T result
-    /\ Slice64.view result.current = (Seq.empty: Seq.seq t_T) /\ Slice64.view result.final = (Seq.empty: Seq.seq t_T)
+    /\ is_empty_log_T (Slice64.view result.current) /\ is_empty_log_T (Slice64.view result.final)
   
   meta "rewrite_def" predicate postcondition_default
   
   let default_refmut_slice_T (return (x: MutBorrow.t (Slice64.slice t_T))) = any
     [ return (result: MutBorrow.t (Slice64.slice t_T)) ->
     {[@stop_split] [@expl:default_refmut_slice_T ensures] ([@stop_split] [@expl:default result type invariant] inv_refmut_slice_T result)
-      /\ ([@stop_split] [@expl:default ensures #0] Slice64.view result.current = (Seq.empty: Seq.seq t_T))
-      /\ ([@stop_split] [@expl:default ensures #1] Slice64.view result.final = (Seq.empty: Seq.seq t_T))}
+      /\ ([@stop_split] [@expl:default ensures #0] is_empty_log_T (Slice64.view result.current))
+      /\ ([@stop_split] [@expl:default ensures #1] is_empty_log_T (Slice64.view result.final))}
       (! return {result}) ]
   
   let take_refmut_slice_T (dest: MutBorrow.t (MutBorrow.t (Slice64.slice t_T)))
@@ -124,7 +131,7 @@ module M_take_first_mut
         /\ l.final = index_slice_T self.final 0
         /\ Slice64.view r.current = index_Seq_T (Slice64.view self.current) { start = 1 }
         /\ Slice64.view r.final = index_Seq_T (Slice64.view self.final) { start = 1 }
-        | None -> Slice64.view self.current = (Seq.empty: Seq.seq t_T) /\ self.current = self.final
+        | None -> is_empty_log_T (Slice64.view self.current) /\ self.current = self.final
         end)}
       (! return {result}) ]
   
@@ -256,10 +263,9 @@ module M_take_first_mut
         /\ gt_log_Int (Seq.length (Slice64.view self_.current.final)) 0
         /\ Slice64.view self_.final.current = tail_T (Slice64.view self_.current.current)
         /\ Slice64.view self_.final.final = tail_T (Slice64.view self_.current.final)
-        | None'0 -> Slice64.view self_.final.current = (Seq.empty: Seq.seq t_T)
-        /\ Slice64.view self_.current.final = (Seq.empty: Seq.seq t_T)
-        /\ Slice64.view self_.current.current = (Seq.empty: Seq.seq t_T)
-        /\ Slice64.view self_.final.final = (Seq.empty: Seq.seq t_T)
+        | None'0 -> is_empty_log_T (Slice64.view self_.final.current)
+        /\ is_empty_log_T (Slice64.view self_.current.final)
+        /\ is_empty_log_T (Slice64.view self_.current.current) /\ is_empty_log_T (Slice64.view self_.final.final)
         end)}
       (! return {result}) ]
 end

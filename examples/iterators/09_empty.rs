@@ -16,7 +16,7 @@ impl<T> Iterator for Empty<T> {
 
     #[logic(open, inline)]
     fn produces(self, visited: Seq<Self::Item>, o: Self) -> bool {
-        pearlite! { visited == Seq::empty() && self == o }
+        pearlite! { visited.is_empty() && self == o }
     }
 
     #[logic(open, law)]

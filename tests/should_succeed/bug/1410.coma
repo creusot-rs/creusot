@@ -61,6 +61,14 @@ module M_bar
         end}
       (! return {result}) ]
   
+  predicate is_empty_log_i32 (self: Seq.seq Int32.t)
+  
+  axiom is_empty_log_i32_def: forall self: Seq.seq Int32.t [is_empty_log_i32 self]. is_empty_log_i32 self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_i32_spec: forall self: Seq.seq Int32.t [is_empty_log_i32 self]. is_empty_log_i32 self
+      = (self = (Seq.empty: Seq.seq Int32.t))
+  
   type t_F
   
   predicate precondition_F (self: t_F) (args: ())
@@ -145,7 +153,7 @@ module M_bar
       [ bb4 = {[@expl:inferred invariant: type invariant] inv_F f}
         {[@expl:for invariant] inv_Seq_i32 produced}
         {[@expl:for invariant] produces_Range_i32 iter_old produced iter}
-        {[@expl:loop invariant] Seq.length produced = 0 -> precondition_F f ()}
+        {[@expl:loop invariant] is_empty_log_i32 produced -> precondition_F f ()}
         (! s0)
         [ s0 = MutBorrow.borrow_mut <t_Range_i32> {iter}
             (fun (_bor: MutBorrow.t t_Range_i32) -> [ &_28 <- _bor ] [ &iter <- _bor.final ] s1)

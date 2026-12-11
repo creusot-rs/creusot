@@ -7,12 +7,22 @@ type t_IterMut_T
 
 type t_T
 
+predicate is_empty_log_refmut_T (self: Seq.seq (MutBorrow.t t_T))
+
+axiom is_empty_log_refmut_T_def:
+  forall self: Seq.seq (MutBorrow.t t_T) [is_empty_log_refmut_T self]. is_empty_log_refmut_T self
+    = (Seq.length self = 0)
+
+axiom is_empty_log_refmut_T_spec:
+  forall self: Seq.seq (MutBorrow.t t_T) [is_empty_log_refmut_T self]. is_empty_log_refmut_T self
+    = (self = (Seq.empty: Seq.seq (MutBorrow.t t_T)))
+
 type t_Option_refmut_T = None | Some (MutBorrow.t t_T)
 
 function view_IterMut_T (self: t_IterMut_T) : t_Option_refmut_T
 
 predicate produces_IterMut_T [@inline:trivial] (self: t_IterMut_T) (visited: Seq.seq (MutBorrow.t t_T)) (o: t_IterMut_T) =
-  visited = (Seq.empty: Seq.seq (MutBorrow.t t_T)) /\ self = o
+  is_empty_log_refmut_T visited /\ self = o
   \/ (exists e: MutBorrow.t t_T. view_IterMut_T self = Some e /\ visited = Seq.singleton e /\ view_IterMut_T o = None)
 
 meta "rewrite_def" predicate produces_IterMut_T

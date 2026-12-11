@@ -100,7 +100,7 @@ impl<Idx: StepSpec> IteratorSpec for RangeInclusive<Idx> {
     fn produces(self, visited: Seq<Self::Item>, o: Self) -> bool {
         pearlite! {
             (if self.is_empty_log() {
-                visited.len() == 0 && o.is_empty_log()
+                visited.is_empty() && o.is_empty_log()
             } else {
                 if o.is_empty_log() {
                     visited.len() > 0 &&
@@ -161,7 +161,7 @@ impl<Idx: StepSpec> DoubleEndedIteratorSpec for RangeInclusive<Idx> {
     fn produces_back(self, visited: Seq<Self::Item>, o: Self) -> bool {
         pearlite! {
             (if self.is_empty_log() {
-                visited.len() == 0 && o.is_empty_log()
+                visited.is_empty() && o.is_empty_log()
             } else {
                 if o.is_empty_log() {
                     visited.len() > 0 &&

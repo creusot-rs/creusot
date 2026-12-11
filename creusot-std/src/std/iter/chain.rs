@@ -146,7 +146,7 @@ pub fn chain_produces_inner<A: IteratorSpec, B: IteratorSpec<Item = A::Item>>(
 ) -> bool {
     pearlite! {
         (match x.iter_a() {
-            None => y.iter_a() == None && visited_a == Seq::empty(),
+            None => y.iter_a() == None && visited_a.is_empty(),
             Some(xa) => match y.iter_a() {
                 None => exists<ya: &mut A> xa.produces(visited_a, *ya) && ya.completed() && resolve(^ya),
                 Some(ya) => xa.produces(visited_a, ya)
@@ -154,9 +154,9 @@ pub fn chain_produces_inner<A: IteratorSpec, B: IteratorSpec<Item = A::Item>>(
         })
         &&
         (match y.iter_a() {
-            Some(_) => x.iter_b() == y.iter_b() && visited_b == Seq::empty(),
+            Some(_) => x.iter_b() == y.iter_b() && visited_b.is_empty(),
             None => match (x.iter_b(), y.iter_b()) {
-                (None, _) => y.iter_b() == None && visited_b == Seq::empty(),
+                (None, _) => y.iter_b() == None && visited_b.is_empty(),
                 (Some(sb), Some(yb)) => sb.produces(visited_b, yb),
                 (Some(_), None) => false
             }
@@ -178,9 +178,7 @@ fn chain_produces_inner_trans<A: IteratorSpec, B: IteratorSpec<Item = A::Item>>(
     visited_b_yz: Seq<B::Item>,
     z: Chain<A, B>,
 ) {
-    proof_assert!(
-        Seq::<A::Item>::empty().concat(Seq::<A::Item>::empty()) == Seq::<A::Item>::empty()
-    );
+    proof_assert!(Seq::<A::Item>::empty().concat(Seq::empty()).is_empty());
 }
 
 #[logic(open, prophetic)]
@@ -195,7 +193,7 @@ pub fn chain_produces_inner_back<
 ) -> bool {
     pearlite! {
         (match x.iter_b() {
-            None => y.iter_b() == None && visited_b == Seq::empty(),
+            None => y.iter_b() == None && visited_b.is_empty(),
             Some(xb) => match y.iter_b() {
                 None => exists<yb: &mut B> xb.produces_back(visited_b, *yb) && yb.completed_back() && resolve(^yb),
                 Some(yb) => xb.produces_back(visited_b, yb)
@@ -203,9 +201,9 @@ pub fn chain_produces_inner_back<
         })
         &&
         (match y.iter_b() {
-            Some(_) => x.iter_a() == y.iter_a() && visited_a == Seq::empty(),
+            Some(_) => x.iter_a() == y.iter_a() && visited_a.is_empty(),
             None => match (x.iter_a(), y.iter_a()) {
-                (None, _) => y.iter_a() == None && visited_a == Seq::empty(),
+                (None, _) => y.iter_a() == None && visited_a.is_empty(),
                 (Some(xa), Some(ya)) => xa.produces_back(visited_a, ya),
                 (Some(_), None) => false
             }
@@ -230,7 +228,5 @@ fn chain_produces_inner_back_trans<
     visited_b_yz: Seq<B::Item>,
     z: Chain<A, B>,
 ) {
-    proof_assert!(
-        Seq::<A::Item>::empty().concat(Seq::<A::Item>::empty()) == Seq::<A::Item>::empty()
-    );
+    proof_assert!(Seq::<A::Item>::empty().concat(Seq::empty()).is_empty());
 }

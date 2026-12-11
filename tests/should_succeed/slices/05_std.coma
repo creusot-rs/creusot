@@ -41,8 +41,16 @@ module M_is_empty
     {[@stop_split] [@expl:index ensures] has_value_Range_usize index (view_Vec_i32_Global self) result}
       (! return {result}) ]
   
+  predicate is_empty_log_i32 (self: Seq.seq Int32.t)
+  
+  axiom is_empty_log_i32_def: forall self: Seq.seq Int32.t [is_empty_log_i32 self]. is_empty_log_i32 self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_i32_spec: forall self: Seq.seq Int32.t [is_empty_log_i32 self]. is_empty_log_i32 self
+      = (self = (Seq.empty: Seq.seq Int32.t))
+  
   let is_empty_i32 (self: Slice64.slice Int32.t) (return (x: bool)) = any
-    [ return (result: bool) -> {[@stop_split] [@expl:is_empty ensures] result = (Seq.length (Slice64.view self) = 0)}
+    [ return (result: bool) -> {[@stop_split] [@expl:is_empty ensures] result = is_empty_log_i32 (Slice64.view self)}
       (! return {result}) ]
   
   meta "compute_max_steps" 1000000

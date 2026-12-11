@@ -241,13 +241,11 @@ module M_common__trait_ExactSizeIterator__len
       (! return {result}) ]
 end
 module M_impl_ExactSizeIterator_for_Copied_I__is_empty (* <Copied<I> as common::ExactSizeIterator> *)
-  use seq.Seq
   use creusot.int.UInt64
+  use seq.Seq
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
   use int.Int
-  
-  type t_T
   
   type t_I
   
@@ -256,6 +254,8 @@ module M_impl_ExactSizeIterator_for_Copied_I__is_empty (* <Copied<I> as common::
   type t_Option_usize = None | Some UInt64.t
   
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
+  
+  type t_T
   
   predicate produces_I (self: t_I) (visited: Seq.seq t_T) (o: t_I)
   
@@ -382,10 +382,8 @@ module M_impl_ExactSizeIterator_for_Copied_I__is_empty (* <Copied<I> as common::
   let is_empty_Copied_I (self: t_Copied_I) (return (x: bool)) =
   {[@stop_split] [@expl:is_empty 'self' type invariant] inv_ref_Copied_I self}
     (! bb0
-    [ bb0 = s0
-      [ s0 = {[@expl:assertion] forall s: Seq.seq t_T. Seq.length s = 0 -> s = (Seq.empty: Seq.seq t_T)} s1
-      | s1 = is_empty_I {self.iter} (fun (_x: bool) -> [ &_ret <- _x ] s2)
-      | s2 = return {_ret} ] ] [ & _ret: bool = Any.any_l () | & self: t_Copied_I = self ])
+    [ bb0 = s0 [ s0 = is_empty_I {self.iter} (fun (_x: bool) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l () | & self: t_Copied_I = self ])
     [ return (result: bool) ->
     {[@stop_split] [@expl:is_empty ensures] exists l: UInt64.t. postcondition_size_hint'0 () self { f0 = l;
                                                                                                     f1 = Some l }

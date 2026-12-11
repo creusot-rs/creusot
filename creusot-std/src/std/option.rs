@@ -98,7 +98,7 @@ extern_spec! {
 
         #[check(ghost)]
         #[ensures(match *self {
-            None => result@.len() == 0,
+            None => result@.is_empty(),
             Some(t) => result@.len() == 1 && result@[0] == t
         })]
         fn as_slice(&self) -> &[T] {
@@ -110,7 +110,7 @@ extern_spec! {
 
         #[check(ghost)]
         #[ensures(match *self {
-            None => result@.len() == 0,
+            None => result@.is_empty(),
             Some(_) => exists<b:&mut T>
                 *self == Some(*b) && ^self == Some(^b) &&
                 (*result)@[0] == *b && (^result)@[0] == ^b &&
@@ -676,7 +676,7 @@ impl<T> IteratorSpec for IntoIter<T> {
     #[logic(open)]
     fn produces(self, visited: Seq<Self::Item>, o: Self) -> bool {
         pearlite! {
-            visited == Seq::empty() && self == o ||
+            visited.is_empty() && self == o ||
             exists<e: Self::Item> self@ == Some(e) && visited == Seq::singleton(e) && o@ == None
         }
     }
@@ -721,7 +721,7 @@ impl<T> IteratorSpec for Iter<'_, T> {
     #[logic(open)]
     fn produces(self, visited: Seq<Self::Item>, o: Self) -> bool {
         pearlite! {
-            visited == Seq::empty() && self == o ||
+            visited.is_empty() && self == o ||
             exists<e: Self::Item> self@ == Some(e) && visited == Seq::singleton(e) && o@ == None
         }
     }
@@ -781,7 +781,7 @@ impl<T> IteratorSpec for IterMut<'_, T> {
     #[logic(open, inline)]
     fn produces(self, visited: Seq<Self::Item>, o: Self) -> bool {
         pearlite! {
-            visited == Seq::empty() && self == o ||
+            visited.is_empty() && self == o ||
             exists<e: Self::Item> self@ == Some(e) && visited == Seq::singleton(e) && o@ == None
         }
     }

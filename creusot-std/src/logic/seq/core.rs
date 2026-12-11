@@ -153,7 +153,7 @@ impl<T> Seq<T> {
     /// let s = snapshot!(seq![5, 10, 15]);
     /// proof_assert!(s.tail() == seq![10, 15]);
     /// proof_assert!(s.tail().tail() == Seq::singleton(15));
-    /// proof_assert!(s.tail().tail().tail() == Seq::empty());
+    /// proof_assert!(s.tail().tail().tail().is_empty());
     /// ```
     #[logic(open, inline)]
     pub fn tail(self) -> Self {
@@ -171,7 +171,7 @@ impl<T> Seq<T> {
     /// let s = snapshot!(seq![5, 10, 15]);
     /// proof_assert!(s.init() == seq![5, 10]);
     /// proof_assert!(s.init().init() == Seq::singleton(5));
-    /// proof_assert!(s.init().init().init() == Seq::empty());
+    /// proof_assert!(s.init().init().init().is_empty());
     /// ```
     #[logic(open, inline)]
     pub fn init(self) -> Self {
@@ -191,6 +191,14 @@ impl<T> Seq<T> {
     #[builtin("seq.Seq.length")]
     pub fn len_logic(self) -> Int {
         dead
+    }
+
+    #[logic(open, indirect)]
+    #[ensures(result == (self == Seq::empty()))]
+    pub fn is_empty_log(self) -> bool {
+        pearlite! {
+            self.len() == 0
+        }
     }
 
     /// Returns a new sequence, where the element at index `ix` has been replaced by `x`.
@@ -294,7 +302,7 @@ impl<T> Seq<T> {
     #[ensures(forall<i> 0 <= i && i < self.len() ==> result[i] == m[self[i]])]
     #[variant(self.len())]
     pub fn map<U>(self, m: Mapping<T, U>) -> Seq<U> {
-        if self.len() == 0 {
+        if self.is_empty() {
             Seq::empty()
         } else {
             self.tail().map(m).cons(m[*self.index_logic_unsized(0)])
@@ -532,7 +540,7 @@ impl<T> Seq<Seq<T>> {
     #[logic(open)]
     #[variant(self.len())]
     pub fn flatten(self) -> Seq<T> {
-        if self.len() == 0 {
+        if self.is_empty() {
             Seq::empty()
         } else {
             self.index_logic_unsized(0).concat(self.tail().flatten())
@@ -780,7 +788,7 @@ impl<T> Seq<T> {
     /// ```rust,creusot
     /// use creusot_std::prelude::*;
     /// #[check(ghost)]
-    /// #[requires(s.len() == 0)]
+    /// #[requires(s.len().is_empty())]
     /// pub fn foo(mut s: Seq<i32>) {
     ///     assert!(s.is_empty());
     ///     s.push_back(1i32);
@@ -792,7 +800,7 @@ impl<T> Seq<T> {
     /// ```
     #[trusted]
     #[check(ghost)]
-    #[ensures(result == (self.len() == 0))]
+    #[logic_alias(self.is_empty_log())]
     pub fn is_empty(&self) -> bool {
         panic!()
     }
@@ -1003,7 +1011,7 @@ impl<T> Seq<T> {
     #[trusted]
     #[check(ghost)]
     #[ensures(match result {
-        None => *self == Seq::empty() && *self == ^self,
+        None => self.is_empty() && *self == ^self,
         Some(r) => *self == (^self).snoc(r)
     })]
     pub fn pop_back(&mut self) -> Option<T> {
@@ -1029,7 +1037,7 @@ impl<T> Seq<T> {
     #[trusted]
     #[check(ghost)]
     #[ensures(match result {
-        None => *self == Seq::empty() && *self == ^self,
+        None => self.is_empty() && *self == ^self,
         Some(r) => (*self).len() > 0 && r == (*self)[0] && ^self == (*self).tail()
     })]
     pub fn pop_front(&mut self) -> Option<T> {
@@ -1048,7 +1056,7 @@ impl<T> Seq<T> {
     ///     s.push_back(2);
     ///     s.push_back(3);
     ///     s.clear();
-    ///     proof_assert!(s == Seq::empty());
+    ///     proof_assert!(s.is_empty());
     /// };
     /// ```
     #[trusted]

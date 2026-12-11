@@ -6,8 +6,14 @@ type t_Empty_T
 
 type t_T
 
-predicate produces_Empty_T (self: t_Empty_T) (visited: Seq.seq t_T) (o: t_Empty_T) =
-  visited = (Seq.empty: Seq.seq t_T) /\ self = o
+predicate is_empty_log_T (self: Seq.seq t_T)
+
+axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+
+axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+    = (self = (Seq.empty: Seq.seq t_T))
+
+predicate produces_Empty_T (self: t_Empty_T) (visited: Seq.seq t_T) (o: t_Empty_T) = is_empty_log_T visited /\ self = o
 
 meta "compute_max_steps" 1000000
 
@@ -27,5 +33,7 @@ function produces_trans_Empty_T (a: t_Empty_T) (ab: Seq.seq t_T) (b: t_Empty_T) 
 
 goal vc_produces_trans_Empty_T: produces_Empty_T a ab b
   -> produces_Empty_T b bc c
-  -> Seq.(++) (Seq.empty: Seq.seq t_T) (Seq.empty: Seq.seq t_T) = (Seq.empty: Seq.seq t_T)
+  -> ([@stop_split] [@expl:is_empty_log ensures] is_empty_log_T (Seq.(++) (Seq.empty: Seq.seq t_T) (Seq.empty: Seq.seq t_T))
+    = (Seq.(++) (Seq.empty: Seq.seq t_T) (Seq.empty: Seq.seq t_T) = (Seq.empty: Seq.seq t_T)))
+  -> is_empty_log_T (Seq.(++) (Seq.empty: Seq.seq t_T) (Seq.empty: Seq.seq t_T))
   && ([@stop_split] [@expl:produces_trans ensures] produces_Empty_T a (Seq.(++) ab bc) c)

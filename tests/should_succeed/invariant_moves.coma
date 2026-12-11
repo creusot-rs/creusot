@@ -18,12 +18,20 @@ module M_test_invariant_move
     forall self: t_Vec_u32_Global [view_Vec_u32_Global self]. Seq.length (view_Vec_u32_Global self)
       <= UInt64.t'int const_MAX
   
+  predicate is_empty_log_u32 (self: Seq.seq UInt32.t)
+  
+  axiom is_empty_log_u32_def: forall self: Seq.seq UInt32.t [is_empty_log_u32 self]. is_empty_log_u32 self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_u32_spec: forall self: Seq.seq UInt32.t [is_empty_log_u32 self]. is_empty_log_u32 self
+      = (self = (Seq.empty: Seq.seq UInt32.t))
+  
   let pop_u32 (self: MutBorrow.t t_Vec_u32_Global) (return (x: t_Option_u32)) = any
     [ return (result: t_Option_u32) -> {[@stop_split] [@expl:pop ensures] match result with
         | Some t -> view_Vec_u32_Global self.final
           = Seq.([..]) (view_Vec_u32_Global self.current) 0 (Seq.length (view_Vec_u32_Global self.current) - 1)
         /\ view_Vec_u32_Global self.current = Seq.snoc (view_Vec_u32_Global self.final) t
-        | None -> self.current = self.final /\ Seq.length (view_Vec_u32_Global self.current) = 0
+        | None -> self.current = self.final /\ is_empty_log_u32 (view_Vec_u32_Global self.current)
         end}
       (! return {result}) ]
   

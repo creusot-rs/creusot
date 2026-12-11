@@ -17,7 +17,7 @@ impl<T> Iterator for Once<T> {
     #[logic(open, inline)]
     fn produces(self, visited: Seq<Self::Item>, o: Self) -> bool {
         pearlite! {
-            visited == Seq::empty() && self == o ||
+            visited.is_empty() && self == o ||
             exists<e: Self::Item> self == Once(Some(e)) && visited == Seq::singleton(e) && o == Once(None)
         }
     }

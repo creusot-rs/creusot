@@ -60,7 +60,7 @@ impl<I: IteratorSpec> IteratorSpec for Skip<I> {
     #[logic(open, prophetic)]
     fn produces(self, visited: Seq<Self::Item>, o: Self) -> bool {
         pearlite! {
-            visited == Seq::empty() && self == o ||
+            visited.is_empty() && self == o ||
             o.n()@ == 0 && visited.len() > 0 &&
             exists<s: Seq<Self::Item>>
                    s.len() == self.n()@

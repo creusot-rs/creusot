@@ -175,6 +175,14 @@ predicate reinitialize_I [@inline:trivial] =
 
 meta "rewrite_def" predicate reinitialize_I
 
+predicate is_empty_log_Item (self: Seq.seq t_Item)
+
+axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+    = (Seq.length self = 0)
+
+axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+    = (self = (Seq.empty: Seq.seq t_Item))
+
 predicate preservation_inv_I (iter'0: t_I) (func'0: t_F) (produced'0: Seq.seq t_Item) =
   forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t t_F, b: t_B, i: t_I. hist_inv_F func'0 f.current
     -> inv_Seq_Item s /\ inv_Item e1 /\ inv_Item e2 /\ inv_refmut_F f
@@ -183,8 +191,8 @@ predicate preservation_inv_I (iter'0: t_I) (func'0: t_F) (produced'0: Seq.seq t_
     -> precondition_F f.final { f0'0 = e2; f1'0 = Seq.snoc (Seq.(++) produced'0 s) e1 }
 
 axiom preservation_inv_I_spec:
-  forall iter'0: t_I, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_I iter'0 func'0 produced'0]. produced'0
-      = (Seq.empty: Seq.seq t_Item) -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
+  forall iter'0: t_I, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_I iter'0 func'0 produced'0]. is_empty_log_Item produced'0
+    -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
 
 predicate invariant_MapInv_I_F (self: t_MapInv_I_F) =
   reinitialize_I

@@ -598,13 +598,19 @@ module M_impl_DoubleEndedIterator_for_Rev_I__size_hint_back_spec (* <Rev<I> as c
       end))
 end
 module M_impl_ExactSizeIterator_for_Rev_I__is_empty (* <Rev<I> as common::ExactSizeIterator> *)
-  use seq.Seq
   use creusot.int.UInt64
+  use seq.Seq
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
   use int.Int
   
   type t_I
+  
+  type t_Rev_I = { iter: t_I }
+  
+  type t_Option_usize = None | Some UInt64.t
+  
+  type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
   
   type t_Item
   
@@ -618,12 +624,6 @@ module M_impl_ExactSizeIterator_for_Rev_I__is_empty (* <Rev<I> as common::ExactS
   function produces_refl_I (self: t_I) : ()
   
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
-  type t_Rev_I = { iter: t_I }
-  
-  type t_Option_usize = None | Some UInt64.t
-  
-  type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
   
   predicate completed_I (self: MutBorrow.t t_I)
   
@@ -763,10 +763,8 @@ module M_impl_ExactSizeIterator_for_Rev_I__is_empty (* <Rev<I> as common::ExactS
   let is_empty_Rev_I (self: t_Rev_I) (return (x: bool)) =
   {[@stop_split] [@expl:is_empty 'self' type invariant] inv_ref_Rev_I self}
     (! bb0
-    [ bb0 = s0
-      [ s0 = {[@expl:assertion] forall s: Seq.seq t_Item. Seq.length s = 0 -> s = (Seq.empty: Seq.seq t_Item)} s1
-      | s1 = is_empty_I {self.iter} (fun (_x: bool) -> [ &_ret <- _x ] s2)
-      | s2 = return {_ret} ] ] [ & _ret: bool = Any.any_l () | & self: t_Rev_I = self ])
+    [ bb0 = s0 [ s0 = is_empty_I {self.iter} (fun (_x: bool) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l () | & self: t_Rev_I = self ])
     [ return (result: bool) ->
     {[@stop_split] [@expl:is_empty ensures] exists l: UInt64.t. postcondition_size_hint'0 () self { f0 = l;
                                                                                                     f1 = Some l }

@@ -85,7 +85,7 @@ impl<T, const N: usize> IteratorSpec for IntoIter<T, N> {
 
     #[logic(open, prophetic)]
     fn completed(&mut self) -> bool {
-        pearlite! { resolve(self) && self@ == Seq::empty() }
+        pearlite! { resolve(self) && self@.is_empty() }
     }
 
     #[logic(law)]

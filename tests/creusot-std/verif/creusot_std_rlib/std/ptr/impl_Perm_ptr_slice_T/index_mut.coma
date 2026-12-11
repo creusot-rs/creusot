@@ -303,6 +303,16 @@ axiom inv_axiom'2 [@rewrite]:
       | Some f0 -> inv_Guarded_refmut_Perm_ptr_T_ptr_T f0
       end
 
+predicate is_empty_log_Guarded_refmut_Perm_ptr_T_ptr_T (self: Seq.seq t_Guarded_refmut_Perm_ptr_T_ptr_T)
+
+axiom is_empty_log_Guarded_refmut_Perm_ptr_T_ptr_T_def:
+  forall self: Seq.seq t_Guarded_refmut_Perm_ptr_T_ptr_T [is_empty_log_Guarded_refmut_Perm_ptr_T_ptr_T self]. is_empty_log_Guarded_refmut_Perm_ptr_T_ptr_T self
+    = (Seq.length self = 0)
+
+axiom is_empty_log_Guarded_refmut_Perm_ptr_T_ptr_T_spec:
+  forall self: Seq.seq t_Guarded_refmut_Perm_ptr_T_ptr_T [is_empty_log_Guarded_refmut_Perm_ptr_T_ptr_T self]. is_empty_log_Guarded_refmut_Perm_ptr_T_ptr_T self
+    = (self = (Seq.empty: Seq.seq t_Guarded_refmut_Perm_ptr_T_ptr_T))
+
 predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
 
 meta "rewrite_def" predicate gt_log_Int
@@ -314,7 +324,7 @@ let pop_front_Guarded_refmut_Perm_ptr_T_ptr_T (self: MutBorrow.t (Seq.seq t_Guar
   [ return (result: t_Option_Guarded_refmut_Perm_ptr_T_ptr_T) ->
   {[@stop_split] [@expl:pop_front_Guarded_refmut_Perm_ptr_T_ptr_T ensures] ([@stop_split] [@expl:pop_front result type invariant] inv_Option_Guarded_refmut_Perm_ptr_T_ptr_T result)
     /\ ([@stop_split] [@expl:pop_front ensures] match result with
-      | None -> self.current = (Seq.empty: Seq.seq t_Guarded_refmut_Perm_ptr_T_ptr_T) /\ self.current = self.final
+      | None -> is_empty_log_Guarded_refmut_Perm_ptr_T_ptr_T self.current /\ self.current = self.final
       | Some r -> gt_log_Int (Seq.length self.current) 0
       /\ r = Seq.get self.current 0 /\ self.final = tail_Guarded_refmut_Perm_ptr_T_ptr_T self.current
       end)}

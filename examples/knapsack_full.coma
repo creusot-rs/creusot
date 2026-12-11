@@ -321,9 +321,17 @@ module M_knapsack01_dyn
   
   meta "rewrite_def" predicate inv_refmut_RangeInclusive_usize
   
+  predicate is_empty_log_usize (self: Seq.seq UInt64.t)
+  
+  axiom is_empty_log_usize_def: forall self: Seq.seq UInt64.t [is_empty_log_usize self]. is_empty_log_usize self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_usize_spec: forall self: Seq.seq UInt64.t [is_empty_log_usize self]. is_empty_log_usize self
+      = (self = (Seq.empty: Seq.seq UInt64.t))
+  
   predicate produces_RangeInclusive_usize (self: t_RangeInclusive_usize) (visited: Seq.seq UInt64.t) (o: t_RangeInclusive_usize) =
     (if is_empty_log_RangeInclusive_usize self then
-        Seq.length visited = 0 /\ is_empty_log_RangeInclusive_usize o
+        is_empty_log_usize visited /\ is_empty_log_RangeInclusive_usize o
       else
         if is_empty_log_RangeInclusive_usize o then
           gt_log_Int (Seq.length visited) 0
@@ -484,10 +492,20 @@ module M_knapsack01_dyn
     forall _1: t_Vec_ref_Item_Name_Global [inv_Vec_ref_Item_Name_Global _1]. inv_Vec_ref_Item_Name_Global _1
       -> invariant_Vec_ref_Item_Name_Global _1
   
+  predicate is_empty_log_ref_Item_Name (self: Seq.seq t_Item_Name)
+  
+  axiom is_empty_log_ref_Item_Name_def:
+    forall self: Seq.seq t_Item_Name [is_empty_log_ref_Item_Name self]. is_empty_log_ref_Item_Name self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_ref_Item_Name_spec:
+    forall self: Seq.seq t_Item_Name [is_empty_log_ref_Item_Name self]. is_empty_log_ref_Item_Name self
+      = (self = (Seq.empty: Seq.seq t_Item_Name))
+  
   let with_capacity_ref_Item_Name (capacity: UInt64.t) (return (x: t_Vec_ref_Item_Name_Global)) = any
     [ return (result: t_Vec_ref_Item_Name_Global) ->
     {[@stop_split] [@expl:with_capacity_ref_Item_Name ensures] ([@stop_split] [@expl:with_capacity result type invariant] inv_Vec_ref_Item_Name_Global result)
-      /\ ([@stop_split] [@expl:with_capacity ensures] Seq.length (view_Vec_ref_Item_Name_Global result) = 0)}
+      /\ ([@stop_split] [@expl:with_capacity ensures] is_empty_log_ref_Item_Name (view_Vec_ref_Item_Name_Global result))}
       (! return {result}) ]
   
   function index_Vec_ref_Item_Name_Global [@inline:trivial] (self: t_Vec_ref_Item_Name_Global) (ix: int) : t_Item_Name =

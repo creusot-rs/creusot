@@ -198,7 +198,7 @@ impl<T> SliceIndexSpec<[T]> for RangeInclusive<usize> {
     #[logic(open)]
     fn has_value(self, seq: Seq<T>, out: [T]) -> bool {
         pearlite! {
-            if self.is_empty_log() { out@ == Seq::empty() }
+            if self.is_empty_log() { out@.is_empty() }
             else { seq.subsequence(self.start_log()@, self.end_log()@ + 1) == out@ }
         }
     }
@@ -336,7 +336,7 @@ extern_spec! {
         fn len(&self) -> usize;
 
         #[check(ghost)]
-        #[ensures(result == (self@.len() == 0))]
+        #[ensures(result == (self@.is_empty()))]
         fn is_empty(&self) -> bool;
 
         #[check(ghost)]
@@ -410,7 +410,7 @@ extern_spec! {
         #[check(ghost)]
         #[ensures(match result {
             Some((l, r)) => 1 <= self@.len() && l == &self[0] && r@ == self@[1..],
-            None => self@ == Seq::empty()
+            None => self@.is_empty()
         })]
         fn split_first(&self) -> Option<(&T, &[T])> {
             let (l, r) = self.split_at_checked(1)?;
@@ -424,7 +424,7 @@ extern_spec! {
                 1 <= self@.len() &&
                 *l == self[0] && ^l == (^self)[0] && r@ == self@[1..] && (^r)@ == (^self)@[1..]
             }
-            None => self@ == Seq::empty() && *self == ^self
+            None => self@.is_empty() && *self == ^self
         })]
         fn split_first_mut(&mut self) -> Option<(&mut T, &mut [T])> {
             let (l, r) = self.split_at_mut_checked(1)?;
@@ -434,7 +434,7 @@ extern_spec! {
         #[check(ghost)]
         #[ensures(match result {
             Some((l, r)) => 1 <= self@.len() && l == &self[self@.len() - 1] && r@ == self@.init(),
-            None => self@ == Seq::empty()
+            None => self@.is_empty()
         })]
         fn split_last(&self) -> Option<(&T, &[T])> {
             if self.len() == 0 {
@@ -452,7 +452,7 @@ extern_spec! {
                 *l == self[self@.len() - 1] && ^l == (^self)[self@.len() - 1] &&
                 r@ == self@.init() && (^r)@ == (^self)@.init()
             }
-            None => self@ == Seq::empty() && *self == ^self
+            None => self@.is_empty() && *self == ^self
         })]
         fn split_last_mut(&mut self) -> Option<(&mut T, &mut [T])> {
             if self.len() == 0 {
@@ -472,7 +472,7 @@ extern_spec! {
                 r == &mut (**self)[0] &&
                 (^self).to_mut_seq() == (*self).to_mut_seq().tail()
             }
-            None => resolve(self) && (^*self)@ == Seq::empty() && (**self)@ == Seq::empty()
+            None => resolve(self) && (^*self)@.is_empty() && (**self)@.is_empty()
         })]
         fn split_off_first_mut<'a>(self: &mut &'a mut [T]) -> Option<&'a mut T>;
 
@@ -485,7 +485,7 @@ extern_spec! {
                 r == &mut (**self)[(**self)@.len()-1] &&
                 (^self).to_mut_seq() == (*self).to_mut_seq().init()
             }
-            None => resolve(self) && (^*self)@ == Seq::empty() && (**self)@ == Seq::empty()
+            None => resolve(self) && (^*self)@.is_empty() && (**self)@.is_empty()
         })]
         fn split_off_last_mut<'a>(self: &mut &'a mut [T]) -> Option<&'a mut T>;
 
@@ -498,12 +498,12 @@ extern_spec! {
         fn iter_mut(&mut self) -> IterMut<'_, T>;
 
         #[check(ghost)]
-        #[ensures((result == None) == (self@.len() == 0))]
+        #[ensures((result == None) == (self@.is_empty()))]
         #[ensures(forall<x> result == Some(x) ==> self[self@.len() - 1] == *x)]
         fn last(&self) -> Option<&T>;
 
         #[check(ghost)]
-        #[ensures((result == None) == (self@.len() == 0))]
+        #[ensures((result == None) == (self@.is_empty()))]
         #[ensures(forall<x> result == Some(x) ==> self[self@.len() - 1] == *x)]
         #[ensures(forall<x> result == Some(x) ==> (^self)[self@.len() - 1] == ^x)]
         #[ensures((*self)@.len() == (^self)@.len())]
@@ -511,12 +511,12 @@ extern_spec! {
         fn last_mut(&mut self) -> Option<&mut T>;
 
         #[check(ghost)]
-        #[ensures((result == None) == (self@.len() == 0))]
+        #[ensures((result == None) == (self@.is_empty()))]
         #[ensures(forall<x> result == Some(x) ==> self[0] == *x)]
         fn first(&self) -> Option<&T>;
 
         #[check(ghost)]
-        #[ensures((result == None) == (self@.len() == 0))]
+        #[ensures((result == None) == (self@.is_empty()))]
         #[ensures(forall<x> result == Some(x) ==> self[0] == *x)]
         #[ensures(forall<x> result == Some(x) ==> (^self)[0] == ^x)]
         #[ensures((*self)@.len() == (^self)@.len())]
@@ -644,14 +644,14 @@ extern_spec! {
 
     impl<'a, T> Default for &'a mut [T] {
         #[check(ghost)]
-        #[ensures((*result)@ == Seq::empty())]
-        #[ensures((^result)@ == Seq::empty())]
+        #[ensures((*result)@.is_empty())]
+        #[ensures((^result)@.is_empty())]
         fn default() -> &'a mut [T];
     }
 
     impl<'a, T> Default for &'a [T] {
         #[check(ghost)]
-        #[ensures(result@ == Seq::empty())]
+        #[ensures(result@.is_empty())]
         fn default() -> &'a [T];
     }
 
@@ -704,7 +704,7 @@ impl<'a, T> View for Iter<'a, T> {
 impl<'a, T> IteratorSpec for Iter<'a, T> {
     #[logic(open, prophetic)]
     fn completed(&mut self) -> bool {
-        pearlite! { resolve(self) && (*self@)@ == Seq::empty() }
+        pearlite! { resolve(self) && (*self@)@.is_empty() }
     }
 
     #[logic(open)]
@@ -794,7 +794,7 @@ impl<'a, T> Resolve for IterMut<'a, T> {
 impl<'a, T> IteratorSpec for IterMut<'a, T> {
     #[logic(open, prophetic)]
     fn completed(&mut self) -> bool {
-        pearlite! { resolve(self) && (*self@)@ == Seq::empty() }
+        pearlite! { resolve(self) && (*self@)@.is_empty() }
     }
 
     #[logic(open)]

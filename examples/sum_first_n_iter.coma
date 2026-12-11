@@ -64,6 +64,14 @@ module M_sum_first_n_iter
   
   meta "rewrite_def" predicate closure0'post'return
   
+  predicate is_empty_log_usize (self: Seq.seq UInt64.t)
+  
+  axiom is_empty_log_usize_def: forall self: Seq.seq UInt64.t [is_empty_log_usize self]. is_empty_log_usize self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_usize_spec: forall self: Seq.seq UInt64.t [is_empty_log_usize self]. is_empty_log_usize self
+      = (self = (Seq.empty: Seq.seq UInt64.t))
+  
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
   
   meta "rewrite_def" predicate gt_log_Int
@@ -75,7 +83,7 @@ module M_sum_first_n_iter
   
   predicate produces_RangeInclusive_usize (self: t_RangeInclusive_usize) (visited: Seq.seq UInt64.t) (o: t_RangeInclusive_usize) =
     (if is_empty_log_RangeInclusive_usize self then
-        Seq.length visited = 0 /\ is_empty_log_RangeInclusive_usize o
+        is_empty_log_usize visited /\ is_empty_log_RangeInclusive_usize o
       else
         if is_empty_log_RangeInclusive_usize o then
           gt_log_Int (Seq.length visited) 0
@@ -172,8 +180,7 @@ module M_sum_first_n_iter
   predicate preservation_inv_RangeInclusive_usize (iter'0: t_RangeInclusive_usize) (func'0: closure0) (produced'0: Seq.seq UInt64.t)
   
   axiom preservation_inv_RangeInclusive_usize_spec:
-    forall iter'0: t_RangeInclusive_usize, func'0: closure0, produced'0: Seq.seq UInt64.t [preservation_inv_RangeInclusive_usize iter'0 func'0 produced'0]. produced'0
-        = (Seq.empty: Seq.seq UInt64.t)
+    forall iter'0: t_RangeInclusive_usize, func'0: closure0, produced'0: Seq.seq UInt64.t [preservation_inv_RangeInclusive_usize iter'0 func'0 produced'0]. is_empty_log_usize produced'0
       -> preservation_inv_RangeInclusive_usize iter'0 func'0 produced'0
       = preservation_RangeInclusive_usize iter'0 func'0
   
@@ -226,6 +233,14 @@ module M_sum_first_n_iter
   
   meta "rewrite_def" predicate postcondition_into_iter
   
+  predicate is_empty_log_unit (self: Seq.seq ())
+  
+  axiom is_empty_log_unit_def: forall self: Seq.seq () [is_empty_log_unit self]. is_empty_log_unit self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_unit_spec: forall self: Seq.seq () [is_empty_log_unit self]. is_empty_log_unit self
+      = (self = (Seq.empty: Seq.seq ()))
+  
   predicate produces_MapInv_RangeInclusive_usize_closure0 [@inline:trivial] (self: t_MapInv_RangeInclusive_usize_closure0) (visited: Seq.seq ()) (succ: t_MapInv_RangeInclusive_usize_closure0) =
     hist_inv_closure0 self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t closure0). Seq.length fs = Seq.length visited
@@ -233,7 +248,7 @@ module M_sum_first_n_iter
         /\ produces_RangeInclusive_usize self.iter s succ.iter
         /\ succ.produced = Seq.(++) self.produced s
         /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if Seq.length visited = 0 then
+        /\ (if is_empty_log_unit visited then
             self.func = succ.func
           else
             (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
@@ -258,7 +273,7 @@ module M_sum_first_n_iter
     forall self: t_MapInv_RangeInclusive_usize_closure0. produces_MapInv_RangeInclusive_usize_closure0 self (Seq.empty: Seq.seq ()) self
   
   predicate completed_MapInv_RangeInclusive_usize_closure0 (self: MutBorrow.t t_MapInv_RangeInclusive_usize_closure0) =
-    self.final.produced = (Seq.empty: Seq.seq UInt64.t)
+    is_empty_log_usize self.final.produced
     /\ completed_RangeInclusive_usize (MutBorrow.borrow_logic self.current.iter self.final.iter (MutBorrow.inherit_id (MutBorrow.get_id self) 0))
     /\ self.current.func = self.final.func
   

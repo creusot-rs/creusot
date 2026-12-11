@@ -268,6 +268,14 @@ module M_impl_Chain_A_B__produces_inner_trans (* Chain<A, B> *)
   
   axiom produces_refl_A_spec: forall self: t_A. produces_A self (Seq.empty: Seq.seq t_Item) self
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   predicate completed_A (self: MutBorrow.t t_A)
   
   predicate resolve_A (_1: t_A)
@@ -288,7 +296,7 @@ module M_impl_Chain_A_B__produces_inner_trans (* Chain<A, B> *)
   
   predicate produces_inner_A (self: t_Chain_A_B) (visited_a: Seq.seq t_Item) (visited_b: Seq.seq t_Item) (o: t_Chain_A_B) =
     match self.a with
-        | None -> o.a = None /\ visited_a = (Seq.empty: Seq.seq t_Item)
+        | None -> o.a = None /\ is_empty_log_Item visited_a
         | Some sa -> match o.a with
           | None -> exists oa: MutBorrow.t t_A. produces_A sa visited_a oa.current
             /\ completed_A oa /\ resolve_A oa.final
@@ -296,9 +304,9 @@ module M_impl_Chain_A_B__produces_inner_trans (* Chain<A, B> *)
           end
         end
     /\ match o.a with
-      | Some _ -> self.b = o.b /\ visited_b = (Seq.empty: Seq.seq t_Item)
+      | Some _ -> self.b = o.b /\ is_empty_log_Item visited_b
       | None -> match { f0 = self.b; f1 = o.b } with
-        | {f0 = None'0} -> o.b = None'0 /\ visited_b = (Seq.empty: Seq.seq t_Item)
+        | {f0 = None'0} -> o.b = None'0 /\ is_empty_log_Item visited_b
         | {f0 = Some'0 sb; f1 = Some'0 ob} -> produces_B sb visited_b ob
         | {f0 = Some'0 _; f1 = None'0} -> false
         end
@@ -326,7 +334,9 @@ module M_impl_Chain_A_B__produces_inner_trans (* Chain<A, B> *)
   
   goal vc_produces_inner_trans_A: produces_inner_A x visited_a_xy visited_b_xy y
     -> produces_inner_A y visited_a_yz visited_b_yz z
-    -> Seq.(++) (Seq.empty: Seq.seq t_Item) (Seq.empty: Seq.seq t_Item) = (Seq.empty: Seq.seq t_Item)
+    -> ([@stop_split] [@expl:is_empty_log ensures] is_empty_log_Item (Seq.(++) (Seq.empty: Seq.seq t_Item) (Seq.empty: Seq.seq t_Item))
+      = (Seq.(++) (Seq.empty: Seq.seq t_Item) (Seq.empty: Seq.seq t_Item) = (Seq.empty: Seq.seq t_Item)))
+    -> is_empty_log_Item (Seq.(++) (Seq.empty: Seq.seq t_Item) (Seq.empty: Seq.seq t_Item))
     && ([@stop_split] [@expl:produces_inner_trans ensures] produces_inner_A x (Seq.(++) visited_a_xy visited_a_yz) (Seq.(++) visited_b_xy visited_b_yz) z)
 end
 module M_impl_Chain_A_B_0__produces_inner_back_trans (* Chain<A, B> *)
@@ -358,6 +368,14 @@ module M_impl_Chain_A_B_0__produces_inner_back_trans (* Chain<A, B> *)
   function produces_refl_A (self: t_A) : ()
   
   axiom produces_refl_A_spec: forall self: t_A. produces_A self (Seq.empty: Seq.seq t_Item) self
+  
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
   
   type t_Option_usize = None'1 | Some'1 UInt64.t
   
@@ -513,7 +531,7 @@ module M_impl_Chain_A_B_0__produces_inner_back_trans (* Chain<A, B> *)
   
   predicate produces_inner_back_A (self: t_Chain_A_B) (visited_a: Seq.seq t_Item) (visited_b: Seq.seq t_Item) (o: t_Chain_A_B) =
     match self.b with
-        | None'0 -> o.b = None'0 /\ visited_b = (Seq.empty: Seq.seq t_Item)
+        | None'0 -> o.b = None'0 /\ is_empty_log_Item visited_b
         | Some'0 sb -> match o.b with
           | None'0 -> exists ob: MutBorrow.t t_B. produces_back_B sb visited_b ob.current
             /\ completed_back_B ob /\ resolve_B ob.final
@@ -521,9 +539,9 @@ module M_impl_Chain_A_B_0__produces_inner_back_trans (* Chain<A, B> *)
           end
         end
     /\ match o.b with
-      | Some'0 _ -> self.a = o.a /\ visited_a = (Seq.empty: Seq.seq t_Item)
+      | Some'0 _ -> self.a = o.a /\ is_empty_log_Item visited_a
       | None'0 -> match { f0'0 = self.a; f1'0 = o.a } with
-        | {f0'0 = None} -> o.a = None /\ visited_a = (Seq.empty: Seq.seq t_Item)
+        | {f0'0 = None} -> o.a = None /\ is_empty_log_Item visited_a
         | {f0'0 = Some sa; f1'0 = Some oa} -> produces_back_A sa visited_a oa
         | {f0'0 = Some _; f1'0 = None} -> false
         end
@@ -551,7 +569,9 @@ module M_impl_Chain_A_B_0__produces_inner_back_trans (* Chain<A, B> *)
   
   goal vc_produces_inner_back_trans_A: produces_inner_back_A x visited_a_xy visited_b_xy y
     -> produces_inner_back_A y visited_a_yz visited_b_yz z
-    -> Seq.(++) (Seq.empty: Seq.seq t_Item) (Seq.empty: Seq.seq t_Item) = (Seq.empty: Seq.seq t_Item)
+    -> ([@stop_split] [@expl:is_empty_log ensures] is_empty_log_Item (Seq.(++) (Seq.empty: Seq.seq t_Item) (Seq.empty: Seq.seq t_Item))
+      = (Seq.(++) (Seq.empty: Seq.seq t_Item) (Seq.empty: Seq.seq t_Item) = (Seq.empty: Seq.seq t_Item)))
+    -> is_empty_log_Item (Seq.(++) (Seq.empty: Seq.seq t_Item) (Seq.empty: Seq.seq t_Item))
     && ([@stop_split] [@expl:produces_inner_back_trans ensures] produces_inner_back_A x (Seq.(++) visited_a_xy visited_a_yz) (Seq.(++) visited_b_xy visited_b_yz) z)
 end
 module M_impl_DoubleEndedIterator_for_Chain_A_B__next_back (* <Chain<A, B> as common::DoubleEndedIterator> *)
@@ -1227,11 +1247,19 @@ module M_impl_DoubleEndedIterator_for_Chain_A_B__next_back (* <Chain<A, B> as co
         /\ completed_back_A a'0 /\ self.final.a = Some (a'0.final)
       end
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   type tup2_Option_A_Option_A = { f0'0: t_Option_A; f1'0: t_Option_A }
   
   predicate produces_inner_back_A (self: t_Chain_A_B) (visited_a: Seq.seq t_Item) (visited_b: Seq.seq t_Item) (o: t_Chain_A_B) =
     match self.b with
-        | None'0 -> o.b = None'0 /\ visited_b = (Seq.empty: Seq.seq t_Item)
+        | None'0 -> o.b = None'0 /\ is_empty_log_Item visited_b
         | Some'0 sb -> match o.b with
           | None'0 -> exists ob: MutBorrow.t t_B. produces_back_B sb visited_b ob.current
             /\ completed_back_B ob /\ resolve_B ob.final
@@ -1239,9 +1267,9 @@ module M_impl_DoubleEndedIterator_for_Chain_A_B__next_back (* <Chain<A, B> as co
           end
         end
     /\ match o.b with
-      | Some'0 _ -> self.a = o.a /\ visited_a = (Seq.empty: Seq.seq t_Item)
+      | Some'0 _ -> self.a = o.a /\ is_empty_log_Item visited_a
       | None'0 -> match { f0'0 = self.a; f1'0 = o.a } with
-        | {f0'0 = None} -> o.a = None /\ visited_a = (Seq.empty: Seq.seq t_Item)
+        | {f0'0 = None} -> o.a = None /\ is_empty_log_Item visited_a
         | {f0'0 = Some sa; f1'0 = Some oa} -> produces_back_A sa visited_a oa
         | {f0'0 = Some _; f1'0 = None} -> false
         end
@@ -1377,6 +1405,14 @@ module M_impl_DoubleEndedIterator_for_Chain_A_B__produces_back_refl (* <Chain<A,
   
   axiom produces_refl_A_spec: forall self: t_A. produces_A self (Seq.empty: Seq.seq t_Item) self
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   type t_Option_usize = None'1 | Some'1 UInt64.t
   
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
@@ -1531,7 +1567,7 @@ module M_impl_DoubleEndedIterator_for_Chain_A_B__produces_back_refl (* <Chain<A,
   
   predicate produces_inner_back_A (self: t_Chain_A_B) (visited_a: Seq.seq t_Item) (visited_b: Seq.seq t_Item) (o: t_Chain_A_B) =
     match self.b with
-        | None'0 -> o.b = None'0 /\ visited_b = (Seq.empty: Seq.seq t_Item)
+        | None'0 -> o.b = None'0 /\ is_empty_log_Item visited_b
         | Some'0 sb -> match o.b with
           | None'0 -> exists ob: MutBorrow.t t_B. produces_back_B sb visited_b ob.current
             /\ completed_back_B ob /\ resolve_B ob.final
@@ -1539,9 +1575,9 @@ module M_impl_DoubleEndedIterator_for_Chain_A_B__produces_back_refl (* <Chain<A,
           end
         end
     /\ match o.b with
-      | Some'0 _ -> self.a = o.a /\ visited_a = (Seq.empty: Seq.seq t_Item)
+      | Some'0 _ -> self.a = o.a /\ is_empty_log_Item visited_a
       | None'0 -> match { f0'0 = self.a; f1'0 = o.a } with
-        | {f0'0 = None} -> o.a = None /\ visited_a = (Seq.empty: Seq.seq t_Item)
+        | {f0'0 = None} -> o.a = None /\ is_empty_log_Item visited_a
         | {f0'0 = Some sa; f1'0 = Some oa} -> produces_back_A sa visited_a oa
         | {f0'0 = Some _; f1'0 = None} -> false
         end
@@ -1594,6 +1630,14 @@ module M_impl_DoubleEndedIterator_for_Chain_A_B__produces_back_trans (* <Chain<A
   
   axiom produces_refl_A_spec: forall self: t_A. produces_A self (Seq.empty: Seq.seq t_Item) self
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   type t_Option_usize = None'1 | Some'1 UInt64.t
   
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
@@ -1748,7 +1792,7 @@ module M_impl_DoubleEndedIterator_for_Chain_A_B__produces_back_trans (* <Chain<A
   
   predicate produces_inner_back_A (self: t_Chain_A_B) (visited_a: Seq.seq t_Item) (visited_b: Seq.seq t_Item) (o: t_Chain_A_B) =
     match self.b with
-        | None'0 -> o.b = None'0 /\ visited_b = (Seq.empty: Seq.seq t_Item)
+        | None'0 -> o.b = None'0 /\ is_empty_log_Item visited_b
         | Some'0 sb -> match o.b with
           | None'0 -> exists ob: MutBorrow.t t_B. produces_back_B sb visited_b ob.current
             /\ completed_back_B ob /\ resolve_B ob.final
@@ -1756,9 +1800,9 @@ module M_impl_DoubleEndedIterator_for_Chain_A_B__produces_back_trans (* <Chain<A
           end
         end
     /\ match o.b with
-      | Some'0 _ -> self.a = o.a /\ visited_a = (Seq.empty: Seq.seq t_Item)
+      | Some'0 _ -> self.a = o.a /\ is_empty_log_Item visited_a
       | None'0 -> match { f0'0 = self.a; f1'0 = o.a } with
-        | {f0'0 = None} -> o.a = None /\ visited_a = (Seq.empty: Seq.seq t_Item)
+        | {f0'0 = None} -> o.a = None /\ is_empty_log_Item visited_a
         | {f0'0 = Some sa; f1'0 = Some oa} -> produces_back_A sa visited_a oa
         | {f0'0 = Some _; f1'0 = None} -> false
         end
@@ -1906,13 +1950,21 @@ module M_impl_DoubleEndedIterator_for_Chain_A_B__size_hint_back_spec (* <Chain<A
   
   meta "rewrite_def" predicate postcondition_size_hint'1
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   predicate resolve_A (_1: t_A)
   
   type tup2_Option_B_Option_B = { f0'1: t_Option_B; f1'1: t_Option_B }
   
   predicate produces_inner_A (self: t_Chain_A_B) (visited_a: Seq.seq t_Item) (visited_b: Seq.seq t_Item) (o: t_Chain_A_B) =
     match self.a with
-        | None -> o.a = None /\ visited_a = (Seq.empty: Seq.seq t_Item)
+        | None -> o.a = None /\ is_empty_log_Item visited_a
         | Some sa -> match o.a with
           | None -> exists oa: MutBorrow.t t_A. produces_A sa visited_a oa.current
             /\ completed_A oa /\ resolve_A oa.final
@@ -1920,9 +1972,9 @@ module M_impl_DoubleEndedIterator_for_Chain_A_B__size_hint_back_spec (* <Chain<A
           end
         end
     /\ match o.a with
-      | Some _ -> self.b = o.b /\ visited_b = (Seq.empty: Seq.seq t_Item)
+      | Some _ -> self.b = o.b /\ is_empty_log_Item visited_b
       | None -> match { f0'1 = self.b; f1'1 = o.b } with
-        | {f0'1 = None'0} -> o.b = None'0 /\ visited_b = (Seq.empty: Seq.seq t_Item)
+        | {f0'1 = None'0} -> o.b = None'0 /\ is_empty_log_Item visited_b
         | {f0'1 = Some'0 sb; f1'1 = Some'0 ob} -> produces_B sb visited_b ob
         | {f0'1 = Some'0 _; f1'1 = None'0} -> false
         end
@@ -2116,7 +2168,7 @@ module M_impl_DoubleEndedIterator_for_Chain_A_B__size_hint_back_spec (* <Chain<A
   
   predicate produces_inner_back_A (self: t_Chain_A_B) (visited_a: Seq.seq t_Item) (visited_b: Seq.seq t_Item) (o: t_Chain_A_B) =
     match self.b with
-        | None'0 -> o.b = None'0 /\ visited_b = (Seq.empty: Seq.seq t_Item)
+        | None'0 -> o.b = None'0 /\ is_empty_log_Item visited_b
         | Some'0 sb -> match o.b with
           | None'0 -> exists ob: MutBorrow.t t_B. produces_back_B sb visited_b ob.current
             /\ completed_back_B ob /\ resolve_B ob.final
@@ -2124,9 +2176,9 @@ module M_impl_DoubleEndedIterator_for_Chain_A_B__size_hint_back_spec (* <Chain<A
           end
         end
     /\ match o.b with
-      | Some'0 _ -> self.a = o.a /\ visited_a = (Seq.empty: Seq.seq t_Item)
+      | Some'0 _ -> self.a = o.a /\ is_empty_log_Item visited_a
       | None'0 -> match { f0'2 = self.a; f1'2 = o.a } with
-        | {f0'2 = None} -> o.a = None /\ visited_a = (Seq.empty: Seq.seq t_Item)
+        | {f0'2 = None} -> o.a = None /\ is_empty_log_Item visited_a
         | {f0'2 = Some sa; f1'2 = Some oa} -> produces_back_A sa visited_a oa
         | {f0'2 = Some _; f1'2 = None} -> false
         end
@@ -2710,11 +2762,19 @@ module M_impl_Iterator_for_Chain_A_B__next (* <Chain<A, B> as common::Iterator> 
         /\ completed_B b'0 /\ self.final.b = Some'0 (b'0.final)
       end
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   type tup2_Option_B_Option_B = { f0: t_Option_B; f1: t_Option_B }
   
   predicate produces_inner_A (self: t_Chain_A_B) (visited_a: Seq.seq t_Item) (visited_b: Seq.seq t_Item) (o: t_Chain_A_B) =
     match self.a with
-        | None -> o.a = None /\ visited_a = (Seq.empty: Seq.seq t_Item)
+        | None -> o.a = None /\ is_empty_log_Item visited_a
         | Some sa -> match o.a with
           | None -> exists oa: MutBorrow.t t_A. produces_A sa visited_a oa.current
             /\ completed_A oa /\ resolve_A oa.final
@@ -2722,9 +2782,9 @@ module M_impl_Iterator_for_Chain_A_B__next (* <Chain<A, B> as common::Iterator> 
           end
         end
     /\ match o.a with
-      | Some _ -> self.b = o.b /\ visited_b = (Seq.empty: Seq.seq t_Item)
+      | Some _ -> self.b = o.b /\ is_empty_log_Item visited_b
       | None -> match { f0 = self.b; f1 = o.b } with
-        | {f0 = None'0} -> o.b = None'0 /\ visited_b = (Seq.empty: Seq.seq t_Item)
+        | {f0 = None'0} -> o.b = None'0 /\ is_empty_log_Item visited_b
         | {f0 = Some'0 sb; f1 = Some'0 ob} -> produces_B sb visited_b ob
         | {f0 = Some'0 _; f1 = None'0} -> false
         end
@@ -2858,6 +2918,14 @@ module M_impl_Iterator_for_Chain_A_B__produces_refl (* <Chain<A, B> as common::I
   
   axiom produces_refl_A_spec: forall self: t_A. produces_A self (Seq.empty: Seq.seq t_Item) self
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   predicate completed_A (self: MutBorrow.t t_A)
   
   predicate resolve_A (_1: t_A)
@@ -2878,7 +2946,7 @@ module M_impl_Iterator_for_Chain_A_B__produces_refl (* <Chain<A, B> as common::I
   
   predicate produces_inner_A (self: t_Chain_A_B) (visited_a: Seq.seq t_Item) (visited_b: Seq.seq t_Item) (o: t_Chain_A_B) =
     match self.a with
-        | None -> o.a = None /\ visited_a = (Seq.empty: Seq.seq t_Item)
+        | None -> o.a = None /\ is_empty_log_Item visited_a
         | Some sa -> match o.a with
           | None -> exists oa: MutBorrow.t t_A. produces_A sa visited_a oa.current
             /\ completed_A oa /\ resolve_A oa.final
@@ -2886,9 +2954,9 @@ module M_impl_Iterator_for_Chain_A_B__produces_refl (* <Chain<A, B> as common::I
           end
         end
     /\ match o.a with
-      | Some _ -> self.b = o.b /\ visited_b = (Seq.empty: Seq.seq t_Item)
+      | Some _ -> self.b = o.b /\ is_empty_log_Item visited_b
       | None -> match { f0 = self.b; f1 = o.b } with
-        | {f0 = None'0} -> o.b = None'0 /\ visited_b = (Seq.empty: Seq.seq t_Item)
+        | {f0 = None'0} -> o.b = None'0 /\ is_empty_log_Item visited_b
         | {f0 = Some'0 sb; f1 = Some'0 ob} -> produces_B sb visited_b ob
         | {f0 = Some'0 _; f1 = None'0} -> false
         end
@@ -2939,6 +3007,14 @@ module M_impl_Iterator_for_Chain_A_B__produces_trans (* <Chain<A, B> as common::
   
   axiom produces_refl_A_spec: forall self: t_A. produces_A self (Seq.empty: Seq.seq t_Item) self
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   predicate completed_A (self: MutBorrow.t t_A)
   
   predicate resolve_A (_1: t_A)
@@ -2959,7 +3035,7 @@ module M_impl_Iterator_for_Chain_A_B__produces_trans (* <Chain<A, B> as common::
   
   predicate produces_inner_A (self: t_Chain_A_B) (visited_a: Seq.seq t_Item) (visited_b: Seq.seq t_Item) (o: t_Chain_A_B) =
     match self.a with
-        | None -> o.a = None /\ visited_a = (Seq.empty: Seq.seq t_Item)
+        | None -> o.a = None /\ is_empty_log_Item visited_a
         | Some sa -> match o.a with
           | None -> exists oa: MutBorrow.t t_A. produces_A sa visited_a oa.current
             /\ completed_A oa /\ resolve_A oa.final
@@ -2967,9 +3043,9 @@ module M_impl_Iterator_for_Chain_A_B__produces_trans (* <Chain<A, B> as common::
           end
         end
     /\ match o.a with
-      | Some _ -> self.b = o.b /\ visited_b = (Seq.empty: Seq.seq t_Item)
+      | Some _ -> self.b = o.b /\ is_empty_log_Item visited_b
       | None -> match { f0 = self.b; f1 = o.b } with
-        | {f0 = None'0} -> o.b = None'0 /\ visited_b = (Seq.empty: Seq.seq t_Item)
+        | {f0 = None'0} -> o.b = None'0 /\ is_empty_log_Item visited_b
         | {f0 = Some'0 sb; f1 = Some'0 ob} -> produces_B sb visited_b ob
         | {f0 = Some'0 _; f1 = None'0} -> false
         end
@@ -3474,13 +3550,21 @@ module M_impl_Iterator_for_Chain_A_B__size_hint__refines (* <Chain<A, B> as comm
   
   type tup2_Option_usize_Option_usize = { f0'0: t_Option_usize; f1'0: t_Option_usize }
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   predicate resolve_A (_1: t_A)
   
   type tup2_Option_B_Option_B = { f0'1: t_Option_B; f1'1: t_Option_B }
   
   predicate produces_inner_A (self: t_Chain_A_B) (visited_a: Seq.seq t_Item) (visited_b: Seq.seq t_Item) (o: t_Chain_A_B) =
     match self.a with
-        | None -> o.a = None /\ visited_a = (Seq.empty: Seq.seq t_Item)
+        | None -> o.a = None /\ is_empty_log_Item visited_a
         | Some sa -> match o.a with
           | None -> exists oa: MutBorrow.t t_A. produces_A sa visited_a oa.current
             /\ completed_A oa /\ resolve_A oa.final
@@ -3488,9 +3572,9 @@ module M_impl_Iterator_for_Chain_A_B__size_hint__refines (* <Chain<A, B> as comm
           end
         end
     /\ match o.a with
-      | Some _ -> self.b = o.b /\ visited_b = (Seq.empty: Seq.seq t_Item)
+      | Some _ -> self.b = o.b /\ is_empty_log_Item visited_b
       | None -> match { f0'1 = self.b; f1'1 = o.b } with
-        | {f0'1 = None'0} -> o.b = None'0 /\ visited_b = (Seq.empty: Seq.seq t_Item)
+        | {f0'1 = None'0} -> o.b = None'0 /\ is_empty_log_Item visited_b
         | {f0'1 = Some'0 sb; f1'1 = Some'0 ob} -> produces_B sb visited_b ob
         | {f0'1 = Some'0 _; f1'1 = None'0} -> false
         end

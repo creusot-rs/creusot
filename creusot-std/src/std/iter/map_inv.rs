@@ -13,7 +13,7 @@ impl<I: IteratorSpec, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Iterato
     #[logic(open, prophetic)]
     fn completed(&mut self) -> bool {
         pearlite! {
-            *(^self).produced == Seq::empty() &&
+            (^self).produced.is_empty() &&
             self.iter.completed() && self.func == (^self).func
         }
     }
@@ -32,7 +32,7 @@ impl<I: IteratorSpec, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Iterato
             && exists<s: Seq<I::Item>> s.len() == visited.len() && self.iter.produces(s, succ.iter)
             && succ.produced.inner() == self.produced.concat(s)
             && (forall<i> 1 <= i && i < fs.len() ==>  ^fs[i - 1] == * fs[i])
-            && if visited.len() == 0 { self.func == succ.func }
+            && if visited.is_empty() { self.func == succ.func }
                else { *fs[0] == self.func &&  ^fs[visited.len() - 1] == succ.func }
             && forall<i> 0 <= i && i < visited.len() ==>
                  self.func.hist_inv(*fs[i])
@@ -99,7 +99,7 @@ impl<I: IteratorSpec, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> MapInv<
     }
 
     #[logic(prophetic)]
-    #[ensures(produced == Seq::empty() ==> result == Self::preservation(iter, func))]
+    #[ensures(produced.is_empty() ==> result == Self::preservation(iter, func))]
     pub fn preservation_inv(iter: I, func: F, produced: Seq<I::Item>) -> bool {
         pearlite! {
             forall<s: Seq<I::Item>, e1: I::Item, e2: I::Item, f: &mut F, b: B, i: I>

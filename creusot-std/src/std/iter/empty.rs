@@ -11,7 +11,7 @@ impl<T> IteratorSpec for Empty<T> {
 
     #[logic(open)]
     fn produces(self, visited: Seq<T>, o: Self) -> bool {
-        pearlite! { visited == Seq::empty() && self == o }
+        pearlite! { visited.is_empty() && self == o }
     }
 
     #[logic(law)]
@@ -19,7 +19,7 @@ impl<T> IteratorSpec for Empty<T> {
 
     #[logic(law)]
     fn produces_trans(a: Self, ab: Seq<T>, b: Self, bc: Seq<T>, c: Self) {
-        proof_assert!(Seq::<T>::empty().concat(Seq::empty()) == Seq::empty())
+        proof_assert!(Seq::<T>::empty().concat(Seq::empty()).is_empty())
     }
 }
 

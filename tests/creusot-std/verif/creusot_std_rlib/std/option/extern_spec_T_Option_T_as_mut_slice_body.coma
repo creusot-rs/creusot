@@ -119,6 +119,13 @@ predicate resolve_refmut_array_T_0 [@inline:trivial] (_1: MutBorrow.t (Slice64.a
 
 meta "rewrite_def" predicate resolve_refmut_array_T_0
 
+predicate is_empty_log_T (self: Seq.seq t_T)
+
+axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+
+axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+    = (self = (Seq.empty: Seq.seq t_T))
+
 meta "compute_max_steps" 1000000
 
 meta "select_lsinst" "all"
@@ -213,7 +220,7 @@ let extern_spec_T_Option_T_as_mut_slice_body_T (self_: MutBorrow.t t_Option_T)
   [ return (result: MutBorrow.t (Slice64.slice t_T)) ->
   {[@stop_split] [@expl:extern_spec_T_Option_T_as_mut_slice_body_T ensures] ([@stop_split] [@expl:extern_spec_T_Option_T_as_mut_slice_body result type invariant] inv_refmut_slice_T result)
     /\ ([@stop_split] [@expl:extern_spec_T_Option_T_as_mut_slice_body ensures] match self_.current with
-      | None -> Seq.length (Slice64.view result.current) = 0
+      | None -> is_empty_log_T (Slice64.view result.current)
       | Some _ -> exists b: MutBorrow.t t_T. self_.current = Some (b.current)
         /\ self_.final = Some (b.final)
         /\ Seq.get (Slice64.view result.current) 0 = b.current

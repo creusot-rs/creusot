@@ -1222,8 +1222,16 @@ module M_less_than
   
   meta "rewrite_def" predicate resolve_refmut_IntoIter_u32_Global
   
+  predicate is_empty_log_u32 (self: Seq.seq UInt32.t)
+  
+  axiom is_empty_log_u32_def: forall self: Seq.seq UInt32.t [is_empty_log_u32 self]. is_empty_log_u32 self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_u32_spec: forall self: Seq.seq UInt32.t [is_empty_log_u32 self]. is_empty_log_u32 self
+      = (self = (Seq.empty: Seq.seq UInt32.t))
+  
   predicate completed_IntoIter_u32_Global (self: MutBorrow.t t_IntoIter_u32_Global) =
-    resolve_refmut_IntoIter_u32_Global self /\ view_IntoIter_u32_Global self.current = (Seq.empty: Seq.seq UInt32.t)
+    resolve_refmut_IntoIter_u32_Global self /\ is_empty_log_u32 (view_IntoIter_u32_Global self.current)
   
   predicate completed_Filter_IntoIter_u32_Global_closure2 (self: MutBorrow.t t_Filter_IntoIter_u32_Global_closure2) =
     (exists s: Seq.seq UInt32.t, e: MutBorrow.t t_IntoIter_u32_Global. produces_IntoIter_u32_Global (iter_Filter_IntoIter_u32_Global_closure2 self.current) s e.current

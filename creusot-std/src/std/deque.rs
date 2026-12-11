@@ -85,11 +85,11 @@ impl<T, A: Allocator> Invariant for VecDeque<T, A> {
 extern_spec! {
     impl<T> VecDeque<T> {
         #[check(ghost)]
-        #[ensures(result@.len() == 0)]
+        #[ensures(result@.is_empty())]
         fn new() -> Self;
 
         #[check(terminates)] // can OOM
-        #[ensures(result@.len() == 0)]
+        #[ensures(result@.is_empty())]
         fn with_capacity(capacity: usize) -> Self;
     }
 
@@ -99,11 +99,11 @@ extern_spec! {
         fn len(&self) -> usize;
 
         #[check(ghost)]
-        #[ensures(result == (self@.len() == 0))]
+        #[ensures(result == self@.is_empty())]
         fn is_empty(&self) -> bool;
 
         #[check(ghost)]
-        #[ensures((^self)@.len() == 0)]
+        #[ensures((^self)@.is_empty())]
         fn clear(&mut self);
 
         #[check(ghost)]
@@ -111,7 +111,7 @@ extern_spec! {
             Some(t) =>
                 (^self)@ == self@.subsequence(1, self@.len()) &&
                 self@ == (^self)@.cons(t),
-            None => *self == ^self && self@.len() == 0
+            None => *self == ^self && self@.is_empty()
         })]
         fn pop_front(&mut self) -> Option<T>;
 
@@ -120,7 +120,7 @@ extern_spec! {
             Some(t) =>
                 (^self)@ == self@.subsequence(0, self@.len() - 1) &&
                 self@ == (^self)@.snoc(t),
-            None => *self == ^self && self@.len() == 0
+            None => *self == ^self && self@.is_empty()
         })]
         fn pop_back(&mut self) -> Option<T>;
 
@@ -170,7 +170,7 @@ impl<'a, T> View for Iter<'a, T> {
 impl<'a, T> IteratorSpec for Iter<'a, T> {
     #[logic(open, prophetic)]
     fn completed(&mut self) -> bool {
-        pearlite! { resolve(self) && self@ == Seq::empty() }
+        pearlite! { resolve(self) && self@.is_empty() }
     }
 
     #[logic(open)]

@@ -13,12 +13,20 @@ module M_example
   
   axiom inv_axiom: forall _1: t_List_i32 [inv_List_i32 _1]. inv_List_i32 _1 -> invariant_List_i32 _1
   
+  predicate is_empty_log_i32 (self: Seq.seq Int32.t)
+  
+  axiom is_empty_log_i32_def: forall self: Seq.seq Int32.t [is_empty_log_i32 self]. is_empty_log_i32 self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_i32_spec: forall self: Seq.seq Int32.t [is_empty_log_i32 self]. is_empty_log_i32 self
+      = (self = (Seq.empty: Seq.seq Int32.t))
+  
   function view_List_i32 (self: t_List_i32) : Seq.seq Int32.t
   
   let new_i32 (return (x: t_List_i32)) = any
     [ return (result: t_List_i32) ->
     {[@stop_split] [@expl:new_i32 ensures] ([@stop_split] [@expl:new result type invariant] inv_List_i32 result)
-      /\ ([@stop_split] [@expl:new ensures] view_List_i32 result = (Seq.empty: Seq.seq Int32.t))}
+      /\ ([@stop_split] [@expl:new ensures] is_empty_log_i32 (view_List_i32 result))}
       (! return {result}) ]
   
   type t_Option_i32 = None | Some Int32.t
@@ -48,7 +56,7 @@ module M_example
   {[@stop_split] [@expl:pop_back 'self' type invariant] inv_refmut_List_i32 self}
     any
     [ return (result: t_Option_i32) ->
-    {[@stop_split] [@expl:pop_back ensures] if Seq.length (view_List_i32 self.current) = 0 then
+    {[@stop_split] [@expl:pop_back ensures] if is_empty_log_i32 (view_List_i32 self.current) then
         result = None /\ self.final = self.current
       else
         result = Some (Seq.get (view_List_i32 self.current) (Seq.length (view_List_i32 self.current) - 1))
@@ -93,7 +101,7 @@ module M_example
   {[@stop_split] [@expl:pop_front 'self' type invariant] inv_refmut_List_i32 self}
     any
     [ return (result: t_Option_i32) ->
-    {[@stop_split] [@expl:pop_front ensures] if Seq.length (view_List_i32 self.current) = 0 then
+    {[@stop_split] [@expl:pop_front ensures] if is_empty_log_i32 (view_List_i32 self.current) then
         result = None /\ self.final = self.current
       else
         result = Some (Seq.get (view_List_i32 self.current) 0)
@@ -165,7 +173,7 @@ module M_example
   {[@stop_split] [@expl:get 'self' type invariant] inv_ref_Cursor_i32 self}
     any
     [ return (result: t_Option_ref_i32) ->
-    {[@stop_split] [@expl:get ensures] if Seq.length (view_List_i32 (list_i32 self).current) = 0 then
+    {[@stop_split] [@expl:get ensures] if is_empty_log_i32 (view_List_i32 (list_i32 self).current) then
         result = None'1
       else
         result = Some'1 (Seq.get (view_List_i32 (list_i32 self).current) (pos_i32 self))
@@ -209,8 +217,7 @@ module M_example
   {[@stop_split] [@expl:insert_after 'self' type invariant] inv_refmut_Cursor_i32 self}
     any
     [ return (result: ()) ->
-    {[@stop_split] [@expl:insert_after_i32 ensures] ([@stop_split] [@expl:insert_after ensures #0] if Seq.length (view_List_i32 (list_i32 self.current).current)
-        = 0 then
+    {[@stop_split] [@expl:insert_after_i32 ensures] ([@stop_split] [@expl:insert_after ensures #0] if is_empty_log_i32 (view_List_i32 (list_i32 self.current).current) then
           pos_i32 self.final = 0 /\ view_List_i32 (list_i32 self.final).current = Seq.singleton value
         else
           pos_i32 self.final = pos_i32 self.current
@@ -228,8 +235,7 @@ module M_example
     [ return (result: ()) ->
     {[@stop_split] [@expl:move_next_i32 ensures] ([@stop_split] [@expl:move_next ensures #0] list_i32 self.final
         = list_i32 self.current)
-      /\ ([@stop_split] [@expl:move_next ensures #1] if Seq.length (view_List_i32 (list_i32 self.current).current)
-      = 0 then
+      /\ ([@stop_split] [@expl:move_next ensures #1] if is_empty_log_i32 (view_List_i32 (list_i32 self.current).current) then
         self.final = self.current
       else
         if pos_i32 self.current = Seq.length (view_List_i32 (list_i32 self.current).current) - 1 then
@@ -244,8 +250,7 @@ module M_example
   {[@stop_split] [@expl:insert_before 'self' type invariant] inv_refmut_Cursor_i32 self}
     any
     [ return (result: ()) ->
-    {[@stop_split] [@expl:insert_before_i32 ensures] ([@stop_split] [@expl:insert_before ensures #0] if Seq.length (view_List_i32 (list_i32 self.current).current)
-        = 0 then
+    {[@stop_split] [@expl:insert_before_i32 ensures] ([@stop_split] [@expl:insert_before ensures #0] if is_empty_log_i32 (view_List_i32 (list_i32 self.current).current) then
           pos_i32 self.final = 0 /\ view_List_i32 (list_i32 self.final).current = Seq.singleton value
         else
           pos_i32 self.final = pos_i32 self.current
@@ -261,8 +266,7 @@ module M_example
     [ return (result: ()) ->
     {[@stop_split] [@expl:move_prev_i32 ensures] ([@stop_split] [@expl:move_prev ensures #0] list_i32 self.final
         = list_i32 self.current)
-      /\ ([@stop_split] [@expl:move_prev ensures #1] if Seq.length (view_List_i32 (list_i32 self.current).current)
-      = 0 then
+      /\ ([@stop_split] [@expl:move_prev ensures #1] if is_empty_log_i32 (view_List_i32 (list_i32 self.current).current) then
         self.final = self.current
       else
         if pos_i32 self.current = 0 then self.final = self.current else pos_i32 self.final = pos_i32 self.current - 1
@@ -1875,6 +1879,13 @@ module M_imp__impl_Cursor_T_1__get (* imp::Cursor<'a, T> *)
         | Some f0 -> inv_ref_T f0
         end
   
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
+  
   function pos_T (self: t_Cursor_T) : int = self.pos
   
   axiom pos_T_spec: forall self: t_Cursor_T [pos_T self]. inv_Cursor_T self
@@ -1913,7 +1924,7 @@ module M_imp__impl_Cursor_T_1__get (* imp::Cursor<'a, T> *)
     | & _19: t_Node_T = Any.any_l () ])
     [ return (result: t_Option_ref_T) ->
     {[@stop_split] [@expl:get_T ensures] ([@stop_split] [@expl:get result type invariant] inv_Option_ref_T result)
-      /\ ([@stop_split] [@expl:get ensures] if Seq.length (view_List_T (list_T self).current) = 0 then
+      /\ ([@stop_split] [@expl:get ensures] if is_empty_log_T (view_List_T (list_T self).current) then
         result = None
       else
         result = Some (Seq.get (view_List_T (list_T self).current) (pos_T self))
@@ -2229,6 +2240,13 @@ module M_imp__impl_Cursor_T_1__get_mut (* imp::Cursor<'a, T> *)
         | Some f0 -> inv_refmut_T f0
         end
   
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
+  
   function view_Cursor_T (self: t_Cursor_T) : Seq.seq t_T = view_List_T (list_T self).current
   
   function pos_T (self: t_Cursor_T) : int = self.pos
@@ -2333,7 +2351,7 @@ module M_imp__impl_Cursor_T_1__get_mut (* imp::Cursor<'a, T> *)
     [ return (result: t_Option_refmut_T) ->
     {[@stop_split] [@expl:get_mut_T ensures] ([@stop_split] [@expl:get_mut result type invariant] inv_Option_refmut_T result)
       /\ ([@stop_split] [@expl:get_mut ensures #0] match result with
-          | None -> Seq.length (view_Cursor_T self.current) = 0 /\ self.final = self.current
+          | None -> is_empty_log_T (view_Cursor_T self.current) /\ self.final = self.current
           | Some res -> gt_log_Int (Seq.length (view_List_T (list_T self.current).current)) 0
           /\ Seq.length (view_Cursor_T self.final) = Seq.length (view_List_T (list_T self.current).current)
           /\ pos_T self.final = pos_T self.current
@@ -2743,6 +2761,13 @@ module M_imp__impl_Cursor_T_1__insert_after (* imp::Cursor<'a, T> *)
     [ return (result: ()) -> {[@stop_split] [@expl:insert ensures] self.final
       = add_at_Perm_ptr_Node_T self.current position x}
       (! return {result}) ]
+  
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
   
   function pos_T (self: t_Cursor_T) : int = self.pos
   
@@ -3157,8 +3182,7 @@ module M_imp__impl_Cursor_T_1__insert_after (* imp::Cursor<'a, T> *)
     | & _129: int = Any.any_l ()
     | & _130: t_Perm_ptr_Node_T = Any.any_l () ])
     [ return (result: ()) ->
-    {[@stop_split] [@expl:insert_after_T ensures] ([@stop_split] [@expl:insert_after ensures #0] if Seq.length (view_List_T (list_T self.current).current)
-        = 0 then
+    {[@stop_split] [@expl:insert_after_T ensures] ([@stop_split] [@expl:insert_after ensures #0] if is_empty_log_T (view_List_T (list_T self.current).current) then
           pos_T self.final = 0 /\ view_List_T (list_T self.final).current = Seq.singleton value
         else
           pos_T self.final = pos_T self.current
@@ -3570,6 +3594,13 @@ module M_imp__impl_Cursor_T_1__insert_before (* imp::Cursor<'a, T> *)
       = add_at_Perm_ptr_Node_T self.current position x}
       (! return {result}) ]
   
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
+  
   function pos_T (self: t_Cursor_T) : int = self.pos
   
   axiom pos_T_spec: forall self: t_Cursor_T [pos_T self]. inv_Cursor_T self
@@ -3977,8 +4008,7 @@ module M_imp__impl_Cursor_T_1__insert_before (* imp::Cursor<'a, T> *)
     | & _121: int = Any.any_l ()
     | & _123: t_Perm_ptr_Node_T = Any.any_l () ])
     [ return (result: ()) ->
-    {[@stop_split] [@expl:insert_before_T ensures] ([@stop_split] [@expl:insert_before ensures #0] if Seq.length (view_List_T (list_T self.current).current)
-        = 0 then
+    {[@stop_split] [@expl:insert_before_T ensures] ([@stop_split] [@expl:insert_before ensures #0] if is_empty_log_T (view_List_T (list_T self.current).current) then
           pos_T self.final = 0 /\ view_List_T (list_T self.final).current = Seq.singleton value
         else
           pos_T self.final = pos_T self.current
@@ -4250,6 +4280,13 @@ module M_imp__impl_Cursor_T_1__move_next (* imp::Cursor<'a, T> *)
   let new_Int (x: int) (return (x'0: int)) = any
     [ return (result: int) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
   
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
+  
   function pos_T (self: t_Cursor_T) : int = self.pos
   
   axiom pos_T_spec: forall self: t_Cursor_T [pos_T self]. inv_Cursor_T self
@@ -4323,7 +4360,7 @@ module M_imp__impl_Cursor_T_1__move_next (* imp::Cursor<'a, T> *)
     [ return (result: ()) ->
     {[@stop_split] [@expl:move_next_T ensures] ([@stop_split] [@expl:move_next ensures #0] list_T self.final
         = list_T self.current)
-      /\ ([@stop_split] [@expl:move_next ensures #1] if Seq.length (view_List_T (list_T self.current).current) = 0 then
+      /\ ([@stop_split] [@expl:move_next ensures #1] if is_empty_log_T (view_List_T (list_T self.current).current) then
         self.final = self.current
       else
         if pos_T self.current = Seq.length (view_List_T (list_T self.current).current) - 1 then
@@ -4595,6 +4632,13 @@ module M_imp__impl_Cursor_T_1__move_prev (* imp::Cursor<'a, T> *)
   let new_Int (x: int) (return (x'0: int)) = any
     [ return (result: int) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
   
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
+  
   function pos_T (self: t_Cursor_T) : int = self.pos
   
   axiom pos_T_spec: forall self: t_Cursor_T [pos_T self]. inv_Cursor_T self
@@ -4668,7 +4712,7 @@ module M_imp__impl_Cursor_T_1__move_prev (* imp::Cursor<'a, T> *)
     [ return (result: ()) ->
     {[@stop_split] [@expl:move_prev_T ensures] ([@stop_split] [@expl:move_prev ensures #0] list_T self.final
         = list_T self.current)
-      /\ ([@stop_split] [@expl:move_prev ensures #1] if Seq.length (view_List_T (list_T self.current).current) = 0 then
+      /\ ([@stop_split] [@expl:move_prev ensures #1] if is_empty_log_T (view_List_T (list_T self.current).current) then
         self.final = self.current
       else
         if pos_T self.current = 0 then self.final = self.current else pos_T self.final = pos_T self.current - 1
@@ -4803,6 +4847,13 @@ module M_imp__impl_Drop_for_List_T__drop (* <imp::List<T> as std::ops::Drop> *)
         | Some f0 -> inv_T f0
         end
   
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
+  
   function map_Perm_ptr_Node_T (self: Seq.seq t_Perm_ptr_Node_T) (m: Map.map t_Perm_ptr_Node_T t_T) : Seq.seq t_T
   
   axiom map_Perm_ptr_Node_T_spec:
@@ -4833,7 +4884,7 @@ module M_imp__impl_Drop_for_List_T__drop (* <imp::List<T> as std::ops::Drop> *)
     any
     [ return (result: t_Option_T) ->
     {[@stop_split] [@expl:pop_front_T ensures] ([@stop_split] [@expl:pop_front result type invariant] inv_Option_T result)
-      /\ ([@stop_split] [@expl:pop_front ensures] if Seq.length (view_List_T self.current) = 0 then
+      /\ ([@stop_split] [@expl:pop_front ensures] if is_empty_log_T (view_List_T self.current) then
         result = None /\ self.final = self.current
       else
         result = Some (Seq.get (view_List_T self.current) 0)
@@ -5701,6 +5752,13 @@ module M_imp__impl_List_T__get_head (* imp::List<T> *)
         | Some f0 -> inv_ref_T f0
         end
   
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
+  
   function map_Perm_ptr_Node_T (self: Seq.seq t_Perm_ptr_Node_T) (m: Map.map t_Perm_ptr_Node_T t_T) : Seq.seq t_T
   
   axiom map_Perm_ptr_Node_T_spec:
@@ -5751,7 +5809,7 @@ module M_imp__impl_List_T__get_head (* imp::List<T> *)
     | & _20: int = Any.any_l () ])
     [ return (result: t_Option_ref_T) ->
     {[@stop_split] [@expl:get_head_T ensures] ([@stop_split] [@expl:get_head result type invariant] inv_Option_ref_T result)
-      /\ ([@stop_split] [@expl:get_head ensures] if Seq.length (view_List_T self) = 0 then
+      /\ ([@stop_split] [@expl:get_head ensures] if is_empty_log_T (view_List_T self) then
         result = None
       else
         result = Some (Seq.get (view_List_T self) 0)
@@ -6023,6 +6081,13 @@ module M_imp__impl_List_T__get_head_mut (* imp::List<T> *)
         | Some f0 -> inv_refmut_T f0
         end
   
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
+  
   function map_Perm_ptr_Node_T (self: Seq.seq t_Perm_ptr_Node_T) (m: Map.map t_Perm_ptr_Node_T t_T) : Seq.seq t_T
   
   axiom map_Perm_ptr_Node_T_spec:
@@ -6147,7 +6212,7 @@ module M_imp__impl_List_T__get_head_mut (* imp::List<T> *)
     [ return (result: t_Option_refmut_T) ->
     {[@stop_split] [@expl:get_head_mut_T ensures] ([@stop_split] [@expl:get_head_mut result type invariant] inv_Option_refmut_T result)
       /\ ([@stop_split] [@expl:get_head_mut ensures] match result with
-        | None -> Seq.length (view_List_T self.current) = 0 /\ self.current = self.final
+        | None -> is_empty_log_T (view_List_T self.current) /\ self.current = self.final
         | Some r -> gt_log_Int (Seq.length (view_List_T self.current)) 0
         /\ Seq.length (view_List_T self.current) = Seq.length (view_List_T self.final)
         /\ Seq.get (view_List_T self.current) 0 = r.current
@@ -6369,6 +6434,13 @@ module M_imp__impl_List_T__get_tail (* imp::List<T> *)
         | Some f0 -> inv_ref_T f0
         end
   
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
+  
   function map_Perm_ptr_Node_T (self: Seq.seq t_Perm_ptr_Node_T) (m: Map.map t_Perm_ptr_Node_T t_T) : Seq.seq t_T
   
   axiom map_Perm_ptr_Node_T_spec:
@@ -6426,7 +6498,7 @@ module M_imp__impl_List_T__get_tail (* imp::List<T> *)
     | & _25: int = Any.any_l () ])
     [ return (result: t_Option_ref_T) ->
     {[@stop_split] [@expl:get_tail_T ensures] ([@stop_split] [@expl:get_tail result type invariant] inv_Option_ref_T result)
-      /\ ([@stop_split] [@expl:get_tail ensures] if Seq.length (view_List_T self) = 0 then
+      /\ ([@stop_split] [@expl:get_tail ensures] if is_empty_log_T (view_List_T self) then
         result = None
       else
         result = Some (Seq.get (view_List_T self) (Seq.length (view_List_T self) - 1))
@@ -6733,6 +6805,13 @@ module M_imp__impl_List_T__get_tail_mut (* imp::List<T> *)
         | Some f0 -> inv_refmut_T f0
         end
   
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
+  
   function map_Perm_ptr_Node_T (self: Seq.seq t_Perm_ptr_Node_T) (m: Map.map t_Perm_ptr_Node_T t_T) : Seq.seq t_T
   
   axiom map_Perm_ptr_Node_T_spec:
@@ -6864,7 +6943,7 @@ module M_imp__impl_List_T__get_tail_mut (* imp::List<T> *)
     [ return (result: t_Option_refmut_T) ->
     {[@stop_split] [@expl:get_tail_mut_T ensures] ([@stop_split] [@expl:get_tail_mut result type invariant] inv_Option_refmut_T result)
       /\ ([@stop_split] [@expl:get_tail_mut ensures] match result with
-        | None -> Seq.length (view_List_T self.current) = 0 /\ self.current = self.final
+        | None -> is_empty_log_T (view_List_T self.current) /\ self.current = self.final
         | Some r -> let len = Seq.length (view_List_T self.current) in gt_log_Int len 0
         /\ len = Seq.length (view_List_T self.final)
         /\ Seq.get (view_List_T self.current) (len - 1) = r.current
@@ -6988,6 +7067,13 @@ module M_imp__impl_List_T__new (* imp::List<T> *)
   axiom inv_axiom'1 [@rewrite]: forall _1: t_List_T [inv_List_T _1]. inv_List_T _1
       = (invariant_List_T _1 /\ inv_Ghost_Seq_Perm_ptr_Node_T _1.permissions)
   
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
+  
   function map_Perm_ptr_Node_T (self: Seq.seq t_Perm_ptr_Node_T) (m: Map.map t_Perm_ptr_Node_T t_T) : Seq.seq t_T
   
   axiom map_Perm_ptr_Node_T_spec:
@@ -7019,7 +7105,7 @@ module M_imp__impl_List_T__new (* imp::List<T> *)
     | & _5: Opaque.ptr = Any.any_l () ])
     [ return (result: t_List_T) ->
     {[@stop_split] [@expl:new_T ensures] ([@stop_split] [@expl:new result type invariant] inv_List_T result)
-      /\ ([@stop_split] [@expl:new ensures] view_List_T result = (Seq.empty: Seq.seq t_T))}
+      /\ ([@stop_split] [@expl:new ensures] is_empty_log_T (view_List_T result))}
       (! return {result}) ]
 end
 module M_imp__impl_List_T__pop_back (* imp::List<T> *)
@@ -7186,13 +7272,23 @@ module M_imp__impl_List_T__pop_back (* imp::List<T> *)
         | Some'0 f0 -> inv_Perm_ptr_Node_T f0
         end
   
+  predicate is_empty_log_Perm_ptr_Node_T (self: Seq.seq t_Perm_ptr_Node_T)
+  
+  axiom is_empty_log_Perm_ptr_Node_T_def:
+    forall self: Seq.seq t_Perm_ptr_Node_T [is_empty_log_Perm_ptr_Node_T self]. is_empty_log_Perm_ptr_Node_T self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Perm_ptr_Node_T_spec:
+    forall self: Seq.seq t_Perm_ptr_Node_T [is_empty_log_Perm_ptr_Node_T self]. is_empty_log_Perm_ptr_Node_T self
+      = (self = (Seq.empty: Seq.seq t_Perm_ptr_Node_T))
+  
   let pop_back_Perm_ptr_Node_T (self: MutBorrow.t (Seq.seq t_Perm_ptr_Node_T)) (return (x: t_Option_Perm_ptr_Node_T)) =
   {[@stop_split] [@expl:pop_back 'self' type invariant] inv_refmut_Seq_Perm_ptr_Node_T self}
     any
     [ return (result: t_Option_Perm_ptr_Node_T) ->
     {[@stop_split] [@expl:pop_back_Perm_ptr_Node_T ensures] ([@stop_split] [@expl:pop_back result type invariant] inv_Option_Perm_ptr_Node_T result)
       /\ ([@stop_split] [@expl:pop_back ensures] match result with
-        | None'0 -> self.current = (Seq.empty: Seq.seq t_Perm_ptr_Node_T) /\ self.current = self.final
+        | None'0 -> is_empty_log_Perm_ptr_Node_T self.current /\ self.current = self.final
         | Some'0 r -> self.current = Seq.snoc self.final r
         end)}
       (! return {result}) ]
@@ -7393,6 +7489,13 @@ module M_imp__impl_List_T__pop_back (* imp::List<T> *)
         | Some f0 -> inv_T f0
         end
   
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
+  
   function map_Perm_ptr_Node_T (self: Seq.seq t_Perm_ptr_Node_T) (m: Map.map t_Perm_ptr_Node_T t_T) : Seq.seq t_T
   
   axiom map_Perm_ptr_Node_T_spec:
@@ -7564,7 +7667,7 @@ module M_imp__impl_List_T__pop_back (* imp::List<T> *)
     | & _54: Opaque.ptr = Any.any_l () ])
     [ return (result: t_Option_T) ->
     {[@stop_split] [@expl:pop_back_T ensures] ([@stop_split] [@expl:pop_back result type invariant] inv_Option_T result)
-      /\ ([@stop_split] [@expl:pop_back ensures] if Seq.length (view_List_T self.current) = 0 then
+      /\ ([@stop_split] [@expl:pop_back ensures] if is_empty_log_T (view_List_T self.current) then
         result = None /\ self.final = self.current
       else
         result = Some (Seq.get (view_List_T self.current) (Seq.length (view_List_T self.current) - 1))
@@ -7737,6 +7840,16 @@ module M_imp__impl_List_T__pop_front (* imp::List<T> *)
         | Some'0 f0 -> inv_Perm_ptr_Node_T f0
         end
   
+  predicate is_empty_log_Perm_ptr_Node_T (self: Seq.seq t_Perm_ptr_Node_T)
+  
+  axiom is_empty_log_Perm_ptr_Node_T_def:
+    forall self: Seq.seq t_Perm_ptr_Node_T [is_empty_log_Perm_ptr_Node_T self]. is_empty_log_Perm_ptr_Node_T self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Perm_ptr_Node_T_spec:
+    forall self: Seq.seq t_Perm_ptr_Node_T [is_empty_log_Perm_ptr_Node_T self]. is_empty_log_Perm_ptr_Node_T self
+      = (self = (Seq.empty: Seq.seq t_Perm_ptr_Node_T))
+  
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
   
   meta "rewrite_def" predicate gt_log_Int
@@ -7759,7 +7872,7 @@ module M_imp__impl_List_T__pop_front (* imp::List<T> *)
     [ return (result: t_Option_Perm_ptr_Node_T) ->
     {[@stop_split] [@expl:pop_front_Perm_ptr_Node_T ensures] ([@stop_split] [@expl:pop_front result type invariant] inv_Option_Perm_ptr_Node_T result)
       /\ ([@stop_split] [@expl:pop_front ensures] match result with
-        | None'0 -> self.current = (Seq.empty: Seq.seq t_Perm_ptr_Node_T) /\ self.current = self.final
+        | None'0 -> is_empty_log_Perm_ptr_Node_T self.current /\ self.current = self.final
         | Some'0 r -> gt_log_Int (Seq.length self.current) 0
         /\ r = Seq.get self.current 0 /\ self.final = tail_Perm_ptr_Node_T self.current
         end)}
@@ -7953,6 +8066,13 @@ module M_imp__impl_List_T__pop_front (* imp::List<T> *)
         | Some f0 -> inv_T f0
         end
   
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
+  
   function map_Perm_ptr_Node_T (self: Seq.seq t_Perm_ptr_Node_T) (m: Map.map t_Perm_ptr_Node_T t_T) : Seq.seq t_T
   
   axiom map_Perm_ptr_Node_T_spec:
@@ -8119,7 +8239,7 @@ module M_imp__impl_List_T__pop_front (* imp::List<T> *)
     | & _45: Opaque.ptr = Any.any_l () ])
     [ return (result: t_Option_T) ->
     {[@stop_split] [@expl:pop_front_T ensures] ([@stop_split] [@expl:pop_front result type invariant] inv_Option_T result)
-      /\ ([@stop_split] [@expl:pop_front ensures] if Seq.length (view_List_T self.current) = 0 then
+      /\ ([@stop_split] [@expl:pop_front ensures] if is_empty_log_T (view_List_T self.current) then
         result = None /\ self.final = self.current
       else
         result = Some (Seq.get (view_List_T self.current) 0)

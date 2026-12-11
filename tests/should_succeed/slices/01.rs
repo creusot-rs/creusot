@@ -15,7 +15,7 @@ pub fn index_mut_slice(a: &mut [u32]) {
 
 #[ensures(match result {
     Some(v) => *v == a[0],
-    None => a@.len() == 0
+    None => a@.is_empty()
 })]
 pub fn slice_first<T>(a: &[T]) -> Option<&T> {
     if a.len() > 0 { Some(&a[0]) } else { None }

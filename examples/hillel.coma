@@ -63,8 +63,16 @@ module M_fulcrum
   
   meta "rewrite_def" predicate resolve_refmut_Iter_u32
   
+  predicate is_empty_log_u32 (self: Seq.seq UInt32.t)
+  
+  axiom is_empty_log_u32_def: forall self: Seq.seq UInt32.t [is_empty_log_u32 self]. is_empty_log_u32 self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_u32_spec: forall self: Seq.seq UInt32.t [is_empty_log_u32 self]. is_empty_log_u32 self
+      = (self = (Seq.empty: Seq.seq UInt32.t))
+  
   predicate completed_Iter_u32 (self: MutBorrow.t t_Iter_u32) =
-    resolve_refmut_Iter_u32 self /\ Slice64.view (view_Iter_u32 self.current) = (Seq.empty: Seq.seq UInt32.t)
+    resolve_refmut_Iter_u32 self /\ is_empty_log_u32 (Slice64.view (view_Iter_u32 self.current))
   
   let next_Iter_u32 (self: MutBorrow.t t_Iter_u32) (return (x: t_Option_ref_u32)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Iter_u32 self}
@@ -522,8 +530,15 @@ module M_insert_unique
   
   meta "rewrite_def" predicate resolve_refmut_Iter_T
   
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
+  
   predicate completed_Iter_T (self: MutBorrow.t t_Iter_T) =
-    resolve_refmut_Iter_T self /\ Slice64.view (view_Iter_T self.current) = (Seq.empty: Seq.seq t_T)
+    resolve_refmut_Iter_T self /\ is_empty_log_T (Slice64.view (view_Iter_T self.current))
   
   let next_Iter_T (self: MutBorrow.t t_Iter_T) (return (x: t_Option_ref_T)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Iter_T self}
@@ -1261,10 +1276,17 @@ module M_unique
   
   axiom inv_axiom: forall _1: t_Vec_T_Global [inv_Vec_T_Global _1]. inv_Vec_T_Global _1 -> invariant_Vec_T_Global _1
   
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
+  
   let new_T (return (x: t_Vec_T_Global)) = any
     [ return (result: t_Vec_T_Global) ->
     {[@stop_split] [@expl:new_T ensures] ([@stop_split] [@expl:new result type invariant] inv_Vec_T_Global result)
-      /\ ([@stop_split] [@expl:new ensures] Seq.length (view_Vec_T_Global result) = 0)}
+      /\ ([@stop_split] [@expl:new ensures] is_empty_log_T (view_Vec_T_Global result))}
       (! return {result}) ]
   
   predicate invariant_slice_T (self: Slice64.slice t_T) = inv_Seq_T (Slice64.view self)

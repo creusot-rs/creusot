@@ -94,9 +94,16 @@ module M_all_zero
   
   meta "rewrite_def" predicate resolve_refmut_slice_usize
   
+  predicate is_empty_log_usize (self: Seq.seq UInt64.t)
+  
+  axiom is_empty_log_usize_def: forall self: Seq.seq UInt64.t [is_empty_log_usize self]. is_empty_log_usize self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_usize_spec: forall self: Seq.seq UInt64.t [is_empty_log_usize self]. is_empty_log_usize self
+      = (self = (Seq.empty: Seq.seq UInt64.t))
+  
   predicate completed_IterMut_usize (self: MutBorrow.t t_IterMut_usize) =
-    resolve_refmut_slice_usize self.current.inner
-    /\ Slice64.view self.current.inner.current = (Seq.empty: Seq.seq UInt64.t)
+    resolve_refmut_slice_usize self.current.inner /\ is_empty_log_usize (Slice64.view self.current.inner.current)
   
   let next_IterMut_usize (self: MutBorrow.t t_IterMut_usize) (return (x: t_Option_refmut_usize)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_IterMut_usize self}
@@ -552,6 +559,13 @@ module M_impl_DoubleEndedIterator_for_IterMut_T__next_back (* <IterMut<'a, T> as
   
   meta "rewrite_def" predicate resolve_refmut_refmut_slice_T
   
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
+  
   let split_off_last_mut_T (self: MutBorrow.t (MutBorrow.t (Slice64.slice t_T))) (return (x: t_Option_refmut_T)) =
   {[@stop_split] [@expl:split_off_last_mut 'self' type invariant] inv_refmut_refmut_slice_T self}
     any
@@ -570,8 +584,7 @@ module M_impl_DoubleEndedIterator_for_IterMut_T__next_back (* <IterMut<'a, T> as
           - 1))
         /\ to_mut_seq_slice_T self.final = init_refmut_T (to_mut_seq_slice_T self.current)
         | None -> resolve_refmut_refmut_slice_T self
-        /\ Slice64.view self.current.final = (Seq.empty: Seq.seq t_T)
-        /\ Slice64.view self.current.current = (Seq.empty: Seq.seq t_T)
+        /\ is_empty_log_T (Slice64.view self.current.final) /\ is_empty_log_T (Slice64.view self.current.current)
         end)}
       (! return {result}) ]
   
@@ -618,7 +631,7 @@ module M_impl_DoubleEndedIterator_for_IterMut_T__next_back (* <IterMut<'a, T> as
   meta "rewrite_def" predicate resolve_refmut_slice_T
   
   predicate completed_IterMut_T (self: MutBorrow.t t_IterMut_T) =
-    resolve_refmut_slice_T self.current.inner /\ Slice64.view self.current.inner.current = (Seq.empty: Seq.seq t_T)
+    resolve_refmut_slice_T self.current.inner /\ is_empty_log_T (Slice64.view self.current.inner.current)
   
   predicate completed_back_IterMut_T (self: MutBorrow.t t_IterMut_T) = completed_IterMut_T self
   
@@ -903,8 +916,15 @@ module M_impl_DoubleEndedIterator_for_IterMut_T__size_hint_back_spec (* <IterMut
   
   meta "rewrite_def" predicate resolve_refmut_slice_T
   
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
+  
   predicate completed_IterMut_T (self: MutBorrow.t t_IterMut_T) =
-    resolve_refmut_slice_T self.current.inner /\ Slice64.view self.current.inner.current = (Seq.empty: Seq.seq t_T)
+    resolve_refmut_slice_T self.current.inner /\ is_empty_log_T (Slice64.view self.current.inner.current)
   
   predicate completed_back_IterMut_T (self: MutBorrow.t t_IterMut_T) = completed_IterMut_T self
   
@@ -1442,6 +1462,13 @@ module M_impl_Iterator_for_IterMut_T__next (* <IterMut<'a, T> as common::Iterato
   
   meta "rewrite_def" predicate resolve_refmut_refmut_slice_T
   
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
+  
   let split_off_first_mut_T (self: MutBorrow.t (MutBorrow.t (Slice64.slice t_T))) (return (x: t_Option_refmut_T)) =
   {[@stop_split] [@expl:split_off_first_mut 'self' type invariant] inv_refmut_refmut_slice_T self}
     any
@@ -1457,8 +1484,7 @@ module M_impl_Iterator_for_IterMut_T__next (* <IterMut<'a, T> as common::Iterato
           = MutBorrow.borrow_logic (index_slice_T self.current.current 0) (index_slice_T self.current.final 0) (MutBorrow.inherit_id (MutBorrow.get_id self.current) 0)
         /\ to_mut_seq_slice_T self.final = tail_refmut_T (to_mut_seq_slice_T self.current)
         | None -> resolve_refmut_refmut_slice_T self
-        /\ Slice64.view self.current.final = (Seq.empty: Seq.seq t_T)
-        /\ Slice64.view self.current.current = (Seq.empty: Seq.seq t_T)
+        /\ is_empty_log_T (Slice64.view self.current.final) /\ is_empty_log_T (Slice64.view self.current.current)
         end)}
       (! return {result}) ]
   
@@ -1488,7 +1514,7 @@ module M_impl_Iterator_for_IterMut_T__next (* <IterMut<'a, T> as common::Iterato
   meta "rewrite_def" predicate resolve_refmut_slice_T
   
   predicate completed_IterMut_T (self: MutBorrow.t t_IterMut_T) =
-    resolve_refmut_slice_T self.current.inner /\ Slice64.view self.current.inner.current = (Seq.empty: Seq.seq t_T)
+    resolve_refmut_slice_T self.current.inner /\ is_empty_log_T (Slice64.view self.current.inner.current)
   
   predicate produces_IterMut_T [@inline:trivial] (self: t_IterMut_T) (visited: Seq.seq (MutBorrow.t t_T)) (tl: t_IterMut_T) =
     to_mut_seq_slice_T self.inner = Seq.(++) visited (to_mut_seq_slice_T tl.inner)
@@ -1824,8 +1850,15 @@ module M_impl_Iterator_for_IterMut_T__size_hint__refines (* <IterMut<'a, T> as c
   
   meta "rewrite_def" predicate resolve_refmut_slice_T
   
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
+  
   predicate completed_IterMut_T (self: MutBorrow.t t_IterMut_T) =
-    resolve_refmut_slice_T self.current.inner /\ Slice64.view self.current.inner.current = (Seq.empty: Seq.seq t_T)
+    resolve_refmut_slice_T self.current.inner /\ is_empty_log_T (Slice64.view self.current.inner.current)
   
   meta "compute_max_steps" 1000000
   

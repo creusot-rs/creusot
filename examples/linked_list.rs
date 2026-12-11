@@ -18,7 +18,7 @@ impl<T> Invariant for List<T> {
     #[logic(inline)]
     fn invariant(self) -> bool {
         pearlite! {
-            (*self.seq == Seq::empty() &&
+            (self.seq.is_empty() &&
              self.first.is_null_logic() &&
              self.last.is_null_logic())
             ||
@@ -46,7 +46,7 @@ impl<T> View for List<T> {
 
 impl<T> List<T> {
     #[check(ghost)]
-    #[ensures(result@ == Seq::empty())]
+    #[ensures(result@.is_empty())]
     pub fn new() -> List<T> {
         List { first: std::ptr::null(), last: std::ptr::null(), seq: Seq::new() }
     }
@@ -88,7 +88,7 @@ impl<T> List<T> {
 
     #[check(terminates)]
     #[ensures(match result {
-        None => (*self)@ == Seq::empty() && (^self)@ == Seq::empty(),
+        None => (*self)@.is_empty() && (^self)@.is_empty(),
         Some(x) => (*self)@.len() > 0 && x == (*self)@[0] && (^self)@ == (*self)@.tail()
     })]
     pub fn pop_front(&mut self) -> Option<T> {

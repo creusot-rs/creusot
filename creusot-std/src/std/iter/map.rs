@@ -67,7 +67,7 @@ impl<I: IteratorSpec, B, F: FnMut(I::Item) -> B> IteratorSpec for Map<I, F> {
                 #[trigger(self.iter().produces(s, succ.iter()))]
                 s.len() == visited.len() && self.iter().produces(s, succ.iter())
             && (forall<i> 1 <= i && i < fs.len() ==>  ^fs[i - 1] == *fs[i])
-            && if visited.len() == 0 { self.func() == succ.func() }
+            && if visited.is_empty() { self.func() == succ.func() }
                else { *fs[0] == self.func() &&  ^fs[visited.len() - 1] == succ.func() }
             && forall<i> 0 <= i && i < visited.len() ==>
                  self.func().hist_inv(*fs[i]) && (*fs[i]).postcondition_mut((s[i],), ^fs[i], visited[i])
@@ -75,9 +75,7 @@ impl<I: IteratorSpec, B, F: FnMut(I::Item) -> B> IteratorSpec for Map<I, F> {
     }
 
     #[logic(law)]
-    fn produces_refl(self) {
-        proof_assert!(Seq::<&mut F>::empty().len() == Seq::<B>::empty().len())
-    }
+    fn produces_refl(self) {}
 
     #[logic(law)]
     fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
@@ -89,7 +87,7 @@ impl<I: IteratorSpec, B, F: FnMut(I::Item) -> B> IteratorSpec for Map<I, F> {
             let s = sab.concat(sbc);
 
             (forall<i> 1 <= i && i < fs.len() ==>  ^fs[i - 1] == *fs[i])
-            && if ac.len() == 0 { a.func() == c.func() }
+            && if ac.is_empty() { a.func() == c.func() }
                else { *fs[0] == a.func() &&  ^fs[ac.len() - 1] == c.func() }
             && forall<i> 0 <= i && i < ac.len() ==>
                  a.func().hist_inv(*fs[i])
@@ -118,7 +116,7 @@ impl<I: ExactSizeIteratorSpec, B, F: FnMut(I::Item) -> B> ExactSizeIteratorSpec 
 #[ensures(result.0.len() == visited.len() && result.1.len() == visited.len()
     && this.iter().produces(result.1, succ.iter())
     && (forall<i> 1 <= i && i < result.0.len() ==>  ^result.0[i - 1] == *result.0[i])
-    && if visited.len() == 0 { this.func() == succ.func() }
+    && if visited.is_empty() { this.func() == succ.func() }
        else { *result.0[0] == this.func() &&  ^result.0[visited.len() - 1] == succ.func() }
     && forall<i> 0 <= i && i < visited.len() ==>
          this.func().hist_inv(*result.0[i])
@@ -134,7 +132,7 @@ fn produces_instantiate_existential<'a, I: IteratorSpec, B, F: FnMut(I::Item) ->
             fs.len() == visited.len() && s.len() == visited.len()
             && this.iter().produces(s, succ.iter())
             && (forall<i> 1 <= i && i < fs.len() ==>  ^fs[i - 1] == *fs[i])
-            && if visited.len() == 0 { this.func() == succ.func() }
+            && if visited.is_empty() { this.func() == succ.func() }
                else { *fs[0] == this.func() &&  ^fs[visited.len() - 1] == succ.func() }
             && forall<i> 0 <= i && i < visited.len() ==>
                  this.func().hist_inv(*fs[i])

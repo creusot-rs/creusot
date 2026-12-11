@@ -23,7 +23,7 @@ impl<I: Iterator> Iterator for Fuse<I> {
     #[logic(open, prophetic)]
     fn produces(self, prod: Seq<Self::Item>, other: Self) -> bool {
         match self.iter {
-            None => prod == Seq::empty() && other.iter == self.iter,
+            None => prod.is_empty() && other.iter == self.iter,
             Some(i) => match other.iter {
                 Some(i2) => i.produces(prod, i2),
                 None => false,
@@ -75,7 +75,7 @@ pub trait FusedIterator: Iterator {
     #[logic(law)]
     #[requires(self.completed())]
     #[requires((^self).produces(steps, next))]
-    #[ensures(steps == Seq::empty())]
+    #[ensures(steps.is_empty())]
     fn is_fused(&mut self, steps: Seq<Self::Item>, next: Self);
 }
 

@@ -2,6 +2,14 @@ module M_ex
   use seq.Seq
   use int.Int
   
+  predicate is_empty_log_Int (self: Seq.seq int)
+  
+  axiom is_empty_log_Int_def: forall self: Seq.seq int [is_empty_log_Int self]. is_empty_log_Int self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Int_spec: forall self: Seq.seq int [is_empty_log_Int self]. is_empty_log_Int self
+      = (self = (Seq.empty: Seq.seq int))
+  
   type t_RangeFrom_Int = { start: int }
   
   function index_Seq_Int [@inline:trivial] (self: Seq.seq int) (range: t_RangeFrom_Int) : Seq.seq int =
@@ -36,9 +44,10 @@ module M_ex
   
   function ex (c: Seq.seq int) (a: int) : int
   
-  goal vc_ex: if Seq.length c = 0 then
+  goal vc_ex: ([@stop_split] [@expl:is_empty_log ensures] is_empty_log_Int c = (c = (Seq.empty: Seq.seq int)))
+    -> (if is_empty_log_Int c then
       true
     else
       [@expl:variant decreases] well_founded_relation_Int (Seq.length c) (Seq.length (tail_Int c))
-
+    )
 end

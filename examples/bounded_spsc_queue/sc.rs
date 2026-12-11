@@ -418,7 +418,7 @@ impl<T> Queue<T> {
     #[requires(len@ > 0)]
     #[ensures(result.1.wf(result.0))]
     #[ensures(result.2.id() == result.0.id())]
-    #[ensures(result.2@ == Seq::empty())]
+    #[ensures(result.2@.is_empty())]
     pub fn new(len: usize) -> (Self, Ghost<QueueTokens>, Ghost<QueueContents<T>>) {
         let mut buffer: Vec<PCell<MaybeUninit<T>>> = Vec::new();
         let mut cell_perms: Ghost<FMap<Int, PermPCell<T>>> = ghost!(FMap::new().into_inner());

@@ -8,7 +8,7 @@ use creusot_std::{
 #[variant(seq.len())]
 pub fn sum(seq: Seq<Int>) -> Int {
     pearlite! {
-        if seq.len() == 0 { 0 }
+        if seq.is_empty() { 0 }
         else {
             seq[seq.len() - 1] + sum(seq.subsequence(0, seq.len() - 1))
         }
@@ -19,7 +19,7 @@ pub fn sum(seq: Seq<Int>) -> Int {
 #[variant(seq.len())]
 pub fn all_zero(seq: Seq<Int>) -> bool {
     pearlite! {
-        if seq.len() == 0 { true }
+        if seq.is_empty() { true }
         else {
             seq[seq.len() - 1] == 0 && all_zero(seq.subsequence(0, seq.len() - 1))
         }
