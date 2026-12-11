@@ -4,7 +4,7 @@ use creusot_std::prelude::{vec, *};
 
 pub fn x() {
     let v0: Vec<u32> = vec![];
-    proof_assert! { v0@.len() == 0 };
+    proof_assert! { v0@.is_empty() };
 
     let v1 = vec![0; 2];
     proof_assert! { v1@.len() == 2 };

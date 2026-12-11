@@ -1,3 +1,4 @@
+// DEPTH 10
 #![feature(try_blocks)]
 extern crate creusot_std;
 use creusot_std::prelude::*;
@@ -148,7 +149,7 @@ impl<A: Iterator, B: Iterator<Item = A::Item>> Chain<A, B> {
     pub fn produces_inner(self, visited_a: Seq<A::Item>, visited_b: Seq<B::Item>, o: Self) -> bool {
         pearlite! {
             (match self.a {
-                None => o.a == None && visited_a == Seq::empty(),
+                None => o.a == None && visited_a.is_empty(),
                 Some(sa) => match o.a {
                     None => exists<oa: &mut A> sa.produces(visited_a, *oa) && oa.completed() && resolve(^oa),
                     Some(oa) => sa.produces(visited_a, oa)
@@ -156,9 +157,9 @@ impl<A: Iterator, B: Iterator<Item = A::Item>> Chain<A, B> {
             })
             &&
             (match o.a {
-                Some(_) => self.b == o.b && visited_b == Seq::empty(),
+                Some(_) => self.b == o.b && visited_b.is_empty(),
                 None => match (self.b, o.b) {
-                    (None, _) => o.b == None && visited_b == Seq::empty(),
+                    (None, _) => o.b == None && visited_b.is_empty(),
                     (Some(sb), Some(ob)) => sb.produces(visited_b, ob),
                     (Some(_), None) => false
                 }
@@ -180,9 +181,7 @@ impl<A: Iterator, B: Iterator<Item = A::Item>> Chain<A, B> {
         visited_b_yz: Seq<B::Item>,
         z: Self,
     ) {
-        proof_assert!(
-            Seq::<A::Item>::empty().concat(Seq::<A::Item>::empty()) == Seq::<A::Item>::empty()
-        );
+        proof_assert!(Seq::<A::Item>::empty().concat(Seq::empty()).is_empty());
     }
 }
 
@@ -196,7 +195,7 @@ impl<A: DoubleEndedIterator, B: DoubleEndedIterator<Item = A::Item>> Chain<A, B>
     ) -> bool {
         pearlite! {
             (match self.b {
-                None => o.b == None && visited_b == Seq::empty(),
+                None => o.b == None && visited_b.is_empty(),
                 Some(sb) => match o.b {
                     None => exists<ob: &mut B> sb.produces_back(visited_b, *ob) && ob.completed_back() && resolve(^ob),
                     Some(ob) => sb.produces_back(visited_b, ob)
@@ -204,9 +203,9 @@ impl<A: DoubleEndedIterator, B: DoubleEndedIterator<Item = A::Item>> Chain<A, B>
             })
             &&
             (match o.b {
-                Some(_) => self.a == o.a && visited_a == Seq::empty(),
+                Some(_) => self.a == o.a && visited_a.is_empty(),
                 None => match (self.a, o.a) {
-                    (None, _) => o.a == None && visited_a == Seq::empty(),
+                    (None, _) => o.a == None && visited_a.is_empty(),
                     (Some(sa), Some(oa)) => sa.produces_back(visited_a, oa),
                     (Some(_), None) => false
                 }
@@ -228,8 +227,6 @@ impl<A: DoubleEndedIterator, B: DoubleEndedIterator<Item = A::Item>> Chain<A, B>
         visited_b_yz: Seq<B::Item>,
         z: Self,
     ) {
-        proof_assert!(
-            Seq::<A::Item>::empty().concat(Seq::<A::Item>::empty()) == Seq::<A::Item>::empty()
-        );
+        proof_assert!(Seq::<A::Item>::empty().concat(Seq::empty()).is_empty());
     }
 }

@@ -51,9 +51,17 @@ module M_slice_range_inclusive
     forall self: t_RangeInclusive_usize, seq: Seq.seq UInt32.t [in_bounds_RangeInclusive_usize self seq]. ge_log_Int (UInt64.t'int (end_log_RangeInclusive_usize self)) (Seq.length seq)
       -> not in_bounds_RangeInclusive_usize self seq
   
+  predicate is_empty_log_u32 (self: Seq.seq UInt32.t)
+  
+  axiom is_empty_log_u32_def: forall self: Seq.seq UInt32.t [is_empty_log_u32 self]. is_empty_log_u32 self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_u32_spec: forall self: Seq.seq UInt32.t [is_empty_log_u32 self]. is_empty_log_u32 self
+      = (self = (Seq.empty: Seq.seq UInt32.t))
+  
   predicate has_value_RangeInclusive_usize (self: t_RangeInclusive_usize) (seq: Seq.seq UInt32.t) (out: Slice64.slice UInt32.t) =
     if is_empty_log_RangeInclusive_usize self then
-      Slice64.view out = (Seq.empty: Seq.seq UInt32.t)
+      is_empty_log_u32 (Slice64.view out)
     else
       Seq.([..]) seq (UInt64.t'int (start_log_RangeInclusive_usize self)) (UInt64.t'int (end_log_RangeInclusive_usize self)
         + 1)

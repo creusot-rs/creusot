@@ -102,11 +102,11 @@ extern_spec! {
 
     impl<T> Vec<T> {
         #[check(ghost)]
-        #[ensures(result@.len() == 0)]
+        #[ensures(result@.is_empty())]
         fn new() -> Vec<T>;
 
         #[check(terminates)] // can OOM
-        #[ensures(result@.len() == 0)]
+        #[ensures(result@.is_empty())]
         fn with_capacity(capacity: usize) -> Vec<T>;
     }
 
@@ -124,7 +124,7 @@ extern_spec! {
             Some(t) =>
                 (^self)@ == self@.subsequence(0, self@.len() - 1) &&
                 self@ == (^self)@.snoc(t),
-            None => *self == ^self && self@.len() == 0
+            None => *self == ^self && self@.is_empty()
         })]
         fn pop(&mut self) -> Option<T>;
 
@@ -168,11 +168,11 @@ extern_spec! {
         fn truncate(&mut self, len: usize);
 
         #[check(ghost)]
-        #[ensures((^self)@.len() == 0)]
+        #[ensures((^self)@.is_empty())]
         fn clear(&mut self);
 
         #[check(ghost)]
-        #[ensures(result == (self@.len() == 0))]
+        #[ensures(result == (self@.is_empty()))]
         fn is_empty(&self) -> bool;
 
         #[check(ghost)]
@@ -242,7 +242,7 @@ extern_spec! {
 
     impl<T> Default for Vec<T> {
         #[check(ghost)]
-        #[ensures(result@ == Seq::empty())]
+        #[ensures(result@.is_empty())]
         fn default() -> Vec<T>;
     }
 
@@ -291,7 +291,7 @@ impl<T, A: Allocator> Resolve for IntoIter<T, A> {
 impl<T, A: Allocator> IteratorSpec for IntoIter<T, A> {
     #[logic(open, prophetic)]
     fn completed(&mut self) -> bool {
-        pearlite! { resolve(self) && self@ == Seq::empty() }
+        pearlite! { resolve(self) && self@.is_empty() }
     }
 
     #[logic(open)]

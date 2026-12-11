@@ -2,6 +2,14 @@ module M_all_zero
   use seq.Seq
   use int.Int
   
+  predicate is_empty_log_Int (self: Seq.seq int)
+  
+  axiom is_empty_log_Int_def: forall self: Seq.seq int [is_empty_log_Int self]. is_empty_log_Int self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Int_spec: forall self: Seq.seq int [is_empty_log_Int self]. is_empty_log_Int self
+      = (self = (Seq.empty: Seq.seq int))
+  
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
   
   meta "rewrite_def" predicate ge_log_Int
@@ -23,7 +31,8 @@ module M_all_zero
   
   predicate all_zero (seq: Seq.seq int)
   
-  goal vc_all_zero: if Seq.length seq = 0 then
+  goal vc_all_zero: ([@stop_split] [@expl:is_empty_log ensures] is_empty_log_Int seq = (seq = (Seq.empty: Seq.seq int)))
+    -> (if is_empty_log_Int seq then
       true
     else
       if Seq.get seq (Seq.length seq - 1) = 0 then
@@ -32,7 +41,7 @@ module M_all_zero
       else
         true
     
-
+    )
 end
 module M_stupid
   use int.Int
@@ -72,6 +81,14 @@ module M_sum
   use seq.Seq
   use int.Int
   
+  predicate is_empty_log_Int (self: Seq.seq int)
+  
+  axiom is_empty_log_Int_def: forall self: Seq.seq int [is_empty_log_Int self]. is_empty_log_Int self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Int_spec: forall self: Seq.seq int [is_empty_log_Int self]. is_empty_log_Int self
+      = (self = (Seq.empty: Seq.seq int))
+  
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
   
   meta "rewrite_def" predicate ge_log_Int
@@ -93,10 +110,11 @@ module M_sum
   
   function sum (seq: Seq.seq int) : int
   
-  goal vc_sum: if Seq.length seq = 0 then
+  goal vc_sum: ([@stop_split] [@expl:is_empty_log ensures] is_empty_log_Int seq = (seq = (Seq.empty: Seq.seq int)))
+    -> (if is_empty_log_Int seq then
       true
     else
       [@expl:variant decreases] well_founded_relation_Int (Seq.length seq) (Seq.length (Seq.([..]) seq 0 (Seq.length seq
       - 1)))
-
+    )
 end

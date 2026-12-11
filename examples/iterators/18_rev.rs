@@ -73,7 +73,6 @@ impl<I: ExactSizeIterator + DoubleEndedIterator> ExactSizeIterator for Rev<I> {
     }
 
     fn is_empty(&self) -> bool {
-        proof_assert!(forall<s: Seq<I::Item>> s.len() == 0 ==> s == Seq::empty());
         self.iter.is_empty()
     }
 }

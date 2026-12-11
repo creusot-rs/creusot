@@ -6,6 +6,14 @@ use int.Int
 
 type t_T
 
+predicate is_empty_log_Seq_T (self: Seq.seq (Seq.seq t_T))
+
+axiom is_empty_log_Seq_T_def: forall self: Seq.seq (Seq.seq t_T) [is_empty_log_Seq_T self]. is_empty_log_Seq_T self
+    = (Seq.length self = 0)
+
+axiom is_empty_log_Seq_T_spec: forall self: Seq.seq (Seq.seq t_T) [is_empty_log_Seq_T self]. is_empty_log_Seq_T self
+    = (self = (Seq.empty: Seq.seq (Seq.seq t_T)))
+
 type t_RangeFrom_Int = { start: int }
 
 function index_Seq_Seq_T [@inline:trivial] (self: Seq.seq (Seq.seq t_T)) (range: t_RangeFrom_Int) : Seq.seq (Seq.seq t_T)
@@ -21,7 +29,11 @@ meta "rewrite_def" function tail_Seq_T
 function flatten_T (self: Seq.seq (Seq.seq t_T)) : Seq.seq t_T
 
 axiom flatten_T_def: forall self: Seq.seq (Seq.seq t_T) [flatten_T self]. flatten_T self
-    = (if Seq.length self = 0 then Seq.empty: Seq.seq t_T else Seq.(++) (Seq.get self 0) (flatten_T (tail_Seq_T self)))
+    = (if is_empty_log_Seq_T self then
+      Seq.empty: Seq.seq t_T
+    else
+      Seq.(++) (Seq.get self 0) (flatten_T (tail_Seq_T self))
+    )
 
 function cons_Seq_T [@inline:trivial] (self: Seq.seq (Seq.seq t_T)) (x: Seq.seq t_T) : Seq.seq (Seq.seq t_T) =
   Seq.cons x self
@@ -32,7 +44,7 @@ function map_Seq_T (self: Seq.seq (Seq.seq t_T)) (m: Map.map (Seq.seq t_T) (Seq.
 
 axiom map_Seq_T_def:
   forall self: Seq.seq (Seq.seq t_T), m: Map.map (Seq.seq t_T) (Seq.seq t_T) [map_Seq_T self m]. map_Seq_T self m
-    = (if Seq.length self = 0 then
+    = (if is_empty_log_Seq_T self then
       Seq.empty: Seq.seq (Seq.seq t_T)
     else
       cons_Seq_T (map_Seq_T (tail_Seq_T self) m) ((@) m (Seq.get self 0))

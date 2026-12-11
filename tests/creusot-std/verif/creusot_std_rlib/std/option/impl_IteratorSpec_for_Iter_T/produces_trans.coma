@@ -6,12 +6,20 @@ type t_Iter_T
 
 type t_T
 
+predicate is_empty_log_ref_T (self: Seq.seq t_T)
+
+axiom is_empty_log_ref_T_def: forall self: Seq.seq t_T [is_empty_log_ref_T self]. is_empty_log_ref_T self
+    = (Seq.length self = 0)
+
+axiom is_empty_log_ref_T_spec: forall self: Seq.seq t_T [is_empty_log_ref_T self]. is_empty_log_ref_T self
+    = (self = (Seq.empty: Seq.seq t_T))
+
 type t_Option_ref_T = None | Some t_T
 
 function view_Iter_T (self: t_Iter_T) : t_Option_ref_T
 
 predicate produces_Iter_T (self: t_Iter_T) (visited: Seq.seq t_T) (o: t_Iter_T) =
-  visited = (Seq.empty: Seq.seq t_T) /\ self = o
+  is_empty_log_ref_T visited /\ self = o
   \/ (exists e: t_T. view_Iter_T self = Some e /\ visited = Seq.singleton e /\ view_Iter_T o = None)
 
 function concat_empty_T (self: Seq.seq t_T) : ()

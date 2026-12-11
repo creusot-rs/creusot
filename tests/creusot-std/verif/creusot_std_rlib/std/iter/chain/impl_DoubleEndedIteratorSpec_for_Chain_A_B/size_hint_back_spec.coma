@@ -223,6 +223,14 @@ let size_hint_Chain_A_B (self: t_Chain_A_B) (return (x: tup2_usize_Option_usize)
         end}
     (! return {result}) ]
 
+predicate is_empty_log_Item (self: Seq.seq t_Item)
+
+axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+    = (Seq.length self = 0)
+
+axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+    = (self = (Seq.empty: Seq.seq t_Item))
+
 predicate completed_back_B (self: MutBorrow.t t_B)
 
 predicate produces_back_B (self: t_B) (visited: Seq.seq t_Item) (o: t_B)
@@ -281,7 +289,7 @@ axiom produces_back_refl_A_spec: forall self: t_A. produces_back_A self (Seq.emp
 
 predicate chain_produces_inner_back_A (x: t_Chain_A_B) (visited_a: Seq.seq t_Item) (visited_b: Seq.seq t_Item) (y: t_Chain_A_B) =
   match iter_b_Chain_A_B x with
-      | None'1 -> iter_b_Chain_A_B y = None'1 /\ visited_b = (Seq.empty: Seq.seq t_Item)
+      | None'1 -> iter_b_Chain_A_B y = None'1 /\ is_empty_log_Item visited_b
       | Some'1 xb -> match iter_b_Chain_A_B y with
         | None'1 -> exists yb: MutBorrow.t t_B. produces_back_B xb visited_b yb.current
           /\ completed_back_B yb /\ resolve_B yb.final
@@ -289,9 +297,9 @@ predicate chain_produces_inner_back_A (x: t_Chain_A_B) (visited_a: Seq.seq t_Ite
         end
       end
   /\ match iter_b_Chain_A_B y with
-    | Some'1 _ -> iter_a_Chain_A_B x = iter_a_Chain_A_B y /\ visited_a = (Seq.empty: Seq.seq t_Item)
+    | Some'1 _ -> iter_a_Chain_A_B x = iter_a_Chain_A_B y /\ is_empty_log_Item visited_a
     | None'1 -> match { f0'1 = iter_a_Chain_A_B x; f1'1 = iter_a_Chain_A_B y } with
-      | {f0'1 = None'0} -> iter_a_Chain_A_B y = None'0 /\ visited_a = (Seq.empty: Seq.seq t_Item)
+      | {f0'1 = None'0} -> iter_a_Chain_A_B y = None'0 /\ is_empty_log_Item visited_a
       | {f0'1 = Some'0 xa; f1'1 = Some'0 ya} -> produces_back_A xa visited_a ya
       | {f0'1 = Some'0 _; f1'1 = None'0} -> false
       end

@@ -241,13 +241,21 @@ module M_common__trait_ExactSizeIterator__len
       (! return {result}) ]
 end
 module M_impl_ExactSizeIterator_for_Map_I_F__is_empty (* <Map<I, F> as common::ExactSizeIterator> *)
-  use seq.Seq
   use creusot.int.UInt64
+  use seq.Seq
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
   use int.Int
   
   type t_I
+  
+  type t_F
+  
+  type t_Map_I_F = { iter: t_I; func: t_F }
+  
+  type t_Option_usize = None | Some UInt64.t
+  
+  type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
   
   type t_Item
   
@@ -261,14 +269,6 @@ module M_impl_ExactSizeIterator_for_Map_I_F__is_empty (* <Map<I, F> as common::E
   function produces_refl_I (self: t_I) : ()
   
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
-  type t_F
-  
-  type t_Map_I_F = { iter: t_I; func: t_F }
-  
-  type t_Option_usize = None | Some UInt64.t
-  
-  type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
   
   predicate completed_I (self: MutBorrow.t t_I)
   
@@ -435,13 +435,20 @@ module M_impl_ExactSizeIterator_for_Map_I_F__is_empty (* <Map<I, F> as common::E
   
   meta "rewrite_def" predicate postcondition_size_hint'0
   
+  predicate is_empty_log_B (self: Seq.seq t_B)
+  
+  axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
+  
+  axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
+      = (self = (Seq.empty: Seq.seq t_B))
+  
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
       /\ (exists s: Seq.seq t_Item [produces_I self.iter s succ.iter]. Seq.length s = Seq.length visited
         /\ produces_I self.iter s succ.iter
         /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if Seq.length visited = 0 then
+        /\ (if is_empty_log_B visited then
             self.func = succ.func
           else
             (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
@@ -477,10 +484,8 @@ module M_impl_ExactSizeIterator_for_Map_I_F__is_empty (* <Map<I, F> as common::E
   let is_empty_Map_I_F (self: t_Map_I_F) (return (x: bool)) =
   {[@stop_split] [@expl:is_empty 'self' type invariant] inv_ref_Map_I_F self}
     (! bb0
-    [ bb0 = s0
-      [ s0 = {[@expl:assertion] forall s: Seq.seq t_Item. Seq.length s = 0 -> s = (Seq.empty: Seq.seq t_Item)} s1
-      | s1 = is_empty_I {self.iter} (fun (_x: bool) -> [ &_ret <- _x ] s2)
-      | s2 = return {_ret} ] ] [ & _ret: bool = Any.any_l () | & self: t_Map_I_F = self ])
+    [ bb0 = s0 [ s0 = is_empty_I {self.iter} (fun (_x: bool) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l () | & self: t_Map_I_F = self ])
     [ return (result: bool) ->
     {[@stop_split] [@expl:is_empty ensures] exists l: UInt64.t. postcondition_size_hint'0 () self { f0 = l;
                                                                                                     f1 = Some l }
@@ -680,13 +685,20 @@ module M_impl_ExactSizeIterator_for_Map_I_F__len (* <Map<I, F> as common::ExactS
   
   meta "rewrite_def" predicate postcondition_size_hint'0
   
+  predicate is_empty_log_B (self: Seq.seq t_B)
+  
+  axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
+  
+  axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
+      = (self = (Seq.empty: Seq.seq t_B))
+  
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
       /\ (exists s: Seq.seq t_Item [produces_I self.iter s succ.iter]. Seq.length s = Seq.length visited
         /\ produces_I self.iter s succ.iter
         /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if Seq.length visited = 0 then
+        /\ (if is_empty_log_B visited then
             self.func = succ.func
           else
             (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
@@ -807,13 +819,20 @@ module M_impl_ExactSizeIterator_for_Map_I_F__size_hint_exact (* <Map<I, F> as co
     forall self: t_F, args: t_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
   
+  predicate is_empty_log_B (self: Seq.seq t_B)
+  
+  axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
+  
+  axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
+      = (self = (Seq.empty: Seq.seq t_B))
+  
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
       /\ (exists s: Seq.seq t_Item [produces_I self.iter s succ.iter]. Seq.length s = Seq.length visited
         /\ produces_I self.iter s succ.iter
         /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if Seq.length visited = 0 then
+        /\ (if is_empty_log_B visited then
             self.func = succ.func
           else
             (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
@@ -1184,13 +1203,20 @@ module M_impl_Iterator_for_Map_I_F__next (* <Map<I, F> as common::Iterator> *)
     completed_I (MutBorrow.borrow_logic self.current.iter self.final.iter (MutBorrow.inherit_id (MutBorrow.get_id self) 0))
     /\ self.current.func = self.final.func
   
+  predicate is_empty_log_B (self: Seq.seq t_B)
+  
+  axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
+  
+  axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
+      = (self = (Seq.empty: Seq.seq t_B))
+  
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
       /\ (exists s: Seq.seq t_Item [produces_I self.iter s succ.iter]. Seq.length s = Seq.length visited
         /\ produces_I self.iter s succ.iter
         /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if Seq.length visited = 0 then
+        /\ (if is_empty_log_B visited then
             self.func = succ.func
           else
             (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
@@ -1402,13 +1428,20 @@ module M_impl_Iterator_for_Map_I_F__next__refines (* <Map<I, F> as common::Itera
     completed_I (MutBorrow.borrow_logic self.current.iter self.final.iter (MutBorrow.inherit_id (MutBorrow.get_id self) 0))
     /\ self.current.func = self.final.func
   
+  predicate is_empty_log_B (self: Seq.seq t_B)
+  
+  axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
+  
+  axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
+      = (self = (Seq.empty: Seq.seq t_B))
+  
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
       /\ (exists s: Seq.seq t_Item [produces_I self.iter s succ.iter]. Seq.length s = Seq.length visited
         /\ produces_I self.iter s succ.iter
         /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if Seq.length visited = 0 then
+        /\ (if is_empty_log_B visited then
             self.func = succ.func
           else
             (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
@@ -1501,13 +1534,20 @@ module M_impl_Iterator_for_Map_I_F__produces_refl (* <Map<I, F> as common::Itera
     forall self: t_F, args: t_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
   
+  predicate is_empty_log_B (self: Seq.seq t_B)
+  
+  axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
+  
+  axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
+      = (self = (Seq.empty: Seq.seq t_B))
+  
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
       /\ (exists s: Seq.seq t_Item [produces_I self.iter s succ.iter]. Seq.length s = Seq.length visited
         /\ produces_I self.iter s succ.iter
         /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if Seq.length visited = 0 then
+        /\ (if is_empty_log_B visited then
             self.func = succ.func
           else
             (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
@@ -1526,8 +1566,8 @@ module M_impl_Iterator_for_Map_I_F__produces_refl (* <Map<I, F> as common::Itera
   
   function produces_refl_Map_I_F (self: t_Map_I_F) : ()
   
-  goal vc_produces_refl_Map_I_F: Seq.length (Seq.empty: Seq.seq (MutBorrow.t t_F)) = Seq.length (Seq.empty: Seq.seq t_B)
-    && ([@stop_split] [@expl:produces_refl ensures] produces_Map_I_F self (Seq.empty: Seq.seq t_B) self)
+  goal vc_produces_refl_Map_I_F:
+    [@stop_split] [@expl:produces_refl ensures] produces_Map_I_F self (Seq.empty: Seq.seq t_B) self
 end
 module M_impl_Iterator_for_Map_I_F__produces_trans (* <Map<I, F> as common::Iterator> *)
   use seq.Seq
@@ -1586,13 +1626,20 @@ module M_impl_Iterator_for_Map_I_F__produces_trans (* <Map<I, F> as common::Iter
     forall self: t_F, args: t_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
   
+  predicate is_empty_log_B (self: Seq.seq t_B)
+  
+  axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
+  
+  axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
+      = (self = (Seq.empty: Seq.seq t_B))
+  
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
       /\ (exists s: Seq.seq t_Item [produces_I self.iter s succ.iter]. Seq.length s = Seq.length visited
         /\ produces_I self.iter s succ.iter
         /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if Seq.length visited = 0 then
+        /\ (if is_empty_log_B visited then
             self.func = succ.func
           else
             (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
@@ -1618,7 +1665,7 @@ module M_impl_Iterator_for_Map_I_F__produces_trans (* <Map<I, F> as common::Iter
     /\ Seq.length s = Seq.length visited
     /\ produces_I self.iter s succ.iter
     /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-    /\ (if Seq.length visited = 0 then
+    /\ (if is_empty_log_B visited then
         self.func = succ.func
       else
         (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
@@ -1635,7 +1682,7 @@ module M_impl_Iterator_for_Map_I_F__produces_trans (* <Map<I, F> as common::Iter
       /\ (forall i: int. 1 <= i /\ i < Seq.length (produces_instantiate_existential_I self visited succ).f0
           -> (Seq.get (produces_instantiate_existential_I self visited succ).f0 (i - 1)).final
           = (Seq.get (produces_instantiate_existential_I self visited succ).f0 i).current)
-      /\ (if Seq.length visited = 0 then
+      /\ (if is_empty_log_B visited then
           self.func = succ.func
         else
           (Seq.get (produces_instantiate_existential_I self visited succ).f0 0).current = self.func
@@ -1672,7 +1719,7 @@ module M_impl_Iterator_for_Map_I_F__produces_trans (* <Map<I, F> as common::Iter
       /\ (forall i: int. 1 <= i /\ i < Seq.length (produces_instantiate_existential_I a ab b).f0
           -> (Seq.get (produces_instantiate_existential_I a ab b).f0 (i - 1)).final
           = (Seq.get (produces_instantiate_existential_I a ab b).f0 i).current)
-      /\ (if Seq.length ab = 0 then
+      /\ (if is_empty_log_B ab then
           a.func = b.func
         else
           (Seq.get (produces_instantiate_existential_I a ab b).f0 0).current = a.func
@@ -1689,7 +1736,7 @@ module M_impl_Iterator_for_Map_I_F__produces_trans (* <Map<I, F> as common::Iter
       /\ (forall i: int. 1 <= i /\ i < Seq.length (produces_instantiate_existential_I b bc c).f0
           -> (Seq.get (produces_instantiate_existential_I b bc c).f0 (i - 1)).final
           = (Seq.get (produces_instantiate_existential_I b bc c).f0 i).current)
-      /\ (if Seq.length bc = 0 then
+      /\ (if is_empty_log_B bc then
           b.func = c.func
         else
           (Seq.get (produces_instantiate_existential_I b bc c).f0 0).current = b.func
@@ -1701,7 +1748,8 @@ module M_impl_Iterator_for_Map_I_F__produces_trans (* <Map<I, F> as common::Iter
     -> (let {f0 = fsbc; f1 = sbc} = produces_instantiate_existential_I b bc c in let fs = Seq.(++) fsab fsbc in let s = Seq.(++) sab sbc in if forall i: int. 1
           <= i
         /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current then
-      if Seq.length ac = 0 then
+      ([@stop_split] [@expl:is_empty_log ensures] is_empty_log_B ac = (ac = (Seq.empty: Seq.seq t_B)))
+      -> (if is_empty_log_B ac then
         if a.func = c.func then
           (forall i: int. 0 <= i /\ i < Seq.length ac
               -> hist_inv_F a.func (Seq.get fs i).current
@@ -1723,7 +1771,7 @@ module M_impl_Iterator_for_Map_I_F__produces_trans (* <Map<I, F> as common::Iter
         else
           false
       
-    
+      )
     else
       false
     )))))
@@ -2067,13 +2115,20 @@ module M_impl_Iterator_for_Map_I_F__size_hint__refines (* <Map<I, F> as common::
     {[@stop_split] [@expl:size_hint ensures] postcondition_once_size_hint () self result}
       (! return {result}) ]
   
+  predicate is_empty_log_B (self: Seq.seq t_B)
+  
+  axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
+  
+  axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
+      = (self = (Seq.empty: Seq.seq t_B))
+  
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
       /\ (exists s: Seq.seq t_Item [produces_I self.iter s succ.iter]. Seq.length s = Seq.length visited
         /\ produces_I self.iter s succ.iter
         /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if Seq.length visited = 0 then
+        /\ (if is_empty_log_B visited then
             self.func = succ.func
           else
             (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
@@ -2161,13 +2216,20 @@ module M_impl_Map_I_F__produces_instantiate_existential (* Map<I, F> *)
     forall self: t_F, args: t_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
   
+  predicate is_empty_log_B (self: Seq.seq t_B)
+  
+  axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
+  
+  axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
+      = (self = (Seq.empty: Seq.seq t_B))
+  
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
       /\ (exists s: Seq.seq t_Item [produces_I self.iter s succ.iter]. Seq.length s = Seq.length visited
         /\ produces_I self.iter s succ.iter
         /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if Seq.length visited = 0 then
+        /\ (if is_empty_log_B visited then
             self.func = succ.func
           else
             (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
@@ -2214,7 +2276,9 @@ module M_impl_Map_I_F__produces_instantiate_existential (* Map<I, F> *)
               if produces_I self.iter s succ.iter then
                 if forall i: int. 1 <= i /\ i < Seq.length fs
                   -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current then
-                  if Seq.length visited = 0 then
+                  ([@stop_split] [@expl:is_empty_log ensures] is_empty_log_B visited
+                    = (visited = (Seq.empty: Seq.seq t_B)))
+                  /\ (if is_empty_log_B visited then
                     if self.func = succ.func then
                       (forall i: int. 0 <= i /\ i < Seq.length visited
                           -> hist_inv_F self.func (Seq.get fs i).current
@@ -2236,7 +2300,7 @@ module M_impl_Map_I_F__produces_instantiate_existential (* Map<I, F> *)
                     else
                       false = f _0
                   
-                
+                  )
                 else
                   false = f _0
               
@@ -2257,7 +2321,7 @@ module M_impl_Map_I_F__produces_instantiate_existential (* Map<I, F> *)
       /\ produces_I self.iter result.f1 succ.iter
       /\ (forall i: int. 1 <= i /\ i < Seq.length result.f0
           -> (Seq.get result.f0 (i - 1)).final = (Seq.get result.f0 i).current)
-      /\ (if Seq.length visited = 0 then
+      /\ (if is_empty_log_B visited then
           self.func = succ.func
         else
           (Seq.get result.f0 0).current = self.func /\ (Seq.get result.f0 (Seq.length visited - 1)).final = succ.func
@@ -2322,13 +2386,20 @@ module M_impl_Map_I_F__produces_one (* Map<I, F> *)
     forall self: t_F, args: t_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
   
+  predicate is_empty_log_B (self: Seq.seq t_B)
+  
+  axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
+  
+  axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
+      = (self = (Seq.empty: Seq.seq t_B))
+  
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
       /\ (exists s: Seq.seq t_Item [produces_I self.iter s succ.iter]. Seq.length s = Seq.length visited
         /\ produces_I self.iter s succ.iter
         /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if Seq.length visited = 0 then
+        /\ (if is_empty_log_B visited then
             self.func = succ.func
           else
             (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func

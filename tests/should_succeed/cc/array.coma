@@ -63,8 +63,16 @@ module M_test_array
   
   meta "rewrite_def" predicate resolve_refmut_Iter_i32
   
+  predicate is_empty_log_i32 (self: Seq.seq Int32.t)
+  
+  axiom is_empty_log_i32_def: forall self: Seq.seq Int32.t [is_empty_log_i32 self]. is_empty_log_i32 self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_i32_spec: forall self: Seq.seq Int32.t [is_empty_log_i32 self]. is_empty_log_i32 self
+      = (self = (Seq.empty: Seq.seq Int32.t))
+  
   predicate completed_Iter_i32 (self: MutBorrow.t t_Iter_i32) =
-    resolve_refmut_Iter_i32 self /\ Slice64.view (view_Iter_i32 self.current) = (Seq.empty: Seq.seq Int32.t)
+    resolve_refmut_Iter_i32 self /\ is_empty_log_i32 (Slice64.view (view_Iter_i32 self.current))
   
   let next_Iter_i32 (self: MutBorrow.t t_Iter_i32) (return (x: t_Option_ref_i32)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Iter_i32 self}
@@ -162,7 +170,7 @@ module M_test_array
   meta "rewrite_def" predicate resolve_refmut_IntoIter_i32
   
   predicate completed_IntoIter_i32 (self: MutBorrow.t t_IntoIter_i32) =
-    resolve_refmut_IntoIter_i32 self /\ view_IntoIter_i32 self.current = (Seq.empty: Seq.seq Int32.t)
+    resolve_refmut_IntoIter_i32 self /\ is_empty_log_i32 (view_IntoIter_i32 self.current)
   
   let next_IntoIter_i32 (self: MutBorrow.t t_IntoIter_i32) (return (x: t_Option_i32)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_IntoIter_i32 self}

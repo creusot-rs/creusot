@@ -298,10 +298,20 @@ module M_knapsack01_dyn
     forall _1: t_Vec_ref_Item_Name_Global [inv_Vec_ref_Item_Name_Global _1]. inv_Vec_ref_Item_Name_Global _1
       -> invariant_Vec_ref_Item_Name_Global _1
   
+  predicate is_empty_log_ref_Item_Name (self: Seq.seq t_Item_Name)
+  
+  axiom is_empty_log_ref_Item_Name_def:
+    forall self: Seq.seq t_Item_Name [is_empty_log_ref_Item_Name self]. is_empty_log_ref_Item_Name self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_ref_Item_Name_spec:
+    forall self: Seq.seq t_Item_Name [is_empty_log_ref_Item_Name self]. is_empty_log_ref_Item_Name self
+      = (self = (Seq.empty: Seq.seq t_Item_Name))
+  
   let with_capacity_ref_Item_Name (capacity: UInt64.t) (return (x: t_Vec_ref_Item_Name_Global)) = any
     [ return (result: t_Vec_ref_Item_Name_Global) ->
     {[@stop_split] [@expl:with_capacity_ref_Item_Name ensures] ([@stop_split] [@expl:with_capacity result type invariant] inv_Vec_ref_Item_Name_Global result)
-      /\ ([@stop_split] [@expl:with_capacity ensures] Seq.length (view_Vec_ref_Item_Name_Global result) = 0)}
+      /\ ([@stop_split] [@expl:with_capacity ensures] is_empty_log_ref_Item_Name (view_Vec_ref_Item_Name_Global result))}
       (! return {result}) ]
   
   predicate invariant_refmut_Vec_ref_Item_Name_Global [@inline:trivial] (self: MutBorrow.t t_Vec_ref_Item_Name_Global) =

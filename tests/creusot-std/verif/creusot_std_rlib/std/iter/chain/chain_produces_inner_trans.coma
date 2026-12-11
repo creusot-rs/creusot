@@ -11,6 +11,14 @@ type t_Option_A = None | Some t_A
 
 function iter_a_Chain_A_B (self: t_Chain_A_B) : t_Option_A
 
+predicate is_empty_log_Item (self: Seq.seq t_Item)
+
+axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+    = (Seq.length self = 0)
+
+axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+    = (self = (Seq.empty: Seq.seq t_Item))
+
 predicate produces_A (self: t_A) (visited: Seq.seq t_Item) (o: t_A)
 
 function produces_trans_A (a: t_A) (ab: Seq.seq t_Item) (b: t_A) (bc: Seq.seq t_Item) (c: t_A) : ()
@@ -47,16 +55,16 @@ axiom produces_refl_B_spec: forall self: t_B. produces_B self (Seq.empty: Seq.se
 
 predicate chain_produces_inner_A (x: t_Chain_A_B) (visited_a: Seq.seq t_Item) (visited_b: Seq.seq t_Item) (y: t_Chain_A_B) =
   match iter_a_Chain_A_B x with
-      | None -> iter_a_Chain_A_B y = None /\ visited_a = (Seq.empty: Seq.seq t_Item)
+      | None -> iter_a_Chain_A_B y = None /\ is_empty_log_Item visited_a
       | Some xa -> match iter_a_Chain_A_B y with
         | None -> exists ya: MutBorrow.t t_A. produces_A xa visited_a ya.current /\ completed_A ya /\ resolve_A ya.final
         | Some ya -> produces_A xa visited_a ya
         end
       end
   /\ match iter_a_Chain_A_B y with
-    | Some _ -> iter_b_Chain_A_B x = iter_b_Chain_A_B y /\ visited_b = (Seq.empty: Seq.seq t_Item)
+    | Some _ -> iter_b_Chain_A_B x = iter_b_Chain_A_B y /\ is_empty_log_Item visited_b
     | None -> match { f0 = iter_b_Chain_A_B x; f1 = iter_b_Chain_A_B y } with
-      | {f0 = None'0} -> iter_b_Chain_A_B y = None'0 /\ visited_b = (Seq.empty: Seq.seq t_Item)
+      | {f0 = None'0} -> iter_b_Chain_A_B y = None'0 /\ is_empty_log_Item visited_b
       | {f0 = Some'0 sb; f1 = Some'0 yb} -> produces_B sb visited_b yb
       | {f0 = Some'0 _; f1 = None'0} -> false
       end
@@ -84,5 +92,7 @@ function chain_produces_inner_trans_A (x: t_Chain_A_B) (visited_a_xy: Seq.seq t_
 
 goal vc_chain_produces_inner_trans_A: chain_produces_inner_A x visited_a_xy visited_b_xy y
   -> chain_produces_inner_A y visited_a_yz visited_b_yz z
-  -> Seq.(++) (Seq.empty: Seq.seq t_Item) (Seq.empty: Seq.seq t_Item) = (Seq.empty: Seq.seq t_Item)
+  -> ([@stop_split] [@expl:is_empty_log ensures] is_empty_log_Item (Seq.(++) (Seq.empty: Seq.seq t_Item) (Seq.empty: Seq.seq t_Item))
+    = (Seq.(++) (Seq.empty: Seq.seq t_Item) (Seq.empty: Seq.seq t_Item) = (Seq.empty: Seq.seq t_Item)))
+  -> is_empty_log_Item (Seq.(++) (Seq.empty: Seq.seq t_Item) (Seq.empty: Seq.seq t_Item))
   && ([@stop_split] [@expl:chain_produces_inner_trans ensures] chain_produces_inner_A x (Seq.(++) visited_a_xy visited_a_yz) (Seq.(++) visited_b_xy visited_b_yz) z)

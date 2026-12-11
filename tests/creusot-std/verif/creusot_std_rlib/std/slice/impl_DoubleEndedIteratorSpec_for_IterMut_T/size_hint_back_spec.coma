@@ -84,8 +84,15 @@ predicate resolve_refmut_IterMut_T [@inline:trivial] (_1: MutBorrow.t t_IterMut_
 
 meta "rewrite_def" predicate resolve_refmut_IterMut_T
 
+predicate is_empty_log_T (self: Seq.seq t_T)
+
+axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+
+axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+    = (self = (Seq.empty: Seq.seq t_T))
+
 predicate completed_IterMut_T (self: MutBorrow.t t_IterMut_T) =
-  resolve_refmut_IterMut_T self /\ Slice64.view (view_IterMut_T self.current).current = (Seq.empty: Seq.seq t_T)
+  resolve_refmut_IterMut_T self /\ is_empty_log_T (Slice64.view (view_IterMut_T self.current).current)
 
 predicate completed_back_IterMut_T (self: MutBorrow.t t_IterMut_T) = completed_IterMut_T self
 

@@ -15,8 +15,16 @@ module M_ghost_vec
   let deref_Ghost_Seq_i32 (self: Seq.seq Int32.t) (return (x: Seq.seq Int32.t)) = any
     [ return (result: Seq.seq Int32.t) -> {[@stop_split] [@expl:deref ensures] result = self} (! return {result}) ]
   
+  predicate is_empty_log_i32 (self: Seq.seq Int32.t)
+  
+  axiom is_empty_log_i32_def: forall self: Seq.seq Int32.t [is_empty_log_i32 self]. is_empty_log_i32 self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_i32_spec: forall self: Seq.seq Int32.t [is_empty_log_i32 self]. is_empty_log_i32 self
+      = (self = (Seq.empty: Seq.seq Int32.t))
+  
   let is_empty_i32 (self: Seq.seq Int32.t) (return (x: bool)) = any
-    [ return (result: bool) -> {[@stop_split] [@expl:is_empty ensures] result = (Seq.length self = 0)}
+    [ return (result: bool) -> {[@stop_split] [@expl:is_empty ensures] result = is_empty_log_i32 self}
       (! return {result}) ]
   
   let deref_mut_Ghost_Seq_i32 (self: MutBorrow.t (Seq.seq Int32.t)) (return (x: MutBorrow.t (Seq.seq Int32.t))) = any
@@ -87,7 +95,7 @@ module M_ghost_vec
   
   let pop_back_i32 (self: MutBorrow.t (Seq.seq Int32.t)) (return (x: t_Option_i32)) = any
     [ return (result: t_Option_i32) -> {[@stop_split] [@expl:pop_back ensures] match result with
-        | None'1 -> self.current = (Seq.empty: Seq.seq Int32.t) /\ self.current = self.final
+        | None'1 -> is_empty_log_i32 self.current /\ self.current = self.final
         | Some'1 r -> self.current = Seq.snoc self.final r
         end}
       (! return {result}) ]
@@ -120,7 +128,7 @@ module M_ghost_vec
   
   let pop_front_i32 (self: MutBorrow.t (Seq.seq Int32.t)) (return (x: t_Option_i32)) = any
     [ return (result: t_Option_i32) -> {[@stop_split] [@expl:pop_front ensures] match result with
-        | None'1 -> self.current = (Seq.empty: Seq.seq Int32.t) /\ self.current = self.final
+        | None'1 -> is_empty_log_i32 self.current /\ self.current = self.final
         | Some'1 r -> gt_log_Int (Seq.length self.current) 0
         /\ r = Seq.get self.current 0 /\ self.final = tail_i32 self.current
         end}

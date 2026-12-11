@@ -62,8 +62,16 @@ module M_is_all_odd
   
   meta "rewrite_def" predicate resolve_refmut_Iter_i64
   
+  predicate is_empty_log_i64 (self: Seq.seq Int64.t)
+  
+  axiom is_empty_log_i64_def: forall self: Seq.seq Int64.t [is_empty_log_i64 self]. is_empty_log_i64 self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_i64_spec: forall self: Seq.seq Int64.t [is_empty_log_i64 self]. is_empty_log_i64 self
+      = (self = (Seq.empty: Seq.seq Int64.t))
+  
   predicate completed_Iter_i64 (self: MutBorrow.t t_Iter_i64) =
-    resolve_refmut_Iter_i64 self /\ Slice64.view (view_Iter_i64 self.current) = (Seq.empty: Seq.seq Int64.t)
+    resolve_refmut_Iter_i64 self /\ is_empty_log_i64 (Slice64.view (view_Iter_i64 self.current))
   
   let next_Iter_i64 (self: MutBorrow.t t_Iter_i64) (return (x: t_Option_ref_i64)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Iter_i64 self}

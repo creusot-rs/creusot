@@ -18,7 +18,7 @@ impl<I: Iterator, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Iterator fo
     #[logic(open, prophetic)]
     fn completed(&mut self) -> bool {
         pearlite! {
-            *(^self).produced == Seq::empty() &&
+            (^self).produced.is_empty() &&
             self.iter.completed() && self.func == (^self).func
         }
     }
@@ -39,7 +39,7 @@ impl<I: Iterator, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Iterator fo
                 s.len() == visited.len() && self.iter.produces(s, succ.iter)
             && succ.produced.inner() == self.produced.concat(s)
             && (forall<i> 1 <= i && i < fs.len() ==>  ^fs[i - 1] == * fs[i])
-            && if visited.len() == 0 { self.func == succ.func }
+            && if visited.is_empty() { self.func == succ.func }
                else { *fs[0] == self.func &&  ^fs[visited.len() - 1] == succ.func }
             && forall<i> 0 <= i && i < visited.len() ==>
                  self.func.hist_inv(*fs[i])
@@ -87,7 +87,6 @@ impl<I: ExactSizeIterator, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Ex
     }
 
     fn is_empty(&self) -> bool {
-        proof_assert!(forall<s: Seq<I::Item>> s.len() == 0 ==> s == Seq::empty());
         self.iter.is_empty()
     }
 }
@@ -104,7 +103,7 @@ impl<I: Iterator, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Map<I, F> {
     }
 
     #[logic(prophetic)]
-    #[ensures(produced == Seq::empty() ==> result == Self::preservation(iter, func))]
+    #[ensures(produced.is_empty() ==> result == Self::preservation(iter, func))]
     fn preservation_inv(iter: I, func: F, produced: Seq<I::Item>) -> bool {
         pearlite! {
             forall<s: Seq<I::Item>, e1: I::Item, e2: I::Item, f: &mut F, b: B, i: I>
@@ -197,7 +196,7 @@ pub fn identity<I: Iterator>(iter: I) {
     map(iter, |x, _| x);
 }
 
-#[requires(forall<done: &mut U> done.completed() ==> forall<next, steps> (^done).produces(steps, next) ==> steps == Seq::empty() && ^done == next)]
+#[requires(forall<done: &mut U> done.completed() ==> forall<next, steps> (^done).produces(steps, next) ==> steps.is_empty() && ^done == next)]
 #[requires(forall<prod, fin> iter.produces(prod, fin) ==>
     forall<x> 0 <= x && x < prod.len() ==> prod[x] <= 10u32
 )]
@@ -210,7 +209,7 @@ pub fn increment<U: Iterator<Item = u32>>(iter: U) {
     };
 }
 
-#[requires(forall<done: &mut I> done.completed() ==> forall<next, steps> (^done).produces(steps, next) ==> steps == Seq::empty() && ^done == next)]
+#[requires(forall<done: &mut I> done.completed() ==> forall<next, steps> (^done).produces(steps, next) ==> steps.is_empty() && ^done == next)]
 #[requires(forall<prod, fin> iter.produces(prod, fin) ==> prod.len() <= usize::MAX@)]
 pub fn counter<I: Iterator<Item = u32>>(iter: I) {
     let mut cnt: usize = 0;

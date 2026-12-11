@@ -21,7 +21,7 @@ impl<'a, T> Iterator for IterMut<'a, T> {
 
     #[logic(open, prophetic)]
     fn completed(&mut self) -> bool {
-        pearlite! { resolve(self.inner) && self.inner@ == Seq::empty() }
+        pearlite! { resolve(self.inner) && self.inner@.is_empty() }
     }
 
     #[logic(open, inline)]

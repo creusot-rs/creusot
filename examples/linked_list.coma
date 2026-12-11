@@ -88,6 +88,16 @@ module M_impl_List_T__new (* List<T> *)
   
   type t_List_T = { first: Opaque.ptr; last: Opaque.ptr; seq: Seq.seq t_Perm_ptr_Link_T }
   
+  predicate is_empty_log_Perm_ptr_Link_T (self: Seq.seq t_Perm_ptr_Link_T)
+  
+  axiom is_empty_log_Perm_ptr_Link_T_def:
+    forall self: Seq.seq t_Perm_ptr_Link_T [is_empty_log_Perm_ptr_Link_T self]. is_empty_log_Perm_ptr_Link_T self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Perm_ptr_Link_T_spec:
+    forall self: Seq.seq t_Perm_ptr_Link_T [is_empty_log_Perm_ptr_Link_T self]. is_empty_log_Perm_ptr_Link_T self
+      = (self = (Seq.empty: Seq.seq t_Perm_ptr_Link_T))
+  
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
   
   meta "rewrite_def" predicate gt_log_Int
@@ -97,7 +107,7 @@ module M_impl_List_T__new (* List<T> *)
   meta "rewrite_def" function val_ptr_Link_T
   
   predicate invariant_List_T [@inline:trivial] (self: t_List_T) =
-    self.seq = (Seq.empty: Seq.seq t_Perm_ptr_Link_T) /\ is_null_ptr_Link_T self.first /\ is_null_ptr_Link_T self.last
+    is_empty_log_Perm_ptr_Link_T self.seq /\ is_null_ptr_Link_T self.first /\ is_null_ptr_Link_T self.last
     \/ gt_log_Int (Seq.length self.seq) 0
     /\ self.first = ward_ptr_Link_T (Seq.get self.seq 0)
     /\ self.last = ward_ptr_Link_T (Seq.get self.seq (Seq.length self.seq - 1))
@@ -111,6 +121,13 @@ module M_impl_List_T__new (* List<T> *)
   
   axiom inv_axiom'1 [@rewrite]: forall _1: t_List_T [inv_List_T _1]. inv_List_T _1
       = (invariant_List_T _1 /\ inv_Ghost_Seq_Perm_ptr_Link_T _1.seq)
+  
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
   
   function map_Perm_ptr_Link_T (self: Seq.seq t_Perm_ptr_Link_T) (m: Map.map t_Perm_ptr_Link_T t_T) : Seq.seq t_T
   
@@ -143,7 +160,7 @@ module M_impl_List_T__new (* List<T> *)
     | & _4: Seq.seq t_Perm_ptr_Link_T = Any.any_l () ])
     [ return (result: t_List_T) ->
     {[@stop_split] [@expl:new_T ensures] ([@stop_split] [@expl:new result type invariant] inv_List_T result)
-      /\ ([@stop_split] [@expl:new ensures] view_List_T result = (Seq.empty: Seq.seq t_T))}
+      /\ ([@stop_split] [@expl:new ensures] is_empty_log_T (view_List_T result))}
       (! return {result}) ]
 end
 module M_impl_List_T__pop_front (* List<T> *)
@@ -166,6 +183,16 @@ module M_impl_List_T__pop_front (* List<T> *)
     [ return (result: bool) -> {[@stop_split] [@expl:is_null ensures] result = is_null_ptr_Link_T self}
       (! return {result}) ]
   
+  predicate is_empty_log_Perm_ptr_Link_T (self: Seq.seq t_Perm_ptr_Link_T)
+  
+  axiom is_empty_log_Perm_ptr_Link_T_def:
+    forall self: Seq.seq t_Perm_ptr_Link_T [is_empty_log_Perm_ptr_Link_T self]. is_empty_log_Perm_ptr_Link_T self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Perm_ptr_Link_T_spec:
+    forall self: Seq.seq t_Perm_ptr_Link_T [is_empty_log_Perm_ptr_Link_T self]. is_empty_log_Perm_ptr_Link_T self
+      = (self = (Seq.empty: Seq.seq t_Perm_ptr_Link_T))
+  
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
   
   meta "rewrite_def" predicate gt_log_Int
@@ -183,7 +210,7 @@ module M_impl_List_T__pop_front (* List<T> *)
   meta "rewrite_def" function val_ptr_Link_T
   
   predicate invariant_List_T [@inline:trivial] (self: t_List_T) =
-    self.seq = (Seq.empty: Seq.seq t_Perm_ptr_Link_T) /\ is_null_ptr_Link_T self.first /\ is_null_ptr_Link_T self.last
+    is_empty_log_Perm_ptr_Link_T self.seq /\ is_null_ptr_Link_T self.first /\ is_null_ptr_Link_T self.last
     \/ gt_log_Int (Seq.length self.seq) 0
     /\ self.first = ward_ptr_Link_T (Seq.get self.seq 0)
     /\ self.last = ward_ptr_Link_T (Seq.get self.seq (Seq.length self.seq - 1))
@@ -328,7 +355,7 @@ module M_impl_List_T__pop_front (* List<T> *)
     [ return (result: t_Option_Perm_ptr_Link_T) ->
     {[@stop_split] [@expl:pop_front_Perm_ptr_Link_T ensures] ([@stop_split] [@expl:pop_front result type invariant] inv_Option_Perm_ptr_Link_T result)
       /\ ([@stop_split] [@expl:pop_front ensures] match result with
-        | None'0 -> self.current = (Seq.empty: Seq.seq t_Perm_ptr_Link_T) /\ self.current = self.final
+        | None'0 -> is_empty_log_Perm_ptr_Link_T self.current /\ self.current = self.final
         | Some'0 r -> gt_log_Int (Seq.length self.current) 0
         /\ r = Seq.get self.current 0 /\ self.final = tail_Perm_ptr_Link_T self.current
         end)}
@@ -392,6 +419,13 @@ module M_impl_List_T__pop_front (* List<T> *)
         | None -> true
         | Some f0 -> inv_T f0
         end
+  
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
   
   function map_Perm_ptr_Link_T (self: Seq.seq t_Perm_ptr_Link_T) (m: Map.map t_Perm_ptr_Link_T t_T) : Seq.seq t_T
   
@@ -484,8 +518,7 @@ module M_impl_List_T__pop_front (* List<T> *)
     [ return (result: t_Option_T) ->
     {[@stop_split] [@expl:pop_front_T ensures] ([@stop_split] [@expl:pop_front result type invariant] inv_Option_T result)
       /\ ([@stop_split] [@expl:pop_front ensures] match result with
-        | None -> view_List_T self.current = (Seq.empty: Seq.seq t_T)
-        /\ view_List_T self.final = (Seq.empty: Seq.seq t_T)
+        | None -> is_empty_log_T (view_List_T self.current) /\ is_empty_log_T (view_List_T self.final)
         | Some x -> gt_log_Int (Seq.length (view_List_T self.current)) 0
         /\ x = Seq.get (view_List_T self.current) 0 /\ view_List_T self.final = tail_T (view_List_T self.current)
         end)}
@@ -816,6 +849,16 @@ module M_impl_List_T__push_back (* List<T> *)
     [ return (result: ()) -> {[@stop_split] [@expl:push_back ensures] self.final = Seq.snoc self.current x}
       (! return {result}) ]
   
+  predicate is_empty_log_Perm_ptr_Link_T (self: Seq.seq t_Perm_ptr_Link_T)
+  
+  axiom is_empty_log_Perm_ptr_Link_T_def:
+    forall self: Seq.seq t_Perm_ptr_Link_T [is_empty_log_Perm_ptr_Link_T self]. is_empty_log_Perm_ptr_Link_T self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Perm_ptr_Link_T_spec:
+    forall self: Seq.seq t_Perm_ptr_Link_T [is_empty_log_Perm_ptr_Link_T self]. is_empty_log_Perm_ptr_Link_T self
+      = (self = (Seq.empty: Seq.seq t_Perm_ptr_Link_T))
+  
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
   
   meta "rewrite_def" predicate gt_log_Int
@@ -825,7 +868,7 @@ module M_impl_List_T__push_back (* List<T> *)
   meta "rewrite_def" function val_ptr_Link_T
   
   predicate invariant_List_T [@inline:trivial] (self: t_List_T) =
-    self.seq = (Seq.empty: Seq.seq t_Perm_ptr_Link_T) /\ is_null_ptr_Link_T self.first /\ is_null_ptr_Link_T self.last
+    is_empty_log_Perm_ptr_Link_T self.seq /\ is_null_ptr_Link_T self.first /\ is_null_ptr_Link_T self.last
     \/ gt_log_Int (Seq.length self.seq) 0
     /\ self.first = ward_ptr_Link_T (Seq.get self.seq 0)
     /\ self.last = ward_ptr_Link_T (Seq.get self.seq (Seq.length self.seq - 1))
@@ -1176,12 +1219,22 @@ module M_impl_List_T__push_front (* List<T> *)
   
   meta "rewrite_def" predicate resolve_refmut_Seq_Perm_ptr_Link_T
   
+  predicate is_empty_log_Perm_ptr_Link_T (self: Seq.seq t_Perm_ptr_Link_T)
+  
+  axiom is_empty_log_Perm_ptr_Link_T_def:
+    forall self: Seq.seq t_Perm_ptr_Link_T [is_empty_log_Perm_ptr_Link_T self]. is_empty_log_Perm_ptr_Link_T self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Perm_ptr_Link_T_spec:
+    forall self: Seq.seq t_Perm_ptr_Link_T [is_empty_log_Perm_ptr_Link_T self]. is_empty_log_Perm_ptr_Link_T self
+      = (self = (Seq.empty: Seq.seq t_Perm_ptr_Link_T))
+  
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
   
   meta "rewrite_def" predicate gt_log_Int
   
   predicate invariant_List_T [@inline:trivial] (self: t_List_T) =
-    self.seq = (Seq.empty: Seq.seq t_Perm_ptr_Link_T) /\ is_null_ptr_Link_T self.first /\ is_null_ptr_Link_T self.last
+    is_empty_log_Perm_ptr_Link_T self.seq /\ is_null_ptr_Link_T self.first /\ is_null_ptr_Link_T self.last
     \/ gt_log_Int (Seq.length self.seq) 0
     /\ self.first = ward_ptr_Link_T (Seq.get self.seq 0)
     /\ self.last = ward_ptr_Link_T (Seq.get self.seq (Seq.length self.seq - 1))

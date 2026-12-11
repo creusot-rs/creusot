@@ -116,13 +116,21 @@ let size_hint_RangeInclusive_Idx (self: t_RangeInclusive_Idx) (return (x: tup2_u
     -> result = { f0 = const_MAX; f1 = None })}
     (! return {result}) ]
 
+predicate is_empty_log_Idx (self: Seq.seq t_Idx)
+
+axiom is_empty_log_Idx_def: forall self: Seq.seq t_Idx [is_empty_log_Idx self]. is_empty_log_Idx self
+    = (Seq.length self = 0)
+
+axiom is_empty_log_Idx_spec: forall self: Seq.seq t_Idx [is_empty_log_Idx self]. is_empty_log_Idx self
+    = (self = (Seq.empty: Seq.seq t_Idx))
+
 predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
 
 meta "rewrite_def" predicate gt_log_Int
 
 predicate produces_back_RangeInclusive_Idx (self: t_RangeInclusive_Idx) (visited: Seq.seq t_Idx) (o: t_RangeInclusive_Idx) =
   (if is_empty_log_RangeInclusive_Idx self then
-      Seq.length visited = 0 /\ is_empty_log_RangeInclusive_Idx o
+      is_empty_log_Idx visited /\ is_empty_log_RangeInclusive_Idx o
     else
       if is_empty_log_RangeInclusive_Idx o then
         gt_log_Int (Seq.length visited) 0
@@ -137,7 +145,7 @@ predicate produces_back_RangeInclusive_Idx (self: t_RangeInclusive_Idx) (visited
 
 predicate produces_RangeInclusive_Idx (self: t_RangeInclusive_Idx) (visited: Seq.seq t_Idx) (o: t_RangeInclusive_Idx) =
   (if is_empty_log_RangeInclusive_Idx self then
-      Seq.length visited = 0 /\ is_empty_log_RangeInclusive_Idx o
+      is_empty_log_Idx visited /\ is_empty_log_RangeInclusive_Idx o
     else
       if is_empty_log_RangeInclusive_Idx o then
         gt_log_Int (Seq.length visited) 0

@@ -601,7 +601,7 @@ impl<T> QueueCommitter<'_, T> {
 impl<T> Queue<T> {
     #[requires(0 < 2 * length@ && 2 * length@ <= usize::MAX@)]
     #[ensures(result.0 == result.1.ward())]
-    #[ensures(result.1@ == Seq::empty())]
+    #[ensures(result.1@.is_empty())]
     #[ensures(result.1.budget() == usize::MAX@ - 2 * length@ + 1)]
     pub fn new(length: usize) -> (Self, Ghost<PermQueue<T>>) {
         let tokens_auth: Ghost<tokens::Authority<T>> =

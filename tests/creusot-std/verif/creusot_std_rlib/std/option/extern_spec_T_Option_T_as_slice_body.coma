@@ -73,6 +73,13 @@ predicate inv_ref_Option_T [@inline:trivial] (_1: t_Option_T) = invariant_ref_Op
 
 meta "rewrite_def" predicate inv_ref_Option_T
 
+predicate is_empty_log_T (self: Seq.seq t_T)
+
+axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+
+axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+    = (self = (Seq.empty: Seq.seq t_T))
+
 meta "compute_max_steps" 1000000
 
 meta "select_lsinst" "all"
@@ -110,7 +117,7 @@ let extern_spec_T_Option_T_as_slice_body_T (self_: t_Option_T) (return (x: Slice
   [ return (result: Slice64.slice t_T) ->
   {[@stop_split] [@expl:extern_spec_T_Option_T_as_slice_body_T ensures] ([@stop_split] [@expl:extern_spec_T_Option_T_as_slice_body result type invariant] inv_ref_slice_T result)
     /\ ([@stop_split] [@expl:extern_spec_T_Option_T_as_slice_body ensures] match self_ with
-      | None -> Seq.length (Slice64.view result) = 0
+      | None -> is_empty_log_T (Slice64.view result)
       | Some t -> Seq.length (Slice64.view result) = 1 /\ Seq.get (Slice64.view result) 0 = t
       end)}
     (! return {result}) ]

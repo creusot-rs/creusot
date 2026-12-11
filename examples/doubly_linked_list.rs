@@ -113,14 +113,14 @@ mod imp {
         ///
         /// This requires proving that `T` is inhabited, so that the allocated
         /// pointers do not alias each other.
-        #[ensures(result@ == Seq::empty())]
+        #[ensures(result@.is_empty())]
         pub fn new() -> Self {
             let permissions = Seq::new();
             Self { permissions, head: null(), tail: null() }
         }
 
         /// Returns a reference to the first element of the list if it exists.
-        #[ensures(if self@.len() == 0 {
+        #[ensures(if self@.is_empty() {
             result == None
         } else {
             result == Some(&self@[0])
@@ -133,7 +133,7 @@ mod imp {
         }
 
         /// Returns a reference to the last element of the list if it exists.
-        #[ensures(if self@.len() == 0 {
+        #[ensures(if self@.is_empty() {
             result == None
         } else {
             result == Some(&self@[self@.len() - 1])
@@ -155,7 +155,7 @@ mod imp {
 
         /// Returns a mutable reference to the first element of the list if it exists.
         #[ensures(match result {
-            None => self@.len() == 0 && *self == ^self,
+            None => self@.is_empty() && *self == ^self,
             Some(r) => self@.len() > 0 &&
                 (*self)@.len() == (^self)@.len() &&
                 (*self)@[0] == *r && (^self)@[0] == ^r &&
@@ -176,7 +176,7 @@ mod imp {
 
         /// Returns a mutable reference to the last element of the list if it exists.
         #[ensures(match result {
-            None => self@.len() == 0 && *self == ^self,
+            None => self@.is_empty() && *self == ^self,
             Some(r) => {
                 let len = self@.len();
                 len > 0 &&
@@ -251,7 +251,7 @@ mod imp {
         }
 
         /// If the list is not empty, removes an element from the front and returns it.
-        #[ensures(if self@.len() == 0 {
+        #[ensures(if self@.is_empty() {
             result == None && ^self == *self
         } else {
            result == Some(self@[0]) && (^self)@ == (*self)@.tail()
@@ -275,7 +275,7 @@ mod imp {
         }
 
         /// If the list is not empty, removes an element from the back and returns it.
-        #[ensures(if self@.len() == 0 {
+        #[ensures(if self@.is_empty() {
             result == None && ^self == *self
         } else {
            result == Some(self@[self@.len() - 1]) && (^self)@ == (*self)@.init()
@@ -364,7 +364,7 @@ mod imp {
 
     impl<'a, T> Cursor<'a, T> {
         /// Get a reference to the cursor's current element
-        #[ensures(if self.list()@.len() == 0 {
+        #[ensures(if self.list()@.is_empty() {
             result == None
         } else {
             result == Some(&self.list()@[self.pos()])
@@ -381,7 +381,7 @@ mod imp {
         ///
         /// If the list is empty, returns `None`.
         #[ensures(match result {
-            None => self@.len() == 0 && ^self == *self,
+            None => self@.is_empty() && ^self == *self,
             Some(res) => self.list()@.len() > 0 &&
                 (^self)@.len() == self.list()@.len() &&
                 (^self).pos() == (*self).pos() &&
@@ -404,7 +404,7 @@ mod imp {
         /// If the cursor is already at the end of the list, or if the list is
         /// empty, this function does nothing.
         #[ensures((^self).list() == (*self).list())]
-        #[ensures(if self.list()@.len() == 0 {
+        #[ensures(if self.list()@.is_empty() {
             ^self == *self
         } else if self.pos() == self.list()@.len() - 1 {
             ^self == *self
@@ -431,7 +431,7 @@ mod imp {
         /// If the cursor is already at the start of the list, or if the list is
         /// empty, this function does nothing.
         #[ensures((^self).list() == (*self).list())]
-        #[ensures(if self.list()@.len() == 0 {
+        #[ensures(if self.list()@.is_empty() {
             ^self == *self
         } else if self.pos() == 0 {
             ^self == *self
@@ -457,7 +457,7 @@ mod imp {
         ///
         /// This does _not_ change the cursor's position, meaning it will now
         /// point to the newly inserted element.
-        #[ensures(if self.list()@.len() == 0 {
+        #[ensures(if self.list()@.is_empty() {
             (^self).pos() == 0 &&
             (^self).list()@ == Seq::singleton(value)
         } else {
@@ -525,7 +525,7 @@ mod imp {
         /// This does _not_ change the cursor's position, meaning it will still
         /// point to the same element. The only exception is if the list was empty:
         /// in this case, the cursor now points to the newly inserted value.
-        #[ensures(if self.list()@.len() == 0 {
+        #[ensures(if self.list()@.is_empty() {
             (^self).pos() == 0 &&
             (^self).list()@ == Seq::singleton(value)
         } else {

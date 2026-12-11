@@ -8,5 +8,5 @@ use creusot_std::{
 #[logic(open)]
 #[variant(c.len())]
 pub fn ex(c: Seq<Int>, a: Int) -> Int {
-    if c.len() == 0 { 0 } else { ex(c.tail(), a) }
+    if c.is_empty() { 0 } else { ex(c.tail(), a) }
 }

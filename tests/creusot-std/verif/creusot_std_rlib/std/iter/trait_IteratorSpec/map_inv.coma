@@ -103,11 +103,19 @@ predicate reinitialize_Self [@inline:trivial] =
 
 meta "rewrite_def" predicate reinitialize_Self
 
+predicate is_empty_log_Item (self: Seq.seq t_Item)
+
+axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+    = (Seq.length self = 0)
+
+axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+    = (self = (Seq.empty: Seq.seq t_Item))
+
 predicate preservation_inv_Self (iter'0: t_Self) (func'0: t_F) (produced'0: Seq.seq t_Item)
 
 axiom preservation_inv_Self_spec:
-  forall iter'0: t_Self, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_Self iter'0 func'0 produced'0]. produced'0
-      = (Seq.empty: Seq.seq t_Item) -> preservation_inv_Self iter'0 func'0 produced'0 = preservation_Self iter'0 func'0
+  forall iter'0: t_Self, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_Self iter'0 func'0 produced'0]. is_empty_log_Item produced'0
+    -> preservation_inv_Self iter'0 func'0 produced'0 = preservation_Self iter'0 func'0
 
 predicate invariant_MapInv_Self_F (self: t_MapInv_Self_F) =
   reinitialize_Self

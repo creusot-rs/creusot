@@ -8,6 +8,13 @@ type t_T
 
 type t_U
 
+predicate is_empty_log_T (self: Seq.seq t_T)
+
+axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+
+axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+    = (self = (Seq.empty: Seq.seq t_T))
+
 type t_RangeFrom_Int = { start: int }
 
 function index_Seq_T [@inline:trivial] (self: Seq.seq t_T) (range: t_RangeFrom_Int) : Seq.seq t_T =
@@ -46,7 +53,8 @@ constant m : Map.map t_T t_U
 
 function map_T (self: Seq.seq t_T) (m: Map.map t_T t_U) : Seq.seq t_U
 
-goal vc_map_T: if Seq.length self = 0 then
+goal vc_map_T: ([@stop_split] [@expl:is_empty_log ensures] is_empty_log_T self = (self = (Seq.empty: Seq.seq t_T)))
+  -> (if is_empty_log_T self then
     let result = Seq.empty: Seq.seq t_U in [@stop_split] [@expl:map_T ensures] ([@stop_split] [@expl:map ensures #0] Seq.length result
       = Seq.length self)
     /\ ([@stop_split] [@expl:map ensures #1] forall i: int. 0 <= i /\ i < Seq.length self
@@ -61,4 +69,4 @@ goal vc_map_T: if Seq.length self = 0 then
       = Seq.length self)
     /\ ([@stop_split] [@expl:map ensures #1] forall i: int. 0 <= i /\ i < Seq.length self
       -> Seq.get result i = (@) m (Seq.get self i))))
-  
+  )

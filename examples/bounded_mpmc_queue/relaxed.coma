@@ -877,10 +877,20 @@ module M_impl_Queue_T__new (* Queue<T> *)
   axiom inv_axiom'2: forall _1: t_Vec_QueueCell_T_Global [inv_Vec_QueueCell_T_Global _1]. inv_Vec_QueueCell_T_Global _1
       -> invariant_Vec_QueueCell_T_Global _1
   
+  predicate is_empty_log_QueueCell_T (self: Seq.seq t_QueueCell_T)
+  
+  axiom is_empty_log_QueueCell_T_def:
+    forall self: Seq.seq t_QueueCell_T [is_empty_log_QueueCell_T self]. is_empty_log_QueueCell_T self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_QueueCell_T_spec:
+    forall self: Seq.seq t_QueueCell_T [is_empty_log_QueueCell_T self]. is_empty_log_QueueCell_T self
+      = (self = (Seq.empty: Seq.seq t_QueueCell_T))
+  
   let new_QueueCell_T (return (x: t_Vec_QueueCell_T_Global)) = any
     [ return (result: t_Vec_QueueCell_T_Global) ->
     {[@stop_split] [@expl:new_QueueCell_T ensures] ([@stop_split] [@expl:new result type invariant] inv_Vec_QueueCell_T_Global result)
-      /\ ([@stop_split] [@expl:new ensures] Seq.length (view_Vec_QueueCell_T_Global result) = 0)}
+      /\ ([@stop_split] [@expl:new ensures] is_empty_log_QueueCell_T (view_Vec_QueueCell_T_Global result))}
       (! return {result}) ]
   
   type t_Range_usize = { start: UInt64.t; end': UInt64.t }
@@ -1761,6 +1771,13 @@ module M_impl_Queue_T__new (* Queue<T> *)
   
   function ward_T (self: t_PermQueue_T) : t_Queue_T = self.ward
   
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
+  
   function view_PermQueue_T (self: t_PermQueue_T) : Seq.seq t_T = seq_T'0 self.fragment
   
   function budget_T'1 (self: t_PermQueue_T) : int = budget_T'0 self.fragment
@@ -2154,7 +2171,7 @@ module M_impl_Queue_T__new (* Queue<T> *)
     [ return (result: tup2_Queue_T_Ghost_PermQueue_T) ->
     {[@stop_split] [@expl:new_T ensures] ([@stop_split] [@expl:new result type invariant] inv_tup2_Queue_T_Ghost_PermQueue_T result)
       /\ ([@stop_split] [@expl:new ensures #0] result.f0'6 = ward_T result.f1'6)
-      /\ ([@stop_split] [@expl:new ensures #1] view_PermQueue_T result.f1'6 = (Seq.empty: Seq.seq t_T))
+      /\ ([@stop_split] [@expl:new ensures #1] is_empty_log_T (view_PermQueue_T result.f1'6))
       /\ ([@stop_split] [@expl:new ensures #2] budget_T'1 result.f1'6
       = UInt64.t'int const_MAX - 2 * UInt64.t'int length + 1)}
       (! return {result}) ]

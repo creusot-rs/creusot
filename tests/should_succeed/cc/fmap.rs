@@ -13,7 +13,7 @@ pub fn resolves() -> Ghost<usize> {
         let snap_v = snapshot!{ bor_v };
         s.insert(bor_k, bor_v);
         #[invariant(produced.len() <= 1)]
-        #[invariant(produced.len() == 0 || ^snap_k == 1usize && ^snap_v == 1usize)]
+        #[invariant(produced.is_empty() || ^snap_k == 1usize && ^snap_v == 1usize)]
         #[variant(1 - produced.len())]
         for (k2, v2) in s {
             *k2 = 1;

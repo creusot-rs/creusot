@@ -167,9 +167,16 @@ module M_rose
   
   meta "rewrite_def" predicate resolve_refmut_IntoIter_Rose_T_Global
   
+  predicate is_empty_log_Rose_T (self: Seq.seq t_Rose_T)
+  
+  axiom is_empty_log_Rose_T_def: forall self: Seq.seq t_Rose_T [is_empty_log_Rose_T self]. is_empty_log_Rose_T self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Rose_T_spec: forall self: Seq.seq t_Rose_T [is_empty_log_Rose_T self]. is_empty_log_Rose_T self
+      = (self = (Seq.empty: Seq.seq t_Rose_T))
+  
   predicate completed_IntoIter_Rose_T_Global (self: MutBorrow.t t_IntoIter_Rose_T_Global) =
-    resolve_refmut_IntoIter_Rose_T_Global self
-    /\ view_IntoIter_Rose_T_Global self.current = (Seq.empty: Seq.seq t_Rose_T)
+    resolve_refmut_IntoIter_Rose_T_Global self /\ is_empty_log_Rose_T (view_IntoIter_Rose_T_Global self.current)
   
   let next_IntoIter_Rose_T_Global (self: MutBorrow.t t_IntoIter_Rose_T_Global) (return (x: t_Option_Rose_T)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_IntoIter_Rose_T_Global self}

@@ -10,7 +10,7 @@ pub fn change_capacity<T>(v: &mut Vec<T>) {
     v.shrink_to(1);
 }
 
-#[ensures((^v)@.len() == 0)]
+#[ensures((^v)@.is_empty())]
 pub fn clear_vec<T>(v: &mut Vec<T>) {
     v.clear();
 }

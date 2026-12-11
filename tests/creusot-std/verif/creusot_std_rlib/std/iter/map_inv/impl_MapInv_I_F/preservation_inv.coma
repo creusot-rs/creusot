@@ -10,6 +10,14 @@ type t_F
 
 type t_Item
 
+predicate is_empty_log_Item (self: Seq.seq t_Item)
+
+axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+    = (Seq.length self = 0)
+
+axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+    = (self = (Seq.empty: Seq.seq t_Item))
+
 type tup2_Item_Snapshot_Seq_Item = { f0: t_Item; f1: Seq.seq t_Item }
 
 type t_B
@@ -107,7 +115,7 @@ constant produced : Seq.seq t_Item
 
 predicate preservation_inv_I (iter: t_I) (func: t_F) (produced: Seq.seq t_Item)
 
-goal vc_preservation_inv_I: [@stop_split] [@expl:preservation_inv ensures] produced = (Seq.empty: Seq.seq t_Item)
+goal vc_preservation_inv_I: [@stop_split] [@expl:preservation_inv ensures] is_empty_log_Item produced
   -> (forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t t_F, b: t_B, i: t_I. hist_inv_F func f.current
       -> inv_Seq_Item s /\ inv_Item e1 /\ inv_Item e2 /\ inv_refmut_F f
       -> produces_I iter (Seq.snoc (Seq.snoc s e1) e2) i

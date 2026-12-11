@@ -31,7 +31,7 @@ where
     #[logic(open, prophetic)]
     fn produces(self, visited: Seq<Self::Item>, o: Self) -> bool {
         pearlite! {
-            visited == Seq::empty() && self == o ||
+            visited.is_empty() && self == o ||
             o.n@ == 0 && visited.len() > 0
             && exists<s: Seq<Self::Item>>
                    s.len() == self.n@
@@ -53,7 +53,7 @@ where
             proof_assert!(
                 // instantiate the existential in `b.produces(bc, c)`
                 let s = such_that(|s: Seq<Self::Item>| {
-                    s.len() == 0 && b.iter.produces(s.concat(bc), c.iter)
+                    s.is_empty() && b.iter.produces(s.concat(bc), c.iter)
                 });
                 s.concat(bc) == bc
             );

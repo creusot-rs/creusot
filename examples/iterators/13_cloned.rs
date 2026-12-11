@@ -53,7 +53,6 @@ impl<'a, I: ExactSizeIterator<Item = &'a T>, T: Clone + 'a> ExactSizeIterator fo
     }
 
     fn is_empty(&self) -> bool {
-        proof_assert!(forall<s: Seq<I::Item>> s.len() == 0 ==> s == Seq::empty());
         self.iter.is_empty()
     }
 }

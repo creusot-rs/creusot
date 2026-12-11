@@ -213,6 +213,13 @@ function index_slice_T [@inline:trivial] (self: Slice64.slice t_T) (ix: int) : t
 
 meta "rewrite_def" function index_slice_T
 
+predicate is_empty_log_T (self: Seq.seq t_T)
+
+axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+
+axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+    = (self = (Seq.empty: Seq.seq t_T))
+
 meta "compute_max_steps" 1000000
 
 meta "select_lsinst" "all"
@@ -312,6 +319,6 @@ let extern_spec_T__slice_T_split_first_mut_body_T (self_: MutBorrow.t (Slice64.s
       /\ l.final = index_slice_T self_.final 0
       /\ Slice64.view r.current = index_Seq_T'0 (Slice64.view self_.current) { start = 1 }
       /\ Slice64.view r.final = index_Seq_T'0 (Slice64.view self_.final) { start = 1 }
-      | None'1 -> Slice64.view self_.current = (Seq.empty: Seq.seq t_T) /\ self_.current = self_.final
+      | None'1 -> is_empty_log_T (Slice64.view self_.current) /\ self_.current = self_.final
       end)}
     (! return {result}) ]

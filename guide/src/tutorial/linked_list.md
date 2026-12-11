@@ -133,7 +133,7 @@ impl<T> Invariant for List<T> {
     #[logic(inline)]
     fn invariant(self) -> bool {
         pearlite! {
-            (*self.seq == Seq::empty() &&
+            (self.seq.is_empty() &&
              self.first.is_null_logic() &&
              self.last.is_null_logic())
             ||
@@ -202,7 +202,7 @@ We are now ready to verify the methods of `List`.
 <summary>Solution</summary>
 
 ```rust
-#[ensures(result@ == Seq::empty())]
+#[ensures(result@.is_empty())]
 ```
 
 </details>
@@ -298,7 +298,7 @@ pub fn push_back(&mut self, value: T) {
 
 ```rust
 #[ensures(match result {
-    None => (*self)@ == Seq::empty() && (^self)@ == Seq::empty(),
+    None => (*self)@.is_empty() && (^self)@.is_empty(),
     Some(x) => (*self)@.len() > 0 && x == (*self)@[0] && (^self)@ == (*self)@.pop_front()
 })]
 ```

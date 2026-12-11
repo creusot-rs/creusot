@@ -6,12 +6,19 @@ type t_IntoIter_T
 
 type t_T
 
+predicate is_empty_log_T (self: Seq.seq t_T)
+
+axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+
+axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+    = (self = (Seq.empty: Seq.seq t_T))
+
 type t_Option_T = None | Some t_T
 
 function view_IntoIter_T (self: t_IntoIter_T) : t_Option_T
 
 predicate produces_IntoIter_T (self: t_IntoIter_T) (visited: Seq.seq t_T) (o: t_IntoIter_T) =
-  visited = (Seq.empty: Seq.seq t_T) /\ self = o
+  is_empty_log_T visited /\ self = o
   \/ (exists e: t_T. view_IntoIter_T self = Some e /\ visited = Seq.singleton e /\ view_IntoIter_T o = None)
 
 function concat_empty_T (self: Seq.seq t_T) : ()

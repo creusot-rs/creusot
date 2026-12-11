@@ -33,7 +33,7 @@ impl<I: IteratorSpec> IteratorSpec for Fuse<I> {
     fn produces(self, prod: Seq<Self::Item>, other: Self) -> bool {
         pearlite! {
             match self@ {
-                None => prod == Seq::empty() && other@ == self@,
+                None => prod.is_empty() && other@ == self@,
                 Some(i) => match other@ {
                     Some(i2) => i.produces(prod, i2),
                     None => false,
@@ -53,7 +53,7 @@ pub trait FusedIteratorSpec: FusedIterator + IteratorSpec {
     #[logic(law)]
     #[requires(self.completed())]
     #[requires((^self).produces(steps, next))]
-    #[ensures(steps == Seq::empty())]
+    #[ensures(steps.is_empty())]
     fn is_fused(&mut self, steps: Seq<Self::Item>, next: Self);
 }
 

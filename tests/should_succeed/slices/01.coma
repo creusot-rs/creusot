@@ -136,6 +136,13 @@ module M_slice_first
   
   meta "rewrite_def" function index_slice_T
   
+  predicate is_empty_log_T (self: Seq.seq t_T)
+  
+  axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+  
+  axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+      = (self = (Seq.empty: Seq.seq t_T))
+  
   meta "compute_max_steps" 1000000
   
   meta "select_lsinst" "all"
@@ -168,7 +175,7 @@ module M_slice_first
     {[@stop_split] [@expl:slice_first_T ensures] ([@stop_split] [@expl:slice_first result type invariant] inv_Option_ref_T result)
       /\ ([@stop_split] [@expl:slice_first ensures] match result with
         | Some v -> v = index_slice_T a 0
-        | None -> Seq.length (Slice64.view a) = 0
+        | None -> is_empty_log_T (Slice64.view a)
         end)}
       (! return {result}) ]
 end

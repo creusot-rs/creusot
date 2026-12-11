@@ -81,8 +81,16 @@ module M_can_extend
   
   meta "rewrite_def" predicate resolve_refmut_IntoIter_i32_Global
   
+  predicate is_empty_log_i32 (self: Seq.seq Int32.t)
+  
+  axiom is_empty_log_i32_def: forall self: Seq.seq Int32.t [is_empty_log_i32 self]. is_empty_log_i32 self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_i32_spec: forall self: Seq.seq Int32.t [is_empty_log_i32 self]. is_empty_log_i32 self
+      = (self = (Seq.empty: Seq.seq Int32.t))
+  
   predicate completed_IntoIter_i32_Global (self: MutBorrow.t t_IntoIter_i32_Global) =
-    resolve_refmut_IntoIter_i32_Global self /\ view_IntoIter_i32_Global self.current = (Seq.empty: Seq.seq Int32.t)
+    resolve_refmut_IntoIter_i32_Global self /\ is_empty_log_i32 (view_IntoIter_i32_Global self.current)
   
   let extend_Vec_i32_Global (self: MutBorrow.t t_Vec_i32_Global) (iter: t_Vec_i32_Global) (return (x: ())) =
   {[@stop_split] [@expl:extend requires] precondition_into_iter () iter}

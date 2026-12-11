@@ -340,6 +340,14 @@ module M_counter
     forall iter'0: MutBorrow.t t_I, func'0: closure0. completed_I iter'0
       -> next_precondition_I iter'0.final func'0 (Seq.empty: Seq.seq UInt32.t) /\ preservation_I iter'0.final func'0
   
+  predicate is_empty_log_u32 (self: Seq.seq UInt32.t)
+  
+  axiom is_empty_log_u32_def: forall self: Seq.seq UInt32.t [is_empty_log_u32 self]. is_empty_log_u32 self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_u32_spec: forall self: Seq.seq UInt32.t [is_empty_log_u32 self]. is_empty_log_u32 self
+      = (self = (Seq.empty: Seq.seq UInt32.t))
+  
   predicate preservation_inv_I (iter'0: t_I) (func'0: closure0) (produced'0: Seq.seq UInt32.t) =
     forall s: Seq.seq UInt32.t, e1: UInt32.t, e2: UInt32.t, f: MutBorrow.t closure0, b: UInt32.t, i: t_I [produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i, postcondition_mut_closure0 f.current { f0 = e1;
                                                                                                                                                                                                     f1 = Seq.(++) produced'0 s } f.final b]. inv_Seq_u32 s
@@ -350,8 +358,8 @@ module M_counter
       -> precondition_closure0 f.final { f0 = e2; f1 = Seq.snoc (Seq.(++) produced'0 s) e1 }
   
   axiom preservation_inv_I_spec:
-    forall iter'0: t_I, func'0: closure0, produced'0: Seq.seq UInt32.t [preservation_inv_I iter'0 func'0 produced'0]. produced'0
-        = (Seq.empty: Seq.seq UInt32.t) -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
+    forall iter'0: t_I, func'0: closure0, produced'0: Seq.seq UInt32.t [preservation_inv_I iter'0 func'0 produced'0]. is_empty_log_u32 produced'0
+      -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
   
   predicate invariant_Map_I_closure0 (self: t_Map_I_closure0) =
     reinitialize_I
@@ -400,7 +408,7 @@ module M_counter
   {[@stop_split] [@expl:counter_I requires] ([@stop_split] [@expl:counter 'iter' type invariant] inv_I iter'0)
     /\ ([@stop_split] [@expl:counter requires #0] forall done': MutBorrow.t t_I. completed_I done'
         -> (forall next: t_I, steps: Seq.seq UInt32.t. produces_I done'.final steps next
-          -> steps = (Seq.empty: Seq.seq UInt32.t) /\ done'.final = next))
+          -> is_empty_log_u32 steps /\ done'.final = next))
     /\ ([@stop_split] [@expl:counter requires #1] forall prod: Seq.seq UInt32.t, fin: t_I. produces_I iter'0 prod fin
       -> Seq.length prod <= UInt64.t'int const_MAX)}
     (! bb0
@@ -521,6 +529,14 @@ module M_identity
     forall iter'0: MutBorrow.t t_I, func'0: (). completed_I iter'0
       -> next_precondition_I iter'0.final func'0 (Seq.empty: Seq.seq t_Item) /\ preservation_I iter'0.final func'0
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   predicate preservation_inv_I (iter'0: t_I) (func'0: ()) (produced'0: Seq.seq t_Item) =
     forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t (), b: t_Item, i: t_I [produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i, postcondition_mut_closure0 f.current { f0 = e1;
                                                                                                                                                                                       f1 = Seq.(++) produced'0 s } f.final b]. inv_Seq_Item s
@@ -531,8 +547,8 @@ module M_identity
       -> precondition_closure0 f.final { f0 = e2; f1 = Seq.snoc (Seq.(++) produced'0 s) e1 }
   
   axiom preservation_inv_I_spec:
-    forall iter'0: t_I, func'0: (), produced'0: Seq.seq t_Item [preservation_inv_I iter'0 func'0 produced'0]. produced'0
-        = (Seq.empty: Seq.seq t_Item) -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
+    forall iter'0: t_I, func'0: (), produced'0: Seq.seq t_Item [preservation_inv_I iter'0 func'0 produced'0]. is_empty_log_Item produced'0
+      -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
   
   predicate invariant_Map_I_closure0 (self: t_Map_I_closure0) =
     reinitialize_I
@@ -589,6 +605,8 @@ module M_impl_ExactSizeIterator_for_Map_I_F__is_empty (* <Map<I, F> as common::E
   
   type t_I
   
+  type t_F
+  
   type t_Item
   
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
@@ -601,8 +619,6 @@ module M_impl_ExactSizeIterator_for_Map_I_F__is_empty (* <Map<I, F> as common::E
   function produces_refl_I (self: t_I) : ()
   
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
-  type t_F
   
   type t_Map_I_F = { iter: t_I; func: t_F; produced: Seq.seq t_Item }
   
@@ -758,6 +774,14 @@ module M_impl_ExactSizeIterator_for_Map_I_F__is_empty (* <Map<I, F> as common::E
     forall iter'0: MutBorrow.t t_I, func'0: t_F. completed_I iter'0
       -> next_precondition_I iter'0.final func'0 (Seq.empty: Seq.seq t_Item) /\ preservation_I iter'0.final func'0
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   predicate preservation_inv_I (iter'0: t_I) (func'0: t_F) (produced'0: Seq.seq t_Item) =
     forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t t_F, b: t_B, i: t_I [produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i, postcondition_mut_F f.current { f0'0 = e1;
                                                                                                                                                                              f1'0 = Seq.(++) produced'0 s } f.final b]. inv_Seq_Item s
@@ -768,8 +792,8 @@ module M_impl_ExactSizeIterator_for_Map_I_F__is_empty (* <Map<I, F> as common::E
       -> precondition_F f.final { f0'0 = e2; f1'0 = Seq.snoc (Seq.(++) produced'0 s) e1 }
   
   axiom preservation_inv_I_spec:
-    forall iter'0: t_I, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_I iter'0 func'0 produced'0]. produced'0
-        = (Seq.empty: Seq.seq t_Item) -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
+    forall iter'0: t_I, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_I iter'0 func'0 produced'0]. is_empty_log_Item produced'0
+      -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
   
   predicate invariant_Map_I_F (self: t_Map_I_F) =
     reinitialize_I
@@ -793,6 +817,13 @@ module M_impl_ExactSizeIterator_for_Map_I_F__is_empty (* <Map<I, F> as common::E
   
   meta "rewrite_def" predicate postcondition_size_hint'0
   
+  predicate is_empty_log_B (self: Seq.seq t_B)
+  
+  axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
+  
+  axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
+      = (self = (Seq.empty: Seq.seq t_B))
+  
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
@@ -800,7 +831,7 @@ module M_impl_ExactSizeIterator_for_Map_I_F__is_empty (* <Map<I, F> as common::E
         /\ produces_I self.iter s succ.iter
         /\ succ.produced = Seq.(++) self.produced s
         /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if Seq.length visited = 0 then
+        /\ (if is_empty_log_B visited then
             self.func = succ.func
           else
             (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
@@ -837,10 +868,8 @@ module M_impl_ExactSizeIterator_for_Map_I_F__is_empty (* <Map<I, F> as common::E
   let is_empty_Map_I_F (self: t_Map_I_F) (return (x: bool)) =
   {[@stop_split] [@expl:is_empty 'self' type invariant] inv_ref_Map_I_F self}
     (! bb0
-    [ bb0 = s0
-      [ s0 = {[@expl:assertion] forall s: Seq.seq t_Item. Seq.length s = 0 -> s = (Seq.empty: Seq.seq t_Item)} s1
-      | s1 = is_empty_I {self.iter} (fun (_x: bool) -> [ &_ret <- _x ] s2)
-      | s2 = return {_ret} ] ] [ & _ret: bool = Any.any_l () | & self: t_Map_I_F = self ])
+    [ bb0 = s0 [ s0 = is_empty_I {self.iter} (fun (_x: bool) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l () | & self: t_Map_I_F = self ])
     [ return (result: bool) ->
     {[@stop_split] [@expl:is_empty ensures] exists l: UInt64.t. postcondition_size_hint'0 () self { f0 = l;
                                                                                                     f1 = Some l }
@@ -1023,6 +1052,14 @@ module M_impl_ExactSizeIterator_for_Map_I_F__len (* <Map<I, F> as common::ExactS
     forall iter'0: MutBorrow.t t_I, func'0: t_F. completed_I iter'0
       -> next_precondition_I iter'0.final func'0 (Seq.empty: Seq.seq t_Item) /\ preservation_I iter'0.final func'0
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   predicate preservation_inv_I (iter'0: t_I) (func'0: t_F) (produced'0: Seq.seq t_Item) =
     forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t t_F, b: t_B, i: t_I [produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i, postcondition_mut_F f.current { f0'0 = e1;
                                                                                                                                                                              f1'0 = Seq.(++) produced'0 s } f.final b]. inv_Seq_Item s
@@ -1033,8 +1070,8 @@ module M_impl_ExactSizeIterator_for_Map_I_F__len (* <Map<I, F> as common::ExactS
       -> precondition_F f.final { f0'0 = e2; f1'0 = Seq.snoc (Seq.(++) produced'0 s) e1 }
   
   axiom preservation_inv_I_spec:
-    forall iter'0: t_I, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_I iter'0 func'0 produced'0]. produced'0
-        = (Seq.empty: Seq.seq t_Item) -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
+    forall iter'0: t_I, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_I iter'0 func'0 produced'0]. is_empty_log_Item produced'0
+      -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
   
   predicate invariant_Map_I_F (self: t_Map_I_F) =
     reinitialize_I
@@ -1058,6 +1095,13 @@ module M_impl_ExactSizeIterator_for_Map_I_F__len (* <Map<I, F> as common::ExactS
   
   meta "rewrite_def" predicate postcondition_size_hint'0
   
+  predicate is_empty_log_B (self: Seq.seq t_B)
+  
+  axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
+  
+  axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
+      = (self = (Seq.empty: Seq.seq t_B))
+  
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
@@ -1065,7 +1109,7 @@ module M_impl_ExactSizeIterator_for_Map_I_F__len (* <Map<I, F> as common::ExactS
         /\ produces_I self.iter s succ.iter
         /\ succ.produced = Seq.(++) self.produced s
         /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if Seq.length visited = 0 then
+        /\ (if is_empty_log_B visited then
             self.func = succ.func
           else
             (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
@@ -1189,6 +1233,13 @@ module M_impl_ExactSizeIterator_for_Map_I_F__size_hint_exact (* <Map<I, F> as co
     forall self: t_F, args: tup2_Item_Snapshot_Seq_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
   
+  predicate is_empty_log_B (self: Seq.seq t_B)
+  
+  axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
+  
+  axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
+      = (self = (Seq.empty: Seq.seq t_B))
+  
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
@@ -1196,7 +1247,7 @@ module M_impl_ExactSizeIterator_for_Map_I_F__size_hint_exact (* <Map<I, F> as co
         /\ produces_I self.iter s succ.iter
         /\ succ.produced = Seq.(++) self.produced s
         /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if Seq.length visited = 0 then
+        /\ (if is_empty_log_B visited then
             self.func = succ.func
           else
             (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
@@ -1266,6 +1317,14 @@ module M_impl_ExactSizeIterator_for_Map_I_F__size_hint_exact (* <Map<I, F> as co
     forall iter'0: MutBorrow.t t_I, func'0: t_F. completed_I iter'0
       -> next_precondition_I iter'0.final func'0 (Seq.empty: Seq.seq t_Item) /\ preservation_I iter'0.final func'0
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   predicate preservation_inv_I (iter'0: t_I) (func'0: t_F) (produced'0: Seq.seq t_Item) =
     forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t t_F, b: t_B, i: t_I [produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i, postcondition_mut_F f.current { f0'0 = e1;
                                                                                                                                                                              f1'0 = Seq.(++) produced'0 s } f.final b]. inv_Seq_Item s
@@ -1276,8 +1335,8 @@ module M_impl_ExactSizeIterator_for_Map_I_F__size_hint_exact (* <Map<I, F> as co
       -> precondition_F f.final { f0'0 = e2; f1'0 = Seq.snoc (Seq.(++) produced'0 s) e1 }
   
   axiom preservation_inv_I_spec:
-    forall iter'0: t_I, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_I iter'0 func'0 produced'0]. produced'0
-        = (Seq.empty: Seq.seq t_Item) -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
+    forall iter'0: t_I, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_I iter'0 func'0 produced'0]. is_empty_log_Item produced'0
+      -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
   
   predicate invariant_Map_I_F (self: t_Map_I_F) =
     reinitialize_I
@@ -1529,6 +1588,14 @@ module M_impl_Iterator_for_Map_I_F__next (* <Map<I, F> as common::Iterator> *)
     forall iter'0: MutBorrow.t t_I, func'0: t_F. completed_I iter'0
       -> next_precondition_I iter'0.final func'0 (Seq.empty: Seq.seq t_Item) /\ preservation_I iter'0.final func'0
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   predicate preservation_inv_I (iter'0: t_I) (func'0: t_F) (produced'0: Seq.seq t_Item) =
     forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t t_F, b: t_B, i: t_I [produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i, postcondition_mut_F f.current { f0 = e1;
                                                                                                                                                                              f1 = Seq.(++) produced'0 s } f.final b]. inv_Seq_Item s
@@ -1539,8 +1606,8 @@ module M_impl_Iterator_for_Map_I_F__next (* <Map<I, F> as common::Iterator> *)
       -> precondition_F f.final { f0 = e2; f1 = Seq.snoc (Seq.(++) produced'0 s) e1 }
   
   axiom preservation_inv_I_spec:
-    forall iter'0: t_I, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_I iter'0 func'0 produced'0]. produced'0
-        = (Seq.empty: Seq.seq t_Item) -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
+    forall iter'0: t_I, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_I iter'0 func'0 produced'0]. is_empty_log_Item produced'0
+      -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
   
   predicate invariant_Map_I_F (self: t_Map_I_F) =
     reinitialize_I
@@ -1603,9 +1670,16 @@ module M_impl_Iterator_for_Map_I_F__next (* <Map<I, F> as common::Iterator> *)
         end
   
   predicate completed_Map_I_F (self: MutBorrow.t t_Map_I_F) =
-    self.final.produced = (Seq.empty: Seq.seq t_Item)
+    is_empty_log_Item self.final.produced
     /\ completed_I (MutBorrow.borrow_logic self.current.iter self.final.iter (MutBorrow.inherit_id (MutBorrow.get_id self) 0))
     /\ self.current.func = self.final.func
+  
+  predicate is_empty_log_B (self: Seq.seq t_B)
+  
+  axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
+  
+  axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
+      = (self = (Seq.empty: Seq.seq t_B))
   
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
@@ -1614,7 +1688,7 @@ module M_impl_Iterator_for_Map_I_F__next (* <Map<I, F> as common::Iterator> *)
         /\ produces_I self.iter s succ.iter
         /\ succ.produced = Seq.(++) self.produced s
         /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if Seq.length visited = 0 then
+        /\ (if is_empty_log_B visited then
             self.func = succ.func
           else
             (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
@@ -1806,6 +1880,14 @@ module M_impl_Iterator_for_Map_I_F__next__refines (* <Map<I, F> as common::Itera
     forall iter'0: MutBorrow.t t_I, func'0: t_F. completed_I iter'0
       -> next_precondition_I iter'0.final func'0 (Seq.empty: Seq.seq t_Item) /\ preservation_I iter'0.final func'0
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   predicate preservation_inv_I (iter'0: t_I) (func'0: t_F) (produced'0: Seq.seq t_Item) =
     forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t t_F, b: t_B, i: t_I [produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i, postcondition_mut_F f.current { f0 = e1;
                                                                                                                                                                              f1 = Seq.(++) produced'0 s } f.final b]. inv_Seq_Item s
@@ -1816,8 +1898,8 @@ module M_impl_Iterator_for_Map_I_F__next__refines (* <Map<I, F> as common::Itera
       -> precondition_F f.final { f0 = e2; f1 = Seq.snoc (Seq.(++) produced'0 s) e1 }
   
   axiom preservation_inv_I_spec:
-    forall iter'0: t_I, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_I iter'0 func'0 produced'0]. produced'0
-        = (Seq.empty: Seq.seq t_Item) -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
+    forall iter'0: t_I, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_I iter'0 func'0 produced'0]. is_empty_log_Item produced'0
+      -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
   
   predicate invariant_Map_I_F (self: t_Map_I_F) =
     reinitialize_I
@@ -1852,9 +1934,16 @@ module M_impl_Iterator_for_Map_I_F__next__refines (* <Map<I, F> as common::Itera
         end
   
   predicate completed_Map_I_F (self: MutBorrow.t t_Map_I_F) =
-    self.final.produced = (Seq.empty: Seq.seq t_Item)
+    is_empty_log_Item self.final.produced
     /\ completed_I (MutBorrow.borrow_logic self.current.iter self.final.iter (MutBorrow.inherit_id (MutBorrow.get_id self) 0))
     /\ self.current.func = self.final.func
+  
+  predicate is_empty_log_B (self: Seq.seq t_B)
+  
+  axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
+  
+  axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
+      = (self = (Seq.empty: Seq.seq t_B))
   
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
@@ -1863,7 +1952,7 @@ module M_impl_Iterator_for_Map_I_F__next__refines (* <Map<I, F> as common::Itera
         /\ produces_I self.iter s succ.iter
         /\ succ.produced = Seq.(++) self.produced s
         /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if Seq.length visited = 0 then
+        /\ (if is_empty_log_B visited then
             self.func = succ.func
           else
             (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
@@ -1963,6 +2052,13 @@ module M_impl_Iterator_for_Map_I_F__produces_refl (* <Map<I, F> as common::Itera
     forall self: t_F, args: tup2_Item_Snapshot_Seq_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
   
+  predicate is_empty_log_B (self: Seq.seq t_B)
+  
+  axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
+  
+  axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
+      = (self = (Seq.empty: Seq.seq t_B))
+  
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
@@ -1970,7 +2066,7 @@ module M_impl_Iterator_for_Map_I_F__produces_refl (* <Map<I, F> as common::Itera
         /\ produces_I self.iter s succ.iter
         /\ succ.produced = Seq.(++) self.produced s
         /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if Seq.length visited = 0 then
+        /\ (if is_empty_log_B visited then
             self.func = succ.func
           else
             (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
@@ -2051,6 +2147,13 @@ module M_impl_Iterator_for_Map_I_F__produces_trans (* <Map<I, F> as common::Iter
     forall self: t_F, args: tup2_Item_Snapshot_Seq_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
   
+  predicate is_empty_log_B (self: Seq.seq t_B)
+  
+  axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
+  
+  axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
+      = (self = (Seq.empty: Seq.seq t_B))
+  
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
@@ -2058,7 +2161,7 @@ module M_impl_Iterator_for_Map_I_F__produces_trans (* <Map<I, F> as common::Iter
         /\ produces_I self.iter s succ.iter
         /\ succ.produced = Seq.(++) self.produced s
         /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if Seq.length visited = 0 then
+        /\ (if is_empty_log_B visited then
             self.func = succ.func
           else
             (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
@@ -2240,6 +2343,14 @@ module M_impl_Iterator_for_Map_I_F__size_hint (* <Map<I, F> as common::Iterator>
     forall iter'0: MutBorrow.t t_I, func'0: t_F. completed_I iter'0
       -> next_precondition_I iter'0.final func'0 (Seq.empty: Seq.seq t_Item) /\ preservation_I iter'0.final func'0
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   predicate preservation_inv_I (iter'0: t_I) (func'0: t_F) (produced'0: Seq.seq t_Item) =
     forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t t_F, b: t_B, i: t_I [produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i, postcondition_mut_F f.current { f0'0 = e1;
                                                                                                                                                                              f1'0 = Seq.(++) produced'0 s } f.final b]. inv_Seq_Item s
@@ -2250,8 +2361,8 @@ module M_impl_Iterator_for_Map_I_F__size_hint (* <Map<I, F> as common::Iterator>
       -> precondition_F f.final { f0'0 = e2; f1'0 = Seq.snoc (Seq.(++) produced'0 s) e1 }
   
   axiom preservation_inv_I_spec:
-    forall iter'0: t_I, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_I iter'0 func'0 produced'0]. produced'0
-        = (Seq.empty: Seq.seq t_Item) -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
+    forall iter'0: t_I, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_I iter'0 func'0 produced'0]. is_empty_log_Item produced'0
+      -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
   
   predicate invariant_Map_I_F (self: t_Map_I_F) =
     reinitialize_I
@@ -2392,6 +2503,14 @@ module M_impl_Iterator_for_Map_I_F__size_hint__refines (* <Map<I, F> as common::
     forall iter'0: MutBorrow.t t_I, func'0: t_F. completed_I iter'0
       -> next_precondition_I iter'0.final func'0 (Seq.empty: Seq.seq t_Item) /\ preservation_I iter'0.final func'0
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   predicate preservation_inv_I (iter'0: t_I) (func'0: t_F) (produced'0: Seq.seq t_Item) =
     forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t t_F, b: t_B, i: t_I [produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i, postcondition_mut_F f.current { f0 = e1;
                                                                                                                                                                              f1 = Seq.(++) produced'0 s } f.final b]. inv_Seq_Item s
@@ -2402,8 +2521,8 @@ module M_impl_Iterator_for_Map_I_F__size_hint__refines (* <Map<I, F> as common::
       -> precondition_F f.final { f0 = e2; f1 = Seq.snoc (Seq.(++) produced'0 s) e1 }
   
   axiom preservation_inv_I_spec:
-    forall iter'0: t_I, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_I iter'0 func'0 produced'0]. produced'0
-        = (Seq.empty: Seq.seq t_Item) -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
+    forall iter'0: t_I, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_I iter'0 func'0 produced'0]. is_empty_log_Item produced'0
+      -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
   
   predicate invariant_Map_I_F (self: t_Map_I_F) =
     reinitialize_I
@@ -2464,6 +2583,13 @@ module M_impl_Iterator_for_Map_I_F__size_hint__refines (* <Map<I, F> as common::
     {[@stop_split] [@expl:size_hint ensures] postcondition_once_size_hint () self result}
       (! return {result}) ]
   
+  predicate is_empty_log_B (self: Seq.seq t_B)
+  
+  axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
+  
+  axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
+      = (self = (Seq.empty: Seq.seq t_B))
+  
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
@@ -2471,7 +2597,7 @@ module M_impl_Iterator_for_Map_I_F__size_hint__refines (* <Map<I, F> as common::
         /\ produces_I self.iter s succ.iter
         /\ succ.produced = Seq.(++) self.produced s
         /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if Seq.length visited = 0 then
+        /\ (if is_empty_log_B visited then
             self.func = succ.func
           else
             (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
@@ -2484,7 +2610,7 @@ module M_impl_Iterator_for_Map_I_F__size_hint__refines (* <Map<I, F> as common::
   meta "rewrite_def" predicate produces_Map_I_F
   
   predicate completed_Map_I_F (self: MutBorrow.t t_Map_I_F) =
-    self.final.produced = (Seq.empty: Seq.seq t_Item)
+    is_empty_log_Item self.final.produced
     /\ completed_I (MutBorrow.borrow_logic self.current.iter self.final.iter (MutBorrow.inherit_id (MutBorrow.get_id self) 0))
     /\ self.current.func = self.final.func
   
@@ -2523,6 +2649,14 @@ module M_impl_Map_I_F__preservation_inv (* Map<I, F> *)
   function produces_refl_I (self: t_I) : ()
   
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
+  
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
   
   predicate inv_Item (_1: t_Item)
   
@@ -2609,7 +2743,7 @@ module M_impl_Map_I_F__preservation_inv (* Map<I, F> *)
   
   predicate preservation_inv_I (iter: t_I) (func: t_F) (produced: Seq.seq t_Item)
   
-  goal vc_preservation_inv_I: [@stop_split] [@expl:preservation_inv ensures] produced = (Seq.empty: Seq.seq t_Item)
+  goal vc_preservation_inv_I: [@stop_split] [@expl:preservation_inv ensures] is_empty_log_Item produced
     -> (forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t t_F, b: t_B, i: t_I [produces_I iter (Seq.snoc (Seq.snoc s e1) e2) i, postcondition_mut_F f.current { f0 = e1;
                                                                                                                                                                                f1 = Seq.(++) produced s } f.final b]. inv_Seq_Item s
           /\ inv_Item e1 /\ inv_Item e2 /\ inv_refmut_F f
@@ -2677,6 +2811,13 @@ module M_impl_Map_I_F__produces_one (* Map<I, F> *)
     forall self: t_F, args: tup2_Item_Snapshot_Seq_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
   
+  predicate is_empty_log_B (self: Seq.seq t_B)
+  
+  axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
+  
+  axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
+      = (self = (Seq.empty: Seq.seq t_B))
+  
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
@@ -2684,7 +2825,7 @@ module M_impl_Map_I_F__produces_one (* Map<I, F> *)
         /\ produces_I self.iter s succ.iter
         /\ succ.produced = Seq.(++) self.produced s
         /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if Seq.length visited = 0 then
+        /\ (if is_empty_log_B visited then
             self.func = succ.func
           else
             (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
@@ -2836,6 +2977,14 @@ module M_impl_Map_I_F__produces_one_invariant (* Map<I, F> *)
     forall iter'0: MutBorrow.t t_I, func'0: t_F. completed_I iter'0
       -> next_precondition_I iter'0.final func'0 (Seq.empty: Seq.seq t_Item) /\ preservation_I iter'0.final func'0
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   predicate preservation_inv_I (iter'0: t_I) (func'0: t_F) (produced'0: Seq.seq t_Item) =
     forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t t_F, b: t_B, i: t_I [produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i, postcondition_mut_F f.current { f0 = e1;
                                                                                                                                                                              f1 = Seq.(++) produced'0 s } f.final b]. inv_Seq_Item s
@@ -2846,8 +2995,8 @@ module M_impl_Map_I_F__produces_one_invariant (* Map<I, F> *)
       -> precondition_F f.final { f0 = e2; f1 = Seq.snoc (Seq.(++) produced'0 s) e1 }
   
   axiom preservation_inv_I_spec:
-    forall iter'0: t_I, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_I iter'0 func'0 produced'0]. produced'0
-        = (Seq.empty: Seq.seq t_Item) -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
+    forall iter'0: t_I, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_I iter'0 func'0 produced'0]. is_empty_log_Item produced'0
+      -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
   
   predicate invariant_Map_I_F (self: t_Map_I_F) =
     reinitialize_I
@@ -2969,6 +3118,14 @@ module M_increment
     forall iter'0: MutBorrow.t t_U, func'0: (). completed_U iter'0
       -> next_precondition_U iter'0.final func'0 (Seq.empty: Seq.seq UInt32.t) /\ preservation_U iter'0.final func'0
   
+  predicate is_empty_log_u32 (self: Seq.seq UInt32.t)
+  
+  axiom is_empty_log_u32_def: forall self: Seq.seq UInt32.t [is_empty_log_u32 self]. is_empty_log_u32 self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_u32_spec: forall self: Seq.seq UInt32.t [is_empty_log_u32 self]. is_empty_log_u32 self
+      = (self = (Seq.empty: Seq.seq UInt32.t))
+  
   predicate preservation_inv_U (iter'0: t_U) (func'0: ()) (produced'0: Seq.seq UInt32.t) =
     forall s: Seq.seq UInt32.t, e1: UInt32.t, e2: UInt32.t, f: MutBorrow.t (), b: UInt32.t, i: t_U [produces_U iter'0 (Seq.snoc (Seq.snoc s e1) e2) i, postcondition_mut_closure0 f.current { f0 = e1;
                                                                                                                                                                                               f1 = Seq.(++) produced'0 s } f.final b]. inv_Seq_u32 s
@@ -2979,8 +3136,8 @@ module M_increment
       -> precondition_closure0 f.final { f0 = e2; f1 = Seq.snoc (Seq.(++) produced'0 s) e1 }
   
   axiom preservation_inv_U_spec:
-    forall iter'0: t_U, func'0: (), produced'0: Seq.seq UInt32.t [preservation_inv_U iter'0 func'0 produced'0]. produced'0
-        = (Seq.empty: Seq.seq UInt32.t) -> preservation_inv_U iter'0 func'0 produced'0 = preservation_U iter'0 func'0
+    forall iter'0: t_U, func'0: (), produced'0: Seq.seq UInt32.t [preservation_inv_U iter'0 func'0 produced'0]. is_empty_log_u32 produced'0
+      -> preservation_inv_U iter'0 func'0 produced'0 = preservation_U iter'0 func'0
   
   predicate invariant_Map_U_closure0 (self: t_Map_U_closure0) =
     reinitialize_U
@@ -3018,7 +3175,7 @@ module M_increment
         /\ produces_U self.iter s succ.iter
         /\ succ.produced = Seq.(++) self.produced s
         /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if Seq.length visited = 0 then
+        /\ (if is_empty_log_u32 visited then
             self.func = succ.func
           else
             (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
@@ -3050,7 +3207,7 @@ module M_increment
   {[@stop_split] [@expl:increment_U requires] ([@stop_split] [@expl:increment 'iter' type invariant] inv_U iter'0)
     /\ ([@stop_split] [@expl:increment requires #0] forall done': MutBorrow.t t_U. completed_U done'
         -> (forall next: t_U, steps: Seq.seq UInt32.t. produces_U done'.final steps next
-          -> steps = (Seq.empty: Seq.seq UInt32.t) /\ done'.final = next))
+          -> is_empty_log_u32 steps /\ done'.final = next))
     /\ ([@stop_split] [@expl:increment requires #1] forall prod: Seq.seq UInt32.t, fin: t_U. produces_U iter'0 prod fin
       -> (forall x: int. 0 <= x /\ x < Seq.length prod -> UInt32.le (Seq.get prod x) (10: UInt32.t)))}
     (! bb0
@@ -3178,6 +3335,14 @@ module M_map
     forall iter'0: MutBorrow.t t_I, func'0: t_F. completed_I iter'0
       -> next_precondition_I iter'0.final func'0 (Seq.empty: Seq.seq t_Item) /\ preservation_I iter'0.final func'0
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   predicate preservation_inv_I (iter'0: t_I) (func'0: t_F) (produced'0: Seq.seq t_Item) =
     forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t t_F, b: t_B, i: t_I [produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i, postcondition_mut_F f.current { f0 = e1;
                                                                                                                                                                              f1 = Seq.(++) produced'0 s } f.final b]. inv_Seq_Item s
@@ -3188,8 +3353,8 @@ module M_map
       -> precondition_F f.final { f0 = e2; f1 = Seq.snoc (Seq.(++) produced'0 s) e1 }
   
   axiom preservation_inv_I_spec:
-    forall iter'0: t_I, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_I iter'0 func'0 produced'0]. produced'0
-        = (Seq.empty: Seq.seq t_Item) -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
+    forall iter'0: t_I, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_I iter'0 func'0 produced'0]. is_empty_log_Item produced'0
+      -> preservation_inv_I iter'0 func'0 produced'0 = preservation_I iter'0 func'0
   
   predicate invariant_Map_I_F (self: t_Map_I_F) =
     reinitialize_I

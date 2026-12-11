@@ -296,6 +296,14 @@ module M_impl_ExactSizeIterator_for_Skip_I__size_hint_exact (* <Skip<I> as commo
   
   meta "rewrite_def" predicate postcondition_size_hint'0
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
   
   meta "rewrite_def" predicate gt_log_Int
@@ -303,7 +311,7 @@ module M_impl_ExactSizeIterator_for_Skip_I__size_hint_exact (* <Skip<I> as commo
   predicate resolve_Item (_1: t_Item)
   
   predicate produces_Skip_I (self: t_Skip_I) (visited: Seq.seq t_Item) (o: t_Skip_I) =
-    visited = (Seq.empty: Seq.seq t_Item) /\ self = o
+    is_empty_log_Item visited /\ self = o
     \/ UInt64.t'int o.n = 0
     /\ gt_log_Int (Seq.length visited) 0
     /\ (exists s: Seq.seq t_Item. Seq.length s = UInt64.t'int self.n
@@ -526,12 +534,20 @@ module M_impl_Iterator_for_Skip_I__next (* <Skip<I> as common::Iterator> *)
       /\ (forall i'0: int. 0 <= i'0 /\ i'0 < Seq.length s -> resolve_Item (Seq.get s i'0))
       /\ completed_I i /\ i.final = self.final.iter)
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
   
   meta "rewrite_def" predicate gt_log_Int
   
   predicate produces_Skip_I (self: t_Skip_I) (visited: Seq.seq t_Item) (o: t_Skip_I) =
-    visited = (Seq.empty: Seq.seq t_Item) /\ self = o
+    is_empty_log_Item visited /\ self = o
     \/ UInt64.t'int o.n = 0
     /\ gt_log_Int (Seq.length visited) 0
     /\ (exists s: Seq.seq t_Item. Seq.length s = UInt64.t'int self.n
@@ -639,6 +655,14 @@ module M_impl_Iterator_for_Skip_I__produces_refl (* <Skip<I> as common::Iterator
   
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
   
   meta "rewrite_def" predicate gt_log_Int
@@ -646,7 +670,7 @@ module M_impl_Iterator_for_Skip_I__produces_refl (* <Skip<I> as common::Iterator
   predicate resolve_Item (_1: t_Item)
   
   predicate produces_Skip_I (self: t_Skip_I) (visited: Seq.seq t_Item) (o: t_Skip_I) =
-    visited = (Seq.empty: Seq.seq t_Item) /\ self = o
+    is_empty_log_Item visited /\ self = o
     \/ UInt64.t'int o.n = 0
     /\ gt_log_Int (Seq.length visited) 0
     /\ (exists s: Seq.seq t_Item. Seq.length s = UInt64.t'int self.n
@@ -687,6 +711,14 @@ module M_impl_Iterator_for_Skip_I__produces_trans (* <Skip<I> as common::Iterato
   
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
   
   meta "rewrite_def" predicate gt_log_Int
@@ -694,7 +726,7 @@ module M_impl_Iterator_for_Skip_I__produces_trans (* <Skip<I> as common::Iterato
   predicate resolve_Item (_1: t_Item)
   
   predicate produces_Skip_I (self: t_Skip_I) (visited: Seq.seq t_Item) (o: t_Skip_I) =
-    visited = (Seq.empty: Seq.seq t_Item) /\ self = o
+    is_empty_log_Item visited /\ self = o
     \/ UInt64.t'int o.n = 0
     /\ gt_log_Int (Seq.length visited) 0
     /\ (exists s: Seq.seq t_Item. Seq.length s = UInt64.t'int self.n
@@ -729,11 +761,9 @@ module M_impl_Iterator_for_Skip_I__produces_trans (* <Skip<I> as common::Iterato
         = Seq.(++) (Seq.(++) s1 s2) s3)
     && (forall s: Seq.seq t_Item. Seq.(++) (Seq.empty: Seq.seq t_Item) s = s)
     && (if ab <> (Seq.empty: Seq.seq t_Item) then
-      forall f: Map.map (Seq.seq t_Item) bool. (forall s: Seq.seq t_Item. if Seq.length s = 0 then
-              produces_I b.iter (Seq.(++) s bc) c.iter = f s
-            else
-              false = f s
-          )
+      forall f: Map.map (Seq.seq t_Item) bool. (forall s: Seq.seq t_Item. ([@stop_split] [@expl:is_empty_log ensures] is_empty_log_Item s
+              = (s = (Seq.empty: Seq.seq t_Item)))
+            /\ (if is_empty_log_Item s then produces_I b.iter (Seq.(++) s bc) c.iter = f s else false = f s))
         -> ([@stop_split] [@expl:such_that requires] exists x: Seq.seq t_Item. (@) f x)
         /\ (([@stop_split] [@expl:such_that ensures] (@) f (such_that_Seq_Item f))
         -> Seq.(++) (such_that_Seq_Item f) bc = bc
@@ -977,6 +1007,14 @@ module M_impl_Iterator_for_Skip_I__size_hint__refines (* <Skip<I> as common::Ite
   
   meta "rewrite_def" predicate ge_log_Int
   
+  predicate is_empty_log_Item (self: Seq.seq t_Item)
+  
+  axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+      = (self = (Seq.empty: Seq.seq t_Item))
+  
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
   
   meta "rewrite_def" predicate gt_log_Int
@@ -984,7 +1022,7 @@ module M_impl_Iterator_for_Skip_I__size_hint__refines (* <Skip<I> as common::Ite
   predicate resolve_Item (_1: t_Item)
   
   predicate produces_Skip_I (self: t_Skip_I) (visited: Seq.seq t_Item) (o: t_Skip_I) =
-    visited = (Seq.empty: Seq.seq t_Item) /\ self = o
+    is_empty_log_Item visited /\ self = o
     \/ UInt64.t'int o.n = 0
     /\ gt_log_Int (Seq.length visited) 0
     /\ (exists s: Seq.seq t_Item. Seq.length s = UInt64.t'int self.n

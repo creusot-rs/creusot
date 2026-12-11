@@ -53,7 +53,7 @@ impl<T> IteratorSpec for Iter<T> {
 
     #[logic(prophetic, inline, open)]
     fn completed(&mut self) -> bool {
-        pearlite! { self@ == Seq::empty() }
+        pearlite! { self@.is_empty() }
     }
 
     #[logic(law)]

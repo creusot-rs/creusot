@@ -266,6 +266,15 @@ module M_test_split_at
   
   type tup2_ref_str_ref_str = { f0: string; f1: string }
   
+  predicate is_empty_log_Seq_u8 (self: Seq.seq (Seq.seq UInt8.t))
+  
+  axiom is_empty_log_Seq_u8_def:
+    forall self: Seq.seq (Seq.seq UInt8.t) [is_empty_log_Seq_u8 self]. is_empty_log_Seq_u8 self = (Seq.length self = 0)
+  
+  axiom is_empty_log_Seq_u8_spec:
+    forall self: Seq.seq (Seq.seq UInt8.t) [is_empty_log_Seq_u8 self]. is_empty_log_Seq_u8 self
+      = (self = (Seq.empty: Seq.seq (Seq.seq UInt8.t)))
+  
   type t_RangeFrom_Int = { start: int }
   
   function index_Seq_Seq_u8 [@inline:trivial] (self: Seq.seq (Seq.seq UInt8.t)) (range: t_RangeFrom_Int) : Seq.seq (Seq.seq UInt8.t)
@@ -281,7 +290,7 @@ module M_test_split_at
   function flatten_u8 (self: Seq.seq (Seq.seq UInt8.t)) : Seq.seq UInt8.t
   
   axiom flatten_u8_def: forall self: Seq.seq (Seq.seq UInt8.t) [flatten_u8 self]. flatten_u8 self
-      = (if Seq.length self = 0 then
+      = (if is_empty_log_Seq_u8 self then
         Seq.empty: Seq.seq UInt8.t
       else
         Seq.(++) (Seq.get self 0) (flatten_u8 (tail_Seq_u8 self))
@@ -325,6 +334,14 @@ module M_test_split_at
       /\ ([@stop_split] [@expl:split_at ensures #1] Seq.length (to_bytes (view_str result.f0)) = UInt64.t'int mid)}
       (! return {result}) ]
   
+  predicate is_empty_log_char (self: Seq.seq Char.t)
+  
+  axiom is_empty_log_char_def: forall self: Seq.seq Char.t [is_empty_log_char self]. is_empty_log_char self
+      = (Seq.length self = 0)
+  
+  axiom is_empty_log_char_spec: forall self: Seq.seq Char.t [is_empty_log_char self]. is_empty_log_char self
+      = (self = (Seq.empty: Seq.seq Char.t))
+  
   meta "compute_max_steps" 1000000
   
   meta "select_lsinst" "all"
@@ -341,7 +358,7 @@ module M_test_split_at
       | s2 = return {_ret} ] ] [ & _ret: tup2_ref_str_ref_str = Any.any_l () | & s: string = s ])
     [ return (result: tup2_ref_str_ref_str) -> {[@stop_split] [@expl:test_split_at ensures] view_str result.f0
         = view_str s
-      /\ view_str result.f1 = (Seq.empty: Seq.seq Char.t)}
+      /\ is_empty_log_char (view_str result.f1)}
       (! return {result}) ]
 end
 module M_test_str_len
@@ -352,6 +369,15 @@ module M_test_str_len
   use map.Map
   use creusot.prelude.Any
   use int.Int
+  
+  predicate is_empty_log_Seq_u8 (self: Seq.seq (Seq.seq UInt8.t))
+  
+  axiom is_empty_log_Seq_u8_def:
+    forall self: Seq.seq (Seq.seq UInt8.t) [is_empty_log_Seq_u8 self]. is_empty_log_Seq_u8 self = (Seq.length self = 0)
+  
+  axiom is_empty_log_Seq_u8_spec:
+    forall self: Seq.seq (Seq.seq UInt8.t) [is_empty_log_Seq_u8 self]. is_empty_log_Seq_u8 self
+      = (self = (Seq.empty: Seq.seq (Seq.seq UInt8.t)))
   
   type t_RangeFrom_Int = { start: int }
   
@@ -368,7 +394,7 @@ module M_test_str_len
   function flatten_u8 (self: Seq.seq (Seq.seq UInt8.t)) : Seq.seq UInt8.t
   
   axiom flatten_u8_def: forall self: Seq.seq (Seq.seq UInt8.t) [flatten_u8 self]. flatten_u8 self
-      = (if Seq.length self = 0 then
+      = (if is_empty_log_Seq_u8 self then
         Seq.empty: Seq.seq UInt8.t
       else
         Seq.(++) (Seq.get self 0) (flatten_u8 (tail_Seq_u8 self))
@@ -447,6 +473,15 @@ module M_test_string_len
   
   meta "rewrite_def" predicate inv_ref_String
   
+  predicate is_empty_log_Seq_u8 (self: Seq.seq (Seq.seq UInt8.t))
+  
+  axiom is_empty_log_Seq_u8_def:
+    forall self: Seq.seq (Seq.seq UInt8.t) [is_empty_log_Seq_u8 self]. is_empty_log_Seq_u8 self = (Seq.length self = 0)
+  
+  axiom is_empty_log_Seq_u8_spec:
+    forall self: Seq.seq (Seq.seq UInt8.t) [is_empty_log_Seq_u8 self]. is_empty_log_Seq_u8 self
+      = (self = (Seq.empty: Seq.seq (Seq.seq UInt8.t)))
+  
   type t_RangeFrom_Int = { start: int }
   
   function index_Seq_Seq_u8 [@inline:trivial] (self: Seq.seq (Seq.seq UInt8.t)) (range: t_RangeFrom_Int) : Seq.seq (Seq.seq UInt8.t)
@@ -462,7 +497,7 @@ module M_test_string_len
   function flatten_u8 (self: Seq.seq (Seq.seq UInt8.t)) : Seq.seq UInt8.t
   
   axiom flatten_u8_def: forall self: Seq.seq (Seq.seq UInt8.t) [flatten_u8 self]. flatten_u8 self
-      = (if Seq.length self = 0 then
+      = (if is_empty_log_Seq_u8 self then
         Seq.empty: Seq.seq UInt8.t
       else
         Seq.(++) (Seq.get self 0) (flatten_u8 (tail_Seq_u8 self))
