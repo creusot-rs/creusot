@@ -164,6 +164,10 @@ extern_spec! {
         fn shrink_to(&mut self, min_capacity: usize);
 
         #[check(ghost)]
+        #[ensures((^self)@ == if len@ < self@.len() { (*self)@[..len@] } else { self@ })]
+        fn truncate(&mut self, len: usize);
+
+        #[check(ghost)]
         #[ensures((^self)@.len() == 0)]
         fn clear(&mut self);
 
