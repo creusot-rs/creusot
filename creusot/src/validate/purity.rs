@@ -13,7 +13,7 @@ use rustc_hir::def_id::{DefId, LocalDefId};
 use rustc_infer::infer::TyCtxtInferExt;
 use rustc_middle::{
     thir::{self, ClosureExpr, ExprId, ExprKind, Thir, visit::Visitor},
-    ty::{FnDef, TyCtxt, TypingEnv},
+    ty::{FnDef, TyCtxt, TyKind, TypingEnv},
 };
 use rustc_trait_selection::infer::InferCtxtExt;
 
@@ -387,7 +387,21 @@ impl<'a, 'tcx> Visitor<'a, 'tcx> for PurityVisitor<'a, 'tcx> {
                                 "expected a spec closure as argument to `snapshot_from_fn`",
                             )
                         };
-                        self.validate_spec_purity(closure_id, false, self.from_alias);
+
+                        let prophetic = {
+                            let tcx = self.ctx.tcx;
+                            let ty = tcx.type_of(closure_id).instantiate_identity();
+                            let normalized = tcx.normalize_erasing_regions(
+                                self.ctx.typing_env(closure_id.to_def_id()),
+                                ty,
+                            );
+                            let TyKind::Closure(_, args) = normalized.kind() else {
+                                unreachable!()
+                            };
+                            let return_type = args.as_closure().sig().skip_binder().output();
+                            return_type.is_unit()
+                        };
+                        self.validate_spec_purity(closure_id, prophetic, self.from_alias);
                         return;
                     }
                 } else if self.context.is_logic() {

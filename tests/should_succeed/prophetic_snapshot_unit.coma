@@ -1,0 +1,94 @@
+module M_opaque__lemma
+  use creusot.int.Int32
+  
+  predicate ge_log_i32 [@inline:trivial] (self: Int32.t) (other: Int32.t) = Int32.le other self
+  
+  meta "rewrite_def" predicate ge_log_i32
+  
+  predicate mystery (i: Int32.t) = ge_log_i32 i (3: Int32.t)
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  constant i : Int32.t
+  
+  function lemma' (i: Int32.t) : ()
+  
+  goal vc_lemma: [@stop_split] [@expl:lemma ensures] i = (10: Int32.t) -> mystery i
+end
+module M_opaque__lemma_normalize
+  use creusot.int.Int32
+  
+  predicate ge_log_i32 [@inline:trivial] (self: Int32.t) (other: Int32.t) = Int32.le other self
+  
+  meta "rewrite_def" predicate ge_log_i32
+  
+  predicate mystery (i: Int32.t) = ge_log_i32 i (3: Int32.t)
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  constant i : Int32.t
+  
+  function lemma_normalize (i: Int32.t) : ()
+  
+  goal vc_lemma_normalize: [@stop_split] [@expl:lemma_normalize ensures] i = (10: Int32.t) -> mystery i
+end
+module M_prophetic_unit
+  use creusot.int.Int32
+  use creusot.prelude.MutBorrow
+  use map.Map
+  use creusot.prelude.Any
+  
+  predicate mystery (i: Int32.t)
+  
+  function lemma' (i: Int32.t) : ()
+  
+  axiom lemma_spec: forall i: Int32.t. i = (10: Int32.t) -> mystery i
+  
+  function lemma_normalize (i: Int32.t) : ()
+  
+  axiom lemma_normalize_spec: forall i: Int32.t. i = (10: Int32.t) -> mystery i
+  
+  predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
+  
+  meta "rewrite_def" predicate resolve_refmut_i32
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let prophetic_unit (return (x: ())) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &i <- (0: Int32.t) ] s1
+      | s1 = MutBorrow.borrow_mut <Int32.t> {i}
+          (fun (_bor: MutBorrow.t Int32.t) -> [ &b <- _bor ] [ &i <- _bor.final ] s2)
+      | s2 = any
+        [ any_ (_dest: ()) -> (! -{([@stop_split] [@expl:lemma ensures] b.final = (10: Int32.t) -> mystery b.final)
+          /\ _dest = lemma' b.final}-
+          [ &_3 <- _dest ] s3) ] [ _ck -> (! any) ]
+      | s3 = any
+        [ any_ (_dest: ()) -> (! -{([@stop_split] [@expl:lemma_normalize ensures] b.final = (10: Int32.t)
+            -> mystery b.final)
+          /\ _dest = lemma_normalize b.final}-
+          [ &_6 <- _dest ] s4) ] [ _ck -> (! any) ]
+      | s4 = any
+        [ any_ (_dest: ()) ->
+        (! -{exists f: Map.map Int32.t (). (forall _a: Int32.t. ([@stop_split] [@expl:lemma ensures] b.final
+                    = (10: Int32.t) -> mystery b.final)
+                /\ () = f _a)
+            /\ _dest = ()}-
+          [ &_9 <- _dest ] s5) ] [ _ck -> (! any) ]
+      | s5 = [ &b <- { b with current = (10: Int32.t) } ] s6
+      | s6 = -{resolve_refmut_i32 b}- s7
+      | s7 = {[@expl:assertion] mystery i} s8
+      | s8 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l ()
+    | & i: Int32.t = Any.any_l ()
+    | & b: MutBorrow.t Int32.t = Any.any_l ()
+    | & _3: () = Any.any_l ()
+    | & _6: () = Any.any_l ()
+    | & _9: () = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+end
