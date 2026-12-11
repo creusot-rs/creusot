@@ -193,6 +193,14 @@ impl<T> Seq<T> {
         dead
     }
 
+    #[logic(open, indirect)]
+    #[ensures(result == (self == Seq::empty()))]
+    pub fn is_empty_log(self) -> bool {
+        pearlite! {
+            self.len() == 0
+        }
+    }
+
     /// Returns a new sequence, where the element at index `ix` has been replaced by `x`.
     ///
     /// If `ix` is out of bounds, the result is meaningless.
@@ -792,7 +800,7 @@ impl<T> Seq<T> {
     /// ```
     #[trusted]
     #[check(ghost)]
-    #[ensures(result == (self.len() == 0))]
+    #[logic_alias(self.is_empty_log())]
     pub fn is_empty(&self) -> bool {
         panic!()
     }
