@@ -2,10 +2,10 @@
 use crate::mode::Mode;
 use crate::prelude::*;
 use core::iter::*;
-#[cfg(feature = "nightly")]
-use core::num::NonZero;
 #[cfg(creusot)]
 use core::marker::Tuple;
+#[cfg(feature = "nightly")]
+use core::num::NonZero;
 
 mod chain;
 mod cloned;

@@ -86,11 +86,3 @@ impl<I: ExactSizeIteratorSpec + DoubleEndedIteratorSpec> ExactSizeIteratorSpec f
         self.iter().size_hint_exact(r)
     }
 }
-impl<I: ExactSizeIteratorSpec + DoubleEndedIteratorSpec> ExactSizeIteratorSpec for Rev<I> {
-    #[logic(law)]
-    #[requires(exists<mode: Mode> Self::size_hint.postcondition((self,), r, mode))]
-    #[ensures(r.1 == Some(r.0))]
-    fn size_hint_exact(&self, r: (usize, Option<usize>)) {
-        self.iter().size_hint_exact(r)
-    }
-}
