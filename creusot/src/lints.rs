@@ -1,8 +1,8 @@
 mod experimental_types;
 mod result_param;
 mod trusted;
-mod unspecified_function;
 mod unchecked_unsafe;
+mod unspecified_function;
 
 use rustc_lint::LintStore;
 use rustc_macros::Diagnostic;
@@ -10,8 +10,8 @@ use rustc_session::Session;
 use rustc_span::{Span, Symbol};
 
 pub(crate) use result_param::RESULT_PARAM;
-pub(crate) use unspecified_function::UNSPECIFIED_FUNCTION;
 pub(crate) use unchecked_unsafe::UNCHECKED_UNSAFE;
+pub(crate) use unspecified_function::UNSPECIFIED_FUNCTION;
 
 use crate::validate;
 

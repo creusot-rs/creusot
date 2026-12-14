@@ -1,8 +1,8 @@
 use crate::{
     backend::closures::ClosSubst,
     contracts_items::{
-        Intrinsic, creusot_clause_attrs, get_builtin, has_logic_alias, is_check_ghost, is_check_terminates, is_logic,
-        is_trusted_ghost, is_trusted_terminates, is_unspecified,
+        Intrinsic, creusot_clause_attrs, get_builtin, has_logic_alias, is_check_ghost,
+        is_check_terminates, is_logic, is_trusted_ghost, is_trusted_terminates, is_unspecified,
     },
     ctx::*,
     lints::{Diagnostics, RESULT_PARAM},
@@ -275,7 +275,8 @@ impl ContractClauses {
                     expl.push_str(&format!(" #{i}"))
                 }
 
-                let TermWithTriggers { term: deref!(term), triggers } = ctx.term(ens_id, sort, in_program);
+                let TermWithTriggers { term: deref!(term), triggers } =
+                    ctx.term(ens_id, sort, in_program);
 
                 if let Some((aspan, aid, proph)) = self.alias
                     && aid == ens_id

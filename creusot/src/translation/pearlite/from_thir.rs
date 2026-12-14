@@ -3,8 +3,8 @@ use crate::{
     ctx::TranslationCtx,
     naming::{lowercase_prefix, name},
     translation::pearlite::{
-        BinOp, Ident, InProgram, Literal, PIdent, Pattern, PatternKind, QuantKind, Substable, Term, TermKind,
-        TermSort, TermWithTriggers, Trigger, UnOp, visit::TermVisitor,
+        BinOp, Ident, InProgram, Literal, PIdent, Pattern, PatternKind, QuantKind, Substable, Term,
+        TermKind, TermSort, TermWithTriggers, Trigger, UnOp, visit::TermVisitor,
     },
 };
 use rustc_abi::{FieldIdx, VariantIdx};
