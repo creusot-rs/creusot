@@ -532,6 +532,7 @@ ast_struct! {
 }
 
 ast_struct! {
+    #[derive(Clone)]
     pub struct TermMode {
         pub mode_token: kw::mode,
         pub bang_token: Token![!],
