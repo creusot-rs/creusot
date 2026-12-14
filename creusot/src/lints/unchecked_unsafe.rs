@@ -1,4 +1,4 @@
-use rustc_session::declare_tool_lint;
+use rustc_lint_defs::declare_tool_lint;
 
 declare_tool_lint! {
     /// The `unchecked_unsafe` lint warns when a safe function contains unsafe blocks

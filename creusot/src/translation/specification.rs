@@ -299,7 +299,7 @@ impl ContractClauses {
             .indirect_trig
             .map(|var_id| {
                 log::trace!("indirect trigger clause {:?}", var_id);
-                let TermWithTriggers { triggers, .. } = ctx.term(var_id, sort);
+                let TermWithTriggers { triggers, .. } = ctx.term(var_id, sort, in_program);
                 triggers
             })
             .unwrap_or(Box::new([]));

@@ -199,7 +199,7 @@ impl<'body, 'tcx> BodyTranslator<'body, 'tcx> {
                 variant = Some(Variant {
                     term,
                     old_name: PIdent(old_name),
-                    in_ghost: self.in_ghost_block(bbd.terminator().source_info.scope),
+                    in_ghost: self.in_ghost_block(bbd.terminator.source_info.scope),
                 });
             }
 
