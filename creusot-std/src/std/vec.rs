@@ -1,7 +1,7 @@
 #[cfg(feature = "nightly")]
 use crate::std::iter::ExactSizeIteratorSpec;
 #[cfg(creusot)]
-use crate::{invariant::inv, mode::Mode, resolve::structural_resolve, std::slice::SliceIndexSpec};
+use crate::{invariant::inv, resolve::structural_resolve, std::slice::SliceIndexSpec};
 use crate::{logic::ops::IndexLogic, prelude::*};
 #[cfg(feature = "nightly")]
 use std::alloc::Allocator;
@@ -95,7 +95,7 @@ extern_spec! {
         mod vec {
             // One of the elements may be `elem` (rather than the result of `clone`) but we don't specify which.
             #[ensures(result@.len() == n@)]
-            #[ensures(forall<i> 0 <= i && i < n@ ==> result[i] == elem || T::clone.postcondition((&elem,), result[i]))]
+            #[ensures(forall<i> 0 <= i && i < n@ ==> result[i] == elem || T::clone.postcondition((&elem,), result[i], mode!()))]
             fn from_elem_global<T: Clone>(elem: T, n: usize) -> Vec<T>;
         }
     }

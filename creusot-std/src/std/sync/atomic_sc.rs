@@ -172,26 +172,26 @@ macro_rules! impl_atomic {
             #[doc = concat!("Wrapper for [`std::sync::atomic::", stringify!($atomic_type), "::try_update`].")]
             #[doc = ""]
             #[doc = "All operations are always sequentially consistent"]
-            #[requires(forall<x, f2> f.hist_inv(f2) ==> f2.precondition(x))]
+            #[requires(forall<x, f2> f.hist_inv(f2) ==> f2.precondition(x, mode!()))]
             #[requires(forall<current: $type, new: $type, c: &mut Committer<Self, $type, SeqCst, SeqCst>, f2, f3>
                 !c.shot_store() ==> c.ward() == *self ==>
                 f.hist_inv(f2) ==>
-                f2.postcondition_mut((current,), f3, Some(new)) ==>
+                f2.postcondition_mut((current,), f3, Some(new), mode!()) ==>
                 c.val_load().deep_model() == current.deep_model() ==>
                 c.val_store() == new ==>
-                g.precondition((c,)) && (g.postcondition_once((c,), ()) ==> (^c).shot_store())
+                g.precondition((c,), mode!().into_ghost()) && (g.postcondition_once((c,), (), mode!().into_ghost()) ==> (^c).shot_store())
             )]
             #[ensures(match result {
                 Ok(res) => exists<current: $type, new, f2, f3>
                     current.deep_model() == res.deep_model() &&
-                    f.hist_inv(f2) && f2.postcondition_mut((current,), f3, Some(new)) &&
+                    f.hist_inv(f2) && f2.postcondition_mut((current,), f3, Some(new), mode!()) &&
                     resolve(f3) &&
                     exists<c: &mut Committer<Self, $type, SeqCst, SeqCst>>
                         !c.shot_store() && c.ward() == *self &&
                         c.val_load().deep_model() == res.deep_model() &&
                         c.val_store() == new &&
-                        g.postcondition_once((c,), ()),
-                Err(current) => exists<f2, f3> f.hist_inv(f2) && f2.postcondition_mut((current,), f3, None) &&
+                        g.postcondition_once((c,), (), mode!().into_ghost()),
+                Err(current) => exists<f2, f3> f.hist_inv(f2) && f2.postcondition_mut((current,), f3, None, mode!()) &&
                     resolve(f3) && resolve(g),
             })]
             pub fn try_update<F, G>(&self, mut f: F, g: Ghost<G>) -> Result<$type, $type>

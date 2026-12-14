@@ -1,7 +1,7 @@
 #[cfg(feature = "nightly")]
 use crate::logic::ops::IndexLogic;
 #[cfg(creusot)]
-use crate::{invariant::inv, mode::Mode, resolve::structural_resolve};
+use crate::{invariant::inv, resolve::structural_resolve};
 use crate::{prelude::*, std::iter::ExactSizeIteratorSpec};
 
 #[cfg(feature = "nightly")]

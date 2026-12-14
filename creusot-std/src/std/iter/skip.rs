@@ -1,5 +1,5 @@
 #[cfg(creusot)]
-use crate::{logic::such_that, mode::Mode, resolve::structural_resolve};
+use crate::{logic::such_that, resolve::structural_resolve};
 use crate::{prelude::*, std::iter::ExactSizeIteratorSpec};
 use core::iter::Skip;
 

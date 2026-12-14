@@ -1,10 +1,10 @@
+#[cfg(creusot)]
+use crate::resolve::structural_resolve;
 use crate::{
     invariant::*,
     prelude::*,
     std::iter::{Enumerate, ExactSizeIteratorSpec},
 };
-#[cfg(creusot)]
-use crate::{mode::Mode, resolve::structural_resolve};
 
 pub trait EnumerateExt<I> {
     #[logic]

@@ -142,19 +142,20 @@ ast_enum_of_structs! {
     }
 }
 
-ast_struct! {
-    pub struct ContractTerm {
-        pub binder: Option<Binder>,
-        pub term: TermWithTriggers,
+ast_enum_of_structs! {
+    pub enum EnsuresTerm {
+        TermWithTriggers(TermWithTriggers),
+        EnsuresClosure(EnsuresClosure),
     }
 }
 
 ast_struct! {
     #[derive(Clone)]
-    pub struct Binder {
+    pub struct EnsuresClosure {
         pub or1_token: Token![|],
-        pub pats: Punctuated<Pat, Token![,]>,
+        pub result: Pat,
         pub or2_token: Token![|],
+        pub body: Box<TermWithTriggers>,
     }
 }
 
@@ -1570,20 +1571,24 @@ pub(crate) mod parsing {
         }
     }
 
-    impl Parse for Binder {
+    impl Parse for EnsuresClosure {
         fn parse(input: ParseStream) -> Result<Self> {
-            Ok(Binder {
+            Ok(EnsuresClosure {
                 or1_token: input.parse()?,
-                pats: Punctuated::parse_separated_nonempty_with(input, Pat::parse_single)?,
+                result: Pat::parse_single(input)?,
                 or2_token: input.parse()?,
+                body: input.parse()?,
             })
         }
     }
 
-    impl Parse for ContractTerm {
+    impl Parse for EnsuresTerm {
         fn parse(input: ParseStream) -> Result<Self> {
-            let binder = if input.peek(Token![|]) { Some(input.parse()?) } else { None };
-            Ok(ContractTerm { binder, term: input.parse()? })
+            if input.peek(Token![|]) {
+                Ok(EnsuresTerm::EnsuresClosure(input.parse()?))
+            } else {
+                Ok(EnsuresTerm::TermWithTriggers(input.parse()?))
+            }
         }
     }
 
@@ -2109,11 +2114,12 @@ pub(crate) mod printing {
         }
     }
 
-    impl ToTokens for Binder {
+    impl ToTokens for EnsuresClosure {
         fn to_tokens(&self, tokens: &mut TokenStream) {
             self.or1_token.to_tokens(tokens);
-            self.pats.to_tokens(tokens);
+            self.result.to_tokens(tokens);
             self.or2_token.to_tokens(tokens);
+            self.body.to_tokens(tokens);
         }
     }
 

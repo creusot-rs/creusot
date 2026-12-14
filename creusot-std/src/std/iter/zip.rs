@@ -1,5 +1,3 @@
-#[cfg(creusot)]
-use crate::mode::Mode;
 use crate::{invariant::*, prelude::*, std::iter::ExactSizeIteratorSpec};
 use core::iter::Zip;
 

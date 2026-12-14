@@ -1,6 +1,4 @@
 #[cfg(creusot)]
-use crate::mode::Mode;
-#[cfg(creusot)]
 use crate::resolve::structural_resolve;
 use crate::{
     ghost::perm::Perm, invariant::*, logic::ops::IndexLogic, prelude::*,
@@ -539,12 +537,12 @@ extern_spec! {
 
         // One of the elements may be `value` (rather than the result of `clone`) but we don't specify which.
         #[ensures((^self)@.len() == (*self)@.len())]
-        #[ensures(forall<i> 0 <= i && i < (^self)@.len() ==> (^self)@[i] == value || T::clone.postcondition((&value,), (^self)@[i]))]
+        #[ensures(forall<i> 0 <= i && i < (^self)@.len() ==> (^self)@[i] == value || T::clone.postcondition((&value,), (^self)@[i], mode!()))]
         fn fill(&mut self, value: T)
             where T: Clone,
         {
             if let Some((last, elems)) = self.split_last_mut() {
-                #[invariant(forall<j> 0 <= j && j < produced.len() ==> T::clone.postcondition((&value,), ^produced[j]))]
+                #[invariant(forall<j> 0 <= j && j < produced.len() ==> T::clone.postcondition((&value,), ^produced[j], mode!()))]
                 for el in elems {
                     el.clone_from(&value);
                 }
@@ -552,20 +550,20 @@ extern_spec! {
             }
         }
 
-        #[requires(forall<s: Seq<F>, e: Seq<T>> #[trigger(s[e.len()].precondition(()))]
+        #[requires(forall<s: Seq<F>, e: Seq<T>> #[trigger(s[e.len()].precondition((), mode!()))]
             s.len() == e.len() + 1 ==>
             s[0] == f ==>
-            (forall<j> 0 <= j && j < e.len() ==> s[j].postcondition_mut((), s[j + 1], e[j])) ==>
+            (forall<j> 0 <= j && j < e.len() ==> s[j].postcondition_mut((), s[j + 1], e[j], mode!())) ==>
             inv(s) && inv(e) && f.hist_inv(s[e.len()]) ==>
             e.len() < self@.len() ==>
-            s[e.len()].precondition(())
+            s[e.len()].precondition((), mode!())
         )]
         #[ensures((^self)@.len() == (*self)@.len())]
         #[ensures(exists<s: Seq<F>> s.len() == (^self)@.len() + 1 &&
             s[0] == f &&
             resolve(s[(^self)@.len()]) &&
             forall<i> 0 <= i && i < s.len() ==> inv(s[i]) && f.hist_inv(s[i]) &&
-            forall<i> 0 <= i && i < (^self)@.len() ==> s[i].postcondition_mut((), s[i + 1], (^self)@[i])
+            forall<i> 0 <= i && i < (^self)@.len() ==> s[i].postcondition_mut((), s[i + 1], (^self)@[i], mode!())
         )]
         fn fill_with<F>(&mut self, f: F)
             where F: FnMut() -> T,
@@ -581,10 +579,10 @@ extern_spec! {
             #[invariant(_hist[0] == *_f)]
             #[invariant(_hist[i@] == f)]
             #[invariant(forall<j> 0 <= j && j < _hist.len() ==> inv(_hist[j]) && _f.hist_inv(_hist[j]))]
-            #[invariant(forall<j> 0 <= j && j < i@ ==> _hist[j].postcondition_mut((), _hist[j + 1], self@[j]))]
+            #[invariant(forall<j> 0 <= j && j < i@ ==> _hist[j].postcondition_mut((), _hist[j + 1], self@[j], mode!()))]
             while i < self.len() {
                 let _e = snapshot!(self@[..i@]);
-                proof_assert!(forall<j> 0 <= j && j < _e.len() ==> _hist[j].postcondition_mut((), _hist[j + 1], _e[j]));
+                proof_assert!(forall<j> 0 <= j && j < _e.len() ==> _hist[j].postcondition_mut((), _hist[j + 1], _e[j], mode!()));
                 self[i] = f();
                 _hist = snapshot!(_hist.snoc(f));
                 i += 1;

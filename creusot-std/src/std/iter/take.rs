@@ -1,6 +1,6 @@
-use crate::{invariant::*, prelude::*, std::iter::ExactSizeIteratorSpec};
 #[cfg(creusot)]
-use crate::{mode::Mode, resolve::structural_resolve};
+use crate::resolve::structural_resolve;
+use crate::{invariant::*, prelude::*, std::iter::ExactSizeIteratorSpec};
 use core::iter::Take;
 
 pub trait TakeExt<I> {

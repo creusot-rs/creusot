@@ -98,7 +98,7 @@ extern_spec! {
             T: Copy;
 
         #[ensures(match self {
-            Ok(t) => exists<r> result == Ok(r) && T::clone.postcondition((t,), r) && resolve(t),
+            Ok(t) => exists<r> result == Ok(r) && T::clone.postcondition((t,), r, mode!()) && resolve(t),
             Err(e) => result == Err(e),
         })]
         fn cloned(self) -> Result<T, E>
@@ -115,7 +115,7 @@ extern_spec! {
             T: Copy;
 
         #[ensures(match self {
-            Ok(t) => exists<r> result == Ok(r) && T::clone.postcondition((&*t,), r) && resolve(t),
+            Ok(t) => exists<r> result == Ok(r) && T::clone.postcondition((&*t,), r, mode!()) && resolve(t),
             Err(e) => result == Err(e),
         })]
         #[ensures(forall<e: E> self == Err(e) ==> result == Err(e))]

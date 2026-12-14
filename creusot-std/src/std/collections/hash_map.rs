@@ -1,5 +1,3 @@
-#[cfg(creusot)]
-use crate::mode::Mode;
 use crate::{
     logic::FMap,
     prelude::*,

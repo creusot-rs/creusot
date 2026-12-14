@@ -1,7 +1,5 @@
 use crate::{invariant::*, logic::ops::IndexLogic, prelude::*, std::iter::ExactSizeIteratorSpec};
 #[cfg(creusot)]
-use crate::{mode::Mode, resolve::structural_resolve};
-#[cfg(creusot)]
 use crate::{resolve::structural_resolve, std::slice::SliceIndexSpec};
 use core::array::*;
 #[cfg(creusot)]
