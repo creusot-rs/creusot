@@ -1,21 +1,28 @@
 //! Validate that `ghost!` does not modify program variables
 
 use rustc_hir::{
-    Expr, ExprKind, HirId,
+    Block, Expr, ExprKind, HirId, LetStmt, PatKind, QPath, Stmt, StmtKind,
+    def::Res,
+    def_id::DefId,
     intravisit::{Visitor, walk_expr},
 };
 use rustc_hir_typeck::expr_use_visitor::{Delegate, ExprUseVisitor, PlaceBase, PlaceWithHirId};
 use rustc_lint::{LateContext, LateLintPass, LintPass, LintVec};
 use rustc_middle::ty::{BorrowKind, TyCtxt, UpvarId, UpvarPath};
-use rustc_span::Span;
+use rustc_span::{Span, Symbol};
 use std::collections::HashSet;
 
 use crate::{
     contracts_items::{is_pearlite, tool_attr_path_matches},
-    validate::{is_ghost_block, is_ghost_or_snap},
+    validate::{get_intrinsic, is_ghost_or_snap},
 };
 
-pub struct GhostValidate;
+#[derive(Default)]
+pub struct GhostValidate {
+    ghost_blocks: HashSet<HirId>,
+    /// Occurrences of `GhostBegin` and `Ghost::new`
+    ghost_delim: HashSet<HirId>,
+}
 
 impl LintPass for GhostValidate {
     fn name(&self) -> &'static str {
@@ -27,11 +34,11 @@ impl LintPass for GhostValidate {
 }
 
 impl<'tcx> LateLintPass<'tcx> for GhostValidate {
-    fn check_expr(&mut self, cx: &LateContext<'tcx>, expr: &'tcx Expr<'tcx>) {
-        if !is_ghost_block(cx.tcx, expr.hir_id) {
-            return;
-        }
-        if cx.tcx.hir_parent_id_iter(expr.hir_id).any(|id| is_ghost_block(cx.tcx, id)) {
+    fn check_block(&mut self, cx: &LateContext<'tcx>, block: &'tcx Block<'tcx>) {
+        let tcx = cx.tcx;
+        let mut ghost_exprs = vec![];
+        self.ghost_blocks(cx, block, &mut ghost_exprs);
+        if tcx.hir_parent_id_iter(block.hir_id).any(|id| self.ghost_blocks.contains(&id)) {
             // The parent `ghost` block will take care of doing the necessary checks.
             // As a bonus, this kind of code is now allowed:
             // ```
@@ -44,46 +51,157 @@ impl<'tcx> LateLintPass<'tcx> for GhostValidate {
             // ```
             return;
         }
+        for expr in ghost_exprs {
+            let mut control_flow = GhostControlFlow { loop_labels: Vec::new(), errors: Vec::new() };
+            control_flow.visit_expr(expr);
 
-        let mut control_flow = GhostControlFlow { loop_labels: Vec::new(), errors: Vec::new() };
-        control_flow.visit_expr(expr);
+            // Check that all captures are ghost/copy
+            let mut places =
+                GhostValidatePlaces { bound_variables: HashSet::new(), tcx, errors: Vec::new() };
+            let Ok(()) = ExprUseVisitor::for_clippy(cx, expr.hir_id.owner.def_id, &mut places)
+                .walk_expr(expr);
 
-        let tcx = cx.tcx;
-
-        // Check that all captures are ghost/copy
-        let mut places =
-            GhostValidatePlaces { bound_variables: HashSet::new(), tcx, errors: Vec::new() };
-        let visitor = ExprUseVisitor::for_clippy(cx, expr.hir_id.owner.def_id, &mut places);
-        let Ok(()) = visitor.walk_expr(expr);
-
-        for (span, msg) in control_flow.errors {
-            tcx.dcx()
-                .struct_span_err(span, msg)
-                .with_note("control flow cannot escape the `ghost!` block")
-                .emit();
-        }
-        for &(id, base, written) in &places.errors {
-            let mut err = tcx.dcx().struct_span_err(
-                tcx.hir_span(id),
-                if written {
-                    "cannot write to a non-ghost variable in a `ghost!` block"
-                } else {
-                    "cannot move a non-ghost variable into a `ghost!` block"
-                },
-            );
-            if let Some(base) = base {
-                err.span_note(
-                    tcx.hir_span(base),
+            for (span, msg) in control_flow.errors {
+                tcx.dcx()
+                    .struct_span_err(span, msg)
+                    .with_note("control flow cannot escape the `ghost!` block")
+                    .emit();
+            }
+            for &(id, base, written) in &places.errors {
+                let mut err = tcx.dcx().struct_span_err(
+                    tcx.hir_span(id),
                     if written {
-                        "variable defined here"
+                        "cannot write to a non-ghost variable in a `ghost!` block"
                     } else {
-                        "variable defined here is not copy"
+                        "cannot move a non-ghost variable into a `ghost!` block"
                     },
                 );
+                if let Some(base) = base {
+                    err.span_note(
+                        tcx.hir_span(base),
+                        if written {
+                            "variable defined here"
+                        } else {
+                            "variable defined here is not copy"
+                        },
+                    );
+                }
+                err.emit();
             }
-            err.emit();
         }
     }
+
+    fn check_expr(&mut self, cx: &LateContext<'tcx>, expr: &'tcx Expr<'tcx>) {
+        if let ExprKind::Path(_) = expr.kind
+            && (is_ghost_begin_expr(cx.tcx, expr) || is_ghost_new_expr(cx.tcx, expr))
+            && !self.ghost_delim.contains(&expr.hir_id)
+        {
+            cx.tcx.dcx().struct_span_err(expr.span, "ill-formed ghost block").emit();
+        }
+    }
+}
+
+impl GhostValidate {
+    fn ghost_blocks<'tcx>(
+        &mut self,
+        cx: &LateContext<'tcx>,
+        block: &Block<'tcx>,
+        blocks: &mut Vec<&'tcx Expr<'tcx>>,
+    ) {
+        if block.stmts.len() == 1 {
+            let Some(e1) = block.expr else {
+                return;
+            };
+            let ExprKind::Call(f1, ref a1) = e1.kind else {
+                return;
+            };
+            let Some(s0_id) = get_ghost_begin_stmt(cx.tcx, &block.stmts[0]) else {
+                return;
+            };
+            if !is_ghost_new_expr(cx.tcx, &f1) {
+                return;
+            }
+            assert! { a1.len() == 1 };
+            self.ghost_delim.insert(s0_id);
+            self.ghost_delim.insert(f1.hir_id);
+            let e1 = &a1[0];
+            self.ghost_blocks.insert(e1.hir_id);
+            blocks.push(e1);
+            return;
+        }
+        for (i, s0) in block.stmts.iter().enumerate() {
+            let Some(s0_id) = get_ghost_begin_stmt(cx.tcx, s0) else {
+                continue;
+            };
+            let Some(s1) = block.stmts.get(i + 1) else {
+                continue;
+            };
+            let Some(s2) = block.stmts.get(i + 2) else {
+                continue;
+            };
+            let StmtKind::Let(LetStmt { pat, init: Some(e1), els: None, .. }) = s1.kind else {
+                continue;
+            };
+            let PatKind::Binding(_, pat_id, _, _) = pat.kind else {
+                continue;
+            };
+            let StmtKind::Let(LetStmt { init: Some(e2), els: None, .. }) = s2.kind else {
+                continue;
+            };
+            let ExprKind::Call(f2, ref a2) = e2.kind else {
+                continue;
+            };
+            if !is_ghost_new_expr(cx.tcx, f2) {
+                continue;
+            }
+            assert!(a2.len() == 1);
+            if let ExprKind::Path(QPath::Resolved(_, p)) = a2[0].kind
+                && let Res::Local(a) = p.res
+                && a != pat_id
+            {
+                continue;
+            }
+            self.ghost_delim.insert(s0_id);
+            self.ghost_delim.insert(f2.hir_id);
+            self.ghost_blocks.insert(e1.hir_id);
+            blocks.push(&e1);
+        }
+    }
+}
+
+fn is_ghost_begin(tcx: TyCtxt, id: DefId) -> bool {
+    get_intrinsic(tcx, id) == Some(Symbol::intern("ghost_begin"))
+}
+
+fn is_ghost_begin_expr(tcx: TyCtxt, e: &Expr) -> bool {
+    let ExprKind::Path(QPath::Resolved(_, path)) = e.kind else {
+        return false;
+    };
+    let Res::Def(_, id) = path.res else {
+        return false;
+    };
+    is_ghost_begin(tcx, id)
+}
+
+fn get_ghost_begin_stmt(tcx: TyCtxt, s: &Stmt) -> Option<HirId> {
+    let StmtKind::Expr(e0) = s.kind else {
+        return None;
+    };
+    if is_ghost_begin_expr(tcx, e0) { Some(e0.hir_id) } else { None }
+}
+
+fn is_ghost_new(tcx: TyCtxt, id: DefId) -> bool {
+    get_intrinsic(tcx, id) == Some(Symbol::intern("ghost_new"))
+}
+
+fn is_ghost_new_expr(tcx: TyCtxt, e: &Expr) -> bool {
+    let ExprKind::Path(QPath::Resolved(_, p1)) = e.kind else {
+        return false;
+    };
+    let Res::Def(_, id) = p1.res else {
+        return false;
+    };
+    is_ghost_new(tcx, id)
 }
 
 /// Check that we do not escape the ghost block with e.g. `return`.

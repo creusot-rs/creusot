@@ -51,7 +51,7 @@ pub fn register_lints(_sess: &Session, store: &mut LintStore) {
         result_param::RESULT_PARAM,
         unchecked_unsafe::UNCHECKED_UNSAFE,
     ]);
-    store.register_late_lint_pass(Box::new(move |_| Box::new(validate::GhostValidate {})));
+    store.register_late_lint_pass(Box::new(move |_| Box::new(validate::GhostValidate::default())));
     store.register_late_lint_pass(Box::new(move |_| Box::new(experimental_types::Experimental {})));
     store.register_late_lint_pass(Box::new(move |_| Box::new(trusted::TrustedCode {})));
 }

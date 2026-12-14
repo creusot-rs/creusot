@@ -135,6 +135,7 @@ contracts_items! {
     "fn_once_ext"               FnOnceExt
     "forall"                    Forall
     "ghost"                     Ghost
+    "ghost_begin"               GhostBegin
     "ghost_deref"               GhostDeref
     "ghost_deref_mut"           GhostDerefMut
     "ghost_into_inner"          GhostIntoInner
