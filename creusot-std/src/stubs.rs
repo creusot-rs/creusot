@@ -139,3 +139,6 @@ impl<T: ?Sized + View> ViewStub for T {
 pub fn int_literal(_: &str) -> crate::logic::Int {
     dead
 }
+
+#[intrinsic("ghost_begin")]
+pub struct GhostBegin;

@@ -61,10 +61,8 @@ pub fn ghost(body: TS1) -> TS1 {
     GhostClosuresVisitor.visit_block_mut(&mut body);
     TS1::from(quote! {
         {
-            #[creusot::ghost_block]
-            {
-                ::creusot_std::ghost::Ghost::new({ #body })
-            }
+            let _ = ::creusot_std::__stubs::GhostBegin;
+            ::creusot_std::ghost::Ghost::new({ #body })
         }
     })
 }
@@ -74,9 +72,10 @@ pub fn ghost_let(body: TS1) -> TS1 {
     let GhostLet { mutability, var, mut body } = parse_macro_input!(body);
     GhostClosuresVisitor.visit_expr_mut(&mut body);
     TS1::from(quote! {
+        let _ = ::creusot_std::__stubs::GhostBegin;
         #[creusot::ghost_let]
-        let __temp = #[creusot::ghost_block] ( #body );
-        let #mutability #var = #[creusot::ghost_block] ::creusot_std::ghost::Ghost::new(__temp);
+        let __temp = ( #body );
+        let #mutability #var = ::creusot_std::ghost::Ghost::new(__temp);
     })
 }
 
