@@ -10,7 +10,7 @@ pub const WHY3_VERSION: &'static str = "1.8.2"; // For the real version, see cre
 pub const WHY3_CONFIG_MAGIC_NUMBER: &'static str = "14";
 pub const WHY3FIND_VERSION: &'static str = "1.3.0"; // For the real version, see creusot-deps.opam
 // tools with binary releases
-pub const ALTERGO_VERSION: &'static str = "2.6.4";
+pub const ALTERGO_VERSION: &'static str = "2.6.5";
 pub const Z3_VERSION: &'static str = "5.3.2";
 pub const CVC5_VERSION: &'static str = "1.4.1";
 pub const COLIBRI2_VERSION: &'static str = "0.7.1";
@@ -18,8 +18,8 @@ pub const COLIBRI2_VERSION: &'static str = "0.7.1";
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 pub const URLS: Urls = Urls {
     altergo: Some(Url {
-        url: "https://github.com/OCamlPro/alt-ergo/releases/download/v2.6.4/alt-ergo-v2.6.4-x86_64-linux-musl",
-        sha256: "80d41dd9cf4b024be7412e499f81960ddc63978f5d78a29311a05aaab125681a",
+        url: "https://github.com/OCamlPro/alt-ergo/releases/download/v2.6.5/alt-ergo-v2.6.5-x86_64-linux-musl",
+        sha256: "3bc59972fedd570da07c0a3b9a9e778f7c20050edecb1a1ce3290d63f64a20d3",
     }),
     z3: Some(Url {
         url: "https://github.com/Z3Prover/z3/releases/download/z3-5.3.2/z3-5.3.2-x64-glibc-2.39.zip",
@@ -53,10 +53,8 @@ pub const URLS: Urls = Urls {
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 pub const URLS: Urls = Urls {
-    altergo: Some(Url {
-        url: "https://github.com/OCamlPro/alt-ergo/releases/download/v2.6.4/alt-ergo-v2.6.4-aarch64-macos",
-        sha256: "083d2d432d4954a2c234b1ca88a97b8c7e98bcbd3dcbae1753be401eb1633196",
-    }),
+    // Alt-Ergo stopped publishing aarch64-macos in version 2.6.5. It is now build with opam.
+    altergo: None,
     z3: Some(Url {
         url: "https://github.com/Z3Prover/z3/releases/download/z3-5.3.2/z3-5.3.2-arm64-osx-13.3.zip",
         sha256: "524290057c943a044ec3d1372db65a9c93f333d9817d58191154c4719ff7f8ad",
