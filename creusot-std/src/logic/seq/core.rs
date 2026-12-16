@@ -455,6 +455,23 @@ impl<T> Seq<T> {
         }
     }
 
+    /// Returns `true` if and only if `other` is a prefix of `self`.
+    #[logic(open)]
+    pub fn starts_with(self, other: Self) -> bool {
+        pearlite! {
+            other.len() <= self.len() && forall<i> 0 <= i && i < other.len() ==> self[i] == other[i]
+        }
+    }
+
+    /// Returns `true` if and only if `other` is a suffix of `self`.
+    #[logic(open)]
+    pub fn ends_with(self, other: Self) -> bool {
+        pearlite! {
+            other.len() <= self.len() && forall<i> 0 < i && i <= other.len() ==>
+                self[i + self.len() - other.len()] == other[i]
+        }
+    }
+
     /// Returns `true` if `self` is sorted between `start` and `end`.
     #[logic(open)]
     pub fn sorted_range(self, start: Int, end: Int) -> bool
