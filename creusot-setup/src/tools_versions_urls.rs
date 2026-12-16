@@ -13,7 +13,7 @@ pub const WHY3FIND_VERSION: &'static str = "1.3.0"; // For the real version, see
 pub const ALTERGO_VERSION: &'static str = "2.6.5";
 pub const Z3_VERSION: &'static str = "5.5.0";
 pub const CVC4_VERSION: &'static str = "1.8";
-pub const CVC5_VERSION: &'static str = "1.4.1";
+pub const CVC5_VERSION: &'static str = "1.5.0";
 pub const COLIBRI2_VERSION: &'static str = "0.7.1";
 
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
@@ -31,8 +31,8 @@ pub const URLS: Urls = Urls {
         sha256: "d38a79cf984592785eda41ec888d94ca107ac1f13058740238041e28c8472e51",
     }),
     cvc5: Some(Url {
-        url: "https://github.com/cvc5/cvc5/releases/download/cvc5-1.4.1/cvc5-Linux-x86_64-static-gpl.zip",
-        sha256: "d0b54324ec2129697975da8753767fd255309947b87832917d32a78da7d16666",
+        url: "https://github.com/cvc5/cvc5/releases/download/cvc5-1.5.0/cvc5-Linux-x86_64-static-gpl.zip",
+        sha256: "7370dd741feec8afb042ea250c7b24f0672f3341b51ebe9f35fb630cb3c33914",
     }),
     colibri2: Some(Url {
         url: "https://git.frama-c.com/api/v4/projects/879/packages/generic/colibri2/0.7.1/colibri2-0.7.1-x86_64-linux-static",
@@ -52,8 +52,8 @@ pub const URLS: Urls = Urls {
     // aarch64-linux binary. CVC5 supersedes it.
     cvc4: None,
     cvc5: Some(Url {
-        url: "https://github.com/cvc5/cvc5/releases/download/cvc5-1.4.1/cvc5-Linux-arm64-static-gpl.zip",
-        sha256: "e6cac10f5b80177b21ef56660ea580120fb8b614ceacc8ba8907c0fcfd9a1e7c",
+        url: "https://github.com/cvc5/cvc5/releases/download/cvc5-1.5.0/cvc5-Linux-arm64-static-gpl.zip",
+        sha256: "da8d82c5a1acd009032f2561c61bea291c77629a235c28b728669008cbc9daf8",
     }),
     // Colibri2 only publishes an x86_64-linux binary: it is built with opam.
     colibri2: None,
@@ -73,8 +73,8 @@ pub const URLS: Urls = Urls {
         sha256: "b8a0b8714dd947aa46182402d9caba27d3d696041e17704884bc3d8510066527",
     }),
     cvc5: Some(Url {
-        url: "https://github.com/cvc5/cvc5/releases/download/cvc5-1.4.1/cvc5-macOS-arm64-static-gpl.zip",
-        sha256: "9b3c16e9853475108db2022ba0882e57df60f93d888d148c246a819ce4716eef",
+        url: "https://github.com/cvc5/cvc5/releases/download/cvc5-1.5.0/cvc5-macOS-arm64-static-gpl.zip",
+        sha256: "7375b34b04bd179be5754b86afae2f0b25d6b3c9642b94ba0a2d760d9138c0f6",
     }),
     // Colibri2 only publishes an x86_64-linux binary: it is built with opam.
     colibri2: None,
