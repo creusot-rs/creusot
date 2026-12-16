@@ -11,7 +11,7 @@ pub const WHY3_CONFIG_MAGIC_NUMBER: &'static str = "14";
 pub const WHY3FIND_VERSION: &'static str = "1.3.0"; // For the real version, see creusot-deps.opam
 // tools with binary releases
 pub const ALTERGO_VERSION: &'static str = "2.6.5";
-pub const Z3_VERSION: &'static str = "5.3.2";
+pub const Z3_VERSION: &'static str = "5.5.0";
 pub const CVC4_VERSION: &'static str = "1.8";
 pub const CVC5_VERSION: &'static str = "1.4.1";
 pub const COLIBRI2_VERSION: &'static str = "0.7.1";
@@ -23,8 +23,8 @@ pub const URLS: Urls = Urls {
         sha256: "3bc59972fedd570da07c0a3b9a9e778f7c20050edecb1a1ce3290d63f64a20d3",
     }),
     z3: Some(Url {
-        url: "https://github.com/Z3Prover/z3/releases/download/z3-5.3.2/z3-5.3.2-x64-glibc-2.39.zip",
-        sha256: "26d463cddad3901cbf86e3868c784914539f4e3f9b4de1a0b8dc2969806d60e2",
+        url: "https://github.com/Z3Prover/z3/releases/download/z3-5.5.0/z3-5.5.0-x64-glibc-2.43.zip",
+        sha256: "fad139a681b8cbf5bb3a26e910238235b4a7a6e4dff592e76dc15321f128740e",
     }),
     cvc4: Some(Url {
         url: "https://github.com/CVC4/CVC4-archived/releases/download/1.8/cvc4-1.8-x86_64-linux-opt",
@@ -45,8 +45,8 @@ pub const URLS: Urls = Urls {
     // Alt-Ergo publishes no aarch64-linux binary: it is built with opam.
     altergo: None,
     z3: Some(Url {
-        url: "https://github.com/Z3Prover/z3/releases/download/z3-5.3.2/z3-5.3.2-arm64-glibc-2.38.zip",
-        sha256: "30b6a718a6cfe1b2db056038cc32eda5410f6d02e5937622b5238645347f59d5",
+        url: "https://github.com/Z3Prover/z3/releases/download/z3-5.5.0/z3-5.5.0-arm64-glibc-2.38.zip",
+        sha256: "ea6cab8160d549d7e558f82f3ab0465ce2abb5d3acb53b2b846c44c02f1b9461",
     }),
     // CVC4 is archived upstream (last release 2020) and never shipped an
     // aarch64-linux binary. CVC5 supersedes it.
@@ -64,8 +64,8 @@ pub const URLS: Urls = Urls {
     // Alt-Ergo stopped publishing aarch64-macos in version 2.6.5. It is now build with opam.
     altergo: None,
     z3: Some(Url {
-        url: "https://github.com/Z3Prover/z3/releases/download/z3-5.3.2/z3-5.3.2-arm64-osx-13.3.zip",
-        sha256: "524290057c943a044ec3d1372db65a9c93f333d9817d58191154c4719ff7f8ad",
+        url: "https://github.com/Z3Prover/z3/releases/download/z3-5.5.0/z3-5.5.0-arm64-osx-13.3.zip",
+        sha256: "ee0afc8a316653cf3b81a6aeb715d69fe910b761465d2e9f0d8d42de2e6bc44b",
     }),
     // CVC4 only has a macos x86_64 binary; we rely on rosetta for compatibility
     cvc4: Some(Url {
