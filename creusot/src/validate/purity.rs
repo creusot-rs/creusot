@@ -79,10 +79,6 @@ impl LocalPurity {
         LocalPurity::Purity(Purity::Logic { prophetic })
     }
 
-    fn ghost() -> Self {
-        LocalPurity::Purity(Purity::Ghost)
-    }
-
     fn is_logic(self) -> bool {
         matches!(self, LocalPurity::Purity(Purity::Logic { .. }))
     }
@@ -419,14 +415,6 @@ impl<'a, 'tcx> Visitor<'a, 'tcx> for PurityVisitor<'a, 'tcx> {
                 let (thir, expr) = self.ctx.thir_body(closure_id);
                 let thir = &thir.borrow();
                 PurityVisitor { thir, ..*self }.visit_expr(&thir[expr]);
-            }
-            ExprKind::Scope { region_scope: _, hir_id, value: _ } => {
-                if super::is_ghost_block(self.ctx.tcx, hir_id) {
-                    let old_context = std::mem::replace(&mut self.context, LocalPurity::ghost());
-                    thir::visit::walk_expr(self, expr);
-                    self.context = old_context;
-                    return;
-                }
             }
             _ => {}
         }

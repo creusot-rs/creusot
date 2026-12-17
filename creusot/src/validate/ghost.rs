@@ -93,7 +93,7 @@ impl<'tcx> LateLintPass<'tcx> for GhostValidate {
 
     fn check_expr(&mut self, cx: &LateContext<'tcx>, expr: &'tcx Expr<'tcx>) {
         if let ExprKind::Path(_) = expr.kind
-            && (is_ghost_begin_expr(cx.tcx, expr) || is_ghost_new_expr(cx.tcx, expr))
+            && (is_ghost_begin_expr(cx.tcx, expr) || is_ghost_end_expr(cx.tcx, expr))
             && !self.ghost_delim.contains(&expr.hir_id)
         {
             cx.tcx.dcx().struct_span_err(expr.span, "ill-formed ghost block").emit();
@@ -118,7 +118,7 @@ impl GhostValidate {
             let Some(s0_id) = get_ghost_begin_stmt(cx.tcx, &block.stmts[0]) else {
                 return;
             };
-            if !is_ghost_new_expr(cx.tcx, &f1) {
+            if !is_ghost_end_expr(cx.tcx, &f1) {
                 return;
             }
             assert! { a1.len() == 1 };
@@ -151,7 +151,7 @@ impl GhostValidate {
             let ExprKind::Call(f2, ref a2) = e2.kind else {
                 continue;
             };
-            if !is_ghost_new_expr(cx.tcx, f2) {
+            if !is_ghost_end_expr(cx.tcx, f2) {
                 continue;
             }
             assert!(a2.len() == 1);
@@ -190,18 +190,18 @@ fn get_ghost_begin_stmt(tcx: TyCtxt, s: &Stmt) -> Option<HirId> {
     if is_ghost_begin_expr(tcx, e0) { Some(e0.hir_id) } else { None }
 }
 
-fn is_ghost_new(tcx: TyCtxt, id: DefId) -> bool {
-    get_intrinsic(tcx, id) == Some(Symbol::intern("ghost_new"))
+fn is_ghost_end(tcx: TyCtxt, id: DefId) -> bool {
+    get_intrinsic(tcx, id) == Some(Symbol::intern("ghost_end"))
 }
 
-fn is_ghost_new_expr(tcx: TyCtxt, e: &Expr) -> bool {
+fn is_ghost_end_expr(tcx: TyCtxt, e: &Expr) -> bool {
     let ExprKind::Path(QPath::Resolved(_, p1)) = e.kind else {
         return false;
     };
     let Res::Def(_, id) = p1.res else {
         return false;
     };
-    is_ghost_new(tcx, id)
+    is_ghost_end(tcx, id)
 }
 
 /// Check that we do not escape the ghost block with e.g. `return`.

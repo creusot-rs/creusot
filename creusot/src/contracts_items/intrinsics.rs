@@ -138,6 +138,7 @@ contracts_items! {
     "ghost_begin"               GhostBegin
     "ghost_deref"               GhostDeref
     "ghost_deref_mut"           GhostDerefMut
+    "ghost_end"                 GhostEnd
     "ghost_into_inner"          GhostIntoInner
     "ghost_new"                 GhostNew
     "guarded"                   Guarded

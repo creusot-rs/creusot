@@ -62,7 +62,7 @@ pub fn ghost(body: TS1) -> TS1 {
     TS1::from(quote! {
         {
             ::creusot_std::__stubs::GhostBegin;
-            ::creusot_std::ghost::Ghost::new({ #body })
+            ::creusot_std::__stubs::ghost_end({ #body })
         }
     })
 }
@@ -75,7 +75,7 @@ pub fn ghost_let(body: TS1) -> TS1 {
         ::creusot_std::__stubs::GhostBegin;
         #[creusot::ghost_let]
         let __temp = ( #body );
-        let #mutability #var = ::creusot_std::ghost::Ghost::new(__temp);
+        let #mutability #var = ::creusot_std::__stubs::ghost_end(__temp);
     })
 }
 

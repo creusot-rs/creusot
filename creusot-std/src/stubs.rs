@@ -142,3 +142,10 @@ pub fn int_literal(_: &str) -> crate::logic::Int {
 
 #[intrinsic("ghost_begin")]
 pub struct GhostBegin;
+
+#[trusted]
+#[check(ghost)]
+#[intrinsic("ghost_end")]
+pub fn ghost_end<T>(x: T) -> Ghost<T> {
+    Ghost::new(x)
+}

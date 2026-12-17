@@ -79,6 +79,9 @@ struct BodyTranslator<'a, 'tcx> {
     erased_locals: MixedBitSet<Local>,
 
     vars: LocalDecls<'tcx>,
+
+    /// Whether we are in the middle of a ghost block
+    in_ghost: bool,
 }
 
 pub struct Assertion<'tcx> {
@@ -177,6 +180,7 @@ impl<'body, 'tcx> BodyTranslator<'body, 'tcx> {
             invariant_assertions,
             assertions,
             snapshots,
+            in_ghost: false,
         })
     }
 
