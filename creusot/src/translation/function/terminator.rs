@@ -66,10 +66,6 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
                     let snapshot = self.snapshots.remove(def_id).unwrap();
                     self.emit_snapshot_assign(destination, snapshot, span);
                 } else {
-                    if Intrinsic::GhostEnd.is(self.ctx, fun_def_id) {
-                        self.current_ghost_nesting -= 1;
-                    }
-
                     let func_args: Box<[_]> = args
                         .iter()
                         .map(|arg| self.translate_operand(&arg.node, arg.span))
@@ -128,6 +124,9 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
                                 ),
                                 span: span.source_callsite(),
                             });
+                        }
+                        if Intrinsic::GhostEnd.is(self.ctx, fun_def_id) {
+                            self.current_ghost_nesting -= 1;
                         }
                     }
                 }

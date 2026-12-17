@@ -2,7 +2,7 @@
 
 use rustc_hir::{
     Block, Expr, ExprKind, HirId, LetStmt, PatKind, QPath, Stmt, StmtKind,
-    def::Res,
+    def::{CtorKind, CtorOf, DefKind, Res},
     def_id::DefId,
     intravisit::{Visitor, walk_expr},
 };
@@ -20,7 +20,7 @@ use crate::{
 #[derive(Default)]
 pub struct GhostValidate {
     ghost_blocks: HashSet<HirId>,
-    /// Occurrences of `GhostBegin` and `Ghost::new`
+    /// Occurrences of `GhostBegin` and `ghost_end`
     ghost_delim: HashSet<HirId>,
 }
 
@@ -177,14 +177,14 @@ fn is_ghost_begin_expr(tcx: TyCtxt, e: &Expr) -> bool {
     let ExprKind::Path(QPath::Resolved(_, path)) = e.kind else {
         return false;
     };
-    let Res::Def(_, id) = path.res else {
+    let Res::Def(DefKind::Ctor(CtorOf::Struct, CtorKind::Const), id) = path.res else {
         return false;
     };
     is_ghost_begin(tcx, id)
 }
 
 fn get_ghost_begin_stmt(tcx: TyCtxt, s: &Stmt) -> Option<HirId> {
-    let StmtKind::Expr(e0) = s.kind else {
+    let (StmtKind::Expr(e0) | StmtKind::Semi(e0)) = s.kind else {
         return None;
     };
     if is_ghost_begin_expr(tcx, e0) { Some(e0.hir_id) } else { None }
