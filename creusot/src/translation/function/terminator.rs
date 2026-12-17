@@ -65,12 +65,11 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
                     let TyKind::Closure(def_id, _) = ty.kind() else { unreachable!() };
                     let snapshot = self.snapshots.remove(def_id).unwrap();
                     self.emit_snapshot_assign(destination, snapshot, span);
-                } else if Intrinsic::GhostEnd.is(self.ctx, fun_def_id) {
-                    assert!(args.len() == 1);
-                    let arg = &args[0];
-                    let arg = self.translate_operand(&arg.node, arg.span);
-                    self.emit_assignment(destination, RValue::Operand(arg), span);
                 } else {
+                    if Intrinsic::GhostEnd.is(self.ctx, fun_def_id) {
+                        self.current_ghost_nesting -= 1;
+                    }
+
                     let func_args: Box<[_]> = args
                         .iter()
                         .map(|arg| self.translate_operand(&arg.node, arg.span))
@@ -113,17 +112,11 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
                         }
                         if !matches!(tr_res, TraitResolved::UnknownFound)
                             && contract.is_requires_false()
-                            && !matches!(
-                                self.ctx.intrinsic(fun_def_id),
-                                Intrinsic::GhostDerefMut | Intrinsic::GhostDeref,
-                            )
                         {
                             target = None
                         } else {
                             let subst = self.ctx.erase_and_anonymize_regions(subst);
-                            let mode = CallMode {
-                                ghost: self.in_ghost_block(terminator.source_info.scope),
-                            };
+                            let mode = CallMode { ghost: self.current_ghost_nesting > 0 };
                             self.emit_statement(Statement {
                                 kind: fmir::StatementKind::Call(
                                     self.translate_place(destination, span),
@@ -187,6 +180,9 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
             | InlineAsm { .. }
             | TailCall { .. } => unreachable!("{:?}", terminator.kind),
         };
+        for target in term.targets() {
+            self.block_ghost_nesting[target] = self.current_ghost_nesting;
+        }
         // Insert blocks of resolve statements and retarget the terminator to those blocks.
         if let Some(borrow_data) = &mut self.borrow_data
             && let Some(mut resolved) = borrow_data.remove_resolved_between_blocks(loc.block)

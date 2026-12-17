@@ -18,7 +18,7 @@ use crate::{
 };
 use indexmap::IndexMap;
 use rustc_hir::def_id::DefId;
-use rustc_index::bit_set::MixedBitSet;
+use rustc_index::{IndexVec, bit_set::MixedBitSet};
 use rustc_middle::{
     mir::{self, BasicBlock, Body, Local, Location, Operand, Place, traversal::reverse_postorder},
     ty::{EarlyBinder, Ty, TyCtxt, TyKind, TypingEnv},
@@ -81,7 +81,10 @@ struct BodyTranslator<'a, 'tcx> {
     vars: LocalDecls<'tcx>,
 
     /// The number of nested ghost blocks we are in
-    ghost_nesting: usize,
+    current_ghost_nesting: usize,
+    /// The ghost nesting level at the start of a block. Each value is guaranteed to be known
+    /// by the time we enter the block because we traverse them in reverse postorder.
+    block_ghost_nesting: IndexVec<BasicBlock, usize>,
 }
 
 pub struct Assertion<'tcx> {
@@ -180,13 +183,13 @@ impl<'body, 'tcx> BodyTranslator<'body, 'tcx> {
             invariant_assertions,
             assertions,
             snapshots,
-            ghost_nesting: 0,
+            current_ghost_nesting: 0,
+            block_ghost_nesting: IndexVec::from_elem(0, &body.basic_blocks),
         })
     }
 
     fn translate(mut self) -> fmir::Body<'tcx> {
         for (bb, bbd) in reverse_postorder(self.body) {
-            self.current_block = (vec![], None);
             if bbd.is_cleanup {
                 continue;
             }
@@ -207,8 +210,8 @@ impl<'body, 'tcx> BodyTranslator<'body, 'tcx> {
                 });
             }
 
+            self.current_ghost_nesting = self.block_ghost_nesting[bb];
             let mut loc = bb.start_location();
-
             for statement in &bbd.statements {
                 self.translate_statement(statement, loc);
                 loc = loc.successor_within_block();

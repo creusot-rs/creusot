@@ -194,12 +194,6 @@ impl PurityVisitor<'_, '_> {
     fn purity(&self, func_did: DefId, args: &[ExprId]) -> Purity {
         if is_logic(self.ctx.tcx, func_did) {
             Purity::Logic { prophetic: is_prophetic(self.ctx.tcx, func_did) }
-        } else if let Intrinsic::GhostIntoInner
-        | Intrinsic::GhostNew
-        | Intrinsic::GhostDeref
-        | Intrinsic::GhostDerefMut = self.ctx.intrinsic(func_did)
-        {
-            Purity::Ghost
         } else {
             let purity = if self.implements_fn_ghost(func_did, args) {
                 ProgramPurity::Ghost
@@ -312,35 +306,7 @@ impl<'a, 'tcx> Visitor<'a, 'tcx> for PurityVisitor<'a, 'tcx> {
                     };
 
                     if !self.context.can_call(fn_purity) {
-                        // Emit a nicer error specifically for calls of ghost functions.
-                        if fn_purity == Purity::Ghost && self.context.is_program() {
-                            match self.ctx.intrinsic(func_did) {
-                                Intrinsic::GhostIntoInner => self
-                                    .error(expr.span, "trying to access the contents of a ghost variable in program context").emit(),
-                                Intrinsic::GhostDeref | Intrinsic::GhostDerefMut => self
-                                    .error(expr.span, "dereference of a ghost variable in program context").emit(),
-                                Intrinsic::GhostNew => self
-                                    .error(
-                                        expr.span,
-                                        "cannot create a ghost variable in program context",
-                                    )
-                                    .with_span_suggestion(
-                                        expr.span,
-                                        "try wrapping this expression in `ghost!` instead",
-                                        format!(
-                                            "ghost!({})",
-                                            self.ctx
-                                                .sess
-                                                .source_map()
-                                                .span_to_snippet(self.thir.exprs[args[0]].span)
-                                                .unwrap()
-                                        ),
-                                        rustc_errors::Applicability::MachineApplicable,
-                                    )
-                                    .emit(),
-                                _ => unreachable!(),
-                            };
-                        } else if self.from_alias {
+                        if self.from_alias {
                             match (self.context, fn_purity) {
                                 (
                                     LocalPurity::Purity(Purity::Logic { prophetic: false }),

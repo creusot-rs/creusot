@@ -1,8 +1,11 @@
 use super::BodyTranslator;
 use crate::{
     contracts_items::{
-        Intrinsic, is_assertion, is_before_loop, is_erasure, is_invariant, is_snapshot_closure, is_spec, is_variant,
-    }, ctx::HasTyCtxt as _, translation::{
+        Intrinsic, is_assertion, is_before_loop, is_erasure, is_invariant, is_snapshot_closure,
+        is_spec, is_variant,
+    },
+    ctx::HasTyCtxt as _,
+    translation::{
         fmir::{self, Operand, RValue},
         pearlite::Term,
     },
@@ -109,7 +112,7 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
                 match kind {
                     Tuple => RValue::Tuple(fields),
                     &Adt(adt, _, _, _, _) if Intrinsic::GhostBegin.is(self.ctx, adt) => {
-                        self.ghost_nesting += 1;
+                        self.current_ghost_nesting += 1;
                         return;
                     }
                     Adt(adt, varix, subst, _, _) => {

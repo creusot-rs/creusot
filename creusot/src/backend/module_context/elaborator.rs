@@ -162,14 +162,6 @@ impl<'a, 'ctx, 'tcx> Expander<'a, 'ctx, 'tcx> {
 
         let mut pre_sig = ctx.sig(def_id).clone().instantiate_and_normalize(ctx, subst, typing_env);
 
-        if matches!(ctx.intrinsic(def_id), Intrinsic::GhostDeref | Intrinsic::GhostDerefMut) {
-            // If `Ghost::deref`` or `Ghost::deref_mut` are called direclty, then
-            // the validation pass has checked that the call is in the right context.
-            // Hence we can remove the precondition `#[requires(false)]` which was protecting
-            // against indirect calls (via generics).
-            pre_sig.contract.requires.clear();
-        }
-
         match TraitResolved::resolve_item(ctx.tcx, typing_env, def_id, subst) {
             TraitResolved::UnknownFound
                 if ctx.fn_sig(def_id).skip_binder().is_fn_trait_compatible()
