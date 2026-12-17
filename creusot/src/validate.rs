@@ -17,6 +17,7 @@ pub(crate) use self::{
     erasure::{AnfBlock, a_normal_form_for_export, a_normal_form_without_specs},
     ghost::GhostValidate,
 };
+pub(self) use ghost::{get_ghost_begin_stmt, is_ghost_end_expr};
 
 use self::{
     incorrect_attributes::validate_incorrect_attributes,

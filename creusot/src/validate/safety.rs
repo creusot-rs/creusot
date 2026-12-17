@@ -45,7 +45,10 @@ fn safety_check(ctx: &TranslationCtx, def_id: DefId) {
                 continue;
             }
             let mut spans = MultiSpan::from_span(ctx.def_span(def_id));
-            spans.push_span_label(pre.term.span, "This condition is not guarded by `mode!().no_panic()`");
+            spans.push_span_label(
+                pre.term.span,
+                "This condition is not guarded by `mode!().nopanic()`",
+            );
             // Warn for now
             ctx.tcx.emit_node_span_lint(
                 UNCHECKED_UNSAFE,
@@ -64,10 +67,7 @@ fn is_safe(tcx: TyCtxt, def_id: DefId) -> bool {
 
 // Don't warn about unsafe blocks in ghost blocks.
 fn has_nonghost_unsafe_block(tcx: TyCtxt, def_id: DefId) -> bool {
-    use rustc_hir::{
-        self as hir,
-        intravisit::{Visitor, walk_block, walk_expr},
-    };
+    use rustc_hir::{self as hir, intravisit::Visitor};
     use rustc_middle::hir::nested_filter::OnlyBodies;
     use std::ops::ControlFlow;
     struct HasUnsafeBlock<'tcx>(TyCtxt<'tcx>);
@@ -84,17 +84,31 @@ fn has_nonghost_unsafe_block(tcx: TyCtxt, def_id: DefId) -> bool {
             if let hir::BlockCheckMode::UnsafeBlock(UserProvided) = b.rules {
                 return ControlFlow::Break(());
             }
-            walk_block(self, b)
-        }
-
-        fn visit_expr(&mut self, e: &'tcx hir::Expr<'tcx>) -> Self::Result {
-            if let hir::ExprKind::Block(..) = e.kind
-                && crate::validate::is_ghost_block(self.0, e.hir_id)
-            {
-                return ControlFlow::Continue(());
+            for (i, stmt) in b.stmts.iter().enumerate() {
+                if let ControlFlow::Break(()) = self.visit_stmt(stmt) {
+                    if i > 0 && super::get_ghost_begin_stmt(self.0, &b.stmts[i - 1]).is_some() {
+                        continue;
+                    } else {
+                        return ControlFlow::Break(());
+                    }
+                }
             }
-            walk_expr(self, e)
+            if let Some(expr) = b.expr
+                && let ControlFlow::Break(()) = self.visit_expr(expr)
+                && !is_ghost_end_call(self.0, expr)
+            {
+                return ControlFlow::Break(());
+            }
+            ControlFlow::Continue(())
         }
     }
     HasUnsafeBlock(tcx).visit_body(tcx.hir_body_owned_by(def_id.expect_local())).is_break()
+}
+
+fn is_ghost_end_call(tcx: TyCtxt, e: &rustc_hir::Expr) -> bool {
+    if let rustc_hir::ExprKind::Call(f, _) = e.kind {
+        super::is_ghost_end_expr(tcx, f)
+    } else {
+        false
+    }
 }

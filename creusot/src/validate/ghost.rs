@@ -183,7 +183,7 @@ fn is_ghost_begin_expr(tcx: TyCtxt, e: &Expr) -> bool {
     is_ghost_begin(tcx, id)
 }
 
-fn get_ghost_begin_stmt(tcx: TyCtxt, s: &Stmt) -> Option<HirId> {
+pub(super) fn get_ghost_begin_stmt(tcx: TyCtxt, s: &Stmt) -> Option<HirId> {
     let (StmtKind::Expr(e0) | StmtKind::Semi(e0)) = s.kind else {
         return None;
     };
@@ -194,7 +194,7 @@ fn is_ghost_end(tcx: TyCtxt, id: DefId) -> bool {
     get_intrinsic(tcx, id) == Some(Symbol::intern("ghost_end"))
 }
 
-fn is_ghost_end_expr(tcx: TyCtxt, e: &Expr) -> bool {
+pub(super) fn is_ghost_end_expr(tcx: TyCtxt, e: &Expr) -> bool {
     let ExprKind::Path(QPath::Resolved(_, p1)) = e.kind else {
         return false;
     };
