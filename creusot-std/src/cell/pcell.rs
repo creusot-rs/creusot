@@ -105,7 +105,7 @@ impl<T: ?Sized> PCell<T> {
     /// Creusot will check that all calls to this function are indeed safe: see the
     /// [type documentation](PCell#safety).
     #[trusted]
-    #[check(terminates)]
+    #[trusted(terminates)]
     #[requires(self == perm.ward())]
     #[ensures(val == (^perm).val())]
     #[ensures(result == perm.val())]
@@ -120,7 +120,7 @@ impl<T: ?Sized> PCell<T> {
 
     /// Unwraps the value, consuming the cell.
     #[trusted]
-    #[check(terminates)]
+    #[trusted(terminates)]
     #[requires(self == *perm.ward())]
     #[ensures(result == perm.val())]
     #[erasure(core::cell::SyncUnsafeCell::<T>::into_inner)]

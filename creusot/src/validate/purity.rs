@@ -239,10 +239,9 @@ impl<'a, 'tcx> Visitor<'a, 'tcx> for PurityVisitor<'a, 'tcx> {
                     // try to specialize the called function if it is a trait method.
                     let subst =
                         self.ctx.erase_and_anonymize_regions(subst.no_bound_vars().unwrap());
-                    let (func_did, _) =
-                        TraitResolved::resolve_item(self.ctx.tcx, self.typing_env, func_did, subst)
-                            .to_opt(func_did, subst)
-                            .unwrap();
+                    let resolved =
+                        TraitResolved::resolve_item(self.ctx.tcx, self.typing_env, func_did, subst);
+                    let (func_did, _) = resolved.to_opt(func_did, subst).unwrap();
 
                     let fn_purity = if matches!(self.context, Purity::Logic { .. })
                         && let Some((_, _alias_id, prophetic)) = self.ctx.logic_alias(func_did)
@@ -254,7 +253,9 @@ impl<'a, 'tcx> Visitor<'a, 'tcx> for PurityVisitor<'a, 'tcx> {
                         self.purity(func_did, args)
                     };
 
-                    if !self.context.can_call(fn_purity, self.trusted_purity) {
+                    if !matches!(resolved, TraitResolved::UnknownFound)
+                        && !self.context.can_call(fn_purity, self.trusted_purity)
+                    {
                         if self.from_alias {
                             match (self.context, fn_purity) {
                                 (
