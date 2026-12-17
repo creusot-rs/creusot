@@ -82,9 +82,9 @@ impl<T: ?Sized> Deref for Ghost<T> {
     /// This function can only be called in `ghost!` context
     #[trusted]
     #[check(ghost)]
-    #[requires(false)] // If called from generic context, false precondition
-    #[intrinsic("ghost_deref")]
+    #[requires(mode!().ghost())]
     #[logic_alias(self.deref_logic())]
+    #[intrinsic("ghost_deref")]
     fn deref(&self) -> &Self::Target {
         panic!("Ghost values cannot be dereferenced in program context")
     }
@@ -93,9 +93,9 @@ impl<T: ?Sized> DerefMut for Ghost<T> {
     /// This function can only be called in `ghost!` context
     #[trusted]
     #[check(ghost)]
-    #[requires(false)] // If called from generic context, false precondition
-    #[intrinsic("ghost_deref_mut")]
+    #[requires(mode!().ghost())]
     #[logic_alias(self.deref_mut_logic())]
+    #[intrinsic("ghost_deref_mut")]
     fn deref_mut(&mut self) -> &mut Self::Target {
         panic!()
     }
@@ -194,6 +194,7 @@ impl<T: ?Sized> Ghost<T> {
     /// This function can only be called in `ghost!` code.
     #[trusted]
     #[check(ghost)]
+    #[requires(mode!().ghost())]
     #[logic_alias(Self::new_logic)]
     #[intrinsic("ghost_new")]
     pub fn new(x: T) -> Self
@@ -219,6 +220,7 @@ impl<T: ?Sized> Ghost<T> {
     /// This function can only be called in `ghost!` context.
     #[trusted]
     #[check(ghost)]
+    #[requires(mode!().ghost())]
     #[logic_alias(Self::inner_logic)]
     #[intrinsic("ghost_into_inner")]
     pub fn into_inner(self) -> T
