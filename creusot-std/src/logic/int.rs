@@ -68,7 +68,7 @@ macro_rules! cast_int_log {
         #[doc = ""]
         #[doc = concat!("You can use `self.into()` instead.")]
         #[logic(opaque)]
-        #[builtin(concat!("creusot.int.", stringify!($m), ".of_int"))]
+        #[builtin(concat!("creusot.int.", stringify!($m), "$BW$.of_int"))]
         pub fn $f(self) -> $t {
             dead
         }
