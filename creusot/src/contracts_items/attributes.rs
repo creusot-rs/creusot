@@ -2,7 +2,7 @@
 
 use crate::ctx::{HasTyCtxt as _, TranslationCtx};
 use rustc_ast::{
-    LitKind, MetaItemInner, Param, ast,
+    AttrKind, LitKind, MetaItemInner, Param, ast,
     token::TokenKind,
     tokenstream::{TokenStream, TokenTree},
 };
@@ -246,11 +246,12 @@ pub(crate) fn get_creusot_item(tcx: TyCtxt, def_id: DefId) -> Option<Symbol> {
 pub(crate) fn is_open_inv_param(tcx: TyCtxt, p: &Param) -> bool {
     let mut found = false;
     for a in &p.attrs {
-        if a.is_doc_comment() {
+        // Skip doc comments, as well as the synthetic attributes left behind by the expansion of
+        // `#[cfg]` and `#[cfg_attr]`.
+        let AttrKind::Normal(normal) = &a.kind else {
             continue;
-        }
-
-        let item = a.get_normal_item();
+        };
+        let item = &normal.item;
 
         if item.path.segments.len() != 2 {
             continue;
