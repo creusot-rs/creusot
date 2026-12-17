@@ -869,6 +869,7 @@ impl<T: ZeroablePrimitive + DeepModel> DeepModel for NonZero<T> {
 
 #[cfg(feature = "nightly")]
 impl<T: ZeroablePrimitive + Plain + View<ViewTy = Int>> Plain for NonZero<T> {
+    #[cfg_attr(creusot, allow(creusot::unchecked_unsafe))] // FIXME
     #[check(ghost)]
     fn into_ghost(_snap: Snapshot<Self>) -> Ghost<Self> {
         ghost! {

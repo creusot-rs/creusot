@@ -5,6 +5,7 @@ use crate::{
     lints::{Diagnostics, UNCHECKED_UNSAFE},
     naming::name,
 };
+use rustc_errors::MultiSpan;
 use rustc_hir::{def::DefKind, def_id::DefId};
 use rustc_middle::ty::TyCtxt;
 
@@ -43,11 +44,13 @@ fn safety_check(ctx: &TranslationCtx, def_id: DefId) {
             if let Lit(Bool(true)) = pre.term.kind {
                 continue;
             }
+            let mut spans = MultiSpan::from_span(ctx.def_span(def_id));
+            spans.push_span_label(pre.term.span, "This condition is not guarded by `mode!().no_panic()`");
             // Warn for now
             ctx.tcx.emit_node_span_lint(
                 UNCHECKED_UNSAFE,
                 rustc_hir::HirId::make_owner(def_id.expect_local()),
-                pre.term.span,
+                spans,
                 Diagnostics::UncheckedUnsafe,
             );
             break;
