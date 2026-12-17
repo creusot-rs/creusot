@@ -1,8 +1,7 @@
 use crate::{
-    backend::is_trusted_item,
     contracts_items::{
-        Intrinsic, is_check_ghost, is_check_terminates, is_erasure, is_logic, is_prophetic,
-        is_snapshot_closure, is_spec, is_trusted_ghost, is_trusted_terminates,
+        Intrinsic, is_erasure, is_logic, is_prophetic, is_snapshot_closure, is_spec,
+        is_trusted_ghost, is_trusted_terminates,
     },
     ctx::{HasTyCtxt, TranslationCtx},
     logic_alias::{self, get_logic_id},
@@ -18,82 +17,31 @@ use rustc_middle::{
 use rustc_trait_selection::infer::InferCtxtExt;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub(crate) enum Purity {
-    /// The context of ghost blocks.
-    /// Similar to `Program { purity: Ghost }`, but can also call the few
-    /// ghost-only functions (e.g. `Ghost::new`).
-    Ghost,
-    Program {
-        purity: ProgramPurity,
-    },
-    Logic {
-        prophetic: bool,
-    },
+enum Purity {
+    Program { purity: ProgramPurity },
+    Logic { prophetic: bool },
 }
 
-// Purity of the function being checked
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum LocalPurity {
-    Purity(Purity),
-    TrustedTerminates,
-    TrustedGhost,
-}
-
-impl LocalPurity {
-    pub(crate) fn of_def_id<'tcx>(ctx: &TranslationCtx<'tcx>, def_id: DefId) -> Self {
-        use self::Purity::*;
-        use LocalPurity::*;
+impl Purity {
+    fn of_def_id<'tcx>(ctx: &TranslationCtx<'tcx>, def_id: DefId) -> Self {
+        use Purity::*;
         if is_logic(ctx.tcx, def_id) {
-            Self::logic(is_prophetic(ctx.tcx, def_id))
+            Logic { prophetic: is_prophetic(ctx.tcx, def_id) }
         } else if is_spec(ctx.tcx, def_id) {
-            Self::logic(!is_snapshot_closure(ctx.tcx, def_id))
-        } else if is_trusted_ghost(ctx.tcx, def_id)
-            || is_check_ghost(ctx.tcx, def_id) && is_trusted_item(ctx.tcx, def_id)
-        {
-            TrustedGhost
-        } else if is_trusted_terminates(ctx.tcx, def_id)
-            || is_check_terminates(ctx.tcx, def_id) && is_trusted_item(ctx.tcx, def_id)
-        {
-            TrustedTerminates
+            Logic { prophetic: !is_snapshot_closure(ctx.tcx, def_id) }
         } else {
-            Purity(Program { purity: ctx.sig(def_id).contract.purity })
+            Program { purity: ctx.sig(def_id).contract.purity }
         }
     }
 
-    fn can_call(self, other: Purity) -> bool {
+    fn can_call(self, other: Purity, trusted_purity: bool) -> bool {
         use self::Purity::*;
-        use LocalPurity::*;
         match (self, other) {
-            (Purity(Logic { prophetic }), Logic { prophetic: prophetic2 }) => {
-                prophetic || !prophetic2
+            (Logic { prophetic }, Logic { prophetic: prophetic2 }) => prophetic || !prophetic2,
+            (Program { purity }, Program { purity: purity2, .. }) => {
+                trusted_purity || purity <= purity2
             }
-            (Purity(Program { purity }), Program { purity: purity2 }) => purity <= purity2,
-            (Purity(Ghost), Ghost | Program { purity: ProgramPurity::Ghost }) => true,
-            (TrustedTerminates, Program { .. }) => true,
-            (TrustedGhost, Ghost | Program { .. }) => true,
             (_, _) => false,
-        }
-    }
-
-    fn logic(prophetic: bool) -> Self {
-        LocalPurity::Purity(Purity::Logic { prophetic })
-    }
-
-    fn is_logic(self) -> bool {
-        matches!(self, LocalPurity::Purity(Purity::Logic { .. }))
-    }
-
-    fn is_program(self) -> bool {
-        use LocalPurity::*;
-        matches!(self, Purity(self::Purity::Program { .. }) | TrustedTerminates | TrustedGhost)
-    }
-
-    fn as_str(self) -> &'static str {
-        use LocalPurity::*;
-        match self {
-            Purity(purity) => purity.as_str(),
-            TrustedTerminates => "program (terminates)",
-            TrustedGhost => "program (ghost)",
         }
     }
 }
@@ -102,8 +50,7 @@ impl Purity {
     fn as_str(&self) -> &'static str {
         use Purity::*;
         match self {
-            Ghost => "ghost",
-            Program { purity } => match purity {
+            Program { purity, .. } => match purity {
                 ProgramPurity::Ghost => "program (ghost)",
                 ProgramPurity::Terminates => "program (terminates)",
                 ProgramPurity::Impure => "program",
@@ -130,7 +77,8 @@ pub(crate) fn validate_purity<'tcx>(
     let mut purity_visitor = PurityVisitor {
         ctx,
         thir,
-        context: LocalPurity::of_def_id(ctx, def_id),
+        context: Purity::of_def_id(ctx, def_id),
+        trusted_purity: is_trusted_terminates, // FIXME
         from_alias: false,
         typing_env,
     };
@@ -178,7 +126,8 @@ pub(crate) fn validate_purity<'tcx>(
 struct PurityVisitor<'a, 'tcx> {
     ctx: &'a TranslationCtx<'tcx>,
     thir: &'a Thir<'tcx>,
-    context: LocalPurity,
+    context: Purity,
+    trusted_purity: bool,
     /// For better error messages
     from_alias: bool,
     /// Typing environment of the caller function
@@ -247,7 +196,7 @@ impl PurityVisitor<'_, '_> {
     fn validate_spec_purity(&mut self, closure_id: LocalDefId, prophetic: bool, from_alias: bool) {
         let (thir, expr) = self.ctx.thir_body(closure_id);
         let thir = &thir.borrow();
-        PurityVisitor { thir, context: LocalPurity::logic(prophetic), from_alias, ..*self }
+        PurityVisitor { thir, context: Purity::Logic { prophetic }, from_alias, ..*self }
             .visit_expr(&thir[expr]);
     }
 
@@ -295,7 +244,7 @@ impl<'a, 'tcx> Visitor<'a, 'tcx> for PurityVisitor<'a, 'tcx> {
                             .to_opt(func_did, subst)
                             .unwrap();
 
-                    let fn_purity = if self.context.is_logic()
+                    let fn_purity = if matches!(self.context, Purity::Logic { .. })
                         && let Some((_, _alias_id, prophetic)) = self.ctx.logic_alias(func_did)
                     {
                         get_logic_id(self.ctx, func_did)
@@ -305,11 +254,11 @@ impl<'a, 'tcx> Visitor<'a, 'tcx> for PurityVisitor<'a, 'tcx> {
                         self.purity(func_did, args)
                     };
 
-                    if !self.context.can_call(fn_purity) {
+                    if !self.context.can_call(fn_purity, self.trusted_purity) {
                         if self.from_alias {
                             match (self.context, fn_purity) {
                                 (
-                                    LocalPurity::Purity(Purity::Logic { prophetic: false }),
+                                    Purity::Logic { prophetic: false },
                                     Purity::Logic { prophetic: true },
                                 ) => {
                                     self.ctx.dcx().span_err(self.thir[fun].span,
@@ -319,17 +268,12 @@ impl<'a, 'tcx> Visitor<'a, 'tcx> for PurityVisitor<'a, 'tcx> {
                             };
                         } else {
                             let (caller, callee) = match (self.context, fn_purity) {
-                                (
-                                    LocalPurity::Purity(Purity::Program { .. } | Purity::Ghost),
-                                    Purity::Logic { .. },
-                                ) => ("program", "logic"),
-                                (LocalPurity::Purity(Purity::Ghost), Purity::Program { .. }) => {
-                                    ("ghost", "non-ghost")
+                                (Purity::Program { .. }, Purity::Logic { .. }) => {
+                                    ("program", "logic")
                                 }
-                                (
-                                    LocalPurity::Purity(Purity::Logic { .. }),
-                                    Purity::Program { .. } | Purity::Ghost,
-                                ) => ("logic", "program"),
+                                (Purity::Logic { .. }, Purity::Program { .. }) => {
+                                    ("logic", "program")
+                                }
                                 _ => (self.context.as_str(), fn_purity.as_str()),
                             };
                             let msg = format!(
@@ -366,7 +310,7 @@ impl<'a, 'tcx> Visitor<'a, 'tcx> for PurityVisitor<'a, 'tcx> {
                         self.validate_spec_purity(closure_id, prophetic, self.from_alias);
                         return;
                     }
-                } else if self.context.is_logic() {
+                } else if matches!(self.context, Purity::Logic { .. }) {
                     // TODO Add a "code" back in
                     self.ctx.dcx().span_fatal(expr.span, "non function call in logical context")
                 }

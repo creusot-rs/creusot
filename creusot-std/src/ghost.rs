@@ -68,7 +68,7 @@ impl<T: Copy> Copy for Ghost<T> {}
 
 impl<T: Clone> Clone for Ghost<T> {
     #[check(ghost)]
-    #[requires(T::clone.precondition((*self,), mode!().into_ghost()))]
+    #[requires(T::clone.precondition((&**self,), mode!().into_ghost()))]
     #[ensures(result == *self)]
     fn clone(&self) -> Self {
         ghost!((**self).clone())

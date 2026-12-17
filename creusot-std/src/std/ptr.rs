@@ -665,7 +665,7 @@ impl<T: ?Sized> Perm<*const T> {
     /// Creusot will check that all calls to this function are indeed safe: see the
     /// [type documentation](Perm).
     #[trusted]
-    #[check(terminates)]
+    #[trusted(terminates)]
     #[requires(ptr as *const T == *own.ward())]
     #[ensures(*result == *own.val_unsized())]
     #[erasure(Box::<T>::from_raw)]

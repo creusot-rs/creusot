@@ -147,7 +147,7 @@ impl PeanoInt {
     /// Since the backing integer is 64 bits long, no program could ever actually reach
     /// the point where the integer overflows.
     #[trusted]
-    #[check(terminates)]
+    #[trusted(terminates)]
     #[ensures(result.0@ == self.0@ + 1)]
     pub fn incr(self) -> Self {
         // Use volatile read, to avoid optimizing successive increments.

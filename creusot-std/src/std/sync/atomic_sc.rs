@@ -27,7 +27,7 @@ macro_rules! impl_atomic {
             #[ensures(*result.1.ward() == result.0)]
             #[inline(always)]
             #[trusted]
-            #[check(terminates)]
+            #[trusted(terminates)]
             #[erasure(core::sync::atomic::$atomic_type$(::<$T>)?::new)]
             pub fn new(val: $type) -> (Self, Ghost<Perm<$atomic_type $(< $T >)?>>) {
                 (Self(::core::sync::atomic::$atomic_type::new(val)), Ghost::conjure())

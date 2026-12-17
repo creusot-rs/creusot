@@ -80,7 +80,7 @@ macro_rules! impl_atomic {
             #[ensures(*result.1.ward() == result.0)]
             #[inline(always)]
             #[trusted]
-            #[check(terminates)]
+            #[trusted(terminates)]
             #[erasure(core::sync::atomic::$atomic_type$(::<$T>)?::new)]
             pub fn new(val: $type, sync_view: Ghost<&mut SyncView>) -> (Self, Ghost<Perm<$atomic_type $(< $T >)?>>) {
                 (Self(core::sync::atomic::$atomic_type::new(val)), Ghost::conjure())
@@ -95,12 +95,11 @@ macro_rules! impl_atomic {
             })]
             #[inline(always)]
             #[trusted]
-            #[check(terminates)]
+            #[trusted(terminates)]
             #[erasure(core::sync::atomic::$atomic_type$(::<$T>)?::into_inner)]
             pub fn into_inner(self, own: Ghost<Perm<$atomic_type $(< $T >)?>>) -> ($type, Ghost<SyncView>) {
                 (self.0.into_inner(), Ghost::conjure())
             }
-
 
             #[doc = "Clear the old unusable history, thanks to the full ownership of the atomic."]
             #[requires(*self == *own.ward())]

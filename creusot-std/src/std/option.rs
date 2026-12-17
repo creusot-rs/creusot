@@ -1,7 +1,5 @@
 #[cfg(creusot)]
 use crate::logic::{Mapping, any};
-#[cfg(creusot)]
-use crate::mode::Mode;
 use crate::{
     ghost::Plain, logic::ord::partial_ord_laws_impl, prelude::*, std::iter::ExactSizeIteratorSpec,
 };
