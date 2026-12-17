@@ -109,6 +109,7 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
                 match kind {
                     Tuple => RValue::Tuple(fields),
                     &Adt(adt, _, _, _, _) if Intrinsic::GhostBegin.is(self.ctx, adt) => {
+                        self.ghost_nesting += 1;
                         return;
                     }
                     Adt(adt, varix, subst, _, _) => {

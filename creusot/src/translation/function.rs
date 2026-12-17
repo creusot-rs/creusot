@@ -80,8 +80,8 @@ struct BodyTranslator<'a, 'tcx> {
 
     vars: LocalDecls<'tcx>,
 
-    /// Whether we are in the middle of a ghost block
-    in_ghost: bool,
+    /// The number of nested ghost blocks we are in
+    ghost_nesting: usize,
 }
 
 pub struct Assertion<'tcx> {
@@ -180,7 +180,7 @@ impl<'body, 'tcx> BodyTranslator<'body, 'tcx> {
             invariant_assertions,
             assertions,
             snapshots,
-            in_ghost: false,
+            ghost_nesting: 0,
         })
     }
 

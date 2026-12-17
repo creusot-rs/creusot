@@ -65,6 +65,11 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
                     let TyKind::Closure(def_id, _) = ty.kind() else { unreachable!() };
                     let snapshot = self.snapshots.remove(def_id).unwrap();
                     self.emit_snapshot_assign(destination, snapshot, span);
+                } else if Intrinsic::GhostEnd.is(self.ctx, fun_def_id) {
+                    assert!(args.len() == 1);
+                    let arg = &args[0];
+                    let arg = self.translate_operand(&arg.node, arg.span);
+                    self.emit_assignment(destination, RValue::Operand(arg), span);
                 } else {
                     let func_args: Box<[_]> = args
                         .iter()
