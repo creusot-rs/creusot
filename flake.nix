@@ -71,8 +71,8 @@
             };
 
             cvc5 = {
-              version = "1.4.1";
-              sha256 = "sha256-LVPNGt1DKkqQ9uesKBXMtQ3t58yvtYtvyfuZnhXbIgs=";
+              version = "1.5.0";
+              sha256 = "sha256-rGtvNxCRoW8gNLVjwXDaY3IAps0j3rY7kPndJCbyWcw=";
             };
 
             z3 = {
