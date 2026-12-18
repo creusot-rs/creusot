@@ -1,4 +1,4 @@
-use super::BodyTranslator;
+use super::{BodyTranslator, TranslationError};
 use crate::{
     contracts_items::{
         is_assertion, is_before_loop, is_erasure, is_invariant, is_snapshot_closure, is_spec,
@@ -114,8 +114,11 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
                 match kind {
                     Tuple => RValue::Tuple(fields),
                     Adt(adt, varix, subst, _, _) => {
-                        let variant = self.ctx.adt_def(*adt).variant(*varix).def_id;
-                        RValue::Constructor(variant, *subst, fields)
+                        let adt_def = self.ctx.adt_def(*adt);
+                        if adt_def.is_union() {
+                            TranslationError::UnionConstruction.crash(self.ctx, span);
+                        }
+                        RValue::Constructor(adt_def.variant(*varix).def_id, *subst, fields)
                     }
                     Closure(def_id, subst) => {
                         if is_variant(self.tcx(), *def_id) || is_before_loop(self.tcx(), *def_id) {
