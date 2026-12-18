@@ -1,7 +1,6 @@
 // Checks that unions don't cause a crash
-// FIXME: this is unsound, of course.
-
 extern crate creusot_std;
+use creusot_std::prelude::*;
 
 pub union DummyUnion {
     _field1: usize,
@@ -9,3 +8,10 @@ pub union DummyUnion {
 }
 
 pub fn x(_: DummyUnion) {}
+
+// Using unions is only allowed in trusted code
+#[trusted]
+pub fn trusted() -> isize {
+    let u = DummyUnion { _field1: 1 };
+    unsafe { u._field2 }
+}

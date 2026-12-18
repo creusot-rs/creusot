@@ -1,9 +1,6 @@
 // WHY3PROVE
 extern crate creusot_std;
-use creusot_std::{
-    ghost::perm::Perm,
-    prelude::{vec, *},
-};
+use creusot_std::{ghost::perm::Perm, prelude::*};
 
 pub fn zst_pointers_may_be_equal() {
     let mut v0: Vec<()> = vec![()];

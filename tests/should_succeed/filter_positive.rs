@@ -25,7 +25,7 @@
 // free.
 
 extern crate creusot_std;
-use creusot_std::prelude::{vec, *};
+use creusot_std::prelude::*;
 
 // number of positive elements of `t` between `i` (included) and `j`
 // (excluded)

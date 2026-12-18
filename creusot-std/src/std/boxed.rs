@@ -7,7 +7,10 @@ use crate::{invariant::*, prelude::*};
 use std::alloc::Allocator;
 
 #[cfg(creusot)]
-use std::ops::{Deref, DerefMut};
+use std::{
+    mem::MaybeUninit,
+    ops::{Deref, DerefMut},
+};
 
 #[cfg(feature = "nightly")]
 impl<T: DeepModel + ?Sized, A: Allocator> DeepModel for Box<T, A> {
@@ -81,6 +84,30 @@ extern_spec! {
         #[check(ghost)]
         #[logic_alias(new_box_logic(val))]
         fn new(val: T) -> Self;
+
+        #[check(ghost)]
+        #[ensures((*result)@ == None)]
+        fn new_uninit() -> Box<MaybeUninit<T>>;
+    }
+
+    // The following two functions are used by the expansion of `vec!`.
+    mod alloc {
+        mod intrinsics {
+            // rustc replaces the calls to this intrinsic by assignments when building MIR. So this
+            // specification is only used for checking purity and termination. Creusot translates
+            // these assignments as if they were `*b = MaybeUninit::new(x)`.
+            #[check(ghost)]
+            #[ensures((*result)@ == Some(x))]
+            fn write_box_via_move<T>(b: Box<MaybeUninit<T>>, x: T) -> Box<MaybeUninit<T>>;
+        }
+
+        mod boxed {
+            // This is actually unsafe, even though it is not marked as such.
+            #[check(ghost)]
+            #[requires((*b)@ != None)]
+            #[ensures(result@ == (*b)@.unwrap_logic()@)]
+            fn box_assume_init_into_vec_unsafe<T, const N: usize>(b: Box<MaybeUninit<[T; N]>>) -> Vec<T>;
+        }
     }
 
     impl<T: ?Sized> Box<T> {

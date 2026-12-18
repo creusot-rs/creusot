@@ -1,5 +1,5 @@
 extern crate creusot_std;
-use creusot_std::prelude::{vec, *};
+use creusot_std::prelude::*;
 
 pub struct Item<Name> {
     pub name: Name,

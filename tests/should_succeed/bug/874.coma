@@ -7,6 +7,35 @@ module M_can_extend
   use creusot.prelude.Any
   use int.Int
   
+  type t_MaybeUninit_array_i32_3
+  
+  type t_Option_array_i32_3 = None | Some (Slice64.array Int32.t)
+  
+  function view_MaybeUninit_array_i32_3 (self: t_MaybeUninit_array_i32_3) : t_Option_array_i32_3
+  
+  let new_uninit_array_i32_3 (return (x: t_MaybeUninit_array_i32_3)) = any
+    [ return (result: t_MaybeUninit_array_i32_3) ->
+    {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_i32_3 result = None}
+      (! return {result}) ]
+  
+  predicate inv_Seq_i32 [@inline:trivial] (_1: Seq.seq Int32.t) = true
+  
+  meta "rewrite_def" predicate inv_Seq_i32
+  
+  predicate invariant_array_i32_3 (self: Slice64.array Int32.t) =
+    inv_Seq_i32 (Slice64.view self) /\ Seq.length (Slice64.view self) = UInt64.t'int (3: UInt64.t)
+  
+  predicate inv_array_i32_3 [@inline:trivial] (_1: Slice64.array Int32.t) = invariant_array_i32_3 _1
+  
+  meta "rewrite_def" predicate inv_array_i32_3
+  
+  let new_array_i32_3 (val': Slice64.array Int32.t) (return (x: t_MaybeUninit_array_i32_3)) =
+  {[@stop_split] [@expl:new 'val' type invariant] inv_array_i32_3 val'}
+    any
+    [ return (result: t_MaybeUninit_array_i32_3) ->
+    {[@stop_split] [@expl:new ensures] view_MaybeUninit_array_i32_3 result = Some val'}
+      (! return {result}) ]
+  
   type t_Vec_i32_Global
   
   constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
@@ -17,14 +46,19 @@ module M_can_extend
     forall self: t_Vec_i32_Global [view_Vec_i32_Global self]. Seq.length (view_Vec_i32_Global self)
       <= UInt64.t'int const_MAX
   
-  function view_Box_slice_i32_Global [@inline:trivial] (self: Slice64.slice Int32.t) : Seq.seq Int32.t =
-    Slice64.view self
+  constant any_array_i32_3 : Slice64.array Int32.t
   
-  meta "rewrite_def" function view_Box_slice_i32_Global
+  function unwrap_Option_array_i32_3 (self: t_Option_array_i32_3) : Slice64.array Int32.t = match self with
+      | Some x -> x
+      | None -> any_array_i32_3
+      end
   
-  let into_vec_i32 (self: Slice64.slice Int32.t) (return (x: t_Vec_i32_Global)) = any
-    [ return (result: t_Vec_i32_Global) -> {[@stop_split] [@expl:into_vec ensures] view_Vec_i32_Global result
-      = view_Box_slice_i32_Global self}
+  let box_assume_init_into_vec_unsafe_i32 (b: t_MaybeUninit_array_i32_3) (return (x: t_Vec_i32_Global)) =
+  {[@stop_split] [@expl:box_assume_init_into_vec_unsafe requires] view_MaybeUninit_array_i32_3 b <> None}
+    any
+    [ return (result: t_Vec_i32_Global) ->
+    {[@stop_split] [@expl:box_assume_init_into_vec_unsafe ensures] view_Vec_i32_Global result
+      = Slice64.view (unwrap_Option_array_i32_3 (view_MaybeUninit_array_i32_3 b))}
       (! return {result}) ]
   
   predicate precondition_into_iter (self: ()) (args: t_Vec_i32_Global) = let self'0 = args in true
@@ -52,10 +86,6 @@ module M_can_extend
     invariant_refmut_IntoIter_i32_Global _1
   
   meta "rewrite_def" predicate inv_refmut_IntoIter_i32_Global
-  
-  predicate inv_Seq_i32 [@inline:trivial] (_1: Seq.seq Int32.t) = true
-  
-  meta "rewrite_def" predicate inv_Seq_i32
   
   predicate postcondition_into_iter (self: ()) (args: t_Vec_i32_Global) (result: t_IntoIter_i32_Global) =
     let self'0 = args in inv_IntoIter_i32_Global result /\ view_Vec_i32_Global self'0 = view_IntoIter_i32_Global result
@@ -105,45 +135,94 @@ module M_can_extend
         /\ view_Vec_i32_Global self.final = Seq.(++) (view_Vec_i32_Global self.current) prod}
       (! return {result}) ]
   
+  type t_MaybeUninit_array_i32_6
+  
+  type t_Option_array_i32_6 = None'0 | Some'0 (Slice64.array Int32.t)
+  
+  function view_MaybeUninit_array_i32_6 (self: t_MaybeUninit_array_i32_6) : t_Option_array_i32_6
+  
+  let new_uninit_array_i32_6 (return (x: t_MaybeUninit_array_i32_6)) = any
+    [ return (result: t_MaybeUninit_array_i32_6) ->
+    {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_i32_6 result = None'0}
+      (! return {result}) ]
+  
+  predicate invariant_array_i32_6 (self: Slice64.array Int32.t) =
+    inv_Seq_i32 (Slice64.view self) /\ Seq.length (Slice64.view self) = UInt64.t'int (6: UInt64.t)
+  
+  predicate inv_array_i32_6 [@inline:trivial] (_1: Slice64.array Int32.t) = invariant_array_i32_6 _1
+  
+  meta "rewrite_def" predicate inv_array_i32_6
+  
+  let new_array_i32_6 (val': Slice64.array Int32.t) (return (x: t_MaybeUninit_array_i32_6)) =
+  {[@stop_split] [@expl:new 'val' type invariant] inv_array_i32_6 val'}
+    any
+    [ return (result: t_MaybeUninit_array_i32_6) ->
+    {[@stop_split] [@expl:new ensures] view_MaybeUninit_array_i32_6 result = Some'0 val'}
+      (! return {result}) ]
+  
+  constant any_array_i32_6 : Slice64.array Int32.t
+  
+  function unwrap_Option_array_i32_6 (self: t_Option_array_i32_6) : Slice64.array Int32.t = match self with
+      | Some'0 x -> x
+      | None'0 -> any_array_i32_6
+      end
+  
+  let box_assume_init_into_vec_unsafe_i32'0 (b: t_MaybeUninit_array_i32_6) (return (x: t_Vec_i32_Global)) =
+  {[@stop_split] [@expl:box_assume_init_into_vec_unsafe requires] view_MaybeUninit_array_i32_6 b <> None'0}
+    any
+    [ return (result: t_Vec_i32_Global) ->
+    {[@stop_split] [@expl:box_assume_init_into_vec_unsafe ensures] view_Vec_i32_Global result
+      = Slice64.view (unwrap_Option_array_i32_6 (view_MaybeUninit_array_i32_6 b))}
+      (! return {result}) ]
+  
   meta "compute_max_steps" 1000000
   
   meta "select_lsinst" "all"
   
   let can_extend (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = any
+      [ s0 = new_uninit_array_i32_3 (fun (_x: t_MaybeUninit_array_i32_3) -> [ &_3 <- _x ] s1)
+      | s1 = any
         [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
           /\ Seq.get __arr_temp.Slice64.elts 1 = (2: Int32.t)
           /\ Seq.get __arr_temp.Slice64.elts 2 = (3: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 3}-
-          [ &_4 <- __arr_temp ] s1) ]
-      | s1 = into_vec_i32 {_4} (fun (_x: t_Vec_i32_Global) -> [ &v <- _x ] s2)
-      | s2 = any
+          [ &_contents <- __arr_temp ] s2) ]
+      | s2 = new_array_i32_3 {_contents} (fun (_x: t_MaybeUninit_array_i32_3) -> [ &_3 <- _x ] s3)
+      | s3 = box_assume_init_into_vec_unsafe_i32 {_3} (fun (_x: t_Vec_i32_Global) -> [ &v <- _x ] s4)
+      | s4 = new_uninit_array_i32_3 (fun (_x: t_MaybeUninit_array_i32_3) -> [ &_6 <- _x ] s5)
+      | s5 = any
         [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (4: Int32.t)
           /\ Seq.get __arr_temp.Slice64.elts 1 = (5: Int32.t)
           /\ Seq.get __arr_temp.Slice64.elts 2 = (6: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 3}-
-          [ &_8 <- __arr_temp ] s3) ]
-      | s3 = into_vec_i32 {_8} (fun (_x: t_Vec_i32_Global) -> [ &w <- _x ] s4)
-      | s4 = MutBorrow.borrow_mut <t_Vec_i32_Global> {v}
-          (fun (_bor: MutBorrow.t t_Vec_i32_Global) -> [ &_10 <- _bor ] [ &v <- _bor.final ] s5)
-      | s5 = extend_Vec_i32_Global {_10} {w} (fun (_x: ()) -> [ &_9 <- _x ] s6)
-      | s6 = any
+          [ &_contents'0 <- __arr_temp ] s6) ]
+      | s6 = new_array_i32_3 {_contents'0} (fun (_x: t_MaybeUninit_array_i32_3) -> [ &_6 <- _x ] s7)
+      | s7 = box_assume_init_into_vec_unsafe_i32 {_6} (fun (_x: t_Vec_i32_Global) -> [ &w <- _x ] s8)
+      | s8 = MutBorrow.borrow_mut <t_Vec_i32_Global> {v}
+          (fun (_bor: MutBorrow.t t_Vec_i32_Global) -> [ &_8 <- _bor ] [ &v <- _bor.final ] s9)
+      | s9 = extend_Vec_i32_Global {_8} {w} (fun (_x: ()) -> [ &_7 <- _x ] s10)
+      | s10 = new_uninit_array_i32_6 (fun (_x: t_MaybeUninit_array_i32_6) -> [ &_12 <- _x ] s11)
+      | s11 = any
         [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
           /\ Seq.get __arr_temp.Slice64.elts 1 = (2: Int32.t)
           /\ Seq.get __arr_temp.Slice64.elts 2 = (3: Int32.t)
           /\ Seq.get __arr_temp.Slice64.elts 3 = (4: Int32.t)
           /\ Seq.get __arr_temp.Slice64.elts 4 = (5: Int32.t)
           /\ Seq.get __arr_temp.Slice64.elts 5 = (6: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 6}-
-          [ &_15 <- __arr_temp ] s7) ]
-      | s7 = into_vec_i32 {_15} (fun (_x: t_Vec_i32_Global) -> [ &z <- _x ] s8)
-      | s8 = {[@expl:assertion] Seq.(==) (view_Vec_i32_Global z) (view_Vec_i32_Global v)} s9
-      | s9 = return {_ret} ] ]
+          [ &_contents'1 <- __arr_temp ] s12) ]
+      | s12 = new_array_i32_6 {_contents'1} (fun (_x: t_MaybeUninit_array_i32_6) -> [ &_12 <- _x ] s13)
+      | s13 = box_assume_init_into_vec_unsafe_i32'0 {_12} (fun (_x: t_Vec_i32_Global) -> [ &z <- _x ] s14)
+      | s14 = {[@expl:assertion] Seq.(==) (view_Vec_i32_Global z) (view_Vec_i32_Global v)} s15
+      | s15 = return {_ret} ] ]
     [ & _ret: () = Any.any_l ()
     | & v: t_Vec_i32_Global = Any.any_l ()
-    | & _4: Slice64.array Int32.t = Any.any_l ()
+    | & _3: t_MaybeUninit_array_i32_3 = Any.any_l ()
     | & w: t_Vec_i32_Global = Any.any_l ()
-    | & _8: Slice64.array Int32.t = Any.any_l ()
-    | & _9: () = Any.any_l ()
-    | & _10: MutBorrow.t t_Vec_i32_Global = Any.any_l ()
+    | & _6: t_MaybeUninit_array_i32_3 = Any.any_l ()
+    | & _7: () = Any.any_l ()
+    | & _8: MutBorrow.t t_Vec_i32_Global = Any.any_l ()
     | & z: t_Vec_i32_Global = Any.any_l ()
-    | & _15: Slice64.array Int32.t = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+    | & _12: t_MaybeUninit_array_i32_6 = Any.any_l ()
+    | & _contents: Slice64.array Int32.t = Any.any_l ()
+    | & _contents'0: Slice64.array Int32.t = Any.any_l ()
+    | & _contents'1: Slice64.array Int32.t = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end

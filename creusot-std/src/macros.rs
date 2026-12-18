@@ -75,7 +75,7 @@ pub use base_macros::ensures;
 /// they carry no ownership. This means that code like this is perfectly fine:
 ///
 /// ```
-/// # use creusot_std::prelude::{vec, *};
+/// # use creusot_std::prelude::*;
 /// let v: Vec<i32> = vec![1, 2];
 /// let s = snapshot!(v);
 /// assert!(v[0] == 1); // ok, `s` does not have ownership of `v`
@@ -370,7 +370,7 @@ pub use base_macros::prophetic_alias;
 /// # Example
 ///
 /// ```
-/// # use creusot_std::prelude::{vec, *};
+/// # use creusot_std::prelude::*;
 /// let x = 1;
 /// let v = vec![x, 2];
 /// let s = snapshot!(v);

@@ -3,7 +3,7 @@
 extern crate creusot_std;
 use creusot_std::{
     logic::{Int, Mapping},
-    prelude::{vec, *},
+    prelude::*,
     resolve::structural_resolve,
 };
 

@@ -52,7 +52,7 @@ use crate::{
         function::Assertion,
         pearlite::{Substable, Term, TermKind},
     },
-    util::Orphan,
+    util::{Orphan, maybe_uninit_contents},
 };
 
 #[derive(TyEncodable, TyDecodable, Clone, Debug)]
@@ -331,6 +331,12 @@ impl<'a, 'tcx> Analysis<'a, 'tcx> {
     // When performing an assignment, we are overwriting the destination place, so we may need to resolve
     // it before the assignment, except if it has already been resolved or if it is uninitialized.
     fn resolve_before_assignment(&mut self, loc: Location, destination: Place<'tcx>) {
+        // When initializing the contents of a `MaybeUninit` in place, we cannot resolve the old
+        // contents, which may be uninitialized. Instead, we resolve the `MaybeUninit` itself, since
+        // we translate this assignment as if it were overwriting the whole `MaybeUninit`.
+        let destination = maybe_uninit_contents(self.tcx(), self.body(), destination)
+            .map_or(destination, |(maybe_uninit, _)| maybe_uninit);
+
         let (need_mid, resolved_mid) =
             self.resolver.need_resolve_resolved_places_at(ExtendedLocation::Mid(loc));
         match self.move_data().rev_lookup.find(destination.as_ref()) {

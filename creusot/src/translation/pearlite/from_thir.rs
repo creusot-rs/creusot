@@ -607,6 +607,7 @@ impl<'tcx> ThirTerm<'_, 'tcx> {
             ExprKind::Adt(AdtExpr {
                 adt_def, variant_index, ref fields, ref base, args, ..
             }) => {
+                self.check_not_union(ty, span)?;
                 let mut fields: Vec<_> = fields
                     .iter()
                     .map(|f| Ok((f.name, self.expr_term(f.expr)?)))
@@ -689,6 +690,7 @@ impl<'tcx> ThirTerm<'_, 'tcx> {
                     .span(span))
             }
             ExprKind::Field { lhs, name, .. } => {
+                self.check_not_union(self.thir[lhs].ty, span)?;
                 let lhs = self.expr_term(lhs)?;
                 Ok(lhs.proj(name, ty).span(span))
             }
@@ -807,6 +809,7 @@ impl<'tcx> ThirTerm<'_, 'tcx> {
                 Ok(Pattern::constructor(*variant_index, fields, pat.ty).span(pat.span))
             }
             PatKind::Leaf { subpatterns } => {
+                self.check_not_union(pat.ty, pat.span)?;
                 let fields = subpatterns
                     .iter()
                     .map(|pat| Ok((pat.field, self.pattern_term(ctx, &pat.pattern, mut_allowed)?)))
@@ -851,6 +854,16 @@ impl<'tcx> ThirTerm<'_, 'tcx> {
                 Ok(Pattern { ty: pat.ty, span: pat.span, kind: PatternKind::Or(pats) })
             }
             ref pk => ctx.dcx().span_fatal(pat.span, format!("Unsupported pattern kind {:?}", pk)),
+        }
+    }
+
+    /// Emit an error if `ty` is a union: we support neither constructing unions, nor accessing
+    /// their fields, nor matching on them.
+    fn check_not_union(&self, ty: Ty<'tcx>, span: Span) -> Result<(), ErrorGuaranteed> {
+        if ty.is_union() {
+            Err(self.ctx.dcx().span_err(span, "Unions are not supported in pearlite"))
+        } else {
+            Ok(())
         }
     }
 
@@ -924,6 +937,7 @@ impl<'tcx> ThirTerm<'_, 'tcx> {
         }
         match *kind {
             ExprKind::Field { lhs, name, .. } => {
+                self.check_not_union(self.thir[lhs].ty, span)?;
                 let (inner, mut proj) = self.logical_reborrow_inner(lhs)?;
                 proj.push(ProjectionElem::Field(name, ty));
                 return Ok((inner, proj));

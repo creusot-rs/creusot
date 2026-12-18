@@ -298,10 +298,7 @@ pub mod implementation {
     }
 }
 
-use creusot_std::{
-    ghost::invariant::Tokens,
-    prelude::{vec, *},
-};
+use creusot_std::{ghost::invariant::Tokens, prelude::*};
 use implementation::PersistentArray;
 
 #[requires(tokens.contains(implementation::PARRAY()))]

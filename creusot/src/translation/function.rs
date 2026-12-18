@@ -92,12 +92,22 @@ pub struct Assertion<'tcx> {
 enum TranslationError {
     /// Dereference of a raw pointer
     PtrDeref,
+    /// Access to a field of a union
+    UnionField,
+    /// Construction of a value of a union type
+    UnionConstruction,
 }
 
 impl TranslationError {
     fn crash(&self, ctx: &TranslationCtx, span: Span) -> ! {
         match self {
             TranslationError::PtrDeref => ctx.dcx().span_fatal(span, "Dereference of a raw pointer is forbidden in creusot: use `creusot_std::ghost::perm::Perm<*const T>` instead"),
+            TranslationError::UnionField => {
+                ctx.dcx().span_fatal(span, "Accessing the fields of a union is not supported")
+            }
+            TranslationError::UnionConstruction => {
+                ctx.dcx().span_fatal(span, "Constructing a union is not supported")
+            }
         }
     }
 }
@@ -453,7 +463,12 @@ impl<'body, 'tcx> BodyTranslator<'body, 'tcx> {
                     }
                     mir::ProjectionElem::Deref
                 }
-                Field(ix, ty) => Field(ix, ty),
+                Field(ix, ty) => {
+                    if p.ty(self.body, self.tcx()).ty.is_union() {
+                        TranslationError::UnionField.crash(self.ctx, span);
+                    }
+                    Field(ix, ty)
+                }
                 Index(l) => Index(PIdent(self.locals[&l])),
                 ConstantIndex { offset, min_length, from_end } => {
                     ConstantIndex { offset, min_length, from_end }

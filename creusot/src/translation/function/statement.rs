@@ -1,4 +1,4 @@
-use super::BodyTranslator;
+use super::{BodyTranslator, TranslationError};
 use crate::{
     contracts_items::{
         is_assertion, is_before_loop, is_erasure, is_invariant, is_snapshot_closure, is_spec,
@@ -6,19 +6,21 @@ use crate::{
     },
     ctx::HasTyCtxt as _,
     translation::{
-        fmir::{self, Operand, RValue},
-        pearlite::Term,
+        fmir::{self, LocalDecl, LocalKind, Operand, RValue},
+        pearlite::{Ident, Term},
     },
+    util::maybe_uninit_contents,
 };
 use rustc_ast::Mutability;
+use rustc_hir::def_id::DefId;
 use rustc_middle::{
     mir::{
         BorrowKind::*, CastKind, Location, Operand::*, Place, Rvalue, SourceInfo, Statement,
         StatementKind,
     },
-    ty::{self, ConstKind, Ty, TyKind, UintTy, adjustment::PointerCoercion},
+    ty::{self, ConstKind, Ty, TyCtxt, TyKind, UintTy, adjustment::PointerCoercion},
 };
-use rustc_span::Span;
+use rustc_span::{Span, sym};
 
 impl<'tcx> BodyTranslator<'_, 'tcx> {
     pub(super) fn translate_statement(&mut self, statement: &'_ Statement<'tcx>, loc: Location) {
@@ -112,8 +114,11 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
                 match kind {
                     Tuple => RValue::Tuple(fields),
                     Adt(adt, varix, subst, _, _) => {
-                        let variant = self.ctx.adt_def(*adt).variant(*varix).def_id;
-                        RValue::Constructor(variant, *subst, fields)
+                        let adt_def = self.ctx.adt_def(*adt);
+                        if adt_def.is_union() {
+                            TranslationError::UnionConstruction.crash(self.ctx, span);
+                        }
+                        RValue::Constructor(adt_def.variant(*varix).def_id, *subst, fields)
                     }
                     Closure(def_id, subst) => {
                         if is_variant(self.tcx(), *def_id) || is_before_loop(self.tcx(), *def_id) {
@@ -217,9 +222,41 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
             ),
         };
 
-        if !ty.is_unit() {
+        if let Some((dest, contents_ty)) = maybe_uninit_contents(self.tcx(), self.body, place) {
+            self.emit_maybe_uninit_init(dest, contents_ty, rval, span);
+        } else if !ty.is_unit() {
             self.emit_assignment(place, rval, span);
         }
+    }
+
+    /// Emit the in-place initialization of `dest: MaybeUninit<ty>` with `rval`, as if it were
+    /// `dest = MaybeUninit::new(rval)`. In particular, this checks the type invariant of `rval`,
+    /// which cannot be checked later because `MaybeUninit` has a trivial invariant.
+    fn emit_maybe_uninit_init(
+        &mut self,
+        dest: Place<'tcx>,
+        ty: Ty<'tcx>,
+        rval: RValue<'tcx>,
+        span: Span,
+    ) {
+        let ty = self.ctx.erase_and_anonymize_regions(ty);
+        let contents = Ident::fresh(self.ctx.crate_name(), "_contents");
+        self.vars.insert(contents, LocalDecl { span, ty, kind: LocalKind::Temp });
+        let contents = fmir::Place { local: contents, projection: Box::new([]) };
+        self.emit_statement(fmir::Statement {
+            kind: fmir::StatementKind::Assignment(contents.clone(), rval),
+            span,
+        });
+        self.emit_statement(fmir::Statement {
+            kind: fmir::StatementKind::Call(
+                self.translate_place(dest, span),
+                maybe_uninit_new(self.tcx()),
+                self.ctx.mk_args(&[ty.into()]),
+                Box::new([Operand::Place(contents)]),
+                span,
+            ),
+            span: span.source_callsite(),
+        });
     }
 
     pub(super) fn activate_two_phases(&mut self, loc: Location, span: Span) {
@@ -241,6 +278,18 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
             ),
         );
     }
+}
+
+/// The `DefId` of `MaybeUninit::new`. We look it up by name, because it is neither a lang item nor
+/// a diagnostic item.
+fn maybe_uninit_new(tcx: TyCtxt) -> DefId {
+    let maybe_uninit = tcx.lang_items().maybe_uninit().unwrap();
+    tcx.inherent_impls(maybe_uninit)
+        .iter()
+        .flat_map(|&impl_id| tcx.associated_items(impl_id).filter_by_name_unhygienic(sym::new))
+        .next()
+        .expect("could not find `MaybeUninit::new`")
+        .def_id
 }
 
 /// Check whether `ty` is of the form `&mut [T; 0]`
