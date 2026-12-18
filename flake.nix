@@ -56,8 +56,8 @@
             };
 
             alt-ergo = {
-              version = "2.6.4";
-              sha256 = "sha256-w1tbSewoFqJMkyWwg+7+I3g566zrgzMa7vBBvtcgsTc=";
+              version = "2.6.5";
+              sha256 = "sha256-iAmjBUOsalJlifcZjZ9IWDaRkJae/OszDmnkPEr1Lps=";
             };
 
             alt-ergo-free = {
@@ -76,13 +76,13 @@
             };
 
             cvc5 = {
-              version = "1.4.1";
-              sha256 = "sha256-LVPNGt1DKkqQ9uesKBXMtQ3t58yvtYtvyfuZnhXbIgs=";
+              version = "1.5.0";
+              sha256 = "sha256-rGtvNxCRoW8gNLVjwXDaY3IAps0j3rY7kPndJCbyWcw=";
             };
 
             z3 = {
-              version = "5.3.2";
-              sha256 = "sha256-vKNrsm09LGu8pgkX5Yv0XlY3u/MAawoma3BIeavS8So=";
+              version = "5.5.0";
+              sha256 = "sha256-lsnYwFLk2yDBCRCSi2YcfSO9STM3FKK8QYBbZdHi/sE=";
             };
           };
         in
