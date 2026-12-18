@@ -11,7 +11,7 @@ use rustc_middle::{
     },
 };
 use rustc_serialize::{Decodable, Decoder, Encodable, Encoder};
-use rustc_span::{DUMMY_SP, Span, Symbol};
+use rustc_span::{BlobDecoder, DUMMY_SP, Span, SpanEncoder, Symbol};
 use rustc_type_ir::{FloatTy, IntTy, Interner, UintTy};
 use std::{
     assert_matches,
@@ -148,6 +148,65 @@ impl<T: Encoder> Encodable<T> for PIdent {
     }
 }
 
+/// Reuse why3 identifiers for fmir and pearlite ASTs.
+pub type QName = why3::QName;
+
+/// Pearlite QName (same motivation as PIdent)
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct PQName(pub QName);
+
+impl From<QName> for PQName {
+    fn from(qname: QName) -> Self {
+        PQName(qname)
+    }
+}
+
+impl<I: Interner> TypeVisitable<I> for PQName {
+    fn visit_with<V>(&self, _: &mut V) -> <V as rustc_middle::ty::TypeVisitor<I>>::Result
+    where
+        V: rustc_middle::ty::TypeVisitor<I>,
+    {
+        V::Result::output()
+    }
+}
+
+impl<I: Interner> TypeFoldable<I> for PQName {
+    fn try_fold_with<F>(
+        self,
+        _: &mut F,
+    ) -> Result<Self, <F as rustc_middle::ty::FallibleTypeFolder<I>>::Error>
+    where
+        F: rustc_middle::ty::FallibleTypeFolder<I>,
+    {
+        Ok(self)
+    }
+
+    fn fold_with<F: rustc_type_ir::TypeFolder<I>>(self, _: &mut F) -> Self {
+        self
+    }
+}
+
+impl<T: BlobDecoder> Decodable<T> for PQName {
+    fn decode(decoder: &mut T) -> Self {
+        let module: Vec<Symbol> = Decodable::decode(decoder);
+        let module = module.into_iter().map(|s| s.as_str().into()).collect();
+        let name = why3::Symbol::intern(decoder.read_str());
+        PQName(QName { module, name })
+    }
+}
+
+impl<T: SpanEncoder> Encodable<T> for PQName {
+    fn encode(&self, encoder: &mut T) {
+        self.0
+            .module
+            .iter()
+            .map(|s| Symbol::intern(&s.to_string()))
+            .collect::<Vec<Symbol>>()
+            .encode(encoder);
+        self.0.name.to_string().encode(encoder);
+    }
+}
+
 #[derive(Clone, Debug, TyDecodable, TyEncodable, TypeFoldable, TypeVisitable)]
 pub enum TermKind<'tcx> {
     Var(PIdent),
@@ -187,6 +246,10 @@ pub enum TermKind<'tcx> {
     Call {
         id: DefId,
         subst: GenericArgs<'tcx>,
+        args: Box<[Term<'tcx>]>,
+    },
+    CallWhy {
+        name: PQName,
         args: Box<[Term<'tcx>]>,
     },
     PrivateInv {
@@ -567,6 +630,24 @@ impl<'tcx> Term<'tcx> {
         res
     }
 
+    pub(crate) fn call_why(
+        name: QName,
+        args: impl IntoIterator<Item = Term<'tcx>>,
+        ty: Ty<'tcx>,
+    ) -> Self {
+        let name = PQName(name);
+        let args = FromIterator::from_iter(args);
+        Term { ty, kind: TermKind::CallWhy { name, args }, span: DUMMY_SP }
+    }
+
+    pub(crate) fn not(self) -> Self {
+        Term {
+            ty: self.ty,
+            span: self.span,
+            kind: TermKind::Unary { op: UnOp::Not, arg: Box::new(self) },
+        }
+    }
+
     pub(crate) fn var(ident: impl Into<PIdent>, ty: Ty<'tcx>) -> Self {
         Term { ty, kind: TermKind::Var(ident.into()), span: DUMMY_SP }
     }
@@ -764,7 +845,9 @@ impl<'tcx> Term<'tcx> {
                 }
                 body.subst_(&bound, subst);
             }
-            TermKind::Call { args, .. } => args.iter_mut().for_each(|f| f.subst_(bound, subst)),
+            TermKind::Call { args, .. } | TermKind::CallWhy { args, .. } => {
+                args.iter_mut().for_each(|f| f.subst_(bound, subst))
+            }
             TermKind::Constructor { fields, .. } => {
                 fields.iter_mut().for_each(|f| f.subst_(bound, subst))
             }
@@ -859,7 +942,7 @@ impl<'tcx> Term<'tcx> {
                 }
                 body.term.free_vars_inner(&bound, free);
             }
-            TermKind::Call { args, .. } => {
+            TermKind::Call { args, .. } | TermKind::CallWhy { args, .. } => {
                 for arg in args {
                     arg.free_vars_inner(bound, free);
                 }

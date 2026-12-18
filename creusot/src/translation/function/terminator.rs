@@ -7,7 +7,7 @@ use crate::{
     resolution::TraitResolved,
     translation::{
         fmir::{self, *},
-        pearlite::{Term, TermKind, UnOp},
+        pearlite::Term,
     },
     util::Orphan,
 };
@@ -155,11 +155,7 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
                 );
                 cond = cond.span(span);
                 if !expected {
-                    cond = Term {
-                        ty: cond.ty,
-                        span: cond.span,
-                        kind: TermKind::Unary { op: UnOp::Not, arg: Box::new(cond) },
-                    };
+                    cond = cond.not();
                 }
                 let msg = Some(self.get_explanation(msg));
                 self.emit_statement(Statement {

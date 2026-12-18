@@ -257,6 +257,9 @@ impl<'tcx, N: Namer<'tcx>> VCGenCtx<'_, 'tcx, N> {
                 let req = if self.safety { contract.requires_conj(name) } else { Exp::mk_true() };
                 req.log_and(variant).log_and(contract.ensures_conj(name).implies(k(call)))
             }),
+            &TermKind::CallWhy { name: ref id, ref args } => {
+                self.build_wp_slice(args, &|args| Exp::Var(Name::Global(id.0.clone())).app(args))
+            }
             // VC(assert { C }, Q) => VC(C, |c| c && Q(()))
             TermKind::Assert { cond } => {
                 self.trivial.set(false);

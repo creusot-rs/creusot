@@ -276,6 +276,8 @@ impl<'tcx, N: Namer<'tcx>> Lower<'_, 'tcx, N> {
                     e
                 }
             }
+            TermKind::CallWhy { name: id, args, .. } => Exp::Var(Name::Global(id.0.clone()))
+                .app(args.into_iter().map(|arg| self.lower_term(arg))),
             TermKind::Quant { kind, binder, body } => {
                 let bound = binder.iter().map(|(s, t)| (s.0, self.lower_ty(*t)));
                 let lbody = self.lower_term(&body.term);

@@ -33,7 +33,9 @@ pub fn super_visit_term<'tcx, V: TermVisitor<'tcx>>(term: &Term<'tcx>, visitor: 
             body.triggers.iter().flat_map(|x| &x.0).for_each(|x| visitor.visit_term(x));
             visitor.visit_term(&body.term)
         }
-        TermKind::Call { id: _, subst: _, args } => args.iter().for_each(|a| visitor.visit_term(a)),
+        TermKind::Call { id: _, subst: _, args } | TermKind::CallWhy { name: _, args } => {
+            args.iter().for_each(|a| visitor.visit_term(a))
+        }
         TermKind::Constructor { variant: _, fields } => {
             fields.iter().for_each(|a| visitor.visit_term(a))
         }
@@ -122,7 +124,9 @@ pub(crate) fn super_visit_mut_term<'tcx, V: TermVisitorMut<'tcx>>(
                 .try_for_each(|x| visitor.visit_mut_term(x))?;
             visitor.visit_mut_term(&mut body.term)
         }
-        TermKind::Call { args, .. } => args.iter_mut().try_for_each(|a| visitor.visit_mut_term(a)),
+        TermKind::Call { args, .. } | TermKind::CallWhy { args, .. } => {
+            args.iter_mut().try_for_each(|a| visitor.visit_mut_term(a))
+        }
         TermKind::Constructor { fields, .. } => {
             fields.iter_mut().try_for_each(|a| visitor.visit_mut_term(a))
         }

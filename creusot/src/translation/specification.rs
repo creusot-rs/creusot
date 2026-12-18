@@ -23,7 +23,7 @@ use rustc_middle::ty::{
     EarlyBinder, GenericArg, GenericArgs, Ty, TyCtxt, TyKind, TypingEnv, Unnormalized,
 };
 use rustc_span::{DUMMY_SP, Span};
-use rustc_type_ir::ClosureKind;
+use rustc_type_ir::{ClosureKind, inherent::Ty as _};
 use std::{assert_matches, collections::HashMap, iter::repeat};
 
 #[derive(
@@ -245,24 +245,42 @@ impl ContractClauses {
             !self.requires.is_empty() || !self.ensures.is_empty() || self.variant.is_some();
         let source = ContractSource::Basic { has_user_contract };
         let sort = TermSort::Contract(inputs);
+        use ProgramPurity::*;
+        let mut requires = match self.purity {
+            _ if !in_program => vec![],
+            Impure => vec![Condition {
+                term: Term::call_why(
+                    why3::QName { module: ["Mode".into()].into(), name: "check_default".into() },
+                    [Term::var(name::mode(), ctx.mode_ty())],
+                    Ty::new_bool(ctx.tcx),
+                )
+                .not(),
+                expl: format!("expl:{fn_name} program mode"),
+            }],
+            Terminates => vec![Condition {
+                term: Term::call_why(
+                    why3::QName { module: ["Mode".into()].into(), name: "check_terminates".into() },
+                    [Term::var(name::mode(), ctx.mode_ty())],
+                    Ty::new_bool(ctx.tcx),
+                )
+                .not(),
+                expl: format!("expl: {fn_name} terminates mode"),
+            }],
+            Ghost => vec![],
+        };
         let in_program =
             if in_program { InProgram::Yes { in_ghost: false } } else { InProgram::No };
         let n_requires = self.requires.len();
         let mut alias = None;
-        let requires = self
-            .requires
-            .into_iter()
-            .enumerate()
-            .map(|(i, req_id)| {
-                log::trace!("require clause {:?}", req_id);
-                let mut expl = format!("expl:{fn_name} requires");
-                if n_requires > 1 {
-                    expl.push_str(&format!(" #{i}"))
-                }
-                let term = *ctx.term(req_id, sort, in_program).no_triggers();
-                Condition { term, expl }
-            })
-            .collect();
+        requires.extend(self.requires.into_iter().enumerate().map(|(i, req_id)| {
+            log::trace!("require clause {:?}", req_id);
+            let mut expl = format!("expl:{fn_name} requires");
+            if n_requires > 1 {
+                expl.push_str(&format!(" #{i}"))
+            }
+            let term = *ctx.term(req_id, sort, in_program).no_triggers();
+            Condition { term, expl }
+        }));
         let n_ensures = self.ensures.len();
         let ensures = self
             .ensures
@@ -538,24 +556,24 @@ pub(crate) fn contract_of<'tcx>(ctx: &TranslationCtx<'tcx>, def_id: DefId) -> Pr
             if contract.alias.is_some() {
                 contract.ensures.pop();
             }
-            if !contract.is_empty() {
-                ctx.crash_and_error(
-                    ctx.def_span(def_id),
-                    "cannot specify both `unspecified` and a contract on the same definition",
-                );
-            }
+            // FIXME are aliases user contracts?
+            // if has_user_contract {
+            //     ctx.crash_and_error(
+            //         ctx.def_span(def_id),
+            //         "cannot specify both `unspecified` and a contract on the same definition",
+            //     );
+            // }
         }
         if ctx.non_creusot_crate(def_id.krate) || unspecified {
-            assert!(contract.is_empty());
             assert_matches!(
                 ctx.item_type(def_id),
                 ItemType::Program | ItemType::Constant | ItemType::Logic { .. }
             );
             contract.source = ContractSource::Unspecified;
-            contract.requires.push(Condition {
+            contract.requires = vec![Condition {
                 term: Term::false_(ctx.tcx),
                 expl: format!("expl:{} requires false", fn_name),
-            });
+            }];
         }
         if !matches!(ctx.item_type(def_id), ItemType::Logic { .. }) {
             contract.check_ensures_no_trigger(ctx);
