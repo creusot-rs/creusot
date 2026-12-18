@@ -968,11 +968,14 @@ impl<'tcx> Terminator<'tcx> {
                 let p = *lower.locals.get_index(0).unwrap().0;
                 Expr::var(lower.return_ident).app([Arg::Term(Exp::var(p))])
             }
-            Terminator::Abort(span) => {
+            Terminator::Abort(msg, span) => {
                 let mut exp = Exp::mk_false();
                 if let Some(attr) = lower.names.span_attr(span) {
                     exp = exp.with_attr(attr);
                 };
+                if !msg.is_empty() {
+                    exp = exp.with_attr(Attribute::Attr(msg))
+                }
                 Expr::assert(exp, Expr::Any)
             }
         };

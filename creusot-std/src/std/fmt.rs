@@ -56,5 +56,8 @@ extern_spec! {
     impl<'a> core::fmt::Arguments<'a> {
         #[check(ghost)]
         fn from_str(s: &'static str) -> Self;
+
+        #[check(ghost)]
+        fn from_str_nonconst(s: &'static str) -> Self;
     }
 }

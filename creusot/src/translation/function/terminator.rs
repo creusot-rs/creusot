@@ -29,7 +29,7 @@ use std::collections::{HashMap, HashSet};
 
 impl<'tcx> BodyTranslator<'_, 'tcx> {
     pub fn translate_terminator(&mut self, terminator: &mir::Terminator<'tcx>, loc: Location) {
-        let span = terminator.source_info.span;
+        let span = terminator.source_info.span.source_callsite();
         self.resolve_at(loc, span);
         self.activate_two_phases(loc, span);
         let mut term = match &terminator.kind {
@@ -51,8 +51,9 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
                 make_switch(self.ctx, terminator.source_info, ty, targets, discriminant)
             }
             Return => Terminator::Return,
-            Unreachable => Terminator::Abort(terminator.source_info.span),
-            &Call { ref func, ref args, destination, mut target, fn_span, .. } => {
+            Unreachable => Terminator::Abort("expl:unreachable".to_owned(), span),
+            &Call { ref func, ref args, destination, target, fn_span, .. } => {
+                let mut target = target.ok_or((String::new(), span));
                 let &TyKind::FnDef(fun_def_id, subst) = func.ty(self.body, self.tcx()).kind()
                 else {
                     self.fatal_error(fn_span, "unsupported function call type").emit_fatal()
@@ -98,13 +99,22 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
                             && let Some(lint_root) =
                                 self.body.source_info(loc).scope.lint_root(&self.body.source_scopes)
                         {
-                            let name = self.ctx.tcx.item_name(fun_def_id);
-                            self.ctx.emit_node_span_lint(
-                                UNSPECIFIED_FUNCTION,
-                                lint_root,
-                                span,
-                                Diagnostics::UnspecifiedFunction { name, span },
-                            );
+                            // FIXME: we manually disable warnings for methods of these types
+                            // because they are commonly used by `panic!()` and we can't give
+                            // them an extern spec yet because they involve the private type `rt::Argument`.
+                            let path = self.ctx.def_path_str(fun_def_id);
+                            if !path.starts_with("core::fmt::rt::Argument")
+                                && !path.starts_with("core::fmt::Arguments")
+                                && !path.starts_with("std::fmt::Arguments")
+                            {
+                                let name = self.ctx.tcx.item_name(fun_def_id);
+                                self.ctx.emit_node_span_lint(
+                                    UNSPECIFIED_FUNCTION,
+                                    lint_root,
+                                    span,
+                                    Diagnostics::UnspecifiedFunction { name, span },
+                                );
+                            }
                         }
                         if !matches!(tr_res, TraitResolved::UnknownFound)
                             && contract.is_requires_false()
@@ -113,7 +123,12 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
                                 Intrinsic::GhostDerefMut | Intrinsic::GhostDeref,
                             )
                         {
-                            target = None
+                            let fn_name = self.ctx.opt_item_name(fun_def_id);
+                            let fn_name = match &fn_name {
+                                Some(fn_name) => fn_name.as_str(),
+                                None => "closure",
+                            };
+                            target = Err((format!("expl:{fn_name} requires false"), span))
                         } else {
                             let subst = self.ctx.erase_and_anonymize_regions(subst);
                             self.emit_statement(Statement {
@@ -124,17 +139,18 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
                                     func_args,
                                     span,
                                 ),
-                                span: span.source_callsite(),
+                                span,
                             });
                         }
                     }
                 }
 
-                if let Some(bb) = target {
-                    self.resolve_at(loc.successor_within_block(), span);
-                    Terminator::Goto(bb)
-                } else {
-                    Terminator::Abort(terminator.source_info.span)
+                match target {
+                    Ok(bb) => {
+                        self.resolve_at(loc.successor_within_block(), span);
+                        Terminator::Goto(bb)
+                    }
+                    Err((msg, span)) => Terminator::Abort(msg, span),
                 }
             }
             Assert { cond, expected, msg, target, unwind: _ } => {

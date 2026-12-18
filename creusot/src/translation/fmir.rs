@@ -164,7 +164,12 @@ pub enum Terminator<'tcx> {
     Goto(BasicBlock),
     Switch(self::Operand<'tcx>, Span, Branches<'tcx>),
     Return,
-    Abort(Span),
+    Abort(
+        #[type_visitable(ignore)]
+        #[type_foldable(identity)]
+        String,
+        Span,
+    ),
 }
 
 #[derive(Clone, Debug, TypeFoldable, TypeVisitable)]
@@ -208,7 +213,7 @@ impl Terminator<'_> {
                 Branches::Bool(f, t) => Box::new([*f, *t].into_iter()),
             },
             Terminator::Return => Box::new(empty()),
-            Terminator::Abort(_) => Box::new(empty()),
+            Terminator::Abort(_, _) => Box::new(empty()),
         }
     }
 
@@ -229,7 +234,7 @@ impl Terminator<'_> {
                 Branches::Bool(f, t) => Box::new([f, t].into_iter()),
             },
             Terminator::Return => Box::new(empty()),
-            Terminator::Abort(_) => Box::new(empty()),
+            Terminator::Abort(_, _) => Box::new(empty()),
         }
     }
 }
@@ -558,7 +563,7 @@ pub(crate) fn super_visit_terminator<'tcx, V: FmirVisitor<'tcx>>(
         Terminator::Goto(_) => (),
         Terminator::Switch(op, _, _) => visitor.visit_operand(op),
         Terminator::Return => (),
-        Terminator::Abort(_) => (),
+        Terminator::Abort(_, _) => (),
     }
 }
 
@@ -693,7 +698,7 @@ pub(crate) fn super_visit_mut_terminator<'tcx, V: FmirVisitorMut<'tcx>>(
         Terminator::Goto(_) => (),
         Terminator::Switch(op, _, _) => visitor.visit_mut_operand(op),
         Terminator::Return => (),
-        Terminator::Abort(_) => (),
+        Terminator::Abort(_, _) => (),
     }
 }
 

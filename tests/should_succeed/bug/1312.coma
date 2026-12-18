@@ -12,12 +12,27 @@ module M_foo99
         end}
       any) ]
   
+  type t_Arguments
+  
+  predicate inv_Arguments (_1: t_Arguments)
+  
+  let from_str_nonconst (s: string) (return (x: t_Arguments)) = any
+    [ return (result: t_Arguments) ->
+    {[@stop_split] [@expl:from_str_nonconst result type invariant] inv_Arguments result}
+      (! return {result}) ]
+  
   let closure0 [@coma:extspec] (self: ()) (x: t_Option_i32) (return (x'0: Int32.t)) = bb0
     [ bb0 = any [ br0 -> {x = None} (! bb3) | br1 (x0: Int32.t) -> {x = Some x0} (! bb4) ]
     | bb4 = s0
       [ s0 = elim_Some {x} (fun (r0: Int32.t) -> [ &y <- r0 ] s1) | s1 = [ &_ret <- y ] s2 | s2 = return {_ret} ]
-    | bb3 = {false} any ] [ & _ret: Int32.t = Any.any_l () | & x: t_Option_i32 = x | & y: Int32.t = Any.any_l () ]
-    [ return (result: Int32.t) -> return {result} ]
+    | bb3 = s0
+      [ s0 = from_str_nonconst {"internal error: entered unreachable code: unwrapped None"}
+          (fun (_x: t_Arguments) -> [ &_7 <- _x ] s1)
+      | s1 = {[@expl:panic_fmt requires false] false} any ] ]
+    [ & _ret: Int32.t = Any.any_l ()
+    | & x: t_Option_i32 = x
+    | & y: Int32.t = Any.any_l ()
+    | & _7: t_Arguments = Any.any_l () ] [ return (result: Int32.t) -> return {result} ]
   
   meta "rewrite_def" predicate closure0'pre
   

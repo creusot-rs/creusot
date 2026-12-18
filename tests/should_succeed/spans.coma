@@ -158,6 +158,22 @@ module M_impl_Tr_for_S__foo__refines [#"spans.rs" 17 4 17 27] (* <S as Tr> *)
   goal refines: forall x: bool. ([%#sspans] x)
       -> ([%#sspans'0] x /\ x) /\ (forall result: bool. ([%#sspans'1] result \/ result) -> ([%#sspans'2] result))
 end
+module M_panics [#"spans.rs" 85 0 85 15]
+  let%span sspans = "spans.rs" 86 4 86 12
+  let%span sspans'0 = "spans.rs" 84 11 84 18
+  let%span sspans'1 = "spans.rs" 92 4 92 9
+  
+  predicate falsy [#"spans.rs" 91 0 91 22] = [%#sspans'1] false
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let panics [#"spans.rs" 85 0 85 15] (return (x: ())) = {[@stop_split] [@expl:panics requires] [%#sspans'0] falsy}
+    (! bb0
+    [ bb0 = {[@expl:panic_default_msg requires false] [%#sspans] false} any ])
+    [ return (result: ()) -> (! return {result}) ]
+end
 module M_quux [#"spans.rs" 68 0 68 32]
   let%span sspans = "spans.rs" 69 14 69 15
   let%span sspans'0 = "spans.rs" 69 34 69 42
