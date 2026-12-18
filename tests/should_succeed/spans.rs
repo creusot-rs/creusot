@@ -80,3 +80,14 @@ pub fn slices(i: usize) -> usize {
 pub fn unwrap(x: Option<u8>) -> u8 {
     x.unwrap()
 }
+
+#[requires(falsy())]
+pub fn panics() {
+    panic!()
+}
+
+// Make goal not too trivial to allow inspecting it in Why3 IDE
+#[logic]
+pub fn falsy() -> bool {
+    false
+}

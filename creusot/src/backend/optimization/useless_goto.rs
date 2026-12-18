@@ -7,7 +7,7 @@ fn is_simple_block(b: &Block) -> bool {
         invariants,
         variant,
         stmts,
-        terminator: Terminator::Goto(_) | Terminator::Abort(_) | Terminator::Return,
+        terminator: Terminator::Goto(_) | Terminator::Abort(_, _) | Terminator::Return,
     } = b
     {
         stmts.is_empty() && invariants.is_empty() && variant.is_none()
