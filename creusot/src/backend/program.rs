@@ -1409,6 +1409,12 @@ impl<'tcx> Statement<'tcx> {
                     (false, false) => (),
                 }
             }
+            StatementKind::Any(dest) => {
+                let ty = lower.ty(dest.ty(lower.ctx.tcx, lower.locals));
+                let ret_ident = Ident::fresh_local("_x");
+                istmts.push(IntermediateStmt::Any(ret_ident, ty));
+                lower.assignment(&dest, Exp::var(ret_ident), &mut istmts, self.span);
+            }
         }
         istmts
     }

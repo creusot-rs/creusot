@@ -803,6 +803,7 @@ fn ty_inv_analysis_bb<'tcx>(
             StatementKind::Call(lhs, did, ..) => {
                 state.write_place(ctx, lhs, !is_open_inv_result(ctx.tcx, *did))
             }
+            StatementKind::Any(lhs) => state.write_place(ctx, lhs, true),
         }
     }
 

@@ -99,6 +99,7 @@ pub enum StatementKind<'tcx> {
         assume: bool, // Whether this assertion stays in context
     },
     Call(Place<'tcx>, DefId, GenericArgs<'tcx>, Box<[Operand<'tcx>]>, Span),
+    Any(Place<'tcx>),
 }
 
 #[derive(Clone, Debug, TypeFoldable, TypeVisitable)]
@@ -538,6 +539,9 @@ pub(crate) fn super_visit_stmt<'tcx, V: FmirVisitor<'tcx>>(
                 visitor.visit_operand(operand);
             }
         }
+        StatementKind::Any(place) => {
+            visitor.visit_place(place);
+        }
     }
 }
 
@@ -671,6 +675,9 @@ pub(crate) fn super_visit_mut_stmt<'tcx, V: FmirVisitorMut<'tcx>>(
             for operand in operands {
                 visitor.visit_mut_operand(operand);
             }
+        }
+        StatementKind::Any(place) => {
+            visitor.visit_mut_place(place);
         }
     }
 }

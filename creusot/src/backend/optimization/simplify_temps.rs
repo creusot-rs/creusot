@@ -277,7 +277,9 @@ impl<'tcx> FmirVisitorMut<'tcx> for BlockPropagator<'_, 'tcx> {
                 }
                 lhs
             }
-            StatementKind::Assignment(lhs, _) | StatementKind::Call(lhs, ..) => {
+            StatementKind::Assignment(lhs, _)
+            | StatementKind::Call(lhs, ..)
+            | StatementKind::Any(lhs) => {
                 if let Some(r) = self.state.0.get_mut(&lhs.local) {
                     *r = LocalState::Top
                 }
