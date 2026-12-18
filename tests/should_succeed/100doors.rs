@@ -13,7 +13,7 @@
 //! +   Absence of array access out of bounds
 
 extern crate creusot_std;
-use creusot_std::prelude::{vec, *};
+use creusot_std::prelude::*;
 
 pub fn f() {
     let mut door_open: Vec<bool> = vec![false; 100];

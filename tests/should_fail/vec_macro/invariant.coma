@@ -1,0 +1,116 @@
+module M_broken_invariant
+  use creusot.slice.Slice64
+  use creusot.int.UInt32
+  use seq.Seq
+  use int.ComputerDivision
+  use creusot.int.UInt64
+  use creusot.prelude.Any
+  use int.Int
+  
+  type t_MaybeUninit_array_Even_2
+  
+  type t_Even = { f0: UInt32.t }
+  
+  type t_Option_array_Even_2 = None | Some (Slice64.array t_Even)
+  
+  function view_MaybeUninit_array_Even_2 (self: t_MaybeUninit_array_Even_2) : t_Option_array_Even_2
+  
+  let new_uninit_array_Even_2 (return (x: t_MaybeUninit_array_Even_2)) = any
+    [ return (result: t_MaybeUninit_array_Even_2) ->
+    {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_Even_2 result = None}
+      (! return {result}) ]
+  
+  predicate invariant_Even (self: t_Even) = ComputerDivision.mod (UInt32.t'int self.f0) 2 = 0
+  
+  predicate inv_Even (_1: t_Even)
+  
+  axiom inv_axiom [@rewrite]: forall _1: t_Even [inv_Even _1]. inv_Even _1 = invariant_Even _1
+  
+  predicate invariant_ref_Even [@inline:trivial] (self: t_Even) = inv_Even self
+  
+  meta "rewrite_def" predicate invariant_ref_Even
+  
+  predicate inv_ref_Even [@inline:trivial] (_1: t_Even) = invariant_ref_Even _1
+  
+  meta "rewrite_def" predicate inv_ref_Even
+  
+  predicate invariant_Seq_Even [@inline:trivial] (self: Seq.seq t_Even) =
+    forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_Even (Seq.get self i)
+  
+  meta "rewrite_def" predicate invariant_Seq_Even
+  
+  predicate inv_Seq_Even [@inline:trivial] (_1: Seq.seq t_Even) = invariant_Seq_Even _1
+  
+  meta "rewrite_def" predicate inv_Seq_Even
+  
+  predicate invariant_array_Even_2 (self: Slice64.array t_Even) =
+    inv_Seq_Even (Slice64.view self) /\ Seq.length (Slice64.view self) = UInt64.t'int (2: UInt64.t)
+  
+  predicate inv_array_Even_2 [@inline:trivial] (_1: Slice64.array t_Even) = invariant_array_Even_2 _1
+  
+  meta "rewrite_def" predicate inv_array_Even_2
+  
+  let new_array_Even_2 (val': Slice64.array t_Even) (return (x: t_MaybeUninit_array_Even_2)) =
+  {[@stop_split] [@expl:new 'val' type invariant] inv_array_Even_2 val'}
+    any
+    [ return (result: t_MaybeUninit_array_Even_2) ->
+    {[@stop_split] [@expl:new ensures] view_MaybeUninit_array_Even_2 result = Some val'}
+      (! return {result}) ]
+  
+  type t_Vec_Even_Global
+  
+  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
+  
+  function view_Vec_Even_Global (self: t_Vec_Even_Global) : Seq.seq t_Even
+  
+  axiom view_Vec_Even_Global_spec:
+    forall self: t_Vec_Even_Global [view_Vec_Even_Global self]. Seq.length (view_Vec_Even_Global self)
+      <= UInt64.t'int const_MAX
+  
+  predicate invariant_Vec_Even_Global (self: t_Vec_Even_Global) = inv_Seq_Even (view_Vec_Even_Global self)
+  
+  predicate inv_Vec_Even_Global (_1: t_Vec_Even_Global)
+  
+  axiom inv_axiom'0: forall _1: t_Vec_Even_Global [inv_Vec_Even_Global _1]. inv_Vec_Even_Global _1
+      -> invariant_Vec_Even_Global _1
+  
+  constant any_array_Even_2 : Slice64.array t_Even
+  
+  function unwrap_Option_array_Even_2 (self: t_Option_array_Even_2) : Slice64.array t_Even = match self with
+      | Some x -> x
+      | None -> any_array_Even_2
+      end
+  
+  let box_assume_init_into_vec_unsafe_Even (b: t_MaybeUninit_array_Even_2) (return (x: t_Vec_Even_Global)) =
+  {[@stop_split] [@expl:box_assume_init_into_vec_unsafe requires] view_MaybeUninit_array_Even_2 b <> None}
+    any
+    [ return (result: t_Vec_Even_Global) ->
+    {[@stop_split] [@expl:box_assume_init_into_vec_unsafe_Even ensures] ([@stop_split] [@expl:box_assume_init_into_vec_unsafe result type invariant] inv_Vec_Even_Global result)
+      /\ ([@stop_split] [@expl:box_assume_init_into_vec_unsafe ensures] view_Vec_Even_Global result
+      = Slice64.view (unwrap_Option_array_Even_2 (view_MaybeUninit_array_Even_2 b)))}
+      (! return {result}) ]
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let broken_invariant (return (x: ())) = (! bb0
+    [ bb0 = s0
+      [ s0 = new_uninit_array_Even_2 (fun (_x: t_MaybeUninit_array_Even_2) -> [ &_3 <- _x ] s1)
+      | s1 = [ &_4 <- { f0 = (4: UInt32.t) } ] s2
+      | s2 = [ &_5 <- { f0 = (3: UInt32.t) } ] s3
+      | s3 = any
+        [ any_ (__arr_temp: Slice64.array t_Even) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = _4
+          /\ Seq.get __arr_temp.Slice64.elts 1 = _5 /\ Seq.length __arr_temp.Slice64.elts = 2}-
+          [ &_contents <- __arr_temp ] s4) ]
+      | s4 = new_array_Even_2 {_contents} (fun (_x: t_MaybeUninit_array_Even_2) -> [ &_3 <- _x ] s5)
+      | s5 = box_assume_init_into_vec_unsafe_Even {_3} (fun (_x: t_Vec_Even_Global) -> [ &_1 <- _x ] s6)
+      | s6 = s7 [ _ck -> (! {[@expl:type invariant] inv_Vec_Even_Global _1} any) ]
+      | s7 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l ()
+    | & _1: t_Vec_Even_Global = Any.any_l ()
+    | & _3: t_MaybeUninit_array_Even_2 = Any.any_l ()
+    | & _4: t_Even = Any.any_l ()
+    | & _5: t_Even = Any.any_l ()
+    | & _contents: Slice64.array t_Even = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+end

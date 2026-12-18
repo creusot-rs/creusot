@@ -89,6 +89,8 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 #![recursion_limit = "512"]
 
+#[cfg(all(creusot, feature = "std"))]
+extern crate alloc;
 extern crate creusot_std_proc as base_macros;
 extern crate self as creusot_std;
 
@@ -125,7 +127,7 @@ mod base_prelude {
     };
 
     pub use crate::std::{
-        // Shadow std::prelude by our version of derive macros and of vec!.
+        // Shadow std::prelude by our version of derive macros.
         // If the user write the glob pattern "use creusot_std::prelude::*",
         // then rustc will either shadow the old identifier or complain about
         // the ambiguity (ex: for the derive macros Clone and PartialEq, a glob
@@ -135,9 +137,6 @@ mod base_prelude {
         cmp::{Ord, PartialEq, PartialOrd},
         default::Default,
     };
-
-    #[cfg(feature = "std")]
-    pub use crate::std::vec::vec;
 
     // Export extension traits anonymously
     pub use crate::std::{

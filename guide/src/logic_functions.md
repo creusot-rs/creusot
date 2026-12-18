@@ -64,7 +64,7 @@ fn all_ones(s: Seq<i32>) -> bool {
 #[ensures(all_ones(result@))]
 #[ensures(result@.len() == n@)]
 pub fn make_ones(n: usize) -> Vec<i32> {
-    creusot_std::vec![1; n]
+    vec![1; n]
 }
 ```
 

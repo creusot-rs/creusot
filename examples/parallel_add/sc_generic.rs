@@ -7,7 +7,7 @@ use creusot_std::{
         resource::{Authority, Fragment},
     },
     logic::{Id, ra::option::OptionLocalUpdate, real::PositiveReal as PR},
-    prelude::{vec, *},
+    prelude::*,
     std::{
         sync::{
             atomic_sc::{AtomicI32, ordering::SeqCst},

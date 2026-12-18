@@ -8,6 +8,35 @@ module M_zst_pointers_may_be_equal
   use creusot.prelude.Any
   use int.Int
   
+  type t_MaybeUninit_array_unit_1
+  
+  type t_Option_array_unit_1 = None | Some (Slice64.array ())
+  
+  function view_MaybeUninit_array_unit_1 (self: t_MaybeUninit_array_unit_1) : t_Option_array_unit_1
+  
+  let new_uninit_array_unit_1 (return (x: t_MaybeUninit_array_unit_1)) = any
+    [ return (result: t_MaybeUninit_array_unit_1) ->
+    {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_unit_1 result = None}
+      (! return {result}) ]
+  
+  predicate inv_Seq_unit [@inline:trivial] (_1: Seq.seq ()) = true
+  
+  meta "rewrite_def" predicate inv_Seq_unit
+  
+  predicate invariant_array_unit_1 (self: Slice64.array ()) =
+    inv_Seq_unit (Slice64.view self) /\ Seq.length (Slice64.view self) = UInt64.t'int (1: UInt64.t)
+  
+  predicate inv_array_unit_1 [@inline:trivial] (_1: Slice64.array ()) = invariant_array_unit_1 _1
+  
+  meta "rewrite_def" predicate inv_array_unit_1
+  
+  let new_array_unit_1 (val': Slice64.array ()) (return (x: t_MaybeUninit_array_unit_1)) =
+  {[@stop_split] [@expl:new 'val' type invariant] inv_array_unit_1 val'}
+    any
+    [ return (result: t_MaybeUninit_array_unit_1) ->
+    {[@stop_split] [@expl:new ensures] view_MaybeUninit_array_unit_1 result = Some val'}
+      (! return {result}) ]
+  
   type t_Vec_unit_Global
   
   constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
@@ -18,13 +47,19 @@ module M_zst_pointers_may_be_equal
     forall self: t_Vec_unit_Global [view_Vec_unit_Global self]. Seq.length (view_Vec_unit_Global self)
       <= UInt64.t'int const_MAX
   
-  function view_Box_slice_unit_Global [@inline:trivial] (self: Slice64.slice ()) : Seq.seq () = Slice64.view self
+  constant any_array_unit_1 : Slice64.array ()
   
-  meta "rewrite_def" function view_Box_slice_unit_Global
+  function unwrap_Option_array_unit_1 (self: t_Option_array_unit_1) : Slice64.array () = match self with
+      | Some x -> x
+      | None -> any_array_unit_1
+      end
   
-  let into_vec_unit (self: Slice64.slice ()) (return (x: t_Vec_unit_Global)) = any
-    [ return (result: t_Vec_unit_Global) -> {[@stop_split] [@expl:into_vec ensures] view_Vec_unit_Global result
-      = view_Box_slice_unit_Global self}
+  let box_assume_init_into_vec_unsafe_unit (b: t_MaybeUninit_array_unit_1) (return (x: t_Vec_unit_Global)) =
+  {[@stop_split] [@expl:box_assume_init_into_vec_unsafe requires] view_MaybeUninit_array_unit_1 b <> None}
+    any
+    [ return (result: t_Vec_unit_Global) ->
+    {[@stop_split] [@expl:box_assume_init_into_vec_unsafe ensures] view_Vec_unit_Global result
+      = Slice64.view (unwrap_Option_array_unit_1 (view_MaybeUninit_array_unit_1 b))}
       (! return {result}) ]
   
   predicate in_bounds_usize [@inline:trivial] (self: UInt64.t) (seq: Seq.seq ()) = UInt64.t'int self < Seq.length seq
@@ -313,90 +348,96 @@ module M_zst_pointers_may_be_equal
   
   let zst_pointers_may_be_equal (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = any
-        [ any_ (__arr_temp: Slice64.array ()) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = _5
+      [ s0 = new_uninit_array_unit_1 (fun (_x: t_MaybeUninit_array_unit_1) -> [ &_3 <- _x ] s1)
+      | s1 = any
+        [ any_ (__arr_temp: Slice64.array ()) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = _4
           /\ Seq.length __arr_temp.Slice64.elts = 1}-
-          [ &_4 <- __arr_temp ] s1) ]
-      | s1 = into_vec_unit {_4} (fun (_x: t_Vec_unit_Global) -> [ &v0 <- _x ] s2)
-      | s2 = any
-        [ any_ (__arr_temp: Slice64.array ()) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = _10
+          [ &_contents <- __arr_temp ] s2) ]
+      | s2 = new_array_unit_1 {_contents} (fun (_x: t_MaybeUninit_array_unit_1) -> [ &_3 <- _x ] s3)
+      | s3 = box_assume_init_into_vec_unsafe_unit {_3} (fun (_x: t_Vec_unit_Global) -> [ &v0 <- _x ] s4)
+      | s4 = new_uninit_array_unit_1 (fun (_x: t_MaybeUninit_array_unit_1) -> [ &_7 <- _x ] s5)
+      | s5 = any
+        [ any_ (__arr_temp: Slice64.array ()) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = _8
           /\ Seq.length __arr_temp.Slice64.elts = 1}-
-          [ &_9 <- __arr_temp ] s3) ]
-      | s3 = into_vec_unit {_9} (fun (_x: t_Vec_unit_Global) -> [ &v1 <- _x ] s4)
-      | s4 = MutBorrow.borrow_mut <t_Vec_unit_Global> {v0}
-          (fun (_bor: MutBorrow.t t_Vec_unit_Global) -> [ &_17 <- _bor ] [ &v0 <- _bor.final ] s5)
-      | s5 = index_mut_Vec_unit_Global {_17} {(0: UInt64.t)} (fun (_x: MutBorrow.t ()) -> [ &_16 <- _x ] s6)
-      | s6 = MutBorrow.borrow_final <()> {_16.current} {MutBorrow.get_id _16}
-          (fun (_bor: MutBorrow.t ()) -> [ &_15 <- _bor ] [ &_16 <- { _16 with current = _bor.final } ] s7)
-      | s7 = MutBorrow.borrow_final <()> {_15.current} {MutBorrow.get_id _15}
-          (fun (_bor: MutBorrow.t ()) -> [ &_14 <- _bor ] [ &_15 <- { _15 with current = _bor.final } ] s8)
-      | s8 = from_mut_unit {_14}
-          (fun (_x: tup2_ptr_unit_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit) -> [ &_13 <- _x ] s9)
-      | s9 = [ &p1 <- _13.f0 ] s10
-      | s10 = [ &own1 <- _13.f1 ] s11
-      | s11 = -{resolve_refmut_unit _16}- s12
-      | s12 = -{resolve_refmut_unit _15}- s13
-      | s13 = index_Vec_unit_Global {v1} {(0: UInt64.t)} (fun (_x: ()) -> [ &_23 <- _x ] s14)
-      | s14 = [ &_22 <- _23 ] s15
-      | s15 = from_ref_unit {_22} (fun (_x: tup2_ptr_unit_Ghost_ref_Perm_ptr_unit) -> [ &_20 <- _x ] s16)
-      | s16 = [ &p2 <- _20.f0'0 ] s17
-      | s17 = [ &own2 <- _20.f1'0 ] s18
-      | s18 = MutBorrow.borrow_mut <t_Guarded_refmut_Perm_ptr_unit_ptr_unit> {own1}
+          [ &_contents'0 <- __arr_temp ] s6) ]
+      | s6 = new_array_unit_1 {_contents'0} (fun (_x: t_MaybeUninit_array_unit_1) -> [ &_7 <- _x ] s7)
+      | s7 = box_assume_init_into_vec_unsafe_unit {_7} (fun (_x: t_Vec_unit_Global) -> [ &v1 <- _x ] s8)
+      | s8 = MutBorrow.borrow_mut <t_Vec_unit_Global> {v0}
+          (fun (_bor: MutBorrow.t t_Vec_unit_Global) -> [ &_15 <- _bor ] [ &v0 <- _bor.final ] s9)
+      | s9 = index_mut_Vec_unit_Global {_15} {(0: UInt64.t)} (fun (_x: MutBorrow.t ()) -> [ &_14 <- _x ] s10)
+      | s10 = MutBorrow.borrow_final <()> {_14.current} {MutBorrow.get_id _14}
+          (fun (_bor: MutBorrow.t ()) -> [ &_13 <- _bor ] [ &_14 <- { _14 with current = _bor.final } ] s11)
+      | s11 = MutBorrow.borrow_final <()> {_13.current} {MutBorrow.get_id _13}
+          (fun (_bor: MutBorrow.t ()) -> [ &_12 <- _bor ] [ &_13 <- { _13 with current = _bor.final } ] s12)
+      | s12 = from_mut_unit {_12}
+          (fun (_x: tup2_ptr_unit_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit) -> [ &_11 <- _x ] s13)
+      | s13 = [ &p1 <- _11.f0 ] s14
+      | s14 = [ &own1 <- _11.f1 ] s15
+      | s15 = -{resolve_refmut_unit _14}- s16
+      | s16 = -{resolve_refmut_unit _13}- s17
+      | s17 = index_Vec_unit_Global {v1} {(0: UInt64.t)} (fun (_x: ()) -> [ &_21 <- _x ] s18)
+      | s18 = [ &_20 <- _21 ] s19
+      | s19 = from_ref_unit {_20} (fun (_x: tup2_ptr_unit_Ghost_ref_Perm_ptr_unit) -> [ &_18 <- _x ] s20)
+      | s20 = [ &p2 <- _18.f0'0 ] s21
+      | s21 = [ &own2 <- _18.f1'0 ] s22
+      | s22 = MutBorrow.borrow_mut <t_Guarded_refmut_Perm_ptr_unit_ptr_unit> {own1}
           (fun (_bor: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_ptr_unit) ->
-            [ &_27 <- _bor ] -{inv_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit _bor.final}-
-            [ &own1 <- _bor.final ] s19)
+            [ &_25 <- _bor ] -{inv_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit _bor.final}-
+            [ &own1 <- _bor.final ] s23)
         [ _ck -> (! {[@expl:type invariant] inv_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit own1} any) ]
-      | s19 = deref_mut_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit {_27}
-          (fun (_x: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_ptr_unit) -> [ &_26 <- _x ] s20)
-      | s20 = MutBorrow.borrow_mut <t_Perm_ptr_unit> {_26.current.inner.current}
+      | s23 = deref_mut_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit {_25}
+          (fun (_x: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_ptr_unit) -> [ &_24 <- _x ] s24)
+      | s24 = MutBorrow.borrow_mut <t_Perm_ptr_unit> {_24.current.inner.current}
           (fun (_bor: MutBorrow.t t_Perm_ptr_unit) ->
             [ &__temp <- _bor ] -{inv_Perm_ptr_unit _bor.final}-
-            [ &_26 <- { _26 with current = { _26.current with inner = { _26.current.inner with current = _bor.final } } } ]
-            s21) [ _ck -> (! {[@expl:type invariant] inv_Perm_ptr_unit _26.current.inner.current} any) ]
-      | s21 = new_refmut_Perm_ptr_unit {__temp} (fun (_x: MutBorrow.t t_Perm_ptr_unit) -> [ &own1'0 <- _x ] s22)
-      | s22 = into_inner_refmut_Perm_ptr_unit {own1'0} (fun (_x: MutBorrow.t t_Perm_ptr_unit) -> [ &_33 <- _x ] s23)
-      | s23 = into_inner_ref_Perm_ptr_unit {own2} (fun (_x: t_Perm_ptr_unit) -> [ &_36 <- _x ] s24)
-      | s24 = MutBorrow.borrow_final <t_Perm_ptr_unit> {_33.current} {MutBorrow.get_id _33}
+            [ &_24 <- { _24 with current = { _24.current with inner = { _24.current.inner with current = _bor.final } } } ]
+            s25) [ _ck -> (! {[@expl:type invariant] inv_Perm_ptr_unit _24.current.inner.current} any) ]
+      | s25 = new_refmut_Perm_ptr_unit {__temp} (fun (_x: MutBorrow.t t_Perm_ptr_unit) -> [ &own1'0 <- _x ] s26)
+      | s26 = into_inner_refmut_Perm_ptr_unit {own1'0} (fun (_x: MutBorrow.t t_Perm_ptr_unit) -> [ &_31 <- _x ] s27)
+      | s27 = into_inner_ref_Perm_ptr_unit {own2} (fun (_x: t_Perm_ptr_unit) -> [ &_34 <- _x ] s28)
+      | s28 = MutBorrow.borrow_final <t_Perm_ptr_unit> {_31.current} {MutBorrow.get_id _31}
           (fun (_bor: MutBorrow.t t_Perm_ptr_unit) ->
-            [ &_32 <- _bor ] -{inv_Perm_ptr_unit _bor.final}-
-            [ &_33 <- { _33 with current = _bor.final } ] s25)
-        [ _ck -> (! {[@expl:type invariant] inv_Perm_ptr_unit _33.current} any) ]
-      | s25 = disjoint_lemma_ptr_unit {_32} {_36} (fun (_x: ()) -> [ &_31 <- _x ] s26)
-      | s26 = s27 [ _ck -> (! {[@expl:type invariant] inv_refmut_Perm_ptr_unit _33} any) ]
-      | s27 = -{resolve_refmut_Perm_ptr_unit _33}- s28
-      | s28 = s29 [ _ck -> (! {[@expl:type invariant] inv_refmut_Guarded_refmut_Perm_ptr_unit_ptr_unit _26} any) ]
-      | s29 = -{resolve_refmut_Guarded_refmut_Perm_ptr_unit_ptr_unit _26}- s30
-      | s30 = s31 [ _ck -> (! {[@expl:type invariant] inv_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit own1} any) ]
-      | s31 = -{resolve_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit'0 own1}- s32
-      | s32 = new_unit {_31} (fun (_x: ()) -> [ &_30 <- _x ] s33)
-      | s33 = {[@expl:assertion] Ptr.addr_logic_u64 p1 <> Ptr.addr_logic_u64 p2} s34
-      | s34 = return {_ret} ] ]
+            [ &_30 <- _bor ] -{inv_Perm_ptr_unit _bor.final}-
+            [ &_31 <- { _31 with current = _bor.final } ] s29)
+        [ _ck -> (! {[@expl:type invariant] inv_Perm_ptr_unit _31.current} any) ]
+      | s29 = disjoint_lemma_ptr_unit {_30} {_34} (fun (_x: ()) -> [ &_29 <- _x ] s30)
+      | s30 = s31 [ _ck -> (! {[@expl:type invariant] inv_refmut_Perm_ptr_unit _31} any) ]
+      | s31 = -{resolve_refmut_Perm_ptr_unit _31}- s32
+      | s32 = s33 [ _ck -> (! {[@expl:type invariant] inv_refmut_Guarded_refmut_Perm_ptr_unit_ptr_unit _24} any) ]
+      | s33 = -{resolve_refmut_Guarded_refmut_Perm_ptr_unit_ptr_unit _24}- s34
+      | s34 = s35 [ _ck -> (! {[@expl:type invariant] inv_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit own1} any) ]
+      | s35 = -{resolve_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit'0 own1}- s36
+      | s36 = new_unit {_29} (fun (_x: ()) -> [ &_28 <- _x ] s37)
+      | s37 = {[@expl:assertion] Ptr.addr_logic_u64 p1 <> Ptr.addr_logic_u64 p2} s38
+      | s38 = return {_ret} ] ]
     [ & _ret: () = Any.any_l ()
     | & v0: t_Vec_unit_Global = Any.any_l ()
-    | & _4: Slice64.array () = Any.any_l ()
-    | & _5: () = Any.any_l ()
+    | & _3: t_MaybeUninit_array_unit_1 = Any.any_l ()
+    | & _4: () = Any.any_l ()
     | & v1: t_Vec_unit_Global = Any.any_l ()
-    | & _9: Slice64.array () = Any.any_l ()
-    | & _10: () = Any.any_l ()
+    | & _7: t_MaybeUninit_array_unit_1 = Any.any_l ()
+    | & _8: () = Any.any_l ()
     | & p1: Opaque.ptr = Any.any_l ()
     | & own1: t_Guarded_refmut_Perm_ptr_unit_ptr_unit = Any.any_l ()
-    | & _13: tup2_ptr_unit_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit = Any.any_l ()
+    | & _11: tup2_ptr_unit_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit = Any.any_l ()
+    | & _12: MutBorrow.t () = Any.any_l ()
+    | & _13: MutBorrow.t () = Any.any_l ()
     | & _14: MutBorrow.t () = Any.any_l ()
-    | & _15: MutBorrow.t () = Any.any_l ()
-    | & _16: MutBorrow.t () = Any.any_l ()
-    | & _17: MutBorrow.t t_Vec_unit_Global = Any.any_l ()
+    | & _15: MutBorrow.t t_Vec_unit_Global = Any.any_l ()
     | & p2: Opaque.ptr = Any.any_l ()
     | & own2: t_Perm_ptr_unit = Any.any_l ()
-    | & _20: tup2_ptr_unit_Ghost_ref_Perm_ptr_unit = Any.any_l ()
-    | & _22: () = Any.any_l ()
-    | & _23: () = Any.any_l ()
+    | & _18: tup2_ptr_unit_Ghost_ref_Perm_ptr_unit = Any.any_l ()
+    | & _20: () = Any.any_l ()
+    | & _21: () = Any.any_l ()
     | & __temp: MutBorrow.t t_Perm_ptr_unit = Any.any_l ()
-    | & _26: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_ptr_unit = Any.any_l ()
-    | & _27: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_ptr_unit = Any.any_l ()
+    | & _24: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_ptr_unit = Any.any_l ()
+    | & _25: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_ptr_unit = Any.any_l ()
     | & own1'0: MutBorrow.t t_Perm_ptr_unit = Any.any_l ()
-    | & _30: () = Any.any_l ()
-    | & _31: () = Any.any_l ()
-    | & _32: MutBorrow.t t_Perm_ptr_unit = Any.any_l ()
-    | & _33: MutBorrow.t t_Perm_ptr_unit = Any.any_l ()
-    | & _36: t_Perm_ptr_unit = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+    | & _28: () = Any.any_l ()
+    | & _29: () = Any.any_l ()
+    | & _30: MutBorrow.t t_Perm_ptr_unit = Any.any_l ()
+    | & _31: MutBorrow.t t_Perm_ptr_unit = Any.any_l ()
+    | & _34: t_Perm_ptr_unit = Any.any_l ()
+    | & _contents: Slice64.array () = Any.any_l ()
+    | & _contents'0: Slice64.array () = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end

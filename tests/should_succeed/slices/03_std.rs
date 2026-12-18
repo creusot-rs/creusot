@@ -1,7 +1,7 @@
 // TIME 5
 extern crate creusot_std;
 
-use creusot_std::prelude::{vec, *};
+use creusot_std::prelude::*;
 
 pub fn check_iter() {
     let numbers = vec![1, 2, 3, 4, 5, 6];
@@ -15,6 +15,7 @@ pub fn check_iter() {
     proof_assert!(a@ == 5);
     let a = iter.next().unwrap();
     proof_assert!(a@ == 2);
+    proof_assert!(iter@@ == seq![3i32, 4i32]);
     let a = iter.next_back().unwrap();
     proof_assert!(a@ == 4);
     let a = iter.next().unwrap();

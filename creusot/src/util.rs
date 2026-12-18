@@ -8,9 +8,9 @@ use rustc_hir::{
 use rustc_index::IndexVec;
 use rustc_macros::{TyDecodable, TyEncodable, TypeFoldable, TypeVisitable};
 use rustc_middle::{
-    mir::{BasicBlock, Location},
+    mir::{BasicBlock, Body, Location, Place, ProjectionElem},
     thir,
-    ty::{self, GenericArgs, TyCtxt},
+    ty::{self, GenericArgs, Ty, TyCtxt, TyKind},
 };
 use rustc_serialize::{ContextOrd, Decodable, Decoder, Encodable, Encoder};
 use rustc_span::{RemapPathScopeComponents, Span, Symbol};
@@ -55,6 +55,35 @@ pub(crate) fn path_of_span(tcx: TyCtxt, span: Span, span_mode: &SpanMode) -> Opt
     }
 
     Some(path.into())
+}
+
+/// If `place` is the whole contents of some `p: MaybeUninit<T>`, accessed directly through private
+/// fields (i.e., `place` is `p.value.value`), return `p` and `T`.
+///
+/// User code cannot write such places, but rustc generates assignments to them when lowering the
+/// intrinsic `write_box_via_move`, which is used by the `vec!` macro to initialize a
+/// `Box<MaybeUninit<[T; N]>>` in place.
+pub(crate) fn maybe_uninit_contents<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    body: &Body<'tcx>,
+    place: Place<'tcx>,
+) -> Option<(Place<'tcx>, Ty<'tcx>)> {
+    // `place` must end with the projections `MaybeUninit::value` and `ManuallyDrop::value`.
+    let [base @ .., ProjectionElem::Field(_, value_ty), ProjectionElem::Field(..)] =
+        &place.projection[..]
+    else {
+        return None;
+    };
+    let base = Place { local: place.local, projection: tcx.mk_place_elems(base) };
+    if let TyKind::Adt(def, subst) = base.ty(body, tcx).ty.kind()
+        && tcx.lang_items().maybe_uninit() == Some(def.did())
+        && let TyKind::Adt(value_def, _) = value_ty.kind()
+        && value_def.is_manually_drop()
+    {
+        Some((base, subst.type_at(0)))
+    } else {
+        None
+    }
 }
 
 /// Get the `DefId` of an item given its path as a `String`. It may be a private item.

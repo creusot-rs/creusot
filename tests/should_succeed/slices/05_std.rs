@@ -1,6 +1,6 @@
 extern crate creusot_std;
 
-use creusot_std::prelude::{vec, *};
+use creusot_std::prelude::*;
 
 pub fn is_empty() {
     let numbers = vec![1, 2, 3, 4];

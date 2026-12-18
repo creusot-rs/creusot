@@ -5090,6 +5090,35 @@ module M_testing
   
   type t_Namespace = Namespace_PARRAY int | Other namespace_other
   
+  type t_MaybeUninit_array_i32_4
+  
+  type t_Option_array_i32_4 = None | Some (Slice64.array Int32.t)
+  
+  function view_MaybeUninit_array_i32_4 (self: t_MaybeUninit_array_i32_4) : t_Option_array_i32_4
+  
+  let new_uninit_array_i32_4 (return (x: t_MaybeUninit_array_i32_4)) = any
+    [ return (result: t_MaybeUninit_array_i32_4) ->
+    {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_i32_4 result = None}
+      (! return {result}) ]
+  
+  predicate inv_Seq_i32 [@inline:trivial] (_1: Seq.seq Int32.t) = true
+  
+  meta "rewrite_def" predicate inv_Seq_i32
+  
+  predicate invariant_array_i32_4 (self: Slice64.array Int32.t) =
+    inv_Seq_i32 (Slice64.view self) /\ Seq.length (Slice64.view self) = UInt64.t'int (4: UInt64.t)
+  
+  predicate inv_array_i32_4 [@inline:trivial] (_1: Slice64.array Int32.t) = invariant_array_i32_4 _1
+  
+  meta "rewrite_def" predicate inv_array_i32_4
+  
+  let new_array_i32_4 (val': Slice64.array Int32.t) (return (x: t_MaybeUninit_array_i32_4)) =
+  {[@stop_split] [@expl:new 'val' type invariant] inv_array_i32_4 val'}
+    any
+    [ return (result: t_MaybeUninit_array_i32_4) ->
+    {[@stop_split] [@expl:new ensures] view_MaybeUninit_array_i32_4 result = Some val'}
+      (! return {result}) ]
+  
   type t_Vec_i32_Global
   
   constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
@@ -5100,14 +5129,19 @@ module M_testing
     forall self: t_Vec_i32_Global [view_Vec_i32_Global self]. Seq.length (view_Vec_i32_Global self)
       <= UInt64.t'int const_MAX
   
-  function view_Box_slice_i32_Global [@inline:trivial] (self: Slice64.slice Int32.t) : Seq.seq Int32.t =
-    Slice64.view self
+  constant any_array_i32_4 : Slice64.array Int32.t
   
-  meta "rewrite_def" function view_Box_slice_i32_Global
+  function unwrap_Option_array_i32_4 (self: t_Option_array_i32_4) : Slice64.array Int32.t = match self with
+      | Some x -> x
+      | None -> any_array_i32_4
+      end
   
-  let into_vec_i32 (self: Slice64.slice Int32.t) (return (x: t_Vec_i32_Global)) = any
-    [ return (result: t_Vec_i32_Global) -> {[@stop_split] [@expl:into_vec ensures] view_Vec_i32_Global result
-      = view_Box_slice_i32_Global self}
+  let box_assume_init_into_vec_unsafe_i32 (b: t_MaybeUninit_array_i32_4) (return (x: t_Vec_i32_Global)) =
+  {[@stop_split] [@expl:box_assume_init_into_vec_unsafe requires] view_MaybeUninit_array_i32_4 b <> None}
+    any
+    [ return (result: t_Vec_i32_Global) ->
+    {[@stop_split] [@expl:box_assume_init_into_vec_unsafe ensures] view_Vec_i32_Global result
+      = Slice64.view (unwrap_Option_array_i32_4 (view_MaybeUninit_array_i32_4 b))}
       (! return {result}) ]
   
   type t_PersistentArray_i32
@@ -5193,68 +5227,71 @@ module M_testing
   {[@stop_split] [@expl:testing requires] contains tokens (Namespace_PARRAY 0)}
     (! bb0
     [ bb0 = s0
-      [ s0 = any
+      [ s0 = new_uninit_array_i32_4 (fun (_x: t_MaybeUninit_array_i32_4) -> [ &_7 <- _x ] s1)
+      | s1 = any
         [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
           /\ Seq.get __arr_temp.Slice64.elts 1 = (2: Int32.t)
           /\ Seq.get __arr_temp.Slice64.elts 2 = (3: Int32.t)
           /\ Seq.get __arr_temp.Slice64.elts 3 = (4: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 4}-
-          [ &_8 <- __arr_temp ] s1) ]
-      | s1 = into_vec_i32 {_8} (fun (_x: t_Vec_i32_Global) -> [ &_5 <- _x ] s2)
-      | s2 = new_i32 {_5} (fun (_x: t_PersistentArray_i32) -> [ &a <- _x ] s3)
-      | s3 = MutBorrow.borrow_mut <t_Tokens> {tokens}
-          (fun (_bor: MutBorrow.t t_Tokens) -> [ &_15 <- _bor ] [ &tokens <- _bor.final ] s4)
-      | s4 = deref_mut_Ghost_Tokens {_15} (fun (_x: MutBorrow.t t_Tokens) -> [ &_14 <- _x ] s5)
-      | s5 = MutBorrow.borrow_final <t_Tokens> {_14.current} {MutBorrow.get_id _14}
-          (fun (_bor: MutBorrow.t t_Tokens) -> [ &_13 <- _bor ] [ &_14 <- { _14 with current = _bor.final } ] s6)
-      | s6 = reborrow {_13} (fun (_x: t_Tokens) -> [ &_12 <- _x ] s7)
-      | s7 = -{resolve_refmut_Tokens _14}- s8
-      | s8 = new_Tokens {_12} (fun (_x: t_Tokens) -> [ &_11 <- _x ] s9)
-      | s9 = set_i32 {a} {(1: UInt64.t)} {(42: Int32.t)} {_11} (fun (_x: t_PersistentArray_i32) -> [ &a2 <- _x ] s10)
-      | s10 = s11 [ _ck -> (! {[@expl:type invariant] inv_PersistentArray_i32 a2} any) ]
-      | s11 = -{resolve_PersistentArray_i32 a2}- s12
-      | s12 = MutBorrow.borrow_mut <t_Tokens> {tokens}
-          (fun (_bor: MutBorrow.t t_Tokens) -> [ &_22 <- _bor ] [ &tokens <- _bor.final ] s13)
-      | s13 = deref_mut_Ghost_Tokens {_22} (fun (_x: MutBorrow.t t_Tokens) -> [ &_21 <- _x ] s14)
-      | s14 = MutBorrow.borrow_final <t_Tokens> {_21.current} {MutBorrow.get_id _21}
-          (fun (_bor: MutBorrow.t t_Tokens) -> [ &_20 <- _bor ] [ &_21 <- { _21 with current = _bor.final } ] s15)
-      | s15 = reborrow {_20} (fun (_x: t_Tokens) -> [ &_19 <- _x ] s16)
-      | s16 = -{resolve_refmut_Tokens _21}- s17
-      | s17 = new_Tokens {_19} (fun (_x: t_Tokens) -> [ &_18 <- _x ] s18)
-      | s18 = set_i32 {a} {(0: UInt64.t)} {(50: Int32.t)} {_18} (fun (_x: t_PersistentArray_i32) -> [ &a3 <- _x ] s19)
-      | s19 = s20 [ _ck -> (! {[@expl:type invariant] inv_PersistentArray_i32 a3} any) ]
-      | s20 = -{resolve_PersistentArray_i32 a3}- s21
-      | s21 = s22 [ _ck -> (! {[@expl:type invariant] inv_PersistentArray_i32 a} any) ]
-      | s22 = -{resolve_PersistentArray_i32 a}- s23
-      | s23 = clone_PersistentArray_i32 {a} (fun (_x: t_PersistentArray_i32) -> [ &a4 <- _x ] s24)
-      | s24 = s25 [ _ck -> (! {[@expl:type invariant] inv_PersistentArray_i32 a4} any) ]
-      | s25 = -{resolve_PersistentArray_i32 a4}- s26
-      | s26 = [ &a_model <- Seq.create 4 [|(1: Int32.t);(2: Int32.t);(3: Int32.t);(4: Int32.t)|] ] s27
-      | s27 = [ &a2_model <- Seq.create 4 [|(1: Int32.t);(42: Int32.t);(3: Int32.t);(4: Int32.t)|] ] s28
-      | s28 = [ &a3_model <- Seq.create 4 [|(50: Int32.t);(2: Int32.t);(3: Int32.t);(4: Int32.t)|] ] s29
-      | s29 = {[@expl:assertion] view_PersistentArray_i32 a = a_model} s30
-      | s30 = {[@expl:assertion] view_PersistentArray_i32 a2 = a2_model} s31
-      | s31 = {[@expl:assertion] view_PersistentArray_i32 a3 = a3_model} s32
-      | s32 = {[@expl:assertion] view_PersistentArray_i32 a4 = a_model} s33
-      | s33 = return {_ret} ] ]
+          [ &_contents <- __arr_temp ] s2) ]
+      | s2 = new_array_i32_4 {_contents} (fun (_x: t_MaybeUninit_array_i32_4) -> [ &_7 <- _x ] s3)
+      | s3 = box_assume_init_into_vec_unsafe_i32 {_7} (fun (_x: t_Vec_i32_Global) -> [ &_5 <- _x ] s4)
+      | s4 = new_i32 {_5} (fun (_x: t_PersistentArray_i32) -> [ &a <- _x ] s5)
+      | s5 = MutBorrow.borrow_mut <t_Tokens> {tokens}
+          (fun (_bor: MutBorrow.t t_Tokens) -> [ &_14 <- _bor ] [ &tokens <- _bor.final ] s6)
+      | s6 = deref_mut_Ghost_Tokens {_14} (fun (_x: MutBorrow.t t_Tokens) -> [ &_13 <- _x ] s7)
+      | s7 = MutBorrow.borrow_final <t_Tokens> {_13.current} {MutBorrow.get_id _13}
+          (fun (_bor: MutBorrow.t t_Tokens) -> [ &_12 <- _bor ] [ &_13 <- { _13 with current = _bor.final } ] s8)
+      | s8 = reborrow {_12} (fun (_x: t_Tokens) -> [ &_11 <- _x ] s9)
+      | s9 = -{resolve_refmut_Tokens _13}- s10
+      | s10 = new_Tokens {_11} (fun (_x: t_Tokens) -> [ &_10 <- _x ] s11)
+      | s11 = set_i32 {a} {(1: UInt64.t)} {(42: Int32.t)} {_10} (fun (_x: t_PersistentArray_i32) -> [ &a2 <- _x ] s12)
+      | s12 = s13 [ _ck -> (! {[@expl:type invariant] inv_PersistentArray_i32 a2} any) ]
+      | s13 = -{resolve_PersistentArray_i32 a2}- s14
+      | s14 = MutBorrow.borrow_mut <t_Tokens> {tokens}
+          (fun (_bor: MutBorrow.t t_Tokens) -> [ &_21 <- _bor ] [ &tokens <- _bor.final ] s15)
+      | s15 = deref_mut_Ghost_Tokens {_21} (fun (_x: MutBorrow.t t_Tokens) -> [ &_20 <- _x ] s16)
+      | s16 = MutBorrow.borrow_final <t_Tokens> {_20.current} {MutBorrow.get_id _20}
+          (fun (_bor: MutBorrow.t t_Tokens) -> [ &_19 <- _bor ] [ &_20 <- { _20 with current = _bor.final } ] s17)
+      | s17 = reborrow {_19} (fun (_x: t_Tokens) -> [ &_18 <- _x ] s18)
+      | s18 = -{resolve_refmut_Tokens _20}- s19
+      | s19 = new_Tokens {_18} (fun (_x: t_Tokens) -> [ &_17 <- _x ] s20)
+      | s20 = set_i32 {a} {(0: UInt64.t)} {(50: Int32.t)} {_17} (fun (_x: t_PersistentArray_i32) -> [ &a3 <- _x ] s21)
+      | s21 = s22 [ _ck -> (! {[@expl:type invariant] inv_PersistentArray_i32 a3} any) ]
+      | s22 = -{resolve_PersistentArray_i32 a3}- s23
+      | s23 = s24 [ _ck -> (! {[@expl:type invariant] inv_PersistentArray_i32 a} any) ]
+      | s24 = -{resolve_PersistentArray_i32 a}- s25
+      | s25 = clone_PersistentArray_i32 {a} (fun (_x: t_PersistentArray_i32) -> [ &a4 <- _x ] s26)
+      | s26 = s27 [ _ck -> (! {[@expl:type invariant] inv_PersistentArray_i32 a4} any) ]
+      | s27 = -{resolve_PersistentArray_i32 a4}- s28
+      | s28 = [ &a_model <- Seq.create 4 [|(1: Int32.t);(2: Int32.t);(3: Int32.t);(4: Int32.t)|] ] s29
+      | s29 = [ &a2_model <- Seq.create 4 [|(1: Int32.t);(42: Int32.t);(3: Int32.t);(4: Int32.t)|] ] s30
+      | s30 = [ &a3_model <- Seq.create 4 [|(50: Int32.t);(2: Int32.t);(3: Int32.t);(4: Int32.t)|] ] s31
+      | s31 = {[@expl:assertion] view_PersistentArray_i32 a = a_model} s32
+      | s32 = {[@expl:assertion] view_PersistentArray_i32 a2 = a2_model} s33
+      | s33 = {[@expl:assertion] view_PersistentArray_i32 a3 = a3_model} s34
+      | s34 = {[@expl:assertion] view_PersistentArray_i32 a4 = a_model} s35
+      | s35 = return {_ret} ] ]
     [ & _ret: () = Any.any_l ()
     | & tokens: t_Tokens = tokens
     | & a: t_PersistentArray_i32 = Any.any_l ()
     | & _5: t_Vec_i32_Global = Any.any_l ()
-    | & _8: Slice64.array Int32.t = Any.any_l ()
+    | & _7: t_MaybeUninit_array_i32_4 = Any.any_l ()
     | & a2: t_PersistentArray_i32 = Any.any_l ()
+    | & _10: t_Tokens = Any.any_l ()
     | & _11: t_Tokens = Any.any_l ()
-    | & _12: t_Tokens = Any.any_l ()
+    | & _12: MutBorrow.t t_Tokens = Any.any_l ()
     | & _13: MutBorrow.t t_Tokens = Any.any_l ()
     | & _14: MutBorrow.t t_Tokens = Any.any_l ()
-    | & _15: MutBorrow.t t_Tokens = Any.any_l ()
     | & a3: t_PersistentArray_i32 = Any.any_l ()
+    | & _17: t_Tokens = Any.any_l ()
     | & _18: t_Tokens = Any.any_l ()
-    | & _19: t_Tokens = Any.any_l ()
+    | & _19: MutBorrow.t t_Tokens = Any.any_l ()
     | & _20: MutBorrow.t t_Tokens = Any.any_l ()
     | & _21: MutBorrow.t t_Tokens = Any.any_l ()
-    | & _22: MutBorrow.t t_Tokens = Any.any_l ()
     | & a4: t_PersistentArray_i32 = Any.any_l ()
     | & a_model: Seq.seq Int32.t = Any.any_l ()
     | & a2_model: Seq.seq Int32.t = Any.any_l ()
-    | & a3_model: Seq.seq Int32.t = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+    | & a3_model: Seq.seq Int32.t = Any.any_l ()
+    | & _contents: Slice64.array Int32.t = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end

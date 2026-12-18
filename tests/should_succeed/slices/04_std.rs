@@ -1,6 +1,6 @@
 extern crate creusot_std;
 
-use creusot_std::prelude::{vec, *};
+use creusot_std::prelude::*;
 
 pub fn check_iter_len() {
     let numbers = vec![1, 2, 3, 4];
