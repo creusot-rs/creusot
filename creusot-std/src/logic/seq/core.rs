@@ -467,7 +467,7 @@ impl<T> Seq<T> {
     #[logic(open)]
     pub fn ends_with(self, other: Self) -> bool {
         pearlite! {
-            other.len() <= self.len() && forall<i> 0 < i && i <= other.len() ==>
+            other.len() <= self.len() && forall<i> 0 <= i && i < other.len() ==>
                 self[i + self.len() - other.len()] == other[i]
         }
     }
