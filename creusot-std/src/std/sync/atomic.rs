@@ -288,6 +288,75 @@ macro_rules! impl_atomic_int {
                     if cfg!(feature = "sc-drf") { Ordering::SeqCst } else { order },
                 )
             }
+
+            #[doc = concat!("Wrapper for [`std::sync::atomic::", stringify!($atomic_type), "::fetch_sub`].")]
+            #[requires(order == Ord::ORDERING)]
+            #[requires(forall<c: &mut Committer<Self, $int_type, Ord::Load, Ord::Store>>
+                !c.shot_store() ==> c.ward() == *self ==> c.val_store() == val - c.val_load() ==>
+                f.precondition((c,)) && (f.postcondition_once((c,), ()) ==> (^c).shot_store())
+            )]
+            #[ensures(exists<c: &mut Committer<Self, $int_type, Ord::Load, Ord::Store>>
+                !c.shot_store() && c.ward() == *self && c.val_store() == val - c.val_load() &&
+                c.val_load() == result && f.postcondition_once((c,), ())
+            )]
+            #[inline(always)]
+            #[trusted]
+            #[erasure(core::sync::atomic::$atomic_type::fetch_sub)]
+            pub fn fetch_sub<F, Ord: UpdateOrdering>(&self, val: $int_type, order: Ordering, f: Ghost<F>) -> $int_type
+            where
+                F: FnGhost + FnOnce(&mut Committer<Self, $int_type, Ord::Load, Ord::Store>),
+            {
+                self.0.fetch_sub(
+                    val,
+                    if cfg!(feature = "sc-drf") { Ordering::SeqCst } else { order },
+                )
+            }
+
+            #[doc = concat!("Wrapper for [`std::sync::atomic::", stringify!($atomic_type), "::fetch_max`].")]
+            #[requires(order == Ord::ORDERING)]
+            #[requires(forall<c: &mut Committer<Self, $int_type, Ord::Load, Ord::Store>>
+                !c.shot_store() ==> c.ward() == *self ==> c.val_store()@ == val@.max(c.val_load()@) ==>
+                f.precondition((c,)) && (f.postcondition_once((c,), ()) ==> (^c).shot_store())
+            )]
+            #[ensures(exists<c: &mut Committer<Self, $int_type, Ord::Load, Ord::Store>>
+                !c.shot_store() && c.ward() == *self && c.val_store()@ == val@.max(c.val_load()@) &&
+                c.val_load() == result && f.postcondition_once((c,), ())
+            )]
+            #[inline(always)]
+            #[trusted]
+            #[erasure(core::sync::atomic::$atomic_type::fetch_max)]
+            pub fn fetch_max<F, Ord: UpdateOrdering>(&self, val: $int_type, order: Ordering, f: Ghost<F>) -> $int_type
+            where
+                F: FnGhost + FnOnce(&mut Committer<Self, $int_type, Ord::Load, Ord::Store>),
+            {
+                self.0.fetch_max(
+                    val,
+                    if cfg!(feature = "sc-drf") { Ordering::SeqCst } else { order },
+                )
+            }
+
+            #[doc = concat!("Wrapper for [`std::sync::atomic::", stringify!($atomic_type), "::fetch_min`].")]
+            #[requires(order == Ord::ORDERING)]
+            #[requires(forall<c: &mut Committer<Self, $int_type, Ord::Load, Ord::Store>>
+                !c.shot_store() ==> c.ward() == *self ==> c.val_store()@ == val@.min(c.val_load()@) ==>
+                f.precondition((c,)) && (f.postcondition_once((c,), ()) ==> (^c).shot_store())
+            )]
+            #[ensures(exists<c: &mut Committer<Self, $int_type, Ord::Load, Ord::Store>>
+                !c.shot_store() && c.ward() == *self && c.val_store()@ == val@.min(c.val_load()@) &&
+                c.val_load() == result && f.postcondition_once((c,), ())
+            )]
+            #[inline(always)]
+            #[trusted]
+            #[erasure(core::sync::atomic::$atomic_type::fetch_min)]
+            pub fn fetch_min<F, Ord: UpdateOrdering>(&self, val: $int_type, order: Ordering, f: Ghost<F>) -> $int_type
+            where
+                F: FnGhost + FnOnce(&mut Committer<Self, $int_type, Ord::Load, Ord::Store>),
+            {
+                self.0.fetch_min(
+                    val,
+                    if cfg!(feature = "sc-drf") { Ordering::SeqCst } else { order },
+                )
+            }
         }
 
     )* };

@@ -238,7 +238,7 @@ macro_rules! impl_atomic_int {
         impl $atomic_type {
             #[doc = concat!("Wrapper for [`std::sync::atomic::", stringify!($atomic_type), "::fetch_add`].")]
             #[doc = ""]
-            #[doc = "The load and the store are always sequentially consistent."]
+            #[doc = "The ordering is always sequentially consistent."]
             #[requires(order == Ordering::SeqCst)]
             #[requires(forall<c: &mut Committer<Self, $int_type, SeqCst, SeqCst>>
                 !c.shot_store() ==> c.ward() == *self ==> c.val_store() == val + c.val_load() ==>
@@ -256,6 +256,72 @@ macro_rules! impl_atomic_int {
                 F: FnGhost + FnOnce(&mut Committer<Self, $int_type, SeqCst, SeqCst>),
             {
                 self.0.fetch_add(val, order)
+            }
+
+            #[doc = concat!("Wrapper for [`std::sync::atomic::", stringify!($atomic_type), "::fetch_sub`].")]
+            #[doc = ""]
+            #[doc = "The ordering is always sequentially consistent."]
+            #[requires(order == Ordering::SeqCst)]
+            #[requires(forall<c: &mut Committer<Self, $int_type, SeqCst, SeqCst>>
+                !c.shot_store() ==> c.ward() == *self ==> c.val_store() == val - c.val_load() ==>
+                f.precondition((c,)) && (f.postcondition_once((c,), ()) ==> (^c).shot_store())
+            )]
+            #[ensures(exists<c: &mut Committer<Self, $int_type, SeqCst, SeqCst>>
+                !c.shot_store() && c.ward() == *self && c.val_store() == val - c.val_load() &&
+                c.val_load() == result && f.postcondition_once((c,), ())
+            )]
+            #[inline(always)]
+            #[trusted]
+            #[erasure(core::sync::atomic::$atomic_type::fetch_sub)]
+            pub fn fetch_sub<F>(&self, val: $int_type, order: Ordering, f: Ghost<F>) -> $int_type
+            where
+                F: FnGhost + FnOnce(&mut Committer<Self, $int_type, SeqCst, SeqCst>),
+            {
+                self.0.fetch_sub(val, order)
+            }
+
+            #[doc = concat!("Wrapper for [`std::sync::atomic::", stringify!($atomic_type), "::fetch_max`].")]
+            #[doc = ""]
+            #[doc = "The ordering is always sequentially consistent."]
+            #[requires(order == Ordering::SeqCst)]
+            #[requires(forall<c: &mut Committer<Self, $int_type, SeqCst, SeqCst>>
+                !c.shot_store() ==> c.ward() == *self ==> c.val_store()@ == val@.max(c.val_load()@) ==>
+                f.precondition((c,)) && (f.postcondition_once((c,), ()) ==> (^c).shot_store())
+            )]
+            #[ensures(exists<c: &mut Committer<Self, $int_type, SeqCst, SeqCst>>
+                !c.shot_store() && c.ward() == *self && c.val_store()@ == val@.max(c.val_load()@) &&
+                c.val_load() == result && f.postcondition_once((c,), ())
+            )]
+            #[inline(always)]
+            #[trusted]
+            #[erasure(core::sync::atomic::$atomic_type::fetch_max)]
+            pub fn fetch_max<F>(&self, val: $int_type, order: Ordering, f: Ghost<F>) -> $int_type
+            where
+                F: FnGhost + FnOnce(&mut Committer<Self, $int_type, SeqCst, SeqCst>),
+            {
+                self.0.fetch_max(val, order)
+            }
+
+            #[doc = concat!("Wrapper for [`std::sync::atomic::", stringify!($atomic_type), "::fetch_min`].")]
+            #[doc = ""]
+            #[doc = "The ordering is always sequentially consistent."]
+            #[requires(order == Ordering::SeqCst)]
+            #[requires(forall<c: &mut Committer<Self, $int_type, SeqCst, SeqCst>>
+                !c.shot_store() ==> c.ward() == *self ==> c.val_store()@ == val@.min(c.val_load()@) ==>
+                f.precondition((c,)) && (f.postcondition_once((c,), ()) ==> (^c).shot_store())
+            )]
+            #[ensures(exists<c: &mut Committer<Self, $int_type, SeqCst, SeqCst>>
+                !c.shot_store() && c.ward() == *self && c.val_store()@ == val@.min(c.val_load()@) &&
+                c.val_load() == result && f.postcondition_once((c,), ())
+            )]
+            #[inline(always)]
+            #[trusted]
+            #[erasure(core::sync::atomic::$atomic_type::fetch_min)]
+            pub fn fetch_min<F>(&self, val: $int_type, order: Ordering, f: Ghost<F>) -> $int_type
+            where
+                F: FnGhost + FnOnce(&mut Committer<Self, $int_type, SeqCst, SeqCst>),
+            {
+                self.0.fetch_min(val, order)
             }
         }
 
