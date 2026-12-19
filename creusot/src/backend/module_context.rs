@@ -18,12 +18,13 @@ use itertools::{Either, Itertools};
 use once_map::unsync::OnceMap;
 use petgraph::prelude::DiGraphMap;
 use rustc_abi::{FieldIdx, VariantIdx};
+use rustc_ast::{FloatTy, IntTy, UintTy};
 use rustc_hir::{def::DefKind, def_id::DefId};
 use rustc_macros::{TypeFoldable, TypeVisitable};
 use rustc_middle::ty::{
     GenericArgs, List, Ty, TyCtxt, TyKind, TypeFoldable, TypeVisitableExt, TypingEnv, Unnormalized,
 };
-use rustc_span::Span;
+use rustc_span::{DUMMY_SP, Span};
 use rustc_type_ir::IsRigid;
 use why3::{
     Exp, Ident, Name, QName, Symbol,
@@ -39,19 +40,10 @@ mod elaborator;
 // Prelude modules
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, TypeVisitable, TypeFoldable)]
 pub enum PreMod {
-    Float32,
-    Float64,
+    F(FloatTy),
+    I(IntTy),
+    U(UintTy),
     Int,
-    Int8,
-    Int16,
-    Int32,
-    Int64,
-    Int128,
-    UInt8,
-    UInt16,
-    UInt32,
-    UInt64,
-    UInt128,
     Char,
     Bool,
     MutBor,
@@ -159,29 +151,26 @@ pub(crate) trait Namer<'tcx> {
     fn prelude_module_name(&self, module: PreMod) -> Box<[why3::Symbol]> {
         self.dependency(Dependency::PreMod(module));
         let name: &[_] = match (module, self.bitwise_mode()) {
-            (PreMod::Float32, _) => &["creusot", "float", "Float32"],
-            (PreMod::Float64, _) => &["creusot", "float", "Float64"],
+            (PreMod::F(f @ (FloatTy::F32 | FloatTy::F64)), _) => {
+                let width = f.bit_width();
+                &["creusot", "float", &format!("Float{width}")]
+            }
+            (PreMod::F(f), _) => {
+                self.tcx().crash_and_error(DUMMY_SP, format!("Unsupported {}", f.name_str()))
+            }
             (PreMod::Int, _) => &["int", "Int"],
-            (PreMod::Int8, false) => &["creusot", "int", "Int8"],
-            (PreMod::Int16, false) => &["creusot", "int", "Int16"],
-            (PreMod::Int32, false) => &["creusot", "int", "Int32"],
-            (PreMod::Int64, false) => &["creusot", "int", "Int64"],
-            (PreMod::Int128, false) => &["creusot", "int", "Int128"],
-            (PreMod::UInt8, false) => &["creusot", "int", "UInt8"],
-            (PreMod::UInt16, false) => &["creusot", "int", "UInt16"],
-            (PreMod::UInt32, false) => &["creusot", "int", "UInt32"],
-            (PreMod::UInt64, false) => &["creusot", "int", "UInt64"],
-            (PreMod::UInt128, false) => &["creusot", "int", "UInt128"],
-            (PreMod::Int8, true) => &["creusot", "int", "Int8BW"],
-            (PreMod::Int16, true) => &["creusot", "int", "Int16BW"],
-            (PreMod::Int32, true) => &["creusot", "int", "Int32BW"],
-            (PreMod::Int64, true) => &["creusot", "int", "Int64BW"],
-            (PreMod::Int128, true) => &["creusot", "int", "Int128BW"],
-            (PreMod::UInt8, true) => &["creusot", "int", "UInt8BW"],
-            (PreMod::UInt16, true) => &["creusot", "int", "UInt16BW"],
-            (PreMod::UInt32, true) => &["creusot", "int", "UInt32BW"],
-            (PreMod::UInt64, true) => &["creusot", "int", "UInt64BW"],
-            (PreMod::UInt128, true) => &["creusot", "int", "UInt128BW"],
+            (PreMod::I(i), bw) => {
+                let width =
+                    i.bit_width().unwrap_or_else(|| self.tcx().sess.target.pointer_width as u64);
+                let bw = if bw { "BW" } else { "" };
+                &["creusot", "int", &format!("Int{width}{bw}")]
+            }
+            (PreMod::U(u), bw) => {
+                let width =
+                    u.bit_width().unwrap_or_else(|| self.tcx().sess.target.pointer_width as u64);
+                let bw = if bw { "BW" } else { "" };
+                &["creusot", "int", &format!("UInt{width}{bw}")]
+            }
             (PreMod::Char, _) => &["creusot", "prelude", "Char"],
             (PreMod::Opaque, _) => &["creusot", "prelude", "Opaque"],
             (PreMod::Bool, _) => &["creusot", "prelude", "Bool"],

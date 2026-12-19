@@ -7,9 +7,9 @@ use crate::{
     naming::{field_name, name},
 };
 use rustc_hir::{def::DefKind, def_id::DefId};
-use rustc_middle::ty::{AdtDef, AliasTyKind, GenericArgs, Ty, TyCtxt, TyKind};
+use rustc_middle::ty::{AdtDef, AliasTyKind, GenericArgs, Ty, TyKind};
 use rustc_span::{DUMMY_SP, Span, sym};
-use rustc_type_ir::{FloatTy, IntTy, TyKind::*, UintTy};
+use rustc_type_ir::TyKind::*;
 use why3::{
     Ident, Name,
     coma::{Arg, Defn, Expr, Param, Prototype},
@@ -105,9 +105,9 @@ pub(crate) fn translate_ty<'tcx>(
         Char => MlT::qconstructor(names.in_pre(PreMod::Char, "t")),
         Tuple(args) if args.is_empty() => MlT::unit(),
         Tuple(args) if args.len() == 1 => translate_ty(ctx, names, span, args[0]),
-        Int(ity) => MlT::qconstructor(names.in_pre(ity_to_prelude(ctx.tcx, *ity), "t")),
-        Uint(uty) => MlT::qconstructor(names.in_pre(uty_to_prelude(ctx.tcx, *uty), "t")),
-        Float(flty) => MlT::qconstructor(names.in_pre(floatty_to_prelude(*flty), "t")),
+        Int(ity) => MlT::qconstructor(names.in_pre(PreMod::I(*ity), "t")),
+        Uint(uty) => MlT::qconstructor(names.in_pre(PreMod::U(*uty), "t")),
+        Float(flty) => MlT::qconstructor(names.in_pre(PreMod::F(*flty), "t")),
         Adt(def, s) => match classify_adt(ctx, names.source_id(), *def, *s) {
             AdtKind::Opaque { .. }
             | AdtKind::Enum
@@ -405,41 +405,11 @@ pub(crate) fn constructor<'tcx>(
     }
 }
 
-pub(crate) fn ity_to_prelude(tcx: TyCtxt, ity: IntTy) -> PreMod {
-    match ity.normalize(tcx.sess.target.pointer_width) {
-        IntTy::Isize => unreachable!(),
-        IntTy::I8 => PreMod::Int8,
-        IntTy::I16 => PreMod::Int16,
-        IntTy::I32 => PreMod::Int32,
-        IntTy::I64 => PreMod::Int64,
-        IntTy::I128 => PreMod::Int128,
-    }
-}
-
-pub(crate) fn uty_to_prelude(tcx: TyCtxt, uty: UintTy) -> PreMod {
-    match uty.normalize(tcx.sess.target.pointer_width) {
-        UintTy::Usize => unreachable!(),
-        UintTy::U8 => PreMod::UInt8,
-        UintTy::U16 => PreMod::UInt16,
-        UintTy::U32 => PreMod::UInt32,
-        UintTy::U64 => PreMod::UInt64,
-        UintTy::U128 => PreMod::UInt128,
-    }
-}
-
-pub(crate) fn floatty_to_prelude(fty: FloatTy) -> PreMod {
-    match fty {
-        FloatTy::F32 => PreMod::Float32,
-        FloatTy::F64 => PreMod::Float64,
-        FloatTy::F16 | FloatTy::F128 => todo!("unsupported: {fty:?}"),
-    }
-}
-
-pub fn ty_to_prelude(tcx: TyCtxt<'_>, ty: Ty) -> PreMod {
+pub fn ty_to_prelude(ty: Ty) -> PreMod {
     match ty.kind() {
-        TyKind::Int(ity) => ity_to_prelude(tcx, *ity),
-        TyKind::Uint(uty) => uty_to_prelude(tcx, *uty),
-        TyKind::Float(fty) => floatty_to_prelude(*fty),
+        TyKind::Int(ity) => PreMod::I(*ity),
+        TyKind::Uint(uty) => PreMod::U(*uty),
+        TyKind::Float(fty) => PreMod::F(*fty),
         TyKind::Bool => PreMod::Bool,
         TyKind::Char => PreMod::Char,
         _ => unreachable!("non-primitive type {ty:?}"),

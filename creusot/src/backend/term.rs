@@ -3,10 +3,7 @@ use crate::{
         Why3Generator,
         program::{PtrCastKind, ptr_cast_kind},
         projections::{borrow_generated_id, projections_term},
-        ty::{
-            classify_adt, constructor, floatty_to_prelude, ity_to_prelude, translate_ty,
-            ty_to_prelude, uty_to_prelude,
-        },
+        ty::{classify_adt, constructor, translate_ty, ty_to_prelude},
     },
     contracts_items::{Intrinsic, is_builtin_ascription, is_new_namespace},
     ctx::*,
@@ -154,10 +151,10 @@ where
     } else {
         "t'int"
     };
-    let to_qname = namer.in_pre(ty_to_prelude(namer.tcx(), from_ty), to_fct_name);
+    let to_qname = namer.in_pre(ty_to_prelude(from_ty), to_fct_name);
 
     let of_fct_name = if namer.bitwise_mode() { "of_BV256" } else { "of_int" };
-    let of_qname = namer.in_pre(ty_to_prelude(namer.tcx(), to_ty), of_fct_name);
+    let of_qname = namer.in_pre(ty_to_prelude(to_ty), of_fct_name);
 
     why3::Exp::qvar(of_qname).app([why3::Exp::qvar(to_qname).app([arg])])
 }
@@ -184,8 +181,7 @@ impl<'tcx, N: Namer<'tcx>> Lower<'_, 'tcx, N> {
                 match argty.kind() {
                     TyKind::Bool => match term.ty.kind() {
                         TyKind::Int(_) | TyKind::Uint(_) => {
-                            let qname =
-                                self.names.in_pre(ty_to_prelude(self.ctx.tcx, term.ty), "of_bool");
+                            let qname = self.names.in_pre(ty_to_prelude(term.ty), "of_bool");
                             Exp::qvar(qname).app([arg])
                         }
                         _ if self.ctx.int_ty() == term.ty => {
@@ -538,8 +534,7 @@ impl<'tcx, N: Namer<'tcx>> Lower<'_, 'tcx, N> {
         match *lit {
             Literal::IntDigits10(i) => Constant::IntDigits10(i.to_string(), None).into(),
             Literal::MachSigned(mut i, ity) => {
-                let why_ty =
-                    Type::qconstructor(self.names.in_pre(ity_to_prelude(self.tcx(), ity), "t"));
+                let why_ty = Type::qconstructor(self.names.in_pre(PreMod::I(ity), "t"));
                 if self.names.bitwise_mode() {
                     // In bitwise mode, integers are bit vectors, whose literals are always unsigned
                     if i < 0 && ity != IntTy::I128 {
@@ -552,8 +547,7 @@ impl<'tcx, N: Namer<'tcx>> Lower<'_, 'tcx, N> {
                 }
             }
             Literal::MachUnsigned(u, uty) => {
-                let why_ty =
-                    Type::qconstructor(self.names.in_pre(uty_to_prelude(self.tcx(), uty), "t"));
+                let why_ty = Type::qconstructor(self.names.in_pre(PreMod::U(uty), "t"));
                 Constant::IntDigits10(u.to_string(), Some(why_ty)).into()
             }
             Literal::Bool(true) => Constant::const_true().into(),
@@ -561,7 +555,7 @@ impl<'tcx, N: Namer<'tcx>> Lower<'_, 'tcx, N> {
             Literal::Char(c) => Exp::qvar(self.names.in_pre(PreMod::Char, "of_int"))
                 .app([Exp::uint(c as u32 as u128).into()]),
             Literal::Float(ref f, fty) => {
-                let why_ty = Type::qconstructor(self.names.in_pre(floatty_to_prelude(fty), "t"));
+                let why_ty = Type::qconstructor(self.names.in_pre(PreMod::F(fty), "t"));
                 Constant::Float(f.0, Some(why_ty)).into()
             }
             Literal::ZST => {
