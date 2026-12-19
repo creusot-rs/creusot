@@ -18,10 +18,7 @@ use crate::{
         projections::{Focus, borrow_generated_id, projections_to_expr},
         signature::{Contract, ProgramSignature, lower_program_sig},
         term::{cast_int, lower_pure, unsupported_cast},
-        ty::{
-            constructor, floatty_to_prelude, int, ity_to_prelude, translate_ty, ty_to_prelude,
-            uty_to_prelude,
-        },
+        ty::{constructor, int, translate_ty, ty_to_prelude},
         ty_inv::{is_tyinv_trivial, sig_add_type_invariant_spec},
         wto::{Component, weak_topological_order},
     },
@@ -622,7 +619,7 @@ impl<'tcx> RValue<'tcx> {
                     _ => (),
                 }
 
-                let prelude = ty_to_prelude(lower.ctx.tcx, l_ty);
+                let prelude = ty_to_prelude(l_ty);
 
                 // shifts need to convert the right operand
                 let r = match op {
@@ -644,7 +641,7 @@ impl<'tcx> RValue<'tcx> {
                         } else {
                             "t'int"
                         };
-                        let qname = lower.names.in_pre(ty_to_prelude(lower.ctx.tcx, r_ty), conv);
+                        let qname = lower.names.in_pre(ty_to_prelude(r_ty), conv);
 
                         // build the expression for this convertion
                         Exp::qvar(qname).app([r.into_why(lower, istmts, span)])
@@ -733,8 +730,8 @@ impl<'tcx> RValue<'tcx> {
                     TyKind::Bool => arg.into_why(lower, istmts, span).not(),
                     TyKind::Int(_) | TyKind::Uint(_) => {
                         let prelude: PreMod = match a_ty.kind() {
-                            TyKind::Int(ity) => ity_to_prelude(lower.ctx.tcx, *ity),
-                            TyKind::Uint(uty) => uty_to_prelude(lower.ctx.tcx, *uty),
+                            TyKind::Int(ity) => PreMod::I(*ity),
+                            TyKind::Uint(uty) => PreMod::U(*uty),
                             _ => unreachable!("this is not an executable path {ty:?}"),
                         };
 
@@ -745,7 +742,7 @@ impl<'tcx> RValue<'tcx> {
                 }
             }
             RValue::UnaryOp(UnOp::Neg, arg) if let TyKind::Int(ity) = ty.kind() => {
-                let neg = lower.names.in_pre(ity_to_prelude(lower.ctx.tcx, *ity), "neg");
+                let neg = lower.names.in_pre(PreMod::I(*ity), "neg");
                 let ret_ident = Ident::fresh_local("_x");
                 let arg = Arg::Term(arg.into_why(lower, istmts, span));
                 istmts.push(IntermediateStmt::call(
@@ -757,7 +754,7 @@ impl<'tcx> RValue<'tcx> {
                 Exp::var(ret_ident)
             }
             RValue::UnaryOp(UnOp::Neg, arg) if let TyKind::Float(fty) = ty.kind() => {
-                Exp::qvar(lower.names.in_pre(floatty_to_prelude(*fty), "neg"))
+                Exp::qvar(lower.names.in_pre(PreMod::F(*fty), "neg"))
                     .app([arg.into_why(lower, istmts, span)])
             }
             RValue::UnaryOp(UnOp::Neg, _) => unreachable!("non-primitive type for negation {ty:?}"),
@@ -800,8 +797,8 @@ impl<'tcx> RValue<'tcx> {
                 match source.kind() {
                     TyKind::Bool => {
                         let prelude = match target.kind() {
-                            TyKind::Int(ity) => ity_to_prelude(lower.ctx.tcx, *ity),
-                            TyKind::Uint(uty) => uty_to_prelude(lower.ctx.tcx, *uty),
+                            TyKind::Int(ity) => PreMod::I(*ity),
+                            TyKind::Uint(uty) => PreMod::U(*uty),
                             _ => unsupported_cast(lower.ctx, span, source, target),
                         };
                         Exp::qvar(lower.names.in_pre(prelude, "of_bool")).app([arg])
@@ -816,10 +813,9 @@ impl<'tcx> RValue<'tcx> {
                             } else {
                                 "t'int"
                             };
-                            let to_exp = Exp::qvar(
-                                lower.names.in_pre(ty_to_prelude(lower.ctx.tcx, source), to_fname),
-                            )
-                            .app([arg]);
+                            let to_exp =
+                                Exp::qvar(lower.names.in_pre(ty_to_prelude(source), to_fname))
+                                    .app([arg]);
 
                             let of_fname =
                                 if lower.names.bitwise_mode() { "of_BV256" } else { "of_int" };
@@ -854,7 +850,7 @@ impl<'tcx> RValue<'tcx> {
                 }
             }
             RValue::Array(fields) => {
-                assert!(ty.is_array());
+                let &TyKind::Array(ty, _) = ty.kind() else { unreachable!() };
                 let seq_exp = if fields.is_empty() {
                     Exp::qvar(name::seq_empty())
                 } else {
@@ -864,6 +860,7 @@ impl<'tcx> RValue<'tcx> {
                     Exp::qvar(name::seq_create())
                         .app([Exp::int(len as i128), Exp::FunLiteral(field_exps)])
                 };
+                lower.names.elts_of_seq_axiom(ty);
                 Exp::qvar(lower.names.in_pre(PreMod::Slice, "of_seq")).app([seq_exp])
             }
             RValue::Repeat(e, len) => {
@@ -984,8 +981,7 @@ impl<'tcx> Branches<'tcx> {
                 let branches: Vec<_> = brs
                     .into_iter()
                     .map(|(val, tgt)| {
-                        let why_ty =
-                            Type::qconstructor(names.in_pre(ity_to_prelude(ctx.tcx, *ity), "t"));
+                        let why_ty = Type::qconstructor(names.in_pre(PreMod::I(*ity), "t"));
                         let val_str = if !names.bitwise_mode() {
                             // In bitwise mode, integers are bit vectors, whose literals are always unsigned
                             let size = Integer::from_int_ty(&ctx.tcx, *ity).size();
@@ -1017,8 +1013,7 @@ impl<'tcx> Branches<'tcx> {
                 let branches: Vec<_> = brs
                     .into_iter()
                     .map(|(val, tgt)| {
-                        let why_ty =
-                            Type::qconstructor(names.in_pre(uty_to_prelude(ctx.tcx, *uty), "t"));
+                        let why_ty = Type::qconstructor(names.in_pre(PreMod::U(*uty), "t"));
                         let e = Exp::Const(Constant::IntDigits10(val.to_string(), Some(why_ty)));
                         (e, mk_goto(block_idents, tgt))
                     })

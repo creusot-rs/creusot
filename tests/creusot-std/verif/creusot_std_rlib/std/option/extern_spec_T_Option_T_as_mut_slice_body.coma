@@ -99,6 +99,9 @@ predicate resolve_refmut_Option_T [@inline:trivial] (_1: MutBorrow.t t_Option_T)
 
 meta "rewrite_def" predicate resolve_refmut_Option_T
 
+axiom elts_of_seq_axiom: forall s: Seq.seq t_T [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+    -> (Slice64.of_seq s).elts = s
+
 predicate invariant_array_T_0 (self: Slice64.array t_T) =
   inv_Seq_T (Slice64.view self) /\ Seq.length (Slice64.view self) = UInt64.t'int (0: UInt64.t)
 
@@ -163,9 +166,7 @@ let extern_spec_T_Option_T_as_mut_slice_body_T (self_: MutBorrow.t t_Option_T)
     | s1 = -{resolve_refmut_Option_T self_}- s2
     | s2 = bb0'0
       [ bb0'0 = s0'0
-        [ s0'0 = any
-          [ any_ (__arr_temp: Slice64.array t_T) -> (! -{Seq.length __arr_temp.Slice64.elts = 0}-
-            [ &_1 <- __arr_temp ] s1'0) ]
+        [ s0'0 = [ &_1 <- Slice64.of_seq Seq.empty ] s1'0
         | s1'0 = MutBorrow.borrow_mut <Slice64.array t_T> {_1}
             (fun (_bor: MutBorrow.t (Slice64.array t_T)) ->
               [ &_ret'0 <- _bor ] -{inv_array_T_0 _bor.final}-

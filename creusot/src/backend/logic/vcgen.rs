@@ -126,7 +126,7 @@ impl<'tcx, N: Namer<'tcx>> VCGenCtx<'_, 'tcx, N> {
                     TyKind::Bool => match t.ty.kind() {
                         TyKind::Int(_) | TyKind::Uint(_) => {
                             self.build_wp(arg, &|arg| {
-                                let qname = self.names.in_pre(ty_to_prelude(self.ctx.tcx, t.ty), "of_bool");
+                                let qname = self.names.in_pre(ty_to_prelude(t.ty), "of_bool");
                                 k(Exp::qvar(qname).app([arg]))
                             })
                         }

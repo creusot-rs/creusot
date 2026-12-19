@@ -15,7 +15,7 @@ use crate::{
         ty_inv::{TyInvDef, elaborate_tyinv_def, inv_call, sig_add_type_invariant_spec},
     },
     contracts_items::{Intrinsic, get_builtin, is_law, is_logic, why3_metas},
-    ctx::{BodyId, HasTyCtxt, ItemType},
+    ctx::{BodyId, HasTyCtxt, ItemType, PreMod},
     naming::name,
     resolution::TraitResolved,
     translation::{
@@ -28,7 +28,7 @@ use crate::{
     },
 };
 use rustc_abi::Size;
-use rustc_ast::Mutability;
+use rustc_ast::{Mutability, UintTy::Usize};
 use rustc_hir::{def::DefKind, def_id::DefId};
 use rustc_middle::ty::{
     self, AliasTyKind, Const, GenericArg, GenericArgs, TraitRef, Ty, TyCtxt, TyKind, TypingEnv,
@@ -41,7 +41,7 @@ use std::{
     collections::{HashMap, HashSet},
 };
 use why3::{
-    Exp, Ident, Name,
+    Exp, Ident, Name, QName,
     coma::{Defn, Expr, Param, Prototype},
     declaration::{
         Axiom, Decl, DeclKind, LogicDecl, Meta, MetaArg, MetaIdent, Signature, TyDecl, Use,
@@ -631,6 +631,27 @@ impl<'a, 'ctx, 'tcx> Expander<'a, 'ctx, 'tcx> {
             _ => unreachable!("unsupported type: {ty}"),
         }
     }
+
+    fn expand_elts_of_seq_axiom(&mut self, ty: Ty<'tcx>) -> Vec<Decl> {
+        let name = Ident::fresh_local("elts_of_seq_axiom");
+        let s = Ident::fresh_local("s");
+        let ty = Type::tapp(
+            Type::TConstructor(Name::Global(QName::parse("Seq.seq"))),
+            [translate_ty(self.ctx, self.namer, DUMMY_SP, ty)],
+        );
+        let of_seq_s = Exp::qvar(self.namer.in_pre(PreMod::Slice, "of_seq")).app([Exp::var(s)]);
+        let axiom = of_seq_s.clone().field(Name::Global(QName::unqual("elts"))).eq(Exp::var(s));
+        let guard = Exp::qvar(self.namer.in_pre(PreMod::U(Usize), "in_bounds"))
+            .app([Exp::qvar(name::seq_length()).app([Exp::var(s)])]);
+        let trigger = why3::exp::Trigger([of_seq_s].into());
+        let axiom = Exp::forall_trig([(s, ty)], [trigger], guard.implies(axiom));
+        vec![
+            Decl::UseDecls(
+                [Use { name: ["seq".into(), "Seq".into()].into(), export: false }].into(),
+            ),
+            Decl::Axiom(Axiom { name, rewrite: false, axiom }),
+        ]
+    }
 }
 
 /// Trait bound for which `dyn` is supported by Creusot
@@ -771,6 +792,7 @@ impl<'a, 'ctx, 'tcx> Expander<'a, 'ctx, 'tcx> {
                 };
                 vec![Decl::predicate(sig, None)]
             }
+            Dependency::EltsOfSeqAxiom(ty) => self.expand_elts_of_seq_axiom(ty),
         };
 
         self.dep_bodies.insert(dep, decls);

@@ -28,6 +28,9 @@ pub(crate) enum Dependency<'tcx> {
     PrivateFields(DefId, GenericArgs<'tcx>),
     PrivateResolve(DefId, GenericArgs<'tcx>),
     PrivateTyInv(DefId, GenericArgs<'tcx>),
+    /// Monomorphized axiom `(of_seq s).elts = s`
+    // Type is type of elements
+    EltsOfSeqAxiom(Ty<'tcx>), // FIXME: Fix the Why3 bug that this avoids
 }
 
 impl<'tcx> Dependency<'tcx> {
@@ -122,6 +125,7 @@ impl<'tcx> Dependency<'tcx> {
             Dependency::PreMod(_) => None,
             Dependency::PrivateResolve(..) => Some(Symbol::intern("resolve__private")),
             Dependency::PrivateTyInv(..) => Some(Symbol::intern("inv__private")),
+            Dependency::EltsOfSeqAxiom(_) => None,
         }
     }
 }

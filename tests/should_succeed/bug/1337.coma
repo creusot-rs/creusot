@@ -1,5 +1,6 @@
 module M_impl_Debug_for_T__fmt (* <T as std::fmt::Debug> *)
   use creusot.int.Int8
+  use seq.Seq
   use creusot.slice.Slice64
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
@@ -20,6 +21,9 @@ module M_impl_Debug_for_T__fmt (* <T as std::fmt::Debug> *)
   function dyn_Debug_of_i8 (x: Int8.t) : dyn_Debug
   
   function dyn_Debug_of_ref_i8 (x: Int8.t) : dyn_Debug
+  
+  axiom elts_of_seq_axiom: forall s: Seq.seq dyn_Debug [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
   
   type t_Formatter
   
@@ -93,14 +97,7 @@ module M_impl_Debug_for_T__fmt (* <T as std::fmt::Debug> *)
       | s11 = [ &_35 <- dyn_Debug_of_i8 __self_4 ] s12
       | s12 = [ &_39 <- __self_5 ] s13
       | s13 = [ &_37 <- dyn_Debug_of_ref_i8 _39 ] s14
-      | s14 = any
-        [ any_ (__arr_temp: Slice64.array dyn_Debug) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = _27
-          /\ Seq.get __arr_temp.Slice64.elts 1 = _29
-          /\ Seq.get __arr_temp.Slice64.elts 2 = _31
-          /\ Seq.get __arr_temp.Slice64.elts 3 = _33
-          /\ Seq.get __arr_temp.Slice64.elts 4 = _35
-          /\ Seq.get __arr_temp.Slice64.elts 5 = _37 /\ Seq.length __arr_temp.Slice64.elts = 6}-
-          [ &_26 <- __arr_temp ] s15) ]
+      | s14 = [ &_26 <- Slice64.of_seq (Seq.create 6 [|_27;_29;_31;_33;_35;_37|]) ] s15
       | s15 = [ &_25 <- _26 ] s16
       | s16 = MutBorrow.borrow_final <t_Formatter> {f.current} {MutBorrow.get_id f}
           (fun (_bor: MutBorrow.t t_Formatter) ->

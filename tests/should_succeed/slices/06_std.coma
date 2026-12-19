@@ -1,10 +1,13 @@
 module M_split_at_checked
-  use creusot.slice.Slice64
   use creusot.int.Int32
-  use creusot.int.UInt64
   use seq.Seq
+  use creusot.slice.Slice64
+  use creusot.int.UInt64
   use creusot.prelude.Any
   use int.Int
+  
+  axiom elts_of_seq_axiom: forall s: Seq.seq Int32.t [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
   
   type tup2_ref_slice_i32_ref_slice_i32 = { f0: Slice64.slice Int32.t; f1: Slice64.slice Int32.t }
   
@@ -45,22 +48,11 @@ module M_split_at_checked
   
   let split_at_checked (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 1 = (2: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 2 = (3: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 3 = (4: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 4}-
-          [ &numbers <- __arr_temp ] s1) ]
+      [ s0 = [ &numbers <- Slice64.of_seq (Seq.create 4 [|(1: Int32.t);(2: Int32.t);(3: Int32.t);(4: Int32.t)|]) ] s1
       | s1 = split_at_checked_i32 {numbers} {(2: UInt64.t)}
           (fun (_x: t_Option_tup2_ref_slice_i32_ref_slice_i32) -> [ &split <- _x ] s2)
-      | s2 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 1 = (2: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 2}-
-          [ &expected_l <- __arr_temp ] s3) ]
-      | s3 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (3: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 1 = (4: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 2}-
-          [ &expected_r <- __arr_temp ] s4) ]
+      | s2 = [ &expected_l <- Slice64.of_seq (Seq.create 2 [|(1: Int32.t);(2: Int32.t)|]) ] s3
+      | s3 = [ &expected_r <- Slice64.of_seq (Seq.create 2 [|(3: Int32.t);(4: Int32.t)|]) ] s4
       | s4 = {[@expl:assertion] match split with
           | Some {f0 = l; f1 = r} -> Slice64.view l = Slice64.view expected_l
           /\ Slice64.view r = Slice64.view expected_r
@@ -80,13 +72,16 @@ module M_split_at_checked
     [ return (result: ()) -> (! return {result}) ]
 end
 module M_split_at_mut_checked
-  use creusot.slice.Slice64
   use creusot.int.Int32
   use seq.Seq
+  use creusot.slice.Slice64
   use creusot.int.UInt64
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
   use int.Int
+  
+  axiom elts_of_seq_axiom: forall s: Seq.seq Int32.t [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
   
   predicate inv_Seq_i32 [@inline:trivial] (_1: Seq.seq Int32.t) = true
   
@@ -162,12 +157,7 @@ module M_split_at_mut_checked
   
   let split_at_mut_checked (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 1 = (2: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 2 = (3: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 3 = (4: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 4}-
-          [ &numbers <- __arr_temp ] s1) ]
+      [ s0 = [ &numbers <- Slice64.of_seq (Seq.create 4 [|(1: Int32.t);(2: Int32.t);(3: Int32.t);(4: Int32.t)|]) ] s1
       | s1 = MutBorrow.borrow_mut <Slice64.array Int32.t> {numbers}
           (fun (_bor: MutBorrow.t (Slice64.array Int32.t)) ->
             [ &_4 <- _bor ] -{inv_array_i32_4 _bor.final}-
@@ -175,14 +165,8 @@ module M_split_at_mut_checked
       | s2 = split_at_mut_checked_i32 {_4} {(2: UInt64.t)}
           (fun (_x: t_Option_tup2_refmut_slice_i32_refmut_slice_i32) -> [ &split <- _x ] s3)
       | s3 = -{resolve_Option_tup2_refmut_slice_i32_refmut_slice_i32 split}- s4
-      | s4 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 1 = (2: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 2}-
-          [ &expected_l <- __arr_temp ] s5) ]
-      | s5 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (3: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 1 = (4: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 2}-
-          [ &expected_r <- __arr_temp ] s6) ]
+      | s4 = [ &expected_l <- Slice64.of_seq (Seq.create 2 [|(1: Int32.t);(2: Int32.t)|]) ] s5
+      | s5 = [ &expected_r <- Slice64.of_seq (Seq.create 2 [|(3: Int32.t);(4: Int32.t)|]) ] s6
       | s6 = {[@expl:assertion] match split with
           | Some {f0 = l; f1 = r} -> Slice64.view l.current = Slice64.view expected_l
           /\ Slice64.view r.current = Slice64.view expected_r
@@ -208,11 +192,14 @@ module M_split_at_mut_checked
     | & _14: MutBorrow.t (Slice64.array Int32.t) = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_split_first
-  use creusot.slice.Slice64
   use creusot.int.Int32
   use seq.Seq
+  use creusot.slice.Slice64
   use creusot.prelude.Any
   use int.Int
+  
+  axiom elts_of_seq_axiom: forall s: Seq.seq Int32.t [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
   
   type tup2_ref_i32_ref_slice_i32 = { f0: Int32.t; f1: Slice64.slice Int32.t }
   
@@ -253,18 +240,9 @@ module M_split_first
   
   let split_first (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 1 = (2: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 2 = (3: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 3 = (4: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 4}-
-          [ &numbers <- __arr_temp ] s1) ]
+      [ s0 = [ &numbers <- Slice64.of_seq (Seq.create 4 [|(1: Int32.t);(2: Int32.t);(3: Int32.t);(4: Int32.t)|]) ] s1
       | s1 = split_first_i32 {numbers} (fun (_x: t_Option_tup2_ref_i32_ref_slice_i32) -> [ &split <- _x ] s2)
-      | s2 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (2: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 1 = (3: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 2 = (4: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 3}-
-          [ &rest <- __arr_temp ] s3) ]
+      | s2 = [ &rest <- Slice64.of_seq (Seq.create 3 [|(2: Int32.t);(3: Int32.t);(4: Int32.t)|]) ] s3
       | s3 = {[@expl:assertion] match split with
           | Some {f0 = h; f1 = r} -> Int32.to_int h = 1 /\ Slice64.view r = Slice64.view rest
           | None -> false
@@ -277,11 +255,14 @@ module M_split_first
     | & rest: Slice64.array Int32.t = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_split_last_1
-  use creusot.slice.Slice64
   use creusot.int.Int32
   use seq.Seq
+  use creusot.slice.Slice64
   use creusot.prelude.Any
   use int.Int
+  
+  axiom elts_of_seq_axiom: forall s: Seq.seq Int32.t [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
   
   type tup2_ref_i32_ref_slice_i32 = { f0: Int32.t; f1: Slice64.slice Int32.t }
   
@@ -328,18 +309,9 @@ module M_split_last_1
   
   let split_last_1 (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 1 = (2: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 2 = (3: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 3 = (4: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 4}-
-          [ &numbers <- __arr_temp ] s1) ]
+      [ s0 = [ &numbers <- Slice64.of_seq (Seq.create 4 [|(1: Int32.t);(2: Int32.t);(3: Int32.t);(4: Int32.t)|]) ] s1
       | s1 = split_last_i32 {numbers} (fun (_x: t_Option_tup2_ref_i32_ref_slice_i32) -> [ &split <- _x ] s2)
-      | s2 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 1 = (2: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 2 = (3: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 3}-
-          [ &rest <- __arr_temp ] s3) ]
+      | s2 = [ &rest <- Slice64.of_seq (Seq.create 3 [|(1: Int32.t);(2: Int32.t);(3: Int32.t)|]) ] s3
       | s3 = {[@expl:assertion] match split with
           | Some {f0 = t; f1 = r} -> Int32.to_int t = 4 /\ Slice64.view r = Slice64.view rest
           | None -> false
@@ -352,11 +324,14 @@ module M_split_last_1
     | & rest: Slice64.array Int32.t = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_split_last_2
+  use seq.Seq
   use creusot.slice.Slice64
   use creusot.int.Int32
-  use seq.Seq
   use creusot.prelude.Any
   use int.Int
+  
+  axiom elts_of_seq_axiom: forall s: Seq.seq Int32.t [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
   
   type tup2_ref_i32_ref_slice_i32 = { f0: Int32.t; f1: Slice64.slice Int32.t }
   
@@ -403,9 +378,7 @@ module M_split_last_2
   
   let split_last_2 (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.length __arr_temp.Slice64.elts = 0}-
-          [ &numbers <- __arr_temp ] s1) ]
+      [ s0 = [ &numbers <- Slice64.of_seq Seq.empty ] s1
       | s1 = split_last_i32 {numbers} (fun (_x: t_Option_tup2_ref_i32_ref_slice_i32) -> [ &split <- _x ] s2)
       | s2 = {[@expl:assertion] split = None} s3
       | s3 = return {_ret} ] ]
@@ -414,13 +387,16 @@ module M_split_last_2
     | & split: t_Option_tup2_ref_i32_ref_slice_i32 = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_split_last_mut_1
-  use creusot.slice.Slice64
   use creusot.int.Int32
   use seq.Seq
+  use creusot.slice.Slice64
   use creusot.int.UInt64
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
   use int.Int
+  
+  axiom elts_of_seq_axiom: forall s: Seq.seq Int32.t [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
   
   predicate inv_Seq_i32 [@inline:trivial] (_1: Seq.seq Int32.t) = true
   
@@ -505,23 +481,14 @@ module M_split_last_mut_1
   
   let split_last_mut_1 (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 1 = (2: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 2 = (3: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 3 = (4: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 4}-
-          [ &numbers <- __arr_temp ] s1) ]
+      [ s0 = [ &numbers <- Slice64.of_seq (Seq.create 4 [|(1: Int32.t);(2: Int32.t);(3: Int32.t);(4: Int32.t)|]) ] s1
       | s1 = MutBorrow.borrow_mut <Slice64.array Int32.t> {numbers}
           (fun (_bor: MutBorrow.t (Slice64.array Int32.t)) ->
             [ &_4 <- _bor ] -{inv_array_i32_4 _bor.final}-
             [ &numbers <- _bor.final ] s2) [ _ck -> (! {[@expl:type invariant] inv_array_i32_4 numbers} any) ]
       | s2 = split_last_mut_i32 {_4} (fun (_x: t_Option_tup2_refmut_i32_refmut_slice_i32) -> [ &split <- _x ] s3)
       | s3 = -{resolve_Option_tup2_refmut_i32_refmut_slice_i32 split}- s4
-      | s4 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 1 = (2: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 2 = (3: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 3}-
-          [ &rest <- __arr_temp ] s5) ]
+      | s4 = [ &rest <- Slice64.of_seq (Seq.create 3 [|(1: Int32.t);(2: Int32.t);(3: Int32.t)|]) ] s5
       | s5 = {[@expl:assertion] match split with
           | Some {f0 = t; f1 = r} -> Int32.to_int t.current = 4 /\ Slice64.view r.current = Slice64.view rest
           | None -> false
@@ -535,13 +502,16 @@ module M_split_last_mut_1
     | & rest: Slice64.array Int32.t = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_split_last_mut_2
+  use seq.Seq
   use creusot.slice.Slice64
   use creusot.int.Int32
-  use seq.Seq
   use creusot.int.UInt64
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
   use int.Int
+  
+  axiom elts_of_seq_axiom: forall s: Seq.seq Int32.t [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
   
   predicate inv_Seq_i32 [@inline:trivial] (_1: Seq.seq Int32.t) = true
   
@@ -626,9 +596,7 @@ module M_split_last_mut_2
   
   let split_last_mut_2 (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.length __arr_temp.Slice64.elts = 0}-
-          [ &numbers <- __arr_temp ] s1) ]
+      [ s0 = [ &numbers <- Slice64.of_seq Seq.empty ] s1
       | s1 = MutBorrow.borrow_mut <Slice64.array Int32.t> {numbers}
           (fun (_bor: MutBorrow.t (Slice64.array Int32.t)) ->
             [ &_4 <- _bor ] -{inv_array_i32_0 _bor.final}-

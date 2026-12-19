@@ -366,5 +366,6 @@ pub mod name {
         final_ => ["final"],
         seq_create => ["Seq", "create"],
         seq_empty => ["Seq", "empty"],
+        seq_length => ["Seq", "length"],
     }
 }
