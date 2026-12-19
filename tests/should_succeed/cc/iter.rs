@@ -13,8 +13,8 @@ pub fn test_filter() {
         #[ensures(result == **b)]
         |b: &&bool| **b,
     );
-    assert_eq!((&mut a).next(), Some(&true));
-    assert_eq!((&mut a).next(), Some(&true));
+    assert_eq!((&mut a).next().unwrap(), &true);
+    assert_eq!((&mut a).next().unwrap(), &true);
     assert_eq!((&mut a).next(), None);
 }
 
@@ -23,7 +23,7 @@ pub fn test_filter_map() {
         #[ensures(result == if *b { Some(false) } else { None })]
         |b: &bool| if *b { Some(false) } else { None },
     );
-    assert_eq!((&mut a).next(), Some(false));
-    assert_eq!((&mut a).next(), Some(false));
+    assert_eq!((&mut a).next().unwrap(), false);
+    assert_eq!((&mut a).next().unwrap(), false);
     assert_eq!((&mut a).next(), None);
 }

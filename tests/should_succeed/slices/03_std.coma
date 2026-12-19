@@ -4,7 +4,6 @@ module M_check_iter
   use seq.Seq
   use creusot.int.UInt64
   use creusot.prelude.MutBorrow
-  use seq.Reverse
   use creusot.prelude.Any
   use int.Int
   
@@ -122,19 +121,11 @@ module M_check_iter
   
   meta "rewrite_def" function index_slice_i32
   
-  function to_ref_seq_slice_i32 (self: Slice64.slice Int32.t) : Seq.seq Int32.t
-  
-  axiom to_ref_seq_slice_i32_spec:
-    forall self: Slice64.slice Int32.t [to_ref_seq_slice_i32 self]. Seq.length (to_ref_seq_slice_i32 self)
-      = Seq.length (Slice64.view self)
-  
-  axiom to_ref_seq_slice_i32_spec'0: forall self: Slice64.slice Int32.t [to_ref_seq_slice_i32 self]. forall i: int. 0
-            <= i
-          /\ i < Seq.length (to_ref_seq_slice_i32 self)
-        -> Seq.get (to_ref_seq_slice_i32 self) i = index_slice_i32 self i
-  
   predicate produces_Iter_i32 (self: t_Iter_i32) (visited: Seq.seq Int32.t) (tl: t_Iter_i32) =
-    to_ref_seq_slice_i32 (view_Iter_i32 self) = Seq.(++) visited (to_ref_seq_slice_i32 (view_Iter_i32 tl))
+    Seq.length (Slice64.view (view_Iter_i32 self)) = Seq.length visited + Seq.length (Slice64.view (view_Iter_i32 tl))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = index_slice_i32 (view_Iter_i32 self) i)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_i32 tl))
+      -> index_slice_i32 (view_Iter_i32 tl) i = index_slice_i32 (view_Iter_i32 self) (Seq.length visited + i))
   
   function produces_trans_Iter_i32 (a: t_Iter_i32) (ab: Seq.seq Int32.t) (b: t_Iter_i32) (bc: Seq.seq Int32.t) (c: t_Iter_i32) : ()
   
@@ -162,8 +153,12 @@ module M_check_iter
     resolve_refmut_Iter_i32 self /\ is_empty_log_i32 (Slice64.view (view_Iter_i32 self.current))
   
   predicate produces_back_Iter_i32 (self: t_Iter_i32) (visited: Seq.seq Int32.t) (o: t_Iter_i32) =
-    to_ref_seq_slice_i32 (view_Iter_i32 self)
-    = Seq.(++) (to_ref_seq_slice_i32 (view_Iter_i32 o)) (Reverse.reverse visited)
+    Seq.length (Slice64.view (view_Iter_i32 self)) = Seq.length visited + Seq.length (Slice64.view (view_Iter_i32 o))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+        -> Seq.get visited i
+        = index_slice_i32 (view_Iter_i32 self) (Seq.length (Slice64.view (view_Iter_i32 self)) - 1 - i))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_i32 o))
+      -> index_slice_i32 (view_Iter_i32 o) i = index_slice_i32 (view_Iter_i32 self) i)
   
   predicate completed_back_Iter_i32 (self: MutBorrow.t t_Iter_i32) = completed_Iter_i32 self
   
@@ -346,19 +341,11 @@ module M_check_iter_as_slice
   
   meta "rewrite_def" function index_slice_i32
   
-  function to_ref_seq_slice_i32 (self: Slice64.slice Int32.t) : Seq.seq Int32.t
-  
-  axiom to_ref_seq_slice_i32_spec:
-    forall self: Slice64.slice Int32.t [to_ref_seq_slice_i32 self]. Seq.length (to_ref_seq_slice_i32 self)
-      = Seq.length (Slice64.view self)
-  
-  axiom to_ref_seq_slice_i32_spec'0: forall self: Slice64.slice Int32.t [to_ref_seq_slice_i32 self]. forall i: int. 0
-            <= i
-          /\ i < Seq.length (to_ref_seq_slice_i32 self)
-        -> Seq.get (to_ref_seq_slice_i32 self) i = index_slice_i32 self i
-  
   predicate produces_Iter_i32 (self: t_Iter_i32) (visited: Seq.seq Int32.t) (tl: t_Iter_i32) =
-    to_ref_seq_slice_i32 (view_Iter_i32 self) = Seq.(++) visited (to_ref_seq_slice_i32 (view_Iter_i32 tl))
+    Seq.length (Slice64.view (view_Iter_i32 self)) = Seq.length visited + Seq.length (Slice64.view (view_Iter_i32 tl))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = index_slice_i32 (view_Iter_i32 self) i)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_i32 tl))
+      -> index_slice_i32 (view_Iter_i32 tl) i = index_slice_i32 (view_Iter_i32 self) (Seq.length visited + i))
   
   function produces_trans_Iter_i32 (a: t_Iter_i32) (ab: Seq.seq Int32.t) (b: t_Iter_i32) (bc: Seq.seq Int32.t) (c: t_Iter_i32) : ()
   
@@ -459,7 +446,6 @@ module M_check_iter_mut
   use seq.Seq
   use creusot.int.UInt64
   use creusot.prelude.MutBorrow
-  use seq.Reverse
   use creusot.prelude.Any
   use int.Int
   
@@ -590,20 +576,17 @@ module M_check_iter_mut
   
   meta "rewrite_def" function index_slice_i32
   
-  function to_mut_seq_slice_i32 (self: MutBorrow.t (Slice64.slice Int32.t)) : Seq.seq (MutBorrow.t Int32.t)
-  
-  axiom to_mut_seq_slice_i32_spec:
-    forall self: MutBorrow.t (Slice64.slice Int32.t) [to_mut_seq_slice_i32 self]. Seq.length (to_mut_seq_slice_i32 self)
-      = Seq.length (Slice64.view self.current)
-  
-  axiom to_mut_seq_slice_i32_spec'0:
-    forall self: MutBorrow.t (Slice64.slice Int32.t) [to_mut_seq_slice_i32 self]. forall i: int. 0 <= i
-          /\ i < Seq.length (to_mut_seq_slice_i32 self)
-        -> Seq.get (to_mut_seq_slice_i32 self) i
-        = MutBorrow.borrow_logic (index_slice_i32 self.current i) (index_slice_i32 self.final i) (MutBorrow.inherit_id (MutBorrow.get_id self) i)
-  
   predicate produces_IterMut_i32 (self: t_IterMut_i32) (visited: Seq.seq (MutBorrow.t Int32.t)) (tl: t_IterMut_i32) =
-    to_mut_seq_slice_i32 (view_IterMut_i32 self) = Seq.(++) visited (to_mut_seq_slice_i32 (view_IterMut_i32 tl))
+    Seq.length (Slice64.view (view_IterMut_i32 self).current)
+      = Seq.length visited + Seq.length (Slice64.view (view_IterMut_i32 tl).current)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+        -> Seq.get visited i
+        = MutBorrow.borrow_logic (index_slice_i32 (view_IterMut_i32 self).current i) (index_slice_i32 (view_IterMut_i32 self).final i) (MutBorrow.inherit_id (MutBorrow.get_id (view_IterMut_i32 self)) i))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_IterMut_i32 tl).current)
+      -> MutBorrow.borrow_logic (index_slice_i32 (view_IterMut_i32 tl).current i) (index_slice_i32 (view_IterMut_i32 tl).final i) (MutBorrow.inherit_id (MutBorrow.get_id (view_IterMut_i32 tl)) i)
+      = MutBorrow.borrow_logic (index_slice_i32 (view_IterMut_i32 self).current (Seq.length visited
+      + i)) (index_slice_i32 (view_IterMut_i32 self).final (Seq.length visited
+      + i)) (MutBorrow.inherit_id (MutBorrow.get_id (view_IterMut_i32 self)) (Seq.length visited + i)))
   
   function produces_trans_IterMut_i32 (a: t_IterMut_i32) (ab: Seq.seq (MutBorrow.t Int32.t)) (b: t_IterMut_i32) (bc: Seq.seq (MutBorrow.t Int32.t)) (c: t_IterMut_i32) : ()
   
@@ -632,8 +615,20 @@ module M_check_iter_mut
     resolve_refmut_IterMut_i32 self /\ is_empty_log_i32 (Slice64.view (view_IterMut_i32 self.current).current)
   
   predicate produces_back_IterMut_i32 (self: t_IterMut_i32) (visited: Seq.seq (MutBorrow.t Int32.t)) (o: t_IterMut_i32) =
-    to_mut_seq_slice_i32 (view_IterMut_i32 self)
-    = Seq.(++) (to_mut_seq_slice_i32 (view_IterMut_i32 o)) (Reverse.reverse visited)
+    Seq.length (Slice64.view (view_IterMut_i32 self).current)
+      = Seq.length visited + Seq.length (Slice64.view (view_IterMut_i32 o).current)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+        -> Seq.get visited i
+        = MutBorrow.borrow_logic (index_slice_i32 (view_IterMut_i32 self).current (Seq.length (Slice64.view (view_IterMut_i32 self).current)
+          - 1
+        - i)) (index_slice_i32 (view_IterMut_i32 self).final (Seq.length (Slice64.view (view_IterMut_i32 self).current)
+          - 1
+        - i)) (MutBorrow.inherit_id (MutBorrow.get_id (view_IterMut_i32 self)) (Seq.length (Slice64.view (view_IterMut_i32 self).current)
+          - 1
+        - i)))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_IterMut_i32 o).current)
+      -> MutBorrow.borrow_logic (index_slice_i32 (view_IterMut_i32 o).current i) (index_slice_i32 (view_IterMut_i32 o).final i) (MutBorrow.inherit_id (MutBorrow.get_id (view_IterMut_i32 o)) i)
+      = MutBorrow.borrow_logic (index_slice_i32 (view_IterMut_i32 self).current i) (index_slice_i32 (view_IterMut_i32 self).final i) (MutBorrow.inherit_id (MutBorrow.get_id (view_IterMut_i32 self)) i))
   
   predicate completed_back_IterMut_i32 (self: MutBorrow.t t_IterMut_i32) = completed_IterMut_i32 self
   
@@ -834,20 +829,17 @@ module M_check_iter_mut_as_slice
   
   meta "rewrite_def" function index_slice_i32
   
-  function to_mut_seq_slice_i32 (self: MutBorrow.t (Slice64.slice Int32.t)) : Seq.seq (MutBorrow.t Int32.t)
-  
-  axiom to_mut_seq_slice_i32_spec:
-    forall self: MutBorrow.t (Slice64.slice Int32.t) [to_mut_seq_slice_i32 self]. Seq.length (to_mut_seq_slice_i32 self)
-      = Seq.length (Slice64.view self.current)
-  
-  axiom to_mut_seq_slice_i32_spec'0:
-    forall self: MutBorrow.t (Slice64.slice Int32.t) [to_mut_seq_slice_i32 self]. forall i: int. 0 <= i
-          /\ i < Seq.length (to_mut_seq_slice_i32 self)
-        -> Seq.get (to_mut_seq_slice_i32 self) i
-        = MutBorrow.borrow_logic (index_slice_i32 self.current i) (index_slice_i32 self.final i) (MutBorrow.inherit_id (MutBorrow.get_id self) i)
-  
   predicate produces_IterMut_i32 (self: t_IterMut_i32) (visited: Seq.seq (MutBorrow.t Int32.t)) (tl: t_IterMut_i32) =
-    to_mut_seq_slice_i32 (view_IterMut_i32 self) = Seq.(++) visited (to_mut_seq_slice_i32 (view_IterMut_i32 tl))
+    Seq.length (Slice64.view (view_IterMut_i32 self).current)
+      = Seq.length visited + Seq.length (Slice64.view (view_IterMut_i32 tl).current)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+        -> Seq.get visited i
+        = MutBorrow.borrow_logic (index_slice_i32 (view_IterMut_i32 self).current i) (index_slice_i32 (view_IterMut_i32 self).final i) (MutBorrow.inherit_id (MutBorrow.get_id (view_IterMut_i32 self)) i))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_IterMut_i32 tl).current)
+      -> MutBorrow.borrow_logic (index_slice_i32 (view_IterMut_i32 tl).current i) (index_slice_i32 (view_IterMut_i32 tl).final i) (MutBorrow.inherit_id (MutBorrow.get_id (view_IterMut_i32 tl)) i)
+      = MutBorrow.borrow_logic (index_slice_i32 (view_IterMut_i32 self).current (Seq.length visited
+      + i)) (index_slice_i32 (view_IterMut_i32 self).final (Seq.length visited
+      + i)) (MutBorrow.inherit_id (MutBorrow.get_id (view_IterMut_i32 self)) (Seq.length visited + i)))
   
   function produces_trans_IterMut_i32 (a: t_IterMut_i32) (ab: Seq.seq (MutBorrow.t Int32.t)) (b: t_IterMut_i32) (bc: Seq.seq (MutBorrow.t Int32.t)) (c: t_IterMut_i32) : ()
   

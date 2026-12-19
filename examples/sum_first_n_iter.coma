@@ -241,22 +241,30 @@ module M_sum_first_n_iter
   axiom is_empty_log_unit_spec: forall self: Seq.seq () [is_empty_log_unit self]. is_empty_log_unit self
       = (self = (Seq.empty: Seq.seq ()))
   
+  predicate produces_inner_RangeInclusive_usize [@inline:trivial] (self: t_MapInv_RangeInclusive_usize_closure0) (visited: Seq.seq ()) (succ: t_MapInv_RangeInclusive_usize_closure0) (fs: Seq.seq (MutBorrow.t closure0)) (s: Seq.seq UInt64.t) =
+    Seq.length s = Seq.length visited
+    /\ produces_RangeInclusive_usize self.iter s succ.iter
+    /\ Seq.length succ.produced = Seq.length self.produced + Seq.length s
+    /\ (forall i: int. 0 <= i /\ i < Seq.length self.produced -> Seq.get succ.produced i = Seq.get self.produced i)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length s -> Seq.get succ.produced (Seq.length self.produced + i) = Seq.get s i)
+    /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
+    /\ (if is_empty_log_unit visited then
+        self.func = succ.func
+      else
+        (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
+      )
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+      -> hist_inv_closure0 self.func (Seq.get fs i).current
+      /\ postcondition_mut_closure0 (Seq.get fs i).current { f0 = Seq.get s i;
+                                                             f1 = Seq.([..]) succ.produced 0 (Seq.length self.produced
+                                                             + i) } (Seq.get fs i).final (Seq.get visited i))
+  
+  meta "rewrite_def" predicate produces_inner_RangeInclusive_usize
+  
   predicate produces_MapInv_RangeInclusive_usize_closure0 [@inline:trivial] (self: t_MapInv_RangeInclusive_usize_closure0) (visited: Seq.seq ()) (succ: t_MapInv_RangeInclusive_usize_closure0) =
     hist_inv_closure0 self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t closure0). Seq.length fs = Seq.length visited
-      /\ (exists s: Seq.seq UInt64.t. Seq.length s = Seq.length visited
-        /\ produces_RangeInclusive_usize self.iter s succ.iter
-        /\ succ.produced = Seq.(++) self.produced s
-        /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if is_empty_log_unit visited then
-            self.func = succ.func
-          else
-            (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
-          )
-        /\ (forall i: int. 0 <= i /\ i < Seq.length visited
-          -> hist_inv_closure0 self.func (Seq.get fs i).current
-          /\ postcondition_mut_closure0 (Seq.get fs i).current { f0 = Seq.get s i;
-                                                                 f1 = Seq.(++) self.produced (Seq.([..]) s 0 i) } (Seq.get fs i).final (Seq.get visited i))))
+      /\ (exists s: Seq.seq UInt64.t [produces_RangeInclusive_usize self.iter s succ.iter]. produces_inner_RangeInclusive_usize self visited succ fs s))
   
   meta "rewrite_def" predicate produces_MapInv_RangeInclusive_usize_closure0
   

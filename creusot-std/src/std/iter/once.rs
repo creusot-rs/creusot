@@ -30,7 +30,9 @@ impl<T> IteratorSpec for Once<T> {
     fn produces_refl(self) {}
 
     #[logic(law)]
-    fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
+    fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
+        let _ = Seq::<T>::concat_empty;
+    }
 }
 
 extern_spec! {

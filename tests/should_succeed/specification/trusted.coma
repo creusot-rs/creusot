@@ -149,7 +149,12 @@ module M_rose
         end
   
   predicate produces_IntoIter_Rose_T_Global (self: t_IntoIter_Rose_T_Global) (visited: Seq.seq t_Rose_T) (rhs: t_IntoIter_Rose_T_Global) =
-    view_IntoIter_Rose_T_Global self = Seq.(++) visited (view_IntoIter_Rose_T_Global rhs)
+    Seq.length (view_IntoIter_Rose_T_Global self) = Seq.length visited + Seq.length (view_IntoIter_Rose_T_Global rhs)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+        -> Seq.get visited i = Seq.get (view_IntoIter_Rose_T_Global self) i)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (view_IntoIter_Rose_T_Global rhs)
+      -> Seq.get (view_IntoIter_Rose_T_Global rhs) i
+      = Seq.get (view_IntoIter_Rose_T_Global self) (Seq.length visited + i))
   
   function produces_trans_IntoIter_Rose_T_Global (a: t_IntoIter_Rose_T_Global) (ab: Seq.seq t_Rose_T) (b: t_IntoIter_Rose_T_Global) (bc: Seq.seq t_Rose_T) (c: t_IntoIter_Rose_T_Global) : ()
   

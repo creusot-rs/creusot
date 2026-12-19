@@ -48,20 +48,16 @@ module M_all_zero
   
   meta "rewrite_def" function index_slice_usize
   
-  function to_mut_seq_slice_usize (self: MutBorrow.t (Slice64.slice UInt64.t)) : Seq.seq (MutBorrow.t UInt64.t)
-  
-  axiom to_mut_seq_slice_usize_spec:
-    forall self: MutBorrow.t (Slice64.slice UInt64.t) [to_mut_seq_slice_usize self]. Seq.length (to_mut_seq_slice_usize self)
-      = Seq.length (Slice64.view self.current)
-  
-  axiom to_mut_seq_slice_usize_spec'0:
-    forall self: MutBorrow.t (Slice64.slice UInt64.t) [to_mut_seq_slice_usize self]. forall i: int. 0 <= i
-          /\ i < Seq.length (to_mut_seq_slice_usize self)
-        -> Seq.get (to_mut_seq_slice_usize self) i
-        = MutBorrow.borrow_logic (index_slice_usize self.current i) (index_slice_usize self.final i) (MutBorrow.inherit_id (MutBorrow.get_id self) i)
-  
   predicate produces_IterMut_usize [@inline:trivial] (self: t_IterMut_usize) (visited: Seq.seq (MutBorrow.t UInt64.t)) (tl: t_IterMut_usize) =
-    to_mut_seq_slice_usize self.inner = Seq.(++) visited (to_mut_seq_slice_usize tl.inner)
+    Seq.length (Slice64.view self.inner.current) = Seq.length visited + Seq.length (Slice64.view tl.inner.current)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+        -> Seq.get visited i
+        = MutBorrow.borrow_logic (index_slice_usize self.inner.current i) (index_slice_usize self.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) i))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view tl.inner.current)
+      -> MutBorrow.borrow_logic (index_slice_usize tl.inner.current i) (index_slice_usize tl.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id tl.inner) i)
+      = MutBorrow.borrow_logic (index_slice_usize self.inner.current (Seq.length visited
+      + i)) (index_slice_usize self.inner.final (Seq.length visited
+      + i)) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) (Seq.length visited + i)))
   
   meta "rewrite_def" predicate produces_IterMut_usize
   
@@ -456,7 +452,6 @@ module M_impl_DoubleEndedIterator_for_IterMut_T__next_back (* <IterMut<'a, T> as
   use creusot.slice.Slice64
   use seq.Seq
   use creusot.prelude.Any
-  use seq.Reverse
   use int.Int
   
   type t_T
@@ -613,7 +608,15 @@ module M_impl_DoubleEndedIterator_for_IterMut_T__next_back (* <IterMut<'a, T> as
   meta "rewrite_def" predicate resolve_refmut_IterMut_T
   
   predicate produces_IterMut_T [@inline:trivial] (self: t_IterMut_T) (visited: Seq.seq (MutBorrow.t t_T)) (tl: t_IterMut_T) =
-    to_mut_seq_slice_T self.inner = Seq.(++) visited (to_mut_seq_slice_T tl.inner)
+    Seq.length (Slice64.view self.inner.current) = Seq.length visited + Seq.length (Slice64.view tl.inner.current)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+        -> Seq.get visited i
+        = MutBorrow.borrow_logic (index_slice_T self.inner.current i) (index_slice_T self.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) i))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view tl.inner.current)
+      -> MutBorrow.borrow_logic (index_slice_T tl.inner.current i) (index_slice_T tl.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id tl.inner) i)
+      = MutBorrow.borrow_logic (index_slice_T self.inner.current (Seq.length visited
+      + i)) (index_slice_T self.inner.final (Seq.length visited
+      + i)) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) (Seq.length visited + i)))
   
   meta "rewrite_def" predicate produces_IterMut_T
   
@@ -639,7 +642,16 @@ module M_impl_DoubleEndedIterator_for_IterMut_T__next_back (* <IterMut<'a, T> as
   predicate completed_back_IterMut_T (self: MutBorrow.t t_IterMut_T) = completed_IterMut_T self
   
   predicate produces_back_IterMut_T [@inline:trivial] (self: t_IterMut_T) (visited: Seq.seq (MutBorrow.t t_T)) (o: t_IterMut_T) =
-    to_mut_seq_slice_T self.inner = Seq.(++) (to_mut_seq_slice_T o.inner) (Reverse.reverse visited)
+    Seq.length (Slice64.view self.inner.current) = Seq.length visited + Seq.length (Slice64.view o.inner.current)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+        -> Seq.get visited i
+        = MutBorrow.borrow_logic (index_slice_T self.inner.current (Seq.length (Slice64.view self.inner.current) - 1
+        - i)) (index_slice_T self.inner.final (Seq.length (Slice64.view self.inner.current) - 1
+        - i)) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) (Seq.length (Slice64.view self.inner.current) - 1
+        - i)))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view o.inner.current)
+      -> MutBorrow.borrow_logic (index_slice_T o.inner.current i) (index_slice_T o.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id o.inner) i)
+      = MutBorrow.borrow_logic (index_slice_T self.inner.current i) (index_slice_T self.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) i))
   
   meta "rewrite_def" predicate produces_back_IterMut_T
   
@@ -676,7 +688,6 @@ module M_impl_DoubleEndedIterator_for_IterMut_T__produces_back_refl (* <IterMut<
   use creusot.prelude.MutBorrow
   use creusot.slice.Slice64
   use seq.Seq
-  use seq.Reverse
   use int.Int
   
   type t_T
@@ -687,35 +698,19 @@ module M_impl_DoubleEndedIterator_for_IterMut_T__produces_back_refl (* <IterMut<
   
   meta "rewrite_def" function index_slice_T
   
-  function to_mut_seq_slice_T (self: MutBorrow.t (Slice64.slice t_T)) : Seq.seq (MutBorrow.t t_T)
-  
-  axiom to_mut_seq_slice_T_spec:
-    forall self: MutBorrow.t (Slice64.slice t_T) [to_mut_seq_slice_T self]. Seq.length (to_mut_seq_slice_T self)
-      = Seq.length (Slice64.view self.current)
-  
-  axiom to_mut_seq_slice_T_spec'0:
-    forall self: MutBorrow.t (Slice64.slice t_T) [to_mut_seq_slice_T self]. forall i: int. 0 <= i
-          /\ i < Seq.length (to_mut_seq_slice_T self)
-        -> Seq.get (to_mut_seq_slice_T self) i
-        = MutBorrow.borrow_logic (index_slice_T self.current i) (index_slice_T self.final i) (MutBorrow.inherit_id (MutBorrow.get_id self) i)
-  
   predicate produces_back_IterMut_T [@inline:trivial] (self: t_IterMut_T) (visited: Seq.seq (MutBorrow.t t_T)) (o: t_IterMut_T) =
-    to_mut_seq_slice_T self.inner = Seq.(++) (to_mut_seq_slice_T o.inner) (Reverse.reverse visited)
+    Seq.length (Slice64.view self.inner.current) = Seq.length visited + Seq.length (Slice64.view o.inner.current)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+        -> Seq.get visited i
+        = MutBorrow.borrow_logic (index_slice_T self.inner.current (Seq.length (Slice64.view self.inner.current) - 1
+        - i)) (index_slice_T self.inner.final (Seq.length (Slice64.view self.inner.current) - 1
+        - i)) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) (Seq.length (Slice64.view self.inner.current) - 1
+        - i)))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view o.inner.current)
+      -> MutBorrow.borrow_logic (index_slice_T o.inner.current i) (index_slice_T o.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id o.inner) i)
+      = MutBorrow.borrow_logic (index_slice_T self.inner.current i) (index_slice_T self.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) i))
   
   meta "rewrite_def" predicate produces_back_IterMut_T
-  
-  constant reverse_empty_refmut_T : ()
-  
-  axiom reverse_empty_refmut_T_spec: Reverse.reverse (Seq.empty: Seq.seq (MutBorrow.t t_T))
-    = (Seq.empty: Seq.seq (MutBorrow.t t_T))
-  
-  function concat_empty_refmut_T (self: Seq.seq (MutBorrow.t t_T)) : ()
-  
-  axiom concat_empty_refmut_T_spec:
-    forall self: Seq.seq (MutBorrow.t t_T). Seq.(++) self (Seq.empty: Seq.seq (MutBorrow.t t_T)) = self
-  
-  axiom concat_empty_refmut_T_spec'0:
-    forall self: Seq.seq (MutBorrow.t t_T). Seq.(++) (Seq.empty: Seq.seq (MutBorrow.t t_T)) self = self
   
   meta "compute_max_steps" 1000000
   
@@ -726,15 +721,12 @@ module M_impl_DoubleEndedIterator_for_IterMut_T__produces_back_refl (* <IterMut<
   function produces_back_refl_IterMut_T (self: t_IterMut_T) : ()
   
   goal vc_produces_back_refl_IterMut_T:
-    ([@stop_split] [@expl:reverse_empty ensures] Reverse.reverse (Seq.empty: Seq.seq (MutBorrow.t t_T))
-      = (Seq.empty: Seq.seq (MutBorrow.t t_T)))
-    -> ([@stop_split] [@expl:produces_back_refl ensures] produces_back_IterMut_T self (Seq.empty: Seq.seq (MutBorrow.t t_T)) self)
+    [@stop_split] [@expl:produces_back_refl ensures] produces_back_IterMut_T self (Seq.empty: Seq.seq (MutBorrow.t t_T)) self
 end
 module M_impl_DoubleEndedIterator_for_IterMut_T__produces_back_trans (* <IterMut<'a, T> as common::DoubleEndedIterator> *)
   use creusot.prelude.MutBorrow
   use creusot.slice.Slice64
   use seq.Seq
-  use seq.Reverse
   use int.Int
   
   type t_T
@@ -745,34 +737,19 @@ module M_impl_DoubleEndedIterator_for_IterMut_T__produces_back_trans (* <IterMut
   
   meta "rewrite_def" function index_slice_T
   
-  function to_mut_seq_slice_T (self: MutBorrow.t (Slice64.slice t_T)) : Seq.seq (MutBorrow.t t_T)
-  
-  axiom to_mut_seq_slice_T_spec:
-    forall self: MutBorrow.t (Slice64.slice t_T) [to_mut_seq_slice_T self]. Seq.length (to_mut_seq_slice_T self)
-      = Seq.length (Slice64.view self.current)
-  
-  axiom to_mut_seq_slice_T_spec'0:
-    forall self: MutBorrow.t (Slice64.slice t_T) [to_mut_seq_slice_T self]. forall i: int. 0 <= i
-          /\ i < Seq.length (to_mut_seq_slice_T self)
-        -> Seq.get (to_mut_seq_slice_T self) i
-        = MutBorrow.borrow_logic (index_slice_T self.current i) (index_slice_T self.final i) (MutBorrow.inherit_id (MutBorrow.get_id self) i)
-  
   predicate produces_back_IterMut_T [@inline:trivial] (self: t_IterMut_T) (visited: Seq.seq (MutBorrow.t t_T)) (o: t_IterMut_T) =
-    to_mut_seq_slice_T self.inner = Seq.(++) (to_mut_seq_slice_T o.inner) (Reverse.reverse visited)
+    Seq.length (Slice64.view self.inner.current) = Seq.length visited + Seq.length (Slice64.view o.inner.current)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+        -> Seq.get visited i
+        = MutBorrow.borrow_logic (index_slice_T self.inner.current (Seq.length (Slice64.view self.inner.current) - 1
+        - i)) (index_slice_T self.inner.final (Seq.length (Slice64.view self.inner.current) - 1
+        - i)) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) (Seq.length (Slice64.view self.inner.current) - 1
+        - i)))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view o.inner.current)
+      -> MutBorrow.borrow_logic (index_slice_T o.inner.current i) (index_slice_T o.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id o.inner) i)
+      = MutBorrow.borrow_logic (index_slice_T self.inner.current i) (index_slice_T self.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) i))
   
   meta "rewrite_def" predicate produces_back_IterMut_T
-  
-  function reverse_concat_refmut_T (self: Seq.seq (MutBorrow.t t_T)) (other: Seq.seq (MutBorrow.t t_T)) : ()
-  
-  axiom reverse_concat_refmut_T_spec:
-    forall self: Seq.seq (MutBorrow.t t_T), other: Seq.seq (MutBorrow.t t_T). Reverse.reverse (Seq.(++) self other)
-      = Seq.(++) (Reverse.reverse other) (Reverse.reverse self)
-  
-  function concat_assoc_refmut_T (self: Seq.seq (MutBorrow.t t_T)) (other1: Seq.seq (MutBorrow.t t_T)) (other2: Seq.seq (MutBorrow.t t_T)) : ()
-  
-  axiom concat_assoc_refmut_T_spec:
-    forall self: Seq.seq (MutBorrow.t t_T), other1: Seq.seq (MutBorrow.t t_T), other2: Seq.seq (MutBorrow.t t_T). Seq.(++) (Seq.(++) self other1) other2
-      = Seq.(++) self (Seq.(++) other1 other2)
   
   meta "compute_max_steps" 1000000
   
@@ -792,8 +769,6 @@ module M_impl_DoubleEndedIterator_for_IterMut_T__produces_back_trans (* <IterMut
   
   goal vc_produces_back_trans_IterMut_T: produces_back_IterMut_T a ab b
     -> produces_back_IterMut_T b bc c
-    -> ([@stop_split] [@expl:reverse_concat ensures] Reverse.reverse (Seq.(++) ab bc)
-      = Seq.(++) (Reverse.reverse bc) (Reverse.reverse ab))
     -> ([@stop_split] [@expl:produces_back_trans ensures] produces_back_IterMut_T a (Seq.(++) ab bc) c)
 end
 module M_impl_DoubleEndedIterator_for_IterMut_T__size_hint_back_spec (* <IterMut<'a, T> as common::DoubleEndedIterator> *)
@@ -801,7 +776,6 @@ module M_impl_DoubleEndedIterator_for_IterMut_T__size_hint_back_spec (* <IterMut
   use creusot.slice.Slice64
   use creusot.int.UInt64
   use seq.Seq
-  use seq.Reverse
   use int.Int
   
   type t_T
@@ -822,20 +796,16 @@ module M_impl_DoubleEndedIterator_for_IterMut_T__size_hint_back_spec (* <IterMut
   
   meta "rewrite_def" function index_slice_T
   
-  function to_mut_seq_slice_T (self: MutBorrow.t (Slice64.slice t_T)) : Seq.seq (MutBorrow.t t_T)
-  
-  axiom to_mut_seq_slice_T_spec:
-    forall self: MutBorrow.t (Slice64.slice t_T) [to_mut_seq_slice_T self]. Seq.length (to_mut_seq_slice_T self)
-      = Seq.length (Slice64.view self.current)
-  
-  axiom to_mut_seq_slice_T_spec'0:
-    forall self: MutBorrow.t (Slice64.slice t_T) [to_mut_seq_slice_T self]. forall i: int. 0 <= i
-          /\ i < Seq.length (to_mut_seq_slice_T self)
-        -> Seq.get (to_mut_seq_slice_T self) i
-        = MutBorrow.borrow_logic (index_slice_T self.current i) (index_slice_T self.final i) (MutBorrow.inherit_id (MutBorrow.get_id self) i)
-  
   predicate produces_IterMut_T [@inline:trivial] (self: t_IterMut_T) (visited: Seq.seq (MutBorrow.t t_T)) (tl: t_IterMut_T) =
-    to_mut_seq_slice_T self.inner = Seq.(++) visited (to_mut_seq_slice_T tl.inner)
+    Seq.length (Slice64.view self.inner.current) = Seq.length visited + Seq.length (Slice64.view tl.inner.current)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+        -> Seq.get visited i
+        = MutBorrow.borrow_logic (index_slice_T self.inner.current i) (index_slice_T self.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) i))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view tl.inner.current)
+      -> MutBorrow.borrow_logic (index_slice_T tl.inner.current i) (index_slice_T tl.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id tl.inner) i)
+      = MutBorrow.borrow_logic (index_slice_T self.inner.current (Seq.length visited
+      + i)) (index_slice_T self.inner.final (Seq.length visited
+      + i)) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) (Seq.length visited + i)))
   
   meta "rewrite_def" predicate produces_IterMut_T
   
@@ -911,7 +881,16 @@ module M_impl_DoubleEndedIterator_for_IterMut_T__size_hint_back_spec (* <IterMut
       (! return {result}) ]
   
   predicate produces_back_IterMut_T [@inline:trivial] (self: t_IterMut_T) (visited: Seq.seq (MutBorrow.t t_T)) (o: t_IterMut_T) =
-    to_mut_seq_slice_T self.inner = Seq.(++) (to_mut_seq_slice_T o.inner) (Reverse.reverse visited)
+    Seq.length (Slice64.view self.inner.current) = Seq.length visited + Seq.length (Slice64.view o.inner.current)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+        -> Seq.get visited i
+        = MutBorrow.borrow_logic (index_slice_T self.inner.current (Seq.length (Slice64.view self.inner.current) - 1
+        - i)) (index_slice_T self.inner.final (Seq.length (Slice64.view self.inner.current) - 1
+        - i)) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) (Seq.length (Slice64.view self.inner.current) - 1
+        - i)))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view o.inner.current)
+      -> MutBorrow.borrow_logic (index_slice_T o.inner.current i) (index_slice_T o.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id o.inner) i)
+      = MutBorrow.borrow_logic (index_slice_T self.inner.current i) (index_slice_T self.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) i))
   
   meta "rewrite_def" predicate produces_back_IterMut_T
   
@@ -1115,20 +1094,16 @@ module M_impl_ExactSizeIterator_for_IterMut_T__len__refines (* <IterMut<'a, T> a
   
   meta "rewrite_def" function index_slice_T
   
-  function to_mut_seq_slice_T (self: MutBorrow.t (Slice64.slice t_T)) : Seq.seq (MutBorrow.t t_T)
-  
-  axiom to_mut_seq_slice_T_spec:
-    forall self: MutBorrow.t (Slice64.slice t_T) [to_mut_seq_slice_T self]. Seq.length (to_mut_seq_slice_T self)
-      = Seq.length (Slice64.view self.current)
-  
-  axiom to_mut_seq_slice_T_spec'0:
-    forall self: MutBorrow.t (Slice64.slice t_T) [to_mut_seq_slice_T self]. forall i: int. 0 <= i
-          /\ i < Seq.length (to_mut_seq_slice_T self)
-        -> Seq.get (to_mut_seq_slice_T self) i
-        = MutBorrow.borrow_logic (index_slice_T self.current i) (index_slice_T self.final i) (MutBorrow.inherit_id (MutBorrow.get_id self) i)
-  
   predicate produces_IterMut_T [@inline:trivial] (self: t_IterMut_T) (visited: Seq.seq (MutBorrow.t t_T)) (tl: t_IterMut_T) =
-    to_mut_seq_slice_T self.inner = Seq.(++) visited (to_mut_seq_slice_T tl.inner)
+    Seq.length (Slice64.view self.inner.current) = Seq.length visited + Seq.length (Slice64.view tl.inner.current)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+        -> Seq.get visited i
+        = MutBorrow.borrow_logic (index_slice_T self.inner.current i) (index_slice_T self.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) i))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view tl.inner.current)
+      -> MutBorrow.borrow_logic (index_slice_T tl.inner.current i) (index_slice_T tl.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id tl.inner) i)
+      = MutBorrow.borrow_logic (index_slice_T self.inner.current (Seq.length visited
+      + i)) (index_slice_T self.inner.final (Seq.length visited
+      + i)) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) (Seq.length visited + i)))
   
   meta "rewrite_def" predicate produces_IterMut_T
   
@@ -1187,20 +1162,16 @@ module M_impl_ExactSizeIterator_for_IterMut_T__size_hint_exact (* <IterMut<'a, T
   
   meta "rewrite_def" function index_slice_T
   
-  function to_mut_seq_slice_T (self: MutBorrow.t (Slice64.slice t_T)) : Seq.seq (MutBorrow.t t_T)
-  
-  axiom to_mut_seq_slice_T_spec:
-    forall self: MutBorrow.t (Slice64.slice t_T) [to_mut_seq_slice_T self]. Seq.length (to_mut_seq_slice_T self)
-      = Seq.length (Slice64.view self.current)
-  
-  axiom to_mut_seq_slice_T_spec'0:
-    forall self: MutBorrow.t (Slice64.slice t_T) [to_mut_seq_slice_T self]. forall i: int. 0 <= i
-          /\ i < Seq.length (to_mut_seq_slice_T self)
-        -> Seq.get (to_mut_seq_slice_T self) i
-        = MutBorrow.borrow_logic (index_slice_T self.current i) (index_slice_T self.final i) (MutBorrow.inherit_id (MutBorrow.get_id self) i)
-  
   predicate produces_IterMut_T [@inline:trivial] (self: t_IterMut_T) (visited: Seq.seq (MutBorrow.t t_T)) (tl: t_IterMut_T) =
-    to_mut_seq_slice_T self.inner = Seq.(++) visited (to_mut_seq_slice_T tl.inner)
+    Seq.length (Slice64.view self.inner.current) = Seq.length visited + Seq.length (Slice64.view tl.inner.current)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+        -> Seq.get visited i
+        = MutBorrow.borrow_logic (index_slice_T self.inner.current i) (index_slice_T self.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) i))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view tl.inner.current)
+      -> MutBorrow.borrow_logic (index_slice_T tl.inner.current i) (index_slice_T tl.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id tl.inner) i)
+      = MutBorrow.borrow_logic (index_slice_T self.inner.current (Seq.length visited
+      + i)) (index_slice_T self.inner.final (Seq.length visited
+      + i)) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) (Seq.length visited + i)))
   
   meta "rewrite_def" predicate produces_IterMut_T
   
@@ -1520,7 +1491,15 @@ module M_impl_Iterator_for_IterMut_T__next (* <IterMut<'a, T> as common::Iterato
     resolve_refmut_slice_T self.current.inner /\ is_empty_log_T (Slice64.view self.current.inner.current)
   
   predicate produces_IterMut_T [@inline:trivial] (self: t_IterMut_T) (visited: Seq.seq (MutBorrow.t t_T)) (tl: t_IterMut_T) =
-    to_mut_seq_slice_T self.inner = Seq.(++) visited (to_mut_seq_slice_T tl.inner)
+    Seq.length (Slice64.view self.inner.current) = Seq.length visited + Seq.length (Slice64.view tl.inner.current)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+        -> Seq.get visited i
+        = MutBorrow.borrow_logic (index_slice_T self.inner.current i) (index_slice_T self.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) i))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view tl.inner.current)
+      -> MutBorrow.borrow_logic (index_slice_T tl.inner.current i) (index_slice_T tl.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id tl.inner) i)
+      = MutBorrow.borrow_logic (index_slice_T self.inner.current (Seq.length visited
+      + i)) (index_slice_T self.inner.final (Seq.length visited
+      + i)) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) (Seq.length visited + i)))
   
   meta "rewrite_def" predicate produces_IterMut_T
   
@@ -1567,30 +1546,18 @@ module M_impl_Iterator_for_IterMut_T__produces_refl (* <IterMut<'a, T> as common
   
   meta "rewrite_def" function index_slice_T
   
-  function to_mut_seq_slice_T (self: MutBorrow.t (Slice64.slice t_T)) : Seq.seq (MutBorrow.t t_T)
-  
-  axiom to_mut_seq_slice_T_spec:
-    forall self: MutBorrow.t (Slice64.slice t_T) [to_mut_seq_slice_T self]. Seq.length (to_mut_seq_slice_T self)
-      = Seq.length (Slice64.view self.current)
-  
-  axiom to_mut_seq_slice_T_spec'0:
-    forall self: MutBorrow.t (Slice64.slice t_T) [to_mut_seq_slice_T self]. forall i: int. 0 <= i
-          /\ i < Seq.length (to_mut_seq_slice_T self)
-        -> Seq.get (to_mut_seq_slice_T self) i
-        = MutBorrow.borrow_logic (index_slice_T self.current i) (index_slice_T self.final i) (MutBorrow.inherit_id (MutBorrow.get_id self) i)
-  
   predicate produces_IterMut_T [@inline:trivial] (self: t_IterMut_T) (visited: Seq.seq (MutBorrow.t t_T)) (tl: t_IterMut_T) =
-    to_mut_seq_slice_T self.inner = Seq.(++) visited (to_mut_seq_slice_T tl.inner)
+    Seq.length (Slice64.view self.inner.current) = Seq.length visited + Seq.length (Slice64.view tl.inner.current)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+        -> Seq.get visited i
+        = MutBorrow.borrow_logic (index_slice_T self.inner.current i) (index_slice_T self.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) i))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view tl.inner.current)
+      -> MutBorrow.borrow_logic (index_slice_T tl.inner.current i) (index_slice_T tl.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id tl.inner) i)
+      = MutBorrow.borrow_logic (index_slice_T self.inner.current (Seq.length visited
+      + i)) (index_slice_T self.inner.final (Seq.length visited
+      + i)) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) (Seq.length visited + i)))
   
   meta "rewrite_def" predicate produces_IterMut_T
-  
-  function concat_empty_refmut_T (self: Seq.seq (MutBorrow.t t_T)) : ()
-  
-  axiom concat_empty_refmut_T_spec:
-    forall self: Seq.seq (MutBorrow.t t_T). Seq.(++) self (Seq.empty: Seq.seq (MutBorrow.t t_T)) = self
-  
-  axiom concat_empty_refmut_T_spec'0:
-    forall self: Seq.seq (MutBorrow.t t_T). Seq.(++) (Seq.empty: Seq.seq (MutBorrow.t t_T)) self = self
   
   meta "compute_max_steps" 1000000
   
@@ -1617,28 +1584,18 @@ module M_impl_Iterator_for_IterMut_T__produces_trans (* <IterMut<'a, T> as commo
   
   meta "rewrite_def" function index_slice_T
   
-  function to_mut_seq_slice_T (self: MutBorrow.t (Slice64.slice t_T)) : Seq.seq (MutBorrow.t t_T)
-  
-  axiom to_mut_seq_slice_T_spec:
-    forall self: MutBorrow.t (Slice64.slice t_T) [to_mut_seq_slice_T self]. Seq.length (to_mut_seq_slice_T self)
-      = Seq.length (Slice64.view self.current)
-  
-  axiom to_mut_seq_slice_T_spec'0:
-    forall self: MutBorrow.t (Slice64.slice t_T) [to_mut_seq_slice_T self]. forall i: int. 0 <= i
-          /\ i < Seq.length (to_mut_seq_slice_T self)
-        -> Seq.get (to_mut_seq_slice_T self) i
-        = MutBorrow.borrow_logic (index_slice_T self.current i) (index_slice_T self.final i) (MutBorrow.inherit_id (MutBorrow.get_id self) i)
-  
   predicate produces_IterMut_T [@inline:trivial] (self: t_IterMut_T) (visited: Seq.seq (MutBorrow.t t_T)) (tl: t_IterMut_T) =
-    to_mut_seq_slice_T self.inner = Seq.(++) visited (to_mut_seq_slice_T tl.inner)
+    Seq.length (Slice64.view self.inner.current) = Seq.length visited + Seq.length (Slice64.view tl.inner.current)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+        -> Seq.get visited i
+        = MutBorrow.borrow_logic (index_slice_T self.inner.current i) (index_slice_T self.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) i))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view tl.inner.current)
+      -> MutBorrow.borrow_logic (index_slice_T tl.inner.current i) (index_slice_T tl.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id tl.inner) i)
+      = MutBorrow.borrow_logic (index_slice_T self.inner.current (Seq.length visited
+      + i)) (index_slice_T self.inner.final (Seq.length visited
+      + i)) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) (Seq.length visited + i)))
   
   meta "rewrite_def" predicate produces_IterMut_T
-  
-  function concat_assoc_refmut_T (self: Seq.seq (MutBorrow.t t_T)) (other1: Seq.seq (MutBorrow.t t_T)) (other2: Seq.seq (MutBorrow.t t_T)) : ()
-  
-  axiom concat_assoc_refmut_T_spec:
-    forall self: Seq.seq (MutBorrow.t t_T), other1: Seq.seq (MutBorrow.t t_T), other2: Seq.seq (MutBorrow.t t_T). Seq.(++) (Seq.(++) self other1) other2
-      = Seq.(++) self (Seq.(++) other1 other2)
   
   meta "compute_max_steps" 1000000
   
@@ -1832,20 +1789,16 @@ module M_impl_Iterator_for_IterMut_T__size_hint__refines (* <IterMut<'a, T> as c
   
   meta "rewrite_def" function index_slice_T
   
-  function to_mut_seq_slice_T (self: MutBorrow.t (Slice64.slice t_T)) : Seq.seq (MutBorrow.t t_T)
-  
-  axiom to_mut_seq_slice_T_spec:
-    forall self: MutBorrow.t (Slice64.slice t_T) [to_mut_seq_slice_T self]. Seq.length (to_mut_seq_slice_T self)
-      = Seq.length (Slice64.view self.current)
-  
-  axiom to_mut_seq_slice_T_spec'0:
-    forall self: MutBorrow.t (Slice64.slice t_T) [to_mut_seq_slice_T self]. forall i: int. 0 <= i
-          /\ i < Seq.length (to_mut_seq_slice_T self)
-        -> Seq.get (to_mut_seq_slice_T self) i
-        = MutBorrow.borrow_logic (index_slice_T self.current i) (index_slice_T self.final i) (MutBorrow.inherit_id (MutBorrow.get_id self) i)
-  
   predicate produces_IterMut_T [@inline:trivial] (self: t_IterMut_T) (visited: Seq.seq (MutBorrow.t t_T)) (tl: t_IterMut_T) =
-    to_mut_seq_slice_T self.inner = Seq.(++) visited (to_mut_seq_slice_T tl.inner)
+    Seq.length (Slice64.view self.inner.current) = Seq.length visited + Seq.length (Slice64.view tl.inner.current)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+        -> Seq.get visited i
+        = MutBorrow.borrow_logic (index_slice_T self.inner.current i) (index_slice_T self.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) i))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view tl.inner.current)
+      -> MutBorrow.borrow_logic (index_slice_T tl.inner.current i) (index_slice_T tl.inner.final i) (MutBorrow.inherit_id (MutBorrow.get_id tl.inner) i)
+      = MutBorrow.borrow_logic (index_slice_T self.inner.current (Seq.length visited
+      + i)) (index_slice_T self.inner.final (Seq.length visited
+      + i)) (MutBorrow.inherit_id (MutBorrow.get_id self.inner) (Seq.length visited + i)))
   
   meta "rewrite_def" predicate produces_IterMut_T
   

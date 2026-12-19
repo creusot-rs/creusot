@@ -15,7 +15,6 @@ in
 
     colibri2 = final.callPackage ./colibri2.nix pins.colibri2;
 
-    cvc4 = final.callPackage ./cvc4.nix pins.cvc4;
     cvc5 = final.callPackage ./cvc5.nix pins.cvc5;
 
     why3 = final.callPackage ./why3.nix pins.why3;

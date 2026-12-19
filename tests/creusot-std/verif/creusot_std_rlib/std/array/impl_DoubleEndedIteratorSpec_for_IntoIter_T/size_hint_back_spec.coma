@@ -2,7 +2,6 @@
 
 use creusot.int.UInt64
 use seq.Seq
-use seq.Reverse
 use creusot.prelude.MutBorrow
 use int.Int
 
@@ -41,15 +40,17 @@ let size_hint_IntoIter_T (self: t_IntoIter_T) (return (x: tup2_usize_Option_usiz
     (! return {result}) ]
 
 predicate produces_back_IntoIter_T (self: t_IntoIter_T) (visited: Seq.seq t_T) (o: t_IntoIter_T) =
-  view_IntoIter_T self = Seq.(++) (view_IntoIter_T o) (Reverse.reverse visited)
-
-function reverse_concat_T (self: Seq.seq t_T) (other: Seq.seq t_T) : ()
-
-axiom reverse_concat_T_spec: forall self: Seq.seq t_T, other: Seq.seq t_T. Reverse.reverse (Seq.(++) self other)
-    = Seq.(++) (Reverse.reverse other) (Reverse.reverse self)
+  Seq.length (view_IntoIter_T self) = Seq.length visited + Seq.length (view_IntoIter_T o)
+  /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+      -> Seq.get visited i = Seq.get (view_IntoIter_T self) (Seq.length (view_IntoIter_T self) - 1 - i))
+  /\ (forall i: int. 0 <= i /\ i < Seq.length (view_IntoIter_T o)
+    -> Seq.get (view_IntoIter_T o) i = Seq.get (view_IntoIter_T self) i)
 
 predicate produces_IntoIter_T (self: t_IntoIter_T) (visited: Seq.seq t_T) (o: t_IntoIter_T) =
-  view_IntoIter_T self = Seq.(++) visited (view_IntoIter_T o)
+  Seq.length (view_IntoIter_T self) = Seq.length visited + Seq.length (view_IntoIter_T o)
+  /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = Seq.get (view_IntoIter_T self) i)
+  /\ (forall i: int. 0 <= i /\ i < Seq.length (view_IntoIter_T o)
+    -> Seq.get (view_IntoIter_T o) i = Seq.get (view_IntoIter_T self) (Seq.length visited + i))
 
 function produces_trans_IntoIter_T (a: t_IntoIter_T) (ab: Seq.seq t_T) (b: t_IntoIter_T) (bc: Seq.seq t_T) (c: t_IntoIter_T) : ()
  = ()

@@ -1,0 +1,97 @@
+use seq.Seq
+use map.Map
+use int.Int
+
+type t_FilterMap_I_F
+
+type t_B
+
+type t_Item
+
+type t_I
+
+predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
+
+function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
+
+axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
+    -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
+
+function produces_refl_I (self: t_I) : ()
+
+axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
+
+function iter_FilterMap_I_F (self: t_FilterMap_I_F) : t_I
+
+type t_F
+
+type t_Option_B = None | Some t_B
+
+predicate postcondition_once_F (self: t_F) (args: t_Item) (result: t_Option_B)
+
+predicate resolve_F (_1: t_F)
+
+predicate postcondition_mut_F (self: t_F) (args: t_Item) (result_state: t_F) (result: t_Option_B)
+
+function fn_mut_once_F (self: t_F) (args: t_Item) (res: t_Option_B) : ()
+
+axiom fn_mut_once_F_spec:
+  forall self: t_F, args: t_Item, res: t_Option_B [postcondition_once_F self args res]. postcondition_once_F self args res
+    = (exists res_state: t_F. postcondition_mut_F self args res_state res /\ resolve_F res_state)
+
+predicate hist_inv_F (self: t_F) (result_state: t_F)
+
+function hist_inv_trans_F (self: t_F) (b: t_F) (c: t_F) : ()
+
+axiom hist_inv_trans_F_spec:
+  forall self: t_F, b: t_F, c: t_F [hist_inv_F self b, hist_inv_F b c | hist_inv_F self b, hist_inv_F self c | hist_inv_F b c, hist_inv_F self c]. hist_inv_F self b
+    -> hist_inv_F b c -> hist_inv_F self c
+
+function hist_inv_refl_F (self: t_F) : ()
+
+axiom hist_inv_refl_F_spec: forall self: t_F [hist_inv_F self self]. hist_inv_F self self
+
+function postcondition_mut_hist_inv_F (self: t_F) (args: t_Item) (res_state: t_F) (res: t_Option_B) : ()
+
+axiom postcondition_mut_hist_inv_F_spec:
+  forall self: t_F, args: t_Item, res_state: t_F, res: t_Option_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
+    -> hist_inv_F self res_state
+
+function func_FilterMap_I_F (self: t_FilterMap_I_F) : t_F
+
+predicate produces_inner_I [@inline:trivial] (this: t_FilterMap_I_F) (visited: Seq.seq t_B) (succ: t_FilterMap_I_F) (s: Seq.seq t_Item) (f: Map.map int int) =
+  produces_I (iter_FilterMap_I_F this) s (iter_FilterMap_I_F succ)
+  /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> 0 <= (@) f i /\ (@) f i < Seq.length s)
+  /\ (forall i: int, j: int. 0 <= i /\ i < j /\ j < Seq.length visited -> (@) f i < (@) f j)
+  /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+      -> postcondition_mut_F (func_FilterMap_I_F this) (Seq.get s ((@) f i)) (func_FilterMap_I_F this) (Some (Seq.get visited i)))
+  /\ (forall j: int. 0 <= j /\ j < Seq.length s
+    -> (not (exists i: int. 0 <= i /\ i < Seq.length visited /\ (@) f i = j))
+    = postcondition_mut_F (func_FilterMap_I_F this) (Seq.get s j) (func_FilterMap_I_F this) (None))
+
+meta "rewrite_def" predicate produces_inner_I
+
+function such_that_Seq_Item (p: Map.map (Seq.seq t_Item) bool) : Seq.seq t_Item
+
+axiom such_that_Seq_Item_spec:
+  forall p: Map.map (Seq.seq t_Item) bool [such_that_Seq_Item p]. (exists x: Seq.seq t_Item. (@) p x)
+    -> (@) p (such_that_Seq_Item p)
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant this : t_FilterMap_I_F
+
+constant visited : Seq.seq t_B
+
+constant succ : t_FilterMap_I_F
+
+function produces_elim_seq_I (this: t_FilterMap_I_F) (visited: Seq.seq t_B) (succ: t_FilterMap_I_F) : Seq.seq t_Item
+
+goal vc_produces_elim_seq_I: (exists s: Seq.seq t_Item, f: Map.map int int. produces_inner_I this visited succ s f)
+  -> (forall f: Map.map (Seq.seq t_Item) bool. (forall s: Seq.seq t_Item. (exists f'0: Map.map int int. produces_inner_I this visited succ s f'0)
+        = f s)
+    -> ([@stop_split] [@expl:such_that requires] exists x: Seq.seq t_Item. (@) f x)
+    /\ (([@stop_split] [@expl:such_that ensures] (@) f (such_that_Seq_Item f))
+    -> ([@stop_split] [@expl:produces_elim_seq ensures] exists f'0: Map.map int int. produces_inner_I this visited succ (such_that_Seq_Item f) f'0)))

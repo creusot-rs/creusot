@@ -1,6 +1,7 @@
 (* <std::array::IntoIter<T, N> as std::iter::IteratorSpec> *)
 
 use seq.Seq
+use int.Int
 
 type t_IntoIter_T
 
@@ -9,13 +10,10 @@ type t_T
 function view_IntoIter_T (self: t_IntoIter_T) : Seq.seq t_T
 
 predicate produces_IntoIter_T (self: t_IntoIter_T) (visited: Seq.seq t_T) (o: t_IntoIter_T) =
-  view_IntoIter_T self = Seq.(++) visited (view_IntoIter_T o)
-
-function concat_empty_T (self: Seq.seq t_T) : ()
-
-axiom concat_empty_T_spec: forall self: Seq.seq t_T. Seq.(++) self (Seq.empty: Seq.seq t_T) = self
-
-axiom concat_empty_T_spec'0: forall self: Seq.seq t_T. Seq.(++) (Seq.empty: Seq.seq t_T) self = self
+  Seq.length (view_IntoIter_T self) = Seq.length visited + Seq.length (view_IntoIter_T o)
+  /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = Seq.get (view_IntoIter_T self) i)
+  /\ (forall i: int. 0 <= i /\ i < Seq.length (view_IntoIter_T o)
+    -> Seq.get (view_IntoIter_T o) i = Seq.get (view_IntoIter_T self) (Seq.length visited + i))
 
 meta "compute_max_steps" 1000000
 

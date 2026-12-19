@@ -34,19 +34,11 @@ module M_is_all_odd
   
   meta "rewrite_def" function index_slice_i64
   
-  function to_ref_seq_slice_i64 (self: Slice64.slice Int64.t) : Seq.seq Int64.t
-  
-  axiom to_ref_seq_slice_i64_spec:
-    forall self: Slice64.slice Int64.t [to_ref_seq_slice_i64 self]. Seq.length (to_ref_seq_slice_i64 self)
-      = Seq.length (Slice64.view self)
-  
-  axiom to_ref_seq_slice_i64_spec'0: forall self: Slice64.slice Int64.t [to_ref_seq_slice_i64 self]. forall i: int. 0
-            <= i
-          /\ i < Seq.length (to_ref_seq_slice_i64 self)
-        -> Seq.get (to_ref_seq_slice_i64 self) i = index_slice_i64 self i
-  
   predicate produces_Iter_i64 (self: t_Iter_i64) (visited: Seq.seq Int64.t) (tl: t_Iter_i64) =
-    to_ref_seq_slice_i64 (view_Iter_i64 self) = Seq.(++) visited (to_ref_seq_slice_i64 (view_Iter_i64 tl))
+    Seq.length (Slice64.view (view_Iter_i64 self)) = Seq.length visited + Seq.length (Slice64.view (view_Iter_i64 tl))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = index_slice_i64 (view_Iter_i64 self) i)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_i64 tl))
+      -> index_slice_i64 (view_Iter_i64 tl) i = index_slice_i64 (view_Iter_i64 self) (Seq.length visited + i))
   
   function produces_trans_Iter_i64 (a: t_Iter_i64) (ab: Seq.seq Int64.t) (b: t_Iter_i64) (bc: Seq.seq Int64.t) (c: t_Iter_i64) : ()
   

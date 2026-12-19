@@ -125,9 +125,9 @@ fn main() {
             }
         }
 
-        let (has_rs_file, header_line) = match File::open(&file.with_extension("rs")) {
-            Err(_) => (false, String::new()),
-            Ok(rs_file) => (true, BufReader::new(rs_file).lines().next().unwrap().unwrap()),
+        let header_line = match File::open(&file.with_extension("rs")) {
+            Err(_) => String::new(),
+            Ok(rs_file) => BufReader::new(rs_file).lines().next().unwrap().unwrap(),
         };
 
         if header_line.contains("WHY3SKIP") {
@@ -138,7 +138,7 @@ fn main() {
         sessiondir.set_file_name(file.file_stem().unwrap());
         let sessionfile = sessiondir.join("why3session.xml");
 
-        if header_line.contains("WHY3PROVE") || (!has_rs_file && sessionfile.is_file()) {
+        if header_line.contains("WHY3PROVE") {
             let proof_json = sessiondir.join("proof.json");
             if proof_json.is_file() {
                 out.set_color(ColorSpec::new().set_fg(Some(Color::Red))).unwrap();

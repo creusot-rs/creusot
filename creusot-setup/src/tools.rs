@@ -37,13 +37,6 @@ pub const Z3: Binary = Binary {
     detect_version: detect_z3_version,
 };
 
-pub const CVC4: Binary = Binary {
-    display_name: "CVC4",
-    binary_name: "cvc4",
-    version: CVC4_VERSION,
-    detect_version: detect_cvc4_version,
-};
-
 pub const CVC5: Binary = Binary {
     display_name: "CVC5",
     binary_name: "cvc5",
@@ -58,7 +51,7 @@ pub const COLIBRI2: Binary = Binary {
     detect_version: detect_colibri2_version,
 };
 
-pub const PROVERS: &[Binary] = &[ALTERGO, Z3, CVC4, CVC5, COLIBRI2];
+pub const PROVERS: &[Binary] = &[ALTERGO, Z3, CVC5, COLIBRI2];
 
 // ----
 
@@ -128,17 +121,6 @@ fn detect_z3_version(z3: &Path) -> anyhow::Result<String> {
         .strip_prefix("Z3 version ")
         .and_then(|version| version.split_ascii_whitespace().next().map(String::from));
     version.ok_or(anyhow!("bad Z3 version: {}", version_full))
-}
-
-// cvc4
-
-// assumes a version of the form: "This is CVC4 version 1.8 [git HEAD 52479010]\n....."
-fn detect_cvc4_version(cvc4: &Path) -> anyhow::Result<String> {
-    let version_full = run(Command::new(&cvc4).arg("--version"))?;
-    let version = version_full
-        .strip_prefix("This is CVC4 version ")
-        .and_then(|version| version.split_ascii_whitespace().next().map(String::from));
-    version.ok_or(anyhow!("bad CVC4 version: {}", version_full))
 }
 
 // cvc5

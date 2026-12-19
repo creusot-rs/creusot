@@ -15,12 +15,17 @@ use creusot_std::{logic::Seq, prelude::*};
 // Here we prove the specific instance of `extend` for `Vec<T>`.
 #[ensures(
   exists<done: &mut I, prod: Seq<_>>
-    done.completed() && iter.produces(prod, *done) && (^vec)@ == vec@.concat(prod)
+    done.completed() && iter.produces(prod, *done) &&
+    (^vec)@.len() == vec@.len() + prod.len() &&
+    (forall<i> 0 <= i && i < vec@.len() ==> (^vec)[i] == vec[i]) &&
+    (forall<i> 0 <= i && i < prod.len() ==> (^vec)[vec@.len() + i] == prod[i])
 )]
 pub fn extend<T, I: IteratorSpec<Item = T>>(vec: &mut Vec<T>, iter: I) {
     let old_vec = snapshot! { vec };
 
-    #[invariant(vec@.ext_eq(old_vec@.concat(*produced)))]
+    #[invariant(vec@.len() == old_vec@.len() + produced.len())]
+    #[invariant(forall<i> 0 <= i && i < old_vec@.len() ==> vec[i] == old_vec[i])]
+    #[invariant(forall<i> 0 <= i && i < produced.len() ==> vec[old_vec@.len() + i] == produced[i])]
     for x in iter {
         vec.push(x);
     }

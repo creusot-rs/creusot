@@ -211,7 +211,8 @@ impl<R: ViewRel> UnitRA for View<R> {
 
     #[logic]
     fn core_total_idemp(self) {
-        let _ = Self::eq;
+        let _ = Subset::<ViewInner<R>>::inner_inj;
+        self.frag().core_total_idemp();
     }
 }
 

@@ -33,7 +33,9 @@ impl<A: Iterator, B: Iterator<Item = A::Item>> Iterator for Chain<A, B> {
     fn produces(self, visited: Seq<Self::Item>, o: Self) -> bool {
         pearlite! {
             exists<visited_a: Seq<A::Item>, visited_b: Seq<B::Item>>
-                visited == visited_a.concat(visited_b) &&
+                visited.len() == visited_a.len() + visited_b.len() &&
+                (forall<i> 0 <= i && i < visited_a.len() ==> visited[i] == visited_a[i]) &&
+                (forall<i> 0 <= i && i < visited_b.len() ==> visited[visited_a.len() + i] == visited_b[i]) &&
                 self.produces_inner(visited_a, visited_b, o)
         }
     }
@@ -116,7 +118,9 @@ impl<A: DoubleEndedIterator, B: DoubleEndedIterator<Item = A::Item>> DoubleEnded
     fn produces_back(self, visited: Seq<Self::Item>, o: Self) -> bool {
         pearlite! {
             exists<visited_a: Seq<A::Item>, visited_b: Seq<B::Item>>
-                visited == visited_b.concat(visited_a) &&
+                visited.len() == visited_b.len() + visited_a.len() &&
+                (forall<i> 0 <= i && i < visited_b.len() ==> visited[i] == visited_b[i]) &&
+                (forall<i> 0 <= i && i < visited_a.len() ==> visited[visited_b.len() + i] == visited_a[i]) &&
                 self.produces_inner_back(visited_a, visited_b, o)
         }
     }

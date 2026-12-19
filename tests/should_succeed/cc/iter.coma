@@ -114,19 +114,11 @@ module M_test_filter
   
   meta "rewrite_def" predicate index_slice_bool
   
-  function to_ref_seq_slice_bool (self: Slice64.slice bool) : Seq.seq bool
-  
-  axiom to_ref_seq_slice_bool_spec:
-    forall self: Slice64.slice bool [to_ref_seq_slice_bool self]. Seq.length (to_ref_seq_slice_bool self)
-      = Seq.length (Slice64.view self)
-  
-  axiom to_ref_seq_slice_bool_spec'0: forall self: Slice64.slice bool [to_ref_seq_slice_bool self]. forall i: int. 0
-            <= i
-          /\ i < Seq.length (to_ref_seq_slice_bool self)
-        -> Seq.get (to_ref_seq_slice_bool self) i = index_slice_bool self i
-  
   predicate produces_Iter_bool (self: t_Iter_bool) (visited: Seq.seq bool) (tl: t_Iter_bool) =
-    to_ref_seq_slice_bool (view_Iter_bool self) = Seq.(++) visited (to_ref_seq_slice_bool (view_Iter_bool tl))
+    Seq.length (Slice64.view (view_Iter_bool self)) = Seq.length visited + Seq.length (Slice64.view (view_Iter_bool tl))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = index_slice_bool (view_Iter_bool self) i)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_bool tl))
+      -> index_slice_bool (view_Iter_bool tl) i = index_slice_bool (view_Iter_bool self) (Seq.length visited + i))
   
   function produces_trans_Iter_bool (a: t_Iter_bool) (ab: Seq.seq bool) (b: t_Iter_bool) (bc: Seq.seq bool) (c: t_Iter_bool) : ()
   
@@ -138,16 +130,21 @@ module M_test_filter
   
   axiom produces_refl_Iter_bool_spec: forall self: t_Iter_bool. produces_Iter_bool self (Seq.empty: Seq.seq bool) self
   
+  predicate produces_inner_Iter_bool [@inline:trivial] (this: t_Filter_Iter_bool_closure0) (visited: Seq.seq bool) (succ: t_Filter_Iter_bool_closure0) (s: Seq.seq bool) (f: Map.map int int) =
+    produces_Iter_bool (iter_Filter_Iter_bool_closure0 this) s (iter_Filter_Iter_bool_closure0 succ)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> 0 <= (@) f i /\ (@) f i < Seq.length s)
+    /\ (forall i: int, j: int. 0 <= i /\ i < j /\ j < Seq.length visited -> (@) f i < (@) f j)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = Seq.get s ((@) f i))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length s
+      -> (exists j: int. 0 <= j /\ j < Seq.length visited /\ (@) f j = i)
+      = postcondition_mut_closure0 (func_Filter_Iter_bool_closure0 this) (Seq.get s i) (func_Filter_Iter_bool_closure0 this) true)
+  
+  meta "rewrite_def" predicate produces_inner_Iter_bool
+  
   predicate produces_Filter_Iter_bool_closure0 (self: t_Filter_Iter_bool_closure0) (visited: Seq.seq bool) (succ: t_Filter_Iter_bool_closure0) =
     private_invariant_Iter_bool self
     -> hist_inv_closure0 (func_Filter_Iter_bool_closure0 self) (func_Filter_Iter_bool_closure0 succ)
-    /\ (exists s: Seq.seq bool, f: Map.map int int. produces_Iter_bool (iter_Filter_Iter_bool_closure0 self) s (iter_Filter_Iter_bool_closure0 succ)
-      /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> 0 <= (@) f i /\ (@) f i < Seq.length s)
-      /\ (forall i: int, j: int. 0 <= i /\ i < j /\ j < Seq.length visited -> (@) f i < (@) f j)
-      /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = Seq.get s ((@) f i))
-      /\ (forall i: int. 0 <= i /\ i < Seq.length s
-        -> (exists j: int. 0 <= j /\ j < Seq.length visited /\ (@) f j = i)
-        = postcondition_mut_closure0 (func_Filter_Iter_bool_closure0 self) (Seq.get s i) (func_Filter_Iter_bool_closure0 self) true))
+    /\ (exists s: Seq.seq bool, f: Map.map int int. produces_inner_Iter_bool self visited succ s f)
   
   function produces_trans_Filter_Iter_bool_closure0 (a: t_Filter_Iter_bool_closure0) (ab: Seq.seq bool) (b: t_Filter_Iter_bool_closure0) (bc: Seq.seq bool) (c: t_Filter_Iter_bool_closure0) : ()
   
@@ -196,9 +193,11 @@ module M_test_filter
   
   meta "rewrite_def" predicate resolve_refmut_Filter_Iter_bool_closure0
   
-  type tup2_ref_Option_ref_bool_ref_Option_ref_bool = { f0: t_Option_ref_bool; f1: t_Option_ref_bool }
+  let unwrap_ref_bool (self: t_Option_ref_bool) (return (x: bool)) = {[@stop_split] [@expl:unwrap requires] self
+    <> None}
+    any [ return (result: bool) -> {[@stop_split] [@expl:unwrap ensures] Some result = self} (! return {result}) ]
   
-  type t_Option_bool = None'0 | Some'0 bool
+  type tup2_ref_ref_bool_ref_ref_bool = { f0: bool; f1: bool }
   
   predicate deep_model_bool [@inline:trivial] (self: bool) = self
   
@@ -207,6 +206,21 @@ module M_test_filter
   predicate deep_model_ref_bool [@inline:trivial] (self: bool) = deep_model_bool self
   
   meta "rewrite_def" predicate deep_model_ref_bool
+  
+  predicate deep_model_ref_ref_bool [@inline:trivial] (self: bool) = deep_model_ref_bool self
+  
+  meta "rewrite_def" predicate deep_model_ref_ref_bool
+  
+  let eq_ref_bool (self: bool) (other: bool) (return (x: bool)) = any
+    [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result
+      = (deep_model_ref_ref_bool self = deep_model_ref_ref_bool other)}
+      (! return {result}) ]
+  
+  predicate resolve_Filter_Iter_bool_closure0 (_1: t_Filter_Iter_bool_closure0)
+  
+  type tup2_ref_Option_ref_bool_ref_Option_ref_bool = { f0'0: t_Option_ref_bool; f1'0: t_Option_ref_bool }
+  
+  type t_Option_bool = None'0 | Some'0 bool
   
   function deep_model_Option_ref_bool [@inline:trivial] (self: t_Option_ref_bool) : t_Option_bool = match self with
       | Some t -> Some'0 (deep_model_ref_bool t)
@@ -224,8 +238,6 @@ module M_test_filter
     [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result
       = (deep_model_ref_Option_ref_bool self = deep_model_ref_Option_ref_bool other)}
       (! return {result}) ]
-  
-  predicate resolve_Filter_Iter_bool_closure0 (_1: t_Filter_Iter_bool_closure0)
   
   type t_AssertKind = Eq | Ne | Match
   
@@ -251,50 +263,48 @@ module M_test_filter
       | s3 = filter_Iter_bool {_2} {_6} (fun (_x: t_Filter_Iter_bool_closure0) -> [ &a <- _x ] s4)
       | s4 = MutBorrow.borrow_mut <t_Filter_Iter_bool_closure0> {a}
           (fun (_bor: MutBorrow.t t_Filter_Iter_bool_closure0) ->
-            [ &_12 <- _bor ] -{inv_Filter_Iter_bool_closure0 _bor.final}-
+            [ &_13 <- _bor ] -{inv_Filter_Iter_bool_closure0 _bor.final}-
             [ &a <- _bor.final ] s5) [ _ck -> (! {[@expl:type invariant] inv_Filter_Iter_bool_closure0 a} any) ]
-      | s5 = MutBorrow.borrow_final <t_Filter_Iter_bool_closure0> {_12.current} {MutBorrow.get_id _12}
+      | s5 = MutBorrow.borrow_final <t_Filter_Iter_bool_closure0> {_13.current} {MutBorrow.get_id _13}
           (fun (_bor: MutBorrow.t t_Filter_Iter_bool_closure0) ->
-            [ &_11 <- _bor ] -{inv_Filter_Iter_bool_closure0 _bor.final}-
-            [ &_12 <- { _12 with current = _bor.final } ] s6)
-        [ _ck -> (! {[@expl:type invariant] inv_Filter_Iter_bool_closure0 _12.current} any) ]
-      | s6 = next_Filter_Iter_bool_closure0 {_11} (fun (_x: t_Option_ref_bool) -> [ &_10 <- _x ] s7)
-      | s7 = s8 [ _ck -> (! {[@expl:type invariant] inv_refmut_Filter_Iter_bool_closure0 _12} any) ]
-      | s8 = -{resolve_refmut_Filter_Iter_bool_closure0 _12}- s9
-      | s9 = bb0'0
-        [ bb0'0 = s0'0
-          [ s0'0 = [ &_1 <- Some true ] s1'0 | s1'0 = [ &_ret'0 <- _1 ] s2'0 | s2'0 = _const_ret {_ret'0} ] ]
-        [ & _ret'0: t_Option_ref_bool = Any.any_l () | & _1: t_Option_ref_bool = Any.any_l () ]
-        [ _const_ret (_const: t_Option_ref_bool) -> [ &_79 <- _const ] s10 ]
-      | s10 = [ &_8 <- { f0 = _10; f1 = _79 } ] s11
-      | s11 = [ &left_val <- _8.f0 ] s12
-      | s12 = [ &right_val <- _8.f1 ] s13
-      | s13 = eq_Option_ref_bool {left_val} {right_val} (fun (_x: bool) -> [ &_19 <- _x ] s14)
-      | s14 = any [ br0 -> {_19 = false} (! bb6) | br1 -> {_19} (! bb5) ] ]
-    | bb5 = s0
+            [ &_12 <- _bor ] -{inv_Filter_Iter_bool_closure0 _bor.final}-
+            [ &_13 <- { _13 with current = _bor.final } ] s6)
+        [ _ck -> (! {[@expl:type invariant] inv_Filter_Iter_bool_closure0 _13.current} any) ]
+      | s6 = next_Filter_Iter_bool_closure0 {_12} (fun (_x: t_Option_ref_bool) -> [ &_11 <- _x ] s7)
+      | s7 = s8 [ _ck -> (! {[@expl:type invariant] inv_refmut_Filter_Iter_bool_closure0 _13} any) ]
+      | s8 = -{resolve_refmut_Filter_Iter_bool_closure0 _13}- s9
+      | s9 = unwrap_ref_bool {_11} (fun (_x: bool) -> [ &_10 <- _x ] s10)
+      | s10 = bb0'0
+        [ bb0'0 = s0'0 [ s0'0 = [ &_ret'0 <- true ] s1'0 | s1'0 = _const_ret {_ret'0} ] ]
+        [ & _ret'0: bool = Any.any_l () ] [ _const_ret (_const: bool) -> [ &_79 <- _const ] s11 ]
+      | s11 = [ &_8 <- { f0 = _10; f1 = _79 } ] s12
+      | s12 = [ &left_val <- _8.f0 ] s13
+      | s13 = [ &right_val <- _8.f1 ] s14
+      | s14 = eq_ref_bool {left_val} {right_val} (fun (_x: bool) -> [ &_19 <- _x ] s15)
+      | s15 = any [ br0 -> {_19 = false} (! bb7) | br1 -> {_19} (! bb6) ] ]
+    | bb6 = s0
       [ s0 = MutBorrow.borrow_mut <t_Filter_Iter_bool_closure0> {a}
           (fun (_bor: MutBorrow.t t_Filter_Iter_bool_closure0) ->
-            [ &_36 <- _bor ] -{inv_Filter_Iter_bool_closure0 _bor.final}-
+            [ &_37 <- _bor ] -{inv_Filter_Iter_bool_closure0 _bor.final}-
             [ &a <- _bor.final ] s1) [ _ck -> (! {[@expl:type invariant] inv_Filter_Iter_bool_closure0 a} any) ]
-      | s1 = MutBorrow.borrow_final <t_Filter_Iter_bool_closure0> {_36.current} {MutBorrow.get_id _36}
+      | s1 = MutBorrow.borrow_final <t_Filter_Iter_bool_closure0> {_37.current} {MutBorrow.get_id _37}
           (fun (_bor: MutBorrow.t t_Filter_Iter_bool_closure0) ->
-            [ &_35 <- _bor ] -{inv_Filter_Iter_bool_closure0 _bor.final}-
-            [ &_36 <- { _36 with current = _bor.final } ] s2)
-        [ _ck -> (! {[@expl:type invariant] inv_Filter_Iter_bool_closure0 _36.current} any) ]
-      | s2 = next_Filter_Iter_bool_closure0 {_35} (fun (_x: t_Option_ref_bool) -> [ &_34 <- _x ] s3)
-      | s3 = s4 [ _ck -> (! {[@expl:type invariant] inv_refmut_Filter_Iter_bool_closure0 _36} any) ]
-      | s4 = -{resolve_refmut_Filter_Iter_bool_closure0 _36}- s5
-      | s5 = bb0'0
-        [ bb0'0 = s0'0
-          [ s0'0 = [ &_1 <- Some true ] s1'0 | s1'0 = [ &_ret'0 <- _1 ] s2'0 | s2'0 = _const_ret {_ret'0} ] ]
-        [ & _ret'0: t_Option_ref_bool = Any.any_l () | & _1: t_Option_ref_bool = Any.any_l () ]
-        [ _const_ret (_const: t_Option_ref_bool) -> [ &_78 <- _const ] s6 ]
-      | s6 = [ &_32 <- { f0 = _34; f1 = _78 } ] s7
-      | s7 = [ &left_val'0 <- _32.f0 ] s8
-      | s8 = [ &right_val'0 <- _32.f1 ] s9
-      | s9 = eq_Option_ref_bool {left_val'0} {right_val'0} (fun (_x: bool) -> [ &_43 <- _x ] s10)
-      | s10 = any [ br0 -> {_43 = false} (! bb10) | br1 -> {_43} (! bb9) ] ]
-    | bb9 = s0
+            [ &_36 <- _bor ] -{inv_Filter_Iter_bool_closure0 _bor.final}-
+            [ &_37 <- { _37 with current = _bor.final } ] s2)
+        [ _ck -> (! {[@expl:type invariant] inv_Filter_Iter_bool_closure0 _37.current} any) ]
+      | s2 = next_Filter_Iter_bool_closure0 {_36} (fun (_x: t_Option_ref_bool) -> [ &_35 <- _x ] s3)
+      | s3 = s4 [ _ck -> (! {[@expl:type invariant] inv_refmut_Filter_Iter_bool_closure0 _37} any) ]
+      | s4 = -{resolve_refmut_Filter_Iter_bool_closure0 _37}- s5
+      | s5 = unwrap_ref_bool {_35} (fun (_x: bool) -> [ &_34 <- _x ] s6)
+      | s6 = bb0'0
+        [ bb0'0 = s0'0 [ s0'0 = [ &_ret'0 <- true ] s1'0 | s1'0 = _const_ret {_ret'0} ] ]
+        [ & _ret'0: bool = Any.any_l () ] [ _const_ret (_const: bool) -> [ &_78 <- _const ] s7 ]
+      | s7 = [ &_32 <- { f0 = _34; f1 = _78 } ] s8
+      | s8 = [ &left_val'0 <- _32.f0 ] s9
+      | s9 = [ &right_val'0 <- _32.f1 ] s10
+      | s10 = eq_ref_bool {left_val'0} {right_val'0} (fun (_x: bool) -> [ &_43 <- _x ] s11)
+      | s11 = any [ br0 -> {_43 = false} (! bb12) | br1 -> {_43} (! bb11) ] ]
+    | bb11 = s0
       [ s0 = MutBorrow.borrow_mut <t_Filter_Iter_bool_closure0> {a}
           (fun (_bor: MutBorrow.t t_Filter_Iter_bool_closure0) ->
             [ &_60 <- _bor ] -{inv_Filter_Iter_bool_closure0 _bor.final}-
@@ -313,25 +323,25 @@ module M_test_filter
         [ bb0'0 = s0'0 [ s0'0 = [ &_1 <- None ] s1'0 | s1'0 = [ &_ret'0 <- _1 ] s2'0 | s2'0 = _const_ret {_ret'0} ] ]
         [ & _ret'0: t_Option_ref_bool = Any.any_l () | & _1: t_Option_ref_bool = Any.any_l () ]
         [ _const_ret (_const: t_Option_ref_bool) -> [ &_77 <- _const ] s8 ]
-      | s8 = [ &_56 <- { f0 = _58; f1 = _77 } ] s9
-      | s9 = [ &left_val'1 <- _56.f0 ] s10
-      | s10 = [ &right_val'1 <- _56.f1 ] s11
+      | s8 = [ &_56 <- { f0'0 = _58; f1'0 = _77 } ] s9
+      | s9 = [ &left_val'1 <- _56.f0'0 ] s10
+      | s10 = [ &right_val'1 <- _56.f1'0 ] s11
       | s11 = eq_Option_ref_bool {left_val'1} {right_val'1} (fun (_x: bool) -> [ &_65 <- _x ] s12)
-      | s12 = any [ br0 -> {_65 = false} (! bb14) | br1 -> {_65} (! bb13) ] ]
-    | bb13 = return {_ret}
-    | bb14 = s0
+      | s12 = any [ br0 -> {_65 = false} (! bb16) | br1 -> {_65} (! bb15) ] ]
+    | bb15 = return {_ret}
+    | bb16 = s0
       [ s0 = [ &kind'1 <- Eq ] s1
       | s1 = [ &_73 <- left_val'1 ] s2
       | s2 = [ &_75 <- right_val'1 ] s3
       | s3 = {[@expl:assert_failed requires false] false} any ]
-    | bb10 = s0
+    | bb12 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_Filter_Iter_bool_closure0 a} any) ]
       | s1 = -{resolve_Filter_Iter_bool_closure0 a}- s2
       | s2 = [ &kind'0 <- Eq ] s3
       | s3 = [ &_51 <- left_val'0 ] s4
       | s4 = [ &_53 <- right_val'0 ] s5
       | s5 = {[@expl:assert_failed requires false] false} any ]
-    | bb6 = s0
+    | bb7 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_Filter_Iter_bool_closure0 a} any) ]
       | s1 = -{resolve_Filter_Iter_bool_closure0 a}- s2
       | s2 = [ &kind <- Eq ] s3
@@ -342,26 +352,28 @@ module M_test_filter
     | & a: t_Filter_Iter_bool_closure0 = Any.any_l ()
     | & _2: t_Iter_bool = Any.any_l ()
     | & _6: () = Any.any_l ()
-    | & _8: tup2_ref_Option_ref_bool_ref_Option_ref_bool = Any.any_l ()
-    | & _10: t_Option_ref_bool = Any.any_l ()
-    | & _11: MutBorrow.t t_Filter_Iter_bool_closure0 = Any.any_l ()
+    | & _8: tup2_ref_ref_bool_ref_ref_bool = Any.any_l ()
+    | & _10: bool = Any.any_l ()
+    | & _11: t_Option_ref_bool = Any.any_l ()
     | & _12: MutBorrow.t t_Filter_Iter_bool_closure0 = Any.any_l ()
-    | & left_val: t_Option_ref_bool = Any.any_l ()
-    | & right_val: t_Option_ref_bool = Any.any_l ()
+    | & _13: MutBorrow.t t_Filter_Iter_bool_closure0 = Any.any_l ()
+    | & left_val: bool = Any.any_l ()
+    | & right_val: bool = Any.any_l ()
     | & _19: bool = Any.any_l ()
     | & kind: t_AssertKind = Any.any_l ()
-    | & _27: t_Option_ref_bool = Any.any_l ()
-    | & _29: t_Option_ref_bool = Any.any_l ()
-    | & _32: tup2_ref_Option_ref_bool_ref_Option_ref_bool = Any.any_l ()
-    | & _34: t_Option_ref_bool = Any.any_l ()
-    | & _35: MutBorrow.t t_Filter_Iter_bool_closure0 = Any.any_l ()
+    | & _27: bool = Any.any_l ()
+    | & _29: bool = Any.any_l ()
+    | & _32: tup2_ref_ref_bool_ref_ref_bool = Any.any_l ()
+    | & _34: bool = Any.any_l ()
+    | & _35: t_Option_ref_bool = Any.any_l ()
     | & _36: MutBorrow.t t_Filter_Iter_bool_closure0 = Any.any_l ()
-    | & left_val'0: t_Option_ref_bool = Any.any_l ()
-    | & right_val'0: t_Option_ref_bool = Any.any_l ()
+    | & _37: MutBorrow.t t_Filter_Iter_bool_closure0 = Any.any_l ()
+    | & left_val'0: bool = Any.any_l ()
+    | & right_val'0: bool = Any.any_l ()
     | & _43: bool = Any.any_l ()
     | & kind'0: t_AssertKind = Any.any_l ()
-    | & _51: t_Option_ref_bool = Any.any_l ()
-    | & _53: t_Option_ref_bool = Any.any_l ()
+    | & _51: bool = Any.any_l ()
+    | & _53: bool = Any.any_l ()
     | & _56: tup2_ref_Option_ref_bool_ref_Option_ref_bool = Any.any_l ()
     | & _58: t_Option_ref_bool = Any.any_l ()
     | & _59: MutBorrow.t t_Filter_Iter_bool_closure0 = Any.any_l ()
@@ -373,8 +385,8 @@ module M_test_filter
     | & _73: t_Option_ref_bool = Any.any_l ()
     | & _75: t_Option_ref_bool = Any.any_l ()
     | & _77: t_Option_ref_bool = Any.any_l ()
-    | & _78: t_Option_ref_bool = Any.any_l ()
-    | & _79: t_Option_ref_bool = Any.any_l ()
+    | & _78: bool = Any.any_l ()
+    | & _79: bool = Any.any_l ()
     | & _80: Slice64.array bool = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_test_filter_map
@@ -492,19 +504,11 @@ module M_test_filter_map
   
   meta "rewrite_def" predicate index_slice_bool
   
-  function to_ref_seq_slice_bool (self: Slice64.slice bool) : Seq.seq bool
-  
-  axiom to_ref_seq_slice_bool_spec:
-    forall self: Slice64.slice bool [to_ref_seq_slice_bool self]. Seq.length (to_ref_seq_slice_bool self)
-      = Seq.length (Slice64.view self)
-  
-  axiom to_ref_seq_slice_bool_spec'0: forall self: Slice64.slice bool [to_ref_seq_slice_bool self]. forall i: int. 0
-            <= i
-          /\ i < Seq.length (to_ref_seq_slice_bool self)
-        -> Seq.get (to_ref_seq_slice_bool self) i = index_slice_bool self i
-  
   predicate produces_Iter_bool (self: t_Iter_bool) (visited: Seq.seq bool) (tl: t_Iter_bool) =
-    to_ref_seq_slice_bool (view_Iter_bool self) = Seq.(++) visited (to_ref_seq_slice_bool (view_Iter_bool tl))
+    Seq.length (Slice64.view (view_Iter_bool self)) = Seq.length visited + Seq.length (Slice64.view (view_Iter_bool tl))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = index_slice_bool (view_Iter_bool self) i)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_bool tl))
+      -> index_slice_bool (view_Iter_bool tl) i = index_slice_bool (view_Iter_bool self) (Seq.length visited + i))
   
   function produces_trans_Iter_bool (a: t_Iter_bool) (ab: Seq.seq bool) (b: t_Iter_bool) (bc: Seq.seq bool) (c: t_Iter_bool) : ()
   
@@ -516,17 +520,22 @@ module M_test_filter_map
   
   axiom produces_refl_Iter_bool_spec: forall self: t_Iter_bool. produces_Iter_bool self (Seq.empty: Seq.seq bool) self
   
+  predicate produces_inner_Iter_bool [@inline:trivial] (this: t_FilterMap_Iter_bool_closure0) (visited: Seq.seq bool) (succ: t_FilterMap_Iter_bool_closure0) (s: Seq.seq bool) (f: Map.map int int) =
+    produces_Iter_bool (iter_FilterMap_Iter_bool_closure0 this) s (iter_FilterMap_Iter_bool_closure0 succ)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> 0 <= (@) f i /\ (@) f i < Seq.length s)
+    /\ (forall i: int, j: int. 0 <= i /\ i < j /\ j < Seq.length visited -> (@) f i < (@) f j)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+        -> postcondition_mut_closure0 (func_FilterMap_Iter_bool_closure0 this) (Seq.get s ((@) f i)) (func_FilterMap_Iter_bool_closure0 this) (Some (Seq.get visited i)))
+    /\ (forall j: int. 0 <= j /\ j < Seq.length s
+      -> (not (exists i: int. 0 <= i /\ i < Seq.length visited /\ (@) f i = j))
+      = postcondition_mut_closure0 (func_FilterMap_Iter_bool_closure0 this) (Seq.get s j) (func_FilterMap_Iter_bool_closure0 this) (None))
+  
+  meta "rewrite_def" predicate produces_inner_Iter_bool
+  
   predicate produces_FilterMap_Iter_bool_closure0 (self: t_FilterMap_Iter_bool_closure0) (visited: Seq.seq bool) (succ: t_FilterMap_Iter_bool_closure0) =
     private_invariant_bool self
     -> hist_inv_closure0 (func_FilterMap_Iter_bool_closure0 self) (func_FilterMap_Iter_bool_closure0 succ)
-    /\ (exists s: Seq.seq bool, f: Map.map int int. produces_Iter_bool (iter_FilterMap_Iter_bool_closure0 self) s (iter_FilterMap_Iter_bool_closure0 succ)
-      /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> 0 <= (@) f i /\ (@) f i < Seq.length s)
-      /\ (forall i: int, j: int. 0 <= i /\ i < j /\ j < Seq.length visited -> (@) f i < (@) f j)
-      /\ (forall i: int. 0 <= i /\ i < Seq.length visited
-          -> postcondition_mut_closure0 (func_FilterMap_Iter_bool_closure0 self) (Seq.get s ((@) f i)) (func_FilterMap_Iter_bool_closure0 self) (Some (Seq.get visited i)))
-      /\ (forall j: int. 0 <= j /\ j < Seq.length s
-        -> (not (exists i: int. 0 <= i /\ i < Seq.length visited /\ (@) f i = j))
-        = postcondition_mut_closure0 (func_FilterMap_Iter_bool_closure0 self) (Seq.get s j) (func_FilterMap_Iter_bool_closure0 self) (None)))
+    /\ (exists s: Seq.seq bool, f: Map.map int int. produces_inner_Iter_bool self visited succ s f)
   
   function produces_trans_FilterMap_Iter_bool_closure0 (a: t_FilterMap_Iter_bool_closure0) (ab: Seq.seq bool) (b: t_FilterMap_Iter_bool_closure0) (bc: Seq.seq bool) (c: t_FilterMap_Iter_bool_closure0) : ()
   
@@ -575,7 +584,14 @@ module M_test_filter_map
   
   meta "rewrite_def" predicate resolve_refmut_FilterMap_Iter_bool_closure0
   
-  type tup2_ref_Option_bool_ref_Option_bool = { f0: t_Option_bool; f1: t_Option_bool }
+  let unwrap_bool (self: t_Option_bool) (return (x: bool)) = {[@stop_split] [@expl:unwrap requires] self <> None}
+    any [ return (result: bool) -> {[@stop_split] [@expl:unwrap ensures] Some result = self} (! return {result}) ]
+  
+  type tup2_ref_bool_ref_bool = { f0: bool; f1: bool }
+  
+  predicate resolve_FilterMap_Iter_bool_closure0 (_1: t_FilterMap_Iter_bool_closure0)
+  
+  type tup2_ref_Option_bool_ref_Option_bool = { f0'0: t_Option_bool; f1'0: t_Option_bool }
   
   predicate deep_model_bool [@inline:trivial] (self: bool) = self
   
@@ -598,8 +614,6 @@ module M_test_filter_map
       = (deep_model_ref_Option_bool self = deep_model_ref_Option_bool other)}
       (! return {result}) ]
   
-  predicate resolve_FilterMap_Iter_bool_closure0 (_1: t_FilterMap_Iter_bool_closure0)
-  
   type t_AssertKind = Eq | Ne | Match
   
   meta "compute_max_steps" 1000000
@@ -618,137 +632,137 @@ module M_test_filter_map
           | s1'0 = [ &_ret'0 <- _1 ] s2'0
           | s2'0 = _const_ret {_ret'0} ] ]
         [ & _ret'0: Slice64.array bool = Any.any_l () | & _1: Slice64.array bool = Any.any_l () ]
-        [ _const_ret (_const: Slice64.array bool) -> [ &_76 <- _const ] s1 ]
-      | s1 = iter_bool {_76} (fun (_x: t_Iter_bool) -> [ &_2 <- _x ] s2)
+        [ _const_ret (_const: Slice64.array bool) -> [ &_78 <- _const ] s1 ]
+      | s1 = iter_bool {_78} (fun (_x: t_Iter_bool) -> [ &_2 <- _x ] s2)
       | s2 = [ &_6 <- () ] s3
       | s3 = filter_map_Iter_bool {_2} {_6} (fun (_x: t_FilterMap_Iter_bool_closure0) -> [ &a <- _x ] s4)
       | s4 = MutBorrow.borrow_mut <t_FilterMap_Iter_bool_closure0> {a}
           (fun (_bor: MutBorrow.t t_FilterMap_Iter_bool_closure0) ->
-            [ &_12 <- _bor ] -{inv_FilterMap_Iter_bool_closure0 _bor.final}-
+            [ &_13 <- _bor ] -{inv_FilterMap_Iter_bool_closure0 _bor.final}-
             [ &a <- _bor.final ] s5) [ _ck -> (! {[@expl:type invariant] inv_FilterMap_Iter_bool_closure0 a} any) ]
-      | s5 = MutBorrow.borrow_final <t_FilterMap_Iter_bool_closure0> {_12.current} {MutBorrow.get_id _12}
+      | s5 = MutBorrow.borrow_final <t_FilterMap_Iter_bool_closure0> {_13.current} {MutBorrow.get_id _13}
           (fun (_bor: MutBorrow.t t_FilterMap_Iter_bool_closure0) ->
-            [ &_11 <- _bor ] -{inv_FilterMap_Iter_bool_closure0 _bor.final}-
-            [ &_12 <- { _12 with current = _bor.final } ] s6)
-        [ _ck -> (! {[@expl:type invariant] inv_FilterMap_Iter_bool_closure0 _12.current} any) ]
-      | s6 = next_FilterMap_Iter_bool_closure0 {_11} (fun (_x: t_Option_bool) -> [ &_10 <- _x ] s7)
-      | s7 = s8 [ _ck -> (! {[@expl:type invariant] inv_refmut_FilterMap_Iter_bool_closure0 _12} any) ]
-      | s8 = -{resolve_refmut_FilterMap_Iter_bool_closure0 _12}- s9
-      | s9 = bb0'0
-        [ bb0'0 = s0'0
-          [ s0'0 = [ &_1 <- Some false ] s1'0 | s1'0 = [ &_ret'0 <- _1 ] s2'0 | s2'0 = _const_ret {_ret'0} ] ]
-        [ & _ret'0: t_Option_bool = Any.any_l () | & _1: t_Option_bool = Any.any_l () ]
-        [ _const_ret (_const: t_Option_bool) -> [ &_75 <- _const ] s10 ]
-      | s10 = [ &_8 <- { f0 = _10; f1 = _75 } ] s11
-      | s11 = [ &left_val <- _8.f0 ] s12
-      | s12 = [ &right_val <- _8.f1 ] s13
-      | s13 = eq_Option_bool {left_val} {right_val} (fun (_x: bool) -> [ &_17 <- _x ] s14)
-      | s14 = any [ br0 -> {_17 = false} (! bb6) | br1 -> {_17} (! bb5) ] ]
+            [ &_12 <- _bor ] -{inv_FilterMap_Iter_bool_closure0 _bor.final}-
+            [ &_13 <- { _13 with current = _bor.final } ] s6)
+        [ _ck -> (! {[@expl:type invariant] inv_FilterMap_Iter_bool_closure0 _13.current} any) ]
+      | s6 = next_FilterMap_Iter_bool_closure0 {_12} (fun (_x: t_Option_bool) -> [ &_11 <- _x ] s7)
+      | s7 = s8 [ _ck -> (! {[@expl:type invariant] inv_refmut_FilterMap_Iter_bool_closure0 _13} any) ]
+      | s8 = -{resolve_refmut_FilterMap_Iter_bool_closure0 _13}- s9
+      | s9 = unwrap_bool {_11} (fun (_x: bool) -> [ &_10 <- _x ] s10)
+      | s10 = bb0'0
+        [ bb0'0 = s0'0 [ s0'0 = [ &_ret'0 <- false ] s1'0 | s1'0 = _const_ret {_ret'0} ] ]
+        [ & _ret'0: bool = Any.any_l () ] [ _const_ret (_const: bool) -> [ &_77 <- _const ] s11 ]
+      | s11 = [ &_8 <- { f0 = _10; f1 = _77 } ] s12
+      | s12 = [ &left_val <- _8.f0 ] s13
+      | s13 = [ &right_val <- _8.f1 ] s14
+      | s14 = [ &_18 <- left_val = right_val ] s15
+      | s15 = any [ br0 -> {_18 = false} (! bb6) | br1 -> {_18} (! bb5) ] ]
     | bb5 = s0
       [ s0 = MutBorrow.borrow_mut <t_FilterMap_Iter_bool_closure0> {a}
           (fun (_bor: MutBorrow.t t_FilterMap_Iter_bool_closure0) ->
-            [ &_34 <- _bor ] -{inv_FilterMap_Iter_bool_closure0 _bor.final}-
+            [ &_36 <- _bor ] -{inv_FilterMap_Iter_bool_closure0 _bor.final}-
             [ &a <- _bor.final ] s1) [ _ck -> (! {[@expl:type invariant] inv_FilterMap_Iter_bool_closure0 a} any) ]
-      | s1 = MutBorrow.borrow_final <t_FilterMap_Iter_bool_closure0> {_34.current} {MutBorrow.get_id _34}
+      | s1 = MutBorrow.borrow_final <t_FilterMap_Iter_bool_closure0> {_36.current} {MutBorrow.get_id _36}
           (fun (_bor: MutBorrow.t t_FilterMap_Iter_bool_closure0) ->
-            [ &_33 <- _bor ] -{inv_FilterMap_Iter_bool_closure0 _bor.final}-
-            [ &_34 <- { _34 with current = _bor.final } ] s2)
-        [ _ck -> (! {[@expl:type invariant] inv_FilterMap_Iter_bool_closure0 _34.current} any) ]
-      | s2 = next_FilterMap_Iter_bool_closure0 {_33} (fun (_x: t_Option_bool) -> [ &_32 <- _x ] s3)
-      | s3 = s4 [ _ck -> (! {[@expl:type invariant] inv_refmut_FilterMap_Iter_bool_closure0 _34} any) ]
-      | s4 = -{resolve_refmut_FilterMap_Iter_bool_closure0 _34}- s5
-      | s5 = bb0'0
-        [ bb0'0 = s0'0
-          [ s0'0 = [ &_1 <- Some false ] s1'0 | s1'0 = [ &_ret'0 <- _1 ] s2'0 | s2'0 = _const_ret {_ret'0} ] ]
-        [ & _ret'0: t_Option_bool = Any.any_l () | & _1: t_Option_bool = Any.any_l () ]
-        [ _const_ret (_const: t_Option_bool) -> [ &_74 <- _const ] s6 ]
-      | s6 = [ &_30 <- { f0 = _32; f1 = _74 } ] s7
-      | s7 = [ &left_val'0 <- _30.f0 ] s8
-      | s8 = [ &right_val'0 <- _30.f1 ] s9
-      | s9 = eq_Option_bool {left_val'0} {right_val'0} (fun (_x: bool) -> [ &_39 <- _x ] s10)
-      | s10 = any [ br0 -> {_39 = false} (! bb10) | br1 -> {_39} (! bb9) ] ]
+            [ &_35 <- _bor ] -{inv_FilterMap_Iter_bool_closure0 _bor.final}-
+            [ &_36 <- { _36 with current = _bor.final } ] s2)
+        [ _ck -> (! {[@expl:type invariant] inv_FilterMap_Iter_bool_closure0 _36.current} any) ]
+      | s2 = next_FilterMap_Iter_bool_closure0 {_35} (fun (_x: t_Option_bool) -> [ &_34 <- _x ] s3)
+      | s3 = s4 [ _ck -> (! {[@expl:type invariant] inv_refmut_FilterMap_Iter_bool_closure0 _36} any) ]
+      | s4 = -{resolve_refmut_FilterMap_Iter_bool_closure0 _36}- s5
+      | s5 = unwrap_bool {_34} (fun (_x: bool) -> [ &_33 <- _x ] s6)
+      | s6 = bb0'0
+        [ bb0'0 = s0'0 [ s0'0 = [ &_ret'0 <- false ] s1'0 | s1'0 = _const_ret {_ret'0} ] ]
+        [ & _ret'0: bool = Any.any_l () ] [ _const_ret (_const: bool) -> [ &_76 <- _const ] s7 ]
+      | s7 = [ &_31 <- { f0 = _33; f1 = _76 } ] s8
+      | s8 = [ &left_val'0 <- _31.f0 ] s9
+      | s9 = [ &right_val'0 <- _31.f1 ] s10
+      | s10 = [ &_41 <- left_val'0 = right_val'0 ] s11
+      | s11 = any [ br0 -> {_41 = false} (! bb10) | br1 -> {_41} (! bb9) ] ]
     | bb9 = s0
       [ s0 = MutBorrow.borrow_mut <t_FilterMap_Iter_bool_closure0> {a}
           (fun (_bor: MutBorrow.t t_FilterMap_Iter_bool_closure0) ->
-            [ &_56 <- _bor ] -{inv_FilterMap_Iter_bool_closure0 _bor.final}-
+            [ &_58 <- _bor ] -{inv_FilterMap_Iter_bool_closure0 _bor.final}-
             [ &a <- _bor.final ] s1) [ _ck -> (! {[@expl:type invariant] inv_FilterMap_Iter_bool_closure0 a} any) ]
-      | s1 = MutBorrow.borrow_final <t_FilterMap_Iter_bool_closure0> {_56.current} {MutBorrow.get_id _56}
+      | s1 = MutBorrow.borrow_final <t_FilterMap_Iter_bool_closure0> {_58.current} {MutBorrow.get_id _58}
           (fun (_bor: MutBorrow.t t_FilterMap_Iter_bool_closure0) ->
-            [ &_55 <- _bor ] -{inv_FilterMap_Iter_bool_closure0 _bor.final}-
-            [ &_56 <- { _56 with current = _bor.final } ] s2)
-        [ _ck -> (! {[@expl:type invariant] inv_FilterMap_Iter_bool_closure0 _56.current} any) ]
-      | s2 = next_FilterMap_Iter_bool_closure0 {_55} (fun (_x: t_Option_bool) -> [ &_54 <- _x ] s3)
-      | s3 = s4 [ _ck -> (! {[@expl:type invariant] inv_refmut_FilterMap_Iter_bool_closure0 _56} any) ]
-      | s4 = -{resolve_refmut_FilterMap_Iter_bool_closure0 _56}- s5
+            [ &_57 <- _bor ] -{inv_FilterMap_Iter_bool_closure0 _bor.final}-
+            [ &_58 <- { _58 with current = _bor.final } ] s2)
+        [ _ck -> (! {[@expl:type invariant] inv_FilterMap_Iter_bool_closure0 _58.current} any) ]
+      | s2 = next_FilterMap_Iter_bool_closure0 {_57} (fun (_x: t_Option_bool) -> [ &_56 <- _x ] s3)
+      | s3 = s4 [ _ck -> (! {[@expl:type invariant] inv_refmut_FilterMap_Iter_bool_closure0 _58} any) ]
+      | s4 = -{resolve_refmut_FilterMap_Iter_bool_closure0 _58}- s5
       | s5 = s6 [ _ck -> (! {[@expl:type invariant] inv_FilterMap_Iter_bool_closure0 a} any) ]
       | s6 = -{resolve_FilterMap_Iter_bool_closure0 a}- s7
       | s7 = bb0'0
         [ bb0'0 = s0'0 [ s0'0 = [ &_1 <- None ] s1'0 | s1'0 = [ &_ret'0 <- _1 ] s2'0 | s2'0 = _const_ret {_ret'0} ] ]
         [ & _ret'0: t_Option_bool = Any.any_l () | & _1: t_Option_bool = Any.any_l () ]
-        [ _const_ret (_const: t_Option_bool) -> [ &_73 <- _const ] s8 ]
-      | s8 = [ &_52 <- { f0 = _54; f1 = _73 } ] s9
-      | s9 = [ &left_val'1 <- _52.f0 ] s10
-      | s10 = [ &right_val'1 <- _52.f1 ] s11
-      | s11 = eq_Option_bool {left_val'1} {right_val'1} (fun (_x: bool) -> [ &_61 <- _x ] s12)
-      | s12 = any [ br0 -> {_61 = false} (! bb14) | br1 -> {_61} (! bb13) ] ]
+        [ _const_ret (_const: t_Option_bool) -> [ &_75 <- _const ] s8 ]
+      | s8 = [ &_54 <- { f0'0 = _56; f1'0 = _75 } ] s9
+      | s9 = [ &left_val'1 <- _54.f0'0 ] s10
+      | s10 = [ &right_val'1 <- _54.f1'0 ] s11
+      | s11 = eq_Option_bool {left_val'1} {right_val'1} (fun (_x: bool) -> [ &_63 <- _x ] s12)
+      | s12 = any [ br0 -> {_63 = false} (! bb14) | br1 -> {_63} (! bb13) ] ]
     | bb13 = return {_ret}
     | bb14 = s0
       [ s0 = [ &kind'1 <- Eq ] s1
-      | s1 = [ &_69 <- left_val'1 ] s2
-      | s2 = [ &_71 <- right_val'1 ] s3
+      | s1 = [ &_71 <- left_val'1 ] s2
+      | s2 = [ &_73 <- right_val'1 ] s3
       | s3 = {[@expl:assert_failed requires false] false} any ]
     | bb10 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_FilterMap_Iter_bool_closure0 a} any) ]
       | s1 = -{resolve_FilterMap_Iter_bool_closure0 a}- s2
       | s2 = [ &kind'0 <- Eq ] s3
-      | s3 = [ &_47 <- left_val'0 ] s4
-      | s4 = [ &_49 <- right_val'0 ] s5
+      | s3 = [ &_49 <- left_val'0 ] s4
+      | s4 = [ &_51 <- right_val'0 ] s5
       | s5 = {[@expl:assert_failed requires false] false} any ]
     | bb6 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_FilterMap_Iter_bool_closure0 a} any) ]
       | s1 = -{resolve_FilterMap_Iter_bool_closure0 a}- s2
       | s2 = [ &kind <- Eq ] s3
-      | s3 = [ &_25 <- left_val ] s4
-      | s4 = [ &_27 <- right_val ] s5
+      | s3 = [ &_26 <- left_val ] s4
+      | s4 = [ &_28 <- right_val ] s5
       | s5 = {[@expl:assert_failed requires false] false} any ] ]
     [ & _ret: () = Any.any_l ()
     | & a: t_FilterMap_Iter_bool_closure0 = Any.any_l ()
     | & _2: t_Iter_bool = Any.any_l ()
     | & _6: () = Any.any_l ()
-    | & _8: tup2_ref_Option_bool_ref_Option_bool = Any.any_l ()
-    | & _10: t_Option_bool = Any.any_l ()
-    | & _11: MutBorrow.t t_FilterMap_Iter_bool_closure0 = Any.any_l ()
+    | & _8: tup2_ref_bool_ref_bool = Any.any_l ()
+    | & _10: bool = Any.any_l ()
+    | & _11: t_Option_bool = Any.any_l ()
     | & _12: MutBorrow.t t_FilterMap_Iter_bool_closure0 = Any.any_l ()
-    | & left_val: t_Option_bool = Any.any_l ()
-    | & right_val: t_Option_bool = Any.any_l ()
-    | & _17: bool = Any.any_l ()
+    | & _13: MutBorrow.t t_FilterMap_Iter_bool_closure0 = Any.any_l ()
+    | & left_val: bool = Any.any_l ()
+    | & right_val: bool = Any.any_l ()
+    | & _18: bool = Any.any_l ()
     | & kind: t_AssertKind = Any.any_l ()
-    | & _25: t_Option_bool = Any.any_l ()
-    | & _27: t_Option_bool = Any.any_l ()
-    | & _30: tup2_ref_Option_bool_ref_Option_bool = Any.any_l ()
-    | & _32: t_Option_bool = Any.any_l ()
-    | & _33: MutBorrow.t t_FilterMap_Iter_bool_closure0 = Any.any_l ()
-    | & _34: MutBorrow.t t_FilterMap_Iter_bool_closure0 = Any.any_l ()
-    | & left_val'0: t_Option_bool = Any.any_l ()
-    | & right_val'0: t_Option_bool = Any.any_l ()
-    | & _39: bool = Any.any_l ()
+    | & _26: bool = Any.any_l ()
+    | & _28: bool = Any.any_l ()
+    | & _31: tup2_ref_bool_ref_bool = Any.any_l ()
+    | & _33: bool = Any.any_l ()
+    | & _34: t_Option_bool = Any.any_l ()
+    | & _35: MutBorrow.t t_FilterMap_Iter_bool_closure0 = Any.any_l ()
+    | & _36: MutBorrow.t t_FilterMap_Iter_bool_closure0 = Any.any_l ()
+    | & left_val'0: bool = Any.any_l ()
+    | & right_val'0: bool = Any.any_l ()
+    | & _41: bool = Any.any_l ()
     | & kind'0: t_AssertKind = Any.any_l ()
-    | & _47: t_Option_bool = Any.any_l ()
-    | & _49: t_Option_bool = Any.any_l ()
-    | & _52: tup2_ref_Option_bool_ref_Option_bool = Any.any_l ()
-    | & _54: t_Option_bool = Any.any_l ()
-    | & _55: MutBorrow.t t_FilterMap_Iter_bool_closure0 = Any.any_l ()
-    | & _56: MutBorrow.t t_FilterMap_Iter_bool_closure0 = Any.any_l ()
+    | & _49: bool = Any.any_l ()
+    | & _51: bool = Any.any_l ()
+    | & _54: tup2_ref_Option_bool_ref_Option_bool = Any.any_l ()
+    | & _56: t_Option_bool = Any.any_l ()
+    | & _57: MutBorrow.t t_FilterMap_Iter_bool_closure0 = Any.any_l ()
+    | & _58: MutBorrow.t t_FilterMap_Iter_bool_closure0 = Any.any_l ()
     | & left_val'1: t_Option_bool = Any.any_l ()
     | & right_val'1: t_Option_bool = Any.any_l ()
-    | & _61: bool = Any.any_l ()
+    | & _63: bool = Any.any_l ()
     | & kind'1: t_AssertKind = Any.any_l ()
-    | & _69: t_Option_bool = Any.any_l ()
     | & _71: t_Option_bool = Any.any_l ()
     | & _73: t_Option_bool = Any.any_l ()
-    | & _74: t_Option_bool = Any.any_l ()
     | & _75: t_Option_bool = Any.any_l ()
-    | & _76: Slice64.array bool = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+    | & _76: bool = Any.any_l ()
+    | & _77: bool = Any.any_l ()
+    | & _78: Slice64.array bool = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_test_mut_ref
   use creusot.slice.Slice64
@@ -786,19 +800,11 @@ module M_test_mut_ref
   
   meta "rewrite_def" function index_slice_i32
   
-  function to_ref_seq_slice_i32 (self: Slice64.slice Int32.t) : Seq.seq Int32.t
-  
-  axiom to_ref_seq_slice_i32_spec:
-    forall self: Slice64.slice Int32.t [to_ref_seq_slice_i32 self]. Seq.length (to_ref_seq_slice_i32 self)
-      = Seq.length (Slice64.view self)
-  
-  axiom to_ref_seq_slice_i32_spec'0: forall self: Slice64.slice Int32.t [to_ref_seq_slice_i32 self]. forall i: int. 0
-            <= i
-          /\ i < Seq.length (to_ref_seq_slice_i32 self)
-        -> Seq.get (to_ref_seq_slice_i32 self) i = index_slice_i32 self i
-  
   predicate produces_Iter_i32 (self: t_Iter_i32) (visited: Seq.seq Int32.t) (tl: t_Iter_i32) =
-    to_ref_seq_slice_i32 (view_Iter_i32 self) = Seq.(++) visited (to_ref_seq_slice_i32 (view_Iter_i32 tl))
+    Seq.length (Slice64.view (view_Iter_i32 self)) = Seq.length visited + Seq.length (Slice64.view (view_Iter_i32 tl))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = index_slice_i32 (view_Iter_i32 self) i)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_i32 tl))
+      -> index_slice_i32 (view_Iter_i32 tl) i = index_slice_i32 (view_Iter_i32 self) (Seq.length visited + i))
   
   function produces_trans_Iter_i32 (a: t_Iter_i32) (ab: Seq.seq Int32.t) (b: t_Iter_i32) (bc: Seq.seq Int32.t) (c: t_Iter_i32) : ()
   

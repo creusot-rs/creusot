@@ -210,7 +210,11 @@ predicate chain_produces_inner_back_A (x: t_Chain_A_B) (visited_a: Seq.seq t_Ite
     end
 
 predicate produces_back_Chain_A_B [@inline:trivial] (self: t_Chain_A_B) (visited: Seq.seq t_Item) (o: t_Chain_A_B) =
-  exists visited_a: Seq.seq t_Item, visited_b: Seq.seq t_Item. visited = Seq.(++) visited_b visited_a
+  exists visited_a: Seq.seq t_Item, visited_b: Seq.seq t_Item. Seq.length visited
+      = Seq.length visited_b + Seq.length visited_a
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited_b -> Seq.get visited i = Seq.get visited_b i)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited_a
+        -> Seq.get visited (Seq.length visited_b + i) = Seq.get visited_a i)
     /\ chain_produces_inner_back_A self visited_a visited_b o
 
 meta "rewrite_def" predicate produces_back_Chain_A_B
