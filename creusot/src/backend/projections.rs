@@ -1,10 +1,5 @@
 use crate::{
-    backend::{
-        Why3Generator,
-        module_context::Namer,
-        program::IntermediateStmt,
-        ty::{translate_ty, uty_to_prelude},
-    },
+    backend::{Why3Generator, module_context::Namer, program::IntermediateStmt, ty::translate_ty},
     contracts_items::Intrinsic,
     ctx::{PreMod, TranslationCtx},
     naming::name,
@@ -297,7 +292,7 @@ pub(crate) fn borrow_generated_id<'tcx, V: Debug>(
             Index(idx) => {
                 let (mut idx, idxty) = translate_index(idx);
                 if idxty == ctx.types.usize {
-                    let qname = names.in_pre(uty_to_prelude(ctx.tcx, UintTy::Usize), "t'int");
+                    let qname = names.in_pre(PreMod::U(UintTy::Usize), "t'int");
                     idx = Exp::qvar(qname).app([idx])
                 } else {
                     assert_eq!(idxty, ctx.int_ty());
