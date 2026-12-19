@@ -15,7 +15,7 @@ use crate::{
         ty_inv::{TyInvDef, elaborate_tyinv_def, inv_call, sig_add_type_invariant_spec},
     },
     contracts_items::{Intrinsic, is_law, is_logic, why3_metas},
-    ctx::{BodyId, HasTyCtxt, ItemType},
+    ctx::{BodyId, HasTyCtxt, ItemType, PreMod},
     naming::name,
     resolution::TraitResolved,
     translation::{
@@ -28,7 +28,7 @@ use crate::{
     },
 };
 use rustc_abi::Size;
-use rustc_ast::Mutability;
+use rustc_ast::{Mutability, UintTy::Usize};
 use rustc_hir::{def::DefKind, def_id::DefId};
 use rustc_middle::ty::{
     self, AliasTyKind, Const, GenericArg, GenericArgs, TraitRef, Ty, TyCtxt, TyKind, TypingEnv,
@@ -41,7 +41,7 @@ use std::{
     collections::{HashMap, HashSet},
 };
 use why3::{
-    Exp, Ident, Name,
+    Exp, Ident, Name, QName,
     coma::{Defn, Expr, Param, Prototype},
     declaration::{Axiom, Decl, DeclKind, LogicDecl, Meta, MetaArg, MetaIdent, Signature, TyDecl},
     ty::Type,
@@ -624,6 +624,61 @@ impl<'a, 'ctx, 'tcx> Expander<'a, 'ctx, 'tcx> {
             _ => unreachable!("unsupported type: {ty}"),
         }
     }
+
+    fn expand_seq_create(&mut self, n: usize) -> Vec<Decl> {
+        self.namer.import_module(&name::seq_mod());
+        let name = self.namer.seq_name(n).to_ident();
+        let a = why3::Symbol::intern("'a");
+        let seq_ty =
+            Type::tapp(Type::TConstructor(Name::Global(QName::parse("Seq.seq"))), [Type::TVar(a)]);
+        let args: Box<[_]> =
+            (0..n).map(|i| (Ident::fresh_local(format!("x{i}")), Type::TVar(a))).collect();
+        let sig =
+            Signature { name, attrs: vec![], args: args.clone(), retty: Some(seq_ty.clone()) };
+        let mut decls = vec![Decl::LogicDecl(LogicDecl { kind: Some(DeclKind::Function), sig })];
+        let seq_exp = Exp::app(Exp::var(name), args.iter().map(|&(x, _)| Exp::var(x)));
+        let length_axiom = Exp::forall_trig(
+            args.iter().cloned(),
+            [],
+            Exp::app(Exp::qvar(name::seq_length()), [seq_exp.clone()]).eq(Exp::int(n as i128)),
+        );
+        decls.push(Decl::Axiom(Axiom {
+            name: Ident::fresh_local(format!("seq_{n}_length")),
+            rewrite: false,
+            axiom: length_axiom,
+        }));
+        for (i, &(x, _)) in args.iter().enumerate() {
+            let get_axiom = Exp::forall_trig(
+                args.iter().cloned(),
+                [],
+                Exp::app(Exp::qvar(name::seq_get()), [seq_exp.clone(), Exp::int(i as i128)])
+                    .eq(Exp::var(x)),
+            );
+            decls.push(Decl::Axiom(Axiom {
+                name: Ident::fresh_local(format!("seq_{n}_get_{i}")),
+                rewrite: false,
+                axiom: get_axiom,
+            }));
+        }
+        decls
+    }
+
+    fn expand_axiom_elts_of_seq(&mut self, ty: Ty<'tcx>) -> Vec<Decl> {
+        self.namer.import_module(&name::seq_mod());
+        let name = Ident::fresh_local("elts_of_seq");
+        let s = Ident::fresh_local("s");
+        let ty = Type::tapp(
+            Type::TConstructor(Name::Global(QName::parse("Seq.seq"))),
+            [translate_ty(self.ctx, self.namer, DUMMY_SP, ty)],
+        );
+        let of_seq_s = Exp::qvar(self.namer.in_pre(PreMod::Slice, "of_seq")).app([Exp::var(s)]);
+        let axiom = of_seq_s.clone().field(Name::Global(QName::unqual("elts"))).eq(Exp::var(s));
+        let guard = Exp::qvar(self.namer.in_pre(PreMod::U(Usize), "in_bounds"))
+            .app([Exp::qvar(name::seq_length()).app([Exp::var(s)])]);
+        let trigger = why3::exp::Trigger([of_seq_s].into());
+        let axiom = Exp::forall_trig([(s, ty)], [trigger], guard.implies(axiom));
+        vec![Decl::Axiom(Axiom { name, rewrite: false, axiom })]
+    }
 }
 
 /// Trait bound for which `dyn` is supported by Creusot
@@ -758,6 +813,8 @@ impl<'a, 'ctx, 'tcx> Expander<'a, 'ctx, 'tcx> {
                 };
                 vec![Decl::predicate(sig, None)]
             }
+            Dependency::Seq(n) => self.expand_seq_create(n),
+            Dependency::AxiomEltsOfSeq(ty) => self.expand_axiom_elts_of_seq(ty),
         };
 
         self.dep_bodies.insert(dep, decls);

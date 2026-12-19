@@ -69,6 +69,19 @@ module M_x
     {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_i32_3 result = None}
       (! return {result}) ]
 
+  function seq3 (x0: 'a) (x1: 'a) (x2: 'a) : Seq.seq 'a
+
+  axiom seq_3_length: forall x0: 'a, x1: 'a, x2: 'a. Seq.length (seq3 x0 x1 x2) = 3
+
+  axiom seq_3_get_0: forall x0: 'a, x1: 'a, x2: 'a. Seq.get (seq3 x0 x1 x2) 0 = x0
+
+  axiom seq_3_get_1: forall x0: 'a, x1: 'a, x2: 'a. Seq.get (seq3 x0 x1 x2) 1 = x1
+
+  axiom seq_3_get_2: forall x0: 'a, x1: 'a, x2: 'a. Seq.get (seq3 x0 x1 x2) 2 = x2
+
+  axiom elts_of_seq: forall s: Seq.seq Int32.t [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
+
   predicate inv_Seq_i32 [@inline:trivial] (_1: Seq.seq Int32.t) = true
 
   meta "rewrite_def" predicate inv_Seq_i32
@@ -113,11 +126,7 @@ module M_x
       | s2 = from_elem_global_i32 {0: Int32.t} {2: UInt64.t} (fun (_x: t_Vec_i32_Global) -> [ &v1 <- _x ] s3)
       | s3 = {[@expl:assertion] Seq.length (view_Vec_i32_Global v1) = 2} s4
       | s4 = new_uninit_array_i32_3 (fun (_x: t_MaybeUninit_array_i32_3) -> [ &_11 <- _x ] s5)
-      | s5 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 1 = (2: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 2 = (3: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 3}-
-          [ &_contents <- __arr_temp ] s6) ]
+      | s5 = [ &_contents <- Slice64.of_seq (seq3 (1: Int32.t) (2: Int32.t) (3: Int32.t)) ] s6
       | s6 = new_array_i32_3 {_contents} (fun (_x: t_MaybeUninit_array_i32_3) -> [ &_11 <- _x ] s7)
       | s7 = box_assume_init_into_vec_unsafe_i32 {_11} (fun (_x: t_Vec_i32_Global) -> [ &v2 <- _x ] s8)
       | s8 = {[@expl:assertion] Seq.length (view_Vec_i32_Global v2) = 3} s9

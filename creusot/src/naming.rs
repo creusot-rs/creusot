@@ -323,7 +323,7 @@ pub(crate) fn field_name(name: &str) -> String {
 
 pub mod name {
     use std::sync::LazyLock;
-    use why3::name::{Ident, QName};
+    use why3::name::{Ident, QName, Symbol};
 
     macro_rules! static_idents {
         ($($fn_name:ident => $string:literal),+) => {
@@ -360,7 +360,13 @@ pub mod name {
         string => ["string"],
         current => ["current"],
         final_ => ["final"],
-        seq_create => ["Seq", "create"],
+        seq => ["Seq", "seq"],
         seq_empty => ["Seq", "empty"],
+        seq_get => ["Seq", "get"],
+        seq_length => ["Seq", "length"],
+    }
+
+    pub fn seq_mod() -> [Symbol; 2] {
+        [why3::Symbol::intern("seq"), why3::Symbol::intern("Seq")]
     }
 }

@@ -337,6 +337,20 @@ module M_test_split_at
       /\ ([@stop_split] [@expl:split_at ensures #1] Seq.length (to_bytes (view_str result.f0)) = UInt64.t'int mid)}
       (! return {result}) ]
 
+  function seq1 (x0: 'a) : Seq.seq 'a
+
+  axiom seq_1_length: forall x0: 'a. Seq.length (seq1 x0) = 1
+
+  axiom seq_1_get_0: forall x0: 'a. Seq.get (seq1 x0) 0 = x0
+
+  function seq2 (x0: 'a) (x1: 'a) : Seq.seq 'a
+
+  axiom seq_2_length: forall x0: 'a, x1: 'a. Seq.length (seq2 x0 x1) = 2
+
+  axiom seq_2_get_0: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 0 = x0
+
+  axiom seq_2_get_1: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 1 = x1
+
   predicate is_empty_log_char (self: Seq.seq Char.t)
 
   axiom is_empty_log_char_def: forall self: Seq.seq Char.t [is_empty_log_char self]. is_empty_log_char self
@@ -351,9 +365,9 @@ module M_test_split_at
 
   let test_split_at (s: string) (return (x: tup2_ref_str_ref_str)) =
   {[@stop_split] [@expl:test_split_at requires] ([@stop_split] [@expl:test_split_at requires #0] view_str s
-      = Seq.create 1 [|Char.of_int 195|])
+      = seq1 (Char.of_int 195))
     /\ ([@stop_split] [@expl:test_split_at requires #1] to_utf8_char (Char.of_int 195)
-    = Seq.create 2 [|195: UInt8.t;131: UInt8.t|])}
+    = seq2 (195: UInt8.t) (131: UInt8.t))}
     (! bb0
     [ bb0 = s0
       [ s0 = {[@expl:assertion] Seq.([..]) (view_str s) 0 1 = view_str s} s1
@@ -438,15 +452,29 @@ module M_test_str_len
       = Seq.length (to_bytes (view_str self))}
       (! return {result}) ]
 
+  function seq1 (x0: 'a) : Seq.seq 'a
+
+  axiom seq_1_length: forall x0: 'a. Seq.length (seq1 x0) = 1
+
+  axiom seq_1_get_0: forall x0: 'a. Seq.get (seq1 x0) 0 = x0
+
+  function seq2 (x0: 'a) (x1: 'a) : Seq.seq 'a
+
+  axiom seq_2_length: forall x0: 'a, x1: 'a. Seq.length (seq2 x0 x1) = 2
+
+  axiom seq_2_get_0: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 0 = x0
+
+  axiom seq_2_get_1: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 1 = x1
+
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
 
   let test_str_len (s: string) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:test_str_len requires] ([@stop_split] [@expl:test_str_len requires #0] view_str s
-      = Seq.create 1 [|Char.of_int 195|])
+      = seq1 (Char.of_int 195))
     /\ ([@stop_split] [@expl:test_str_len requires #1] to_utf8_char (Char.of_int 195)
-    = Seq.create 2 [|195: UInt8.t;131: UInt8.t|])}
+    = seq2 (195: UInt8.t) (131: UInt8.t))}
     (! bb0
     [ bb0 = s0 [ s0 = len {s} (fun (_x: UInt64.t) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
     [ & _ret: UInt64.t = Any.any_l () | & s: string = s ])
@@ -543,15 +571,29 @@ module M_test_string_len
       = Seq.length (to_bytes (view_String self))}
       (! return {result}) ]
 
+  function seq1 (x0: 'a) : Seq.seq 'a
+
+  axiom seq_1_length: forall x0: 'a. Seq.length (seq1 x0) = 1
+
+  axiom seq_1_get_0: forall x0: 'a. Seq.get (seq1 x0) 0 = x0
+
+  function seq2 (x0: 'a) (x1: 'a) : Seq.seq 'a
+
+  axiom seq_2_length: forall x0: 'a, x1: 'a. Seq.length (seq2 x0 x1) = 2
+
+  axiom seq_2_get_0: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 0 = x0
+
+  axiom seq_2_get_1: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 1 = x1
+
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
 
   let test_string_len (s: t_String) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:test_string_len requires] ([@stop_split] [@expl:test_string_len 's' type invariant] inv_String s)
-    /\ ([@stop_split] [@expl:test_string_len requires #0] view_String s = Seq.create 1 [|Char.of_int 195|])
+    /\ ([@stop_split] [@expl:test_string_len requires #0] view_String s = seq1 (Char.of_int 195))
     /\ ([@stop_split] [@expl:test_string_len requires #1] to_utf8_char (Char.of_int 195)
-    = Seq.create 2 [|195: UInt8.t;131: UInt8.t|])}
+    = seq2 (195: UInt8.t) (131: UInt8.t))}
     (! bb0
     [ bb0 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_String s} any) ]
