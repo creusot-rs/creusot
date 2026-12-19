@@ -81,7 +81,7 @@ pub(crate) fn translate_function<'tcx>(
 
     let name = match const_name {
         None => Ident::fresh_local(names.source_item().base_ident(&ctx.ctx).unwrap().as_str()),
-        Some(const_name) => Ident::fresh_local(format!("{}_def", const_name.name().to_string())),
+        Some(const_name) => Ident::fresh_local(format!("{}_def", const_name.name().as_str())),
     };
     let (body, sig) = to_why_body(ctx, &names, name, def_id);
 
@@ -103,7 +103,7 @@ pub(crate) fn translate_function<'tcx>(
 }
 
 pub(crate) fn val(sig: Prototype, contract: Contract, return_ty: why3::ty::Type) -> Decl {
-    let name = sig.name.name().to_string();
+    let name = sig.name.name().as_str();
     let mut body = Expr::var(name::return_()).app([Arg::Term(Exp::var(name::result()))]);
     body = Expr::assert(contract.ensures_conj(&name), body.black_box());
 
@@ -272,8 +272,8 @@ fn to_why_defn<'tcx>(
         ret = ret.black_box();
     }
 
-    let name = sig.prototype.name.name().to_string();
-    let mut postcond = Expr::assert(sig.contract.ensures_conj(&name), ret);
+    let name = sig.prototype.name.name().as_str();
+    let mut postcond = Expr::assert(sig.contract.ensures_conj(name), ret);
     if let Some(name) = const_name {
         postcond = Expr::assume(Exp::var(name).eq(Exp::var(name::result())), postcond);
     }
@@ -290,7 +290,7 @@ fn to_why_defn<'tcx>(
         }]
         .into(),
     );
-    body = Expr::assert(sig.contract.requires_conj(&name), body);
+    body = Expr::assert(sig.contract.requires_conj(name), body);
 
     Defn { prototype: sig.prototype, body }
 }
@@ -455,7 +455,7 @@ fn component_to_defn<'tcx>(
     let inner = block.body.boxed().where_(defns);
     if let Some(variant) = variant {
         let new_name =
-            Ident::fresh_local(format!("{}invariant", block.prototype.name.name().to_string()));
+            Ident::fresh_local(format!("{}invariant", block.prototype.name.name().as_str()));
         let variant_expr = Expr::assert(variant, Expr::var(new_name));
         block.body = Expr::Defn(
             Expr::var(new_name).boxed(),

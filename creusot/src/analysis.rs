@@ -256,10 +256,8 @@ impl<'a, 'tcx> AnalysisEnv<'a, 'tcx> {
                 move_data.move_paths[f].place.as_local().and_then(|l| self.locals.get(&l))
                 && free_vars.contains(ident)
             {
-                let msg = format!(
-                    "Use of borrowed or uninitialized variable {}",
-                    ident.name().to_string()
-                );
+                let msg =
+                    format!("Use of borrowed or uninitialized variable {}", ident.name().as_str());
                 tcx.crash_and_error(term.span, msg);
             }
         }

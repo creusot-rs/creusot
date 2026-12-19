@@ -94,7 +94,7 @@ impl Scope {
     fn bind(&mut self, ident: Ident) {
         self.rename.entry(ident).or_insert_with(|| {
             let mut sym = if ident.id() == 0 { ident.name } else { ident.name.to_identifier() };
-            let name = sym.to_string();
+            let name = sym.as_str();
             for i in 0.. {
                 if !self.bound.contains(&sym) {
                     break;
@@ -119,7 +119,7 @@ impl Scope {
             }
             names = base_names
                 .iter()
-                .map(|sym| Symbol::intern(&format!("{}'{i}", sym.to_string())))
+                .map(|sym| Symbol::intern(&format!("{}'{i}", sym.as_str())))
                 .collect();
         }
         self.bound.extend(names.iter());
@@ -130,8 +130,8 @@ impl Scope {
     /// Get the symbol associated with an identifier in the current scope by a previous call to `bind()`.
     fn get(&self, ident: Ident) -> String {
         match self.rename.get(&ident) {
-            Some(sym) => sym.to_string(),
-            None => "ERROR_UNBOUND_".to_string() + &ident.name.to_string(), // TODO Output error message
+            Some(sym) => sym.as_str().to_owned(),
+            None => "ERROR_UNBOUND_".to_string() + &ident.name.as_str(), // TODO Output error message
         }
     }
 }
@@ -351,7 +351,7 @@ impl Print for Module {
         scope.open();
         let doc = alloc
             .text("module ")
-            .append(self.name.to_string())
+            .append(self.name.as_str())
             .append(if self.attrs.is_empty() {
                 alloc.nil()
             } else {
@@ -583,7 +583,7 @@ impl Print for Use {
         alloc
             .text("use ")
             .append(if self.export { alloc.text("export ") } else { alloc.nil() })
-            .append(alloc.intersperse(self.name.iter().map(|t| alloc.text(t.to_string())), "."))
+            .append(alloc.intersperse(self.name.iter().map(|t| alloc.text(t.as_str())), "."))
     }
 }
 
@@ -611,7 +611,7 @@ impl Print for MetaIdent {
     where
         A::Doc: Clone,
     {
-        alloc.text(format!("{:?}", self.0.to_string()))
+        alloc.text(format!("{:?}", self.0.as_str()))
     }
 }
 
@@ -1035,7 +1035,7 @@ impl Name {
     {
         match self {
             Name::Local(i, None) => i.pretty_value_name(alloc, scope),
-            Name::Local(i, Some(s)) => i.pretty_value_name(alloc, scope).append(s.to_string()),
+            Name::Local(i, Some(s)) => i.pretty_value_name(alloc, scope).append(s.as_str()),
             Name::Global(q) => q.pretty(alloc, scope),
         }
     }
@@ -1050,7 +1050,7 @@ impl Name {
     {
         match self {
             Name::Local(i, None) => i.pretty_type_name(alloc, scope),
-            Name::Local(i, Some(s)) => i.pretty_type_name(alloc, scope).append(s.to_string()),
+            Name::Local(i, Some(s)) => i.pretty_type_name(alloc, scope).append(s.as_str()),
             Name::Global(q) => q.pretty(alloc, scope),
         }
     }
@@ -1328,7 +1328,7 @@ impl Print for Symbol {
     where
         A::Doc: Clone,
     {
-        alloc.text(self.to_string())
+        alloc.text(self.as_str())
     }
 }
 
@@ -1341,8 +1341,8 @@ impl Print for QName {
     where
         A::Doc: Clone,
     {
-        let module_path = self.module.iter().map(|t| alloc.text(t.to_string()));
-        alloc.intersperse(module_path.chain([alloc.text(self.name.to_string())]), ".")
+        let module_path = self.module.iter().map(|t| alloc.text(t.as_str()));
+        alloc.intersperse(module_path.chain([alloc.text(self.name.as_str())]), ".")
     }
 }
 

@@ -135,8 +135,8 @@ impl<T: Decoder> Decodable<T> for PIdent {
 impl<T: Encoder> Encodable<T> for PIdent {
     fn encode(&self, encoder: &mut T) {
         encoder.emit_u64(self.0.id());
-        encoder.emit_str(&self.0.src().to_string());
-        encoder.emit_str(&self.0.name().to_string());
+        encoder.emit_str(&self.0.src().as_str());
+        encoder.emit_str(&self.0.name().as_str());
     }
 }
 

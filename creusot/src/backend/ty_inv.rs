@@ -332,7 +332,7 @@ pub(crate) fn sig_add_type_invariant_spec<'tcx>(
         if !ctx.params_open_inv(def_id).is_some_and(|bs| bs.contains(i))
             && let Some(term) = inv_call(ctx, typing_env, scope_id, Term::var(ident.0, *ty))
         {
-            let expl = format!("expl:{} '{}' type invariant", fn_name, ident.0.name().to_string());
+            let expl = format!("expl:{} '{}' type invariant", fn_name, ident.0.name().as_str());
             Some(Condition { term: term.span(*span), expl })
         } else {
             None
