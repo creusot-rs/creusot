@@ -139,12 +139,10 @@ function core_total_View_R (self: t_View_R) : t_View_R = new_frag_R (core_total_
 axiom core_total_View_R_spec: forall self: t_View_R [core_total_View_R self]. core_View_R self
     = Some (core_total_View_R self)
 
-predicate eq_View_R [@inline:trivial] (self: t_View_R) (other: t_View_R) =
-  auth_R self = auth_R other /\ frag_R self = frag_R other
+function inner_inj_ViewInner_R (self: t_Subset_ViewInner_R) (other: t_Subset_ViewInner_R) : ()
 
-meta "rewrite_def" predicate eq_View_R
-
-axiom eq_View_R_spec: forall self: t_View_R, other: t_View_R [self = other]. eq_View_R self other = (self = other)
+axiom inner_inj_ViewInner_R_spec: forall self: t_Subset_ViewInner_R, other: t_Subset_ViewInner_R. inner_ViewInner_R self
+      = inner_ViewInner_R other -> self = other
 
 meta "compute_max_steps" 1000000
 
@@ -154,7 +152,11 @@ constant self : t_View_R
 
 function core_total_idemp_View_R (self: t_View_R) : ()
 
-goal vc_core_total_idemp_View_R:
-  [@stop_split] [@expl:core_total_idemp_View_R ensures] ([@stop_split] [@expl:core_total_idemp ensures #0] op_View_R (core_total_View_R self) (core_total_View_R self)
+goal vc_core_total_idemp_View_R: ([@stop_split] [@expl:frag ensures] rel_R (auth_R self) (frag_R self))
+  -> ([@stop_split] [@expl:core_total_idemp ensures] ([@stop_split] [@expl:core_total_idemp ensures #0] op_Frag (core_total_Frag (frag_R self)) (core_total_Frag (frag_R self))
+      = Some'0 (core_total_Frag (frag_R self)))
+    /\ ([@stop_split] [@expl:core_total_idemp ensures #1] op_Frag (core_total_Frag (frag_R self)) (frag_R self)
+    = Some'0 (frag_R self)))
+  -> ([@stop_split] [@expl:core_total_idemp_View_R ensures] ([@stop_split] [@expl:core_total_idemp ensures #0] op_View_R (core_total_View_R self) (core_total_View_R self)
     = Some (core_total_View_R self))
-  /\ ([@stop_split] [@expl:core_total_idemp ensures #1] op_View_R (core_total_View_R self) self = Some self)
+  /\ ([@stop_split] [@expl:core_total_idemp ensures #1] op_View_R (core_total_View_R self) self = Some self))

@@ -80,40 +80,32 @@ module M_impl_Map_K_V__delete (* Map<K, V> *)
   
   type t_Option_V = None'0 | Some'0 t_V
   
-  function model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) : Map.map t_DeepModelTy t_Option_V =
-    match self with
-      | {node = None} -> accu
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_K right'0 accu2
-      end
+  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V
   
-  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V = model_acc_K self (Const.const (None'0))
+  axiom view_Tree_K_V_spec: forall self: t_Tree_K_V [view_Tree_K_V self]. self.node = None
+      -> view_Tree_K_V self = Const.const (None'0)
   
-  function model_acc_has_mapping_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
-    match self with
-      | {node = None} -> ()
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
-      end
-  
-  axiom model_acc_has_mapping_K_spec:
-    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. (@) (model_acc_K self accu) k
-        = (@) accu k
-      \/ (exists v: t_V. (@) (model_acc_K self accu) k = Some'0 v /\ has_mapping_K self k v)
-  
-  function has_mapping_model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
-    match self with
-      | {node = None} -> ()
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
-      end
-  
-  axiom has_mapping_model_acc_K_spec:
-    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. bst_invariant_K self
-      -> (forall v: t_V. has_mapping_K self k v -> (@) (model_acc_K self accu) k = Some'0 v)
-  
-  function has_mapping_model_K (self: t_Tree_K_V) (k: t_DeepModelTy) : () =
-    has_mapping_model_acc_K self (Const.const (None'0)) k
+  function has_mapping_model_K (self: t_Tree_K_V) (k: t_DeepModelTy) : ()
   
   axiom has_mapping_model_K_spec: forall self: t_Tree_K_V, k: t_DeepModelTy. bst_invariant_K self
+      -> match (@) (view_Tree_K_V self) k with
+        | Some'0 v -> has_mapping_K self k v
+        | None'0 -> true
+        end
+  
+  axiom has_mapping_model_K_spec'0: forall self: t_Tree_K_V, k: t_DeepModelTy. bst_invariant_K self
       -> (forall v: t_V. has_mapping_K self k v = ((@) (view_Tree_K_V self) k = Some'0 v))
+  
+  function has_mapping_set_K (self: t_Tree_K_V) (other: t_Tree_K_V) (k: t_DeepModelTy) (o: t_Option_V) : ()
+  
+  axiom has_mapping_set_K_spec:
+    forall self: t_Tree_K_V, other: t_Tree_K_V, k: t_DeepModelTy, o: t_Option_V. bst_invariant_K self
+      -> bst_invariant_K other
+      -> (forall k2: t_DeepModelTy, v: t_V. k2 <> k -> has_mapping_K self k2 v = has_mapping_K other k2 v)
+      -> match o with
+          | None'0 -> forall v: t_V. not has_mapping_K other k v
+          | Some'0 v -> has_mapping_K other k v
+          end -> view_Tree_K_V other = Map.set (view_Tree_K_V self) k o
   
   type t_Map_K_V = { f0: t_Tree_K_V }
   
@@ -433,89 +425,91 @@ module M_impl_Map_K_V__delete (* Map<K, V> *)
     (! bb0
     [ bb0 = s0
       [ s0 = [ &_9 <- () ] s1
-      | s1 = MutBorrow.borrow_mut <t_Option_Box_Node_K_V_Global> {self.current.f0.node}
+      | s1 = [ &_11 <- () ] s2
+      | s2 = MutBorrow.borrow_mut <t_Option_Box_Node_K_V_Global> {self.current.f0.node}
           (fun (_bor: MutBorrow.t t_Option_Box_Node_K_V_Global) ->
-            [ &_14 <- _bor ] -{inv_Option_Box_Node_K_V_Global _bor.final}-
-            [ &self <- { self with current = { f0 = { node = _bor.final } } } ] s2)
+            [ &_16 <- _bor ] -{inv_Option_Box_Node_K_V_Global _bor.final}-
+            [ &self <- { self with current = { f0 = { node = _bor.final } } } ] s3)
         [ _ck -> (! {[@expl:type invariant] inv_Option_Box_Node_K_V_Global self.current.f0.node} any) ]
-      | s2 = as_mut_Box_Node_K_V_Global {_14} (fun (_x: t_Option_refmut_Box_Node_K_V_Global) -> [ &_13 <- _x ] s3)
-      | s3 = branch_Option_refmut_Box_Node_K_V_Global {_13}
-          (fun (_x: t_ControlFlow_Option_never_refmut_Box_Node_K_V_Global) -> [ &_12 <- _x ] s4)
-      | s4 = any
-        [ br0 (x0: MutBorrow.t t_Node_K_V) -> {_12 = Continue x0} (! bb6)
-        | br1 (x0: t_Option_never) -> {_12 = Break x0} (! bb5) ] ]
-    | bb5 = s0
-      [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_ControlFlow_Option_never_refmut_Box_Node_K_V_Global _12} any) ]
-      | s1 = -{resolve_ControlFlow_Option_never_refmut_Box_Node_K_V_Global _12}- s2
-      | s2 = elim_Break {_12} (fun (r0: t_Option_never) -> [ &residual <- r0 ] s3)
+      | s3 = as_mut_Box_Node_K_V_Global {_16} (fun (_x: t_Option_refmut_Box_Node_K_V_Global) -> [ &_15 <- _x ] s4)
+      | s4 = branch_Option_refmut_Box_Node_K_V_Global {_15}
+          (fun (_x: t_ControlFlow_Option_never_refmut_Box_Node_K_V_Global) -> [ &_14 <- _x ] s5)
+      | s5 = any
+        [ br0 (x0: MutBorrow.t t_Node_K_V) -> {_14 = Continue x0} (! bb7)
+        | br1 (x0: t_Option_never) -> {_14 = Break x0} (! bb6) ] ]
+    | bb6 = s0
+      [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_ControlFlow_Option_never_refmut_Box_Node_K_V_Global _14} any) ]
+      | s1 = -{resolve_ControlFlow_Option_never_refmut_Box_Node_K_V_Global _14}- s2
+      | s2 = elim_Break {_14} (fun (r0: t_Option_never) -> [ &residual <- r0 ] s3)
       | s3 = s4 [ _ck -> (! {[@expl:type invariant] inv_refmut_Map_K_V self} any) ]
       | s4 = -{resolve_refmut_Map_K_V self}- s5
       | s5 = from_residual_Option_tup2_K_V {residual} (fun (_x: t_Option_tup2_K_V) -> [ &_ret <- _x ] s6)
       | s6 = return {_ret} ]
-    | bb6 = s0
-      [ s0 = elim_Continue {_12} (fun (r0: MutBorrow.t t_Node_K_V) -> [ &val''0 <- r0 ] s1)
+    | bb7 = s0
+      [ s0 = elim_Continue {_14} (fun (r0: MutBorrow.t t_Node_K_V) -> [ &val''0 <- r0 ] s1)
       | s1 = [ &node'0 <- val''0 ] s2
-      | s2 = is_red_K {node'0.current.left} (fun (_x: bool) -> [ &_21 <- _x ] s3)
-      | s3 = any [ br0 -> {_21 = false} (! bb11) | br1 -> {_21} (! bb10) ] ]
-    | bb10 = s0
+      | s2 = is_red_K {node'0.current.left} (fun (_x: bool) -> [ &_23 <- _x ] s3)
+      | s3 = any [ br0 -> {_23 = false} (! bb12) | br1 -> {_23} (! bb11) ] ]
+    | bb11 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_refmut_Box_Node_K_V_Global node'0} any) ]
       | s1 = -{resolve_refmut_Box_Node_K_V_Global node'0}- s2
-      | s2 = bb12 ]
-    | bb11 = s0
-      [ s0 = [ &_23 <- Red ] s1
-      | s1 = [ &node'0 <- { node'0 with current = { node'0.current with color = _23 } } ] s2
+      | s2 = bb13 ]
+    | bb12 = s0
+      [ s0 = [ &_25 <- Red ] s1
+      | s1 = [ &node'0 <- { node'0 with current = { node'0.current with color = _25 } } ] s2
       | s2 = s3 [ _ck -> (! {[@expl:type invariant] inv_refmut_Box_Node_K_V_Global node'0} any) ]
       | s3 = -{resolve_refmut_Box_Node_K_V_Global node'0}- s4
-      | s4 = bb12 ]
-    | bb12 = s0
+      | s4 = bb13 ]
+    | bb13 = s0
       [ s0 = MutBorrow.borrow_mut <t_Tree_K_V> {self.current.f0}
           (fun (_bor: MutBorrow.t t_Tree_K_V) ->
-            [ &_25 <- _bor ] -{inv_Tree_K_V _bor.final}-
+            [ &_27 <- _bor ] -{inv_Tree_K_V _bor.final}-
             [ &self <- { self with current = { f0 = _bor.final } } ] s1)
         [ _ck -> (! {[@expl:type invariant] inv_Tree_K_V self.current.f0} any) ]
-      | s1 = delete_rec_K {_25} {key'0} (fun (_x: t_Option_tup2_K_V) -> [ &r <- _x ] s2)
-      | s2 = is_red_K {self.current.f0} (fun (_x: bool) -> [ &_28 <- _x ] s3)
-      | s3 = any [ br0 -> {_28 = false} (! bb18) | br1 -> {_28} (! bb15) ] ]
-    | bb15 = s0
-      [ s0 = [ &_30 <- Black ] s1
+      | s1 = delete_rec_K {_27} {key'0} (fun (_x: t_Option_tup2_K_V) -> [ &r <- _x ] s2)
+      | s2 = is_red_K {self.current.f0} (fun (_x: bool) -> [ &_30 <- _x ] s3)
+      | s3 = any [ br0 -> {_30 = false} (! bb19) | br1 -> {_30} (! bb16) ] ]
+    | bb16 = s0
+      [ s0 = [ &_32 <- Black ] s1
       | s1 = MutBorrow.borrow_final <t_Option_Box_Node_K_V_Global> {self.current.f0.node}
           {MutBorrow.inherit_id (MutBorrow.inherit_id (MutBorrow.get_id self) 0) 0}
           (fun (_bor: MutBorrow.t t_Option_Box_Node_K_V_Global) ->
-            [ &_33 <- _bor ] -{inv_Option_Box_Node_K_V_Global _bor.final}-
+            [ &_35 <- _bor ] -{inv_Option_Box_Node_K_V_Global _bor.final}-
             [ &self <- { self with current = { f0 = { node = _bor.final } } } ] s2)
         [ _ck -> (! {[@expl:type invariant] inv_Option_Box_Node_K_V_Global self.current.f0.node} any) ]
-      | s2 = as_mut_Box_Node_K_V_Global {_33} (fun (_x: t_Option_refmut_Box_Node_K_V_Global) -> [ &_32 <- _x ] s3)
-      | s3 = unwrap_refmut_Box_Node_K_V_Global {_32} (fun (_x: MutBorrow.t t_Node_K_V) -> [ &_31 <- _x ] s4)
-      | s4 = [ &_31 <- { _31 with current = { _31.current with color = _30 } } ] s5
-      | s5 = s6 [ _ck -> (! {[@expl:type invariant] inv_refmut_Box_Node_K_V_Global _31} any) ]
-      | s6 = -{resolve_refmut_Box_Node_K_V_Global _31}- s7
+      | s2 = as_mut_Box_Node_K_V_Global {_35} (fun (_x: t_Option_refmut_Box_Node_K_V_Global) -> [ &_34 <- _x ] s3)
+      | s3 = unwrap_refmut_Box_Node_K_V_Global {_34} (fun (_x: MutBorrow.t t_Node_K_V) -> [ &_33 <- _x ] s4)
+      | s4 = [ &_33 <- { _33 with current = { _33.current with color = _32 } } ] s5
+      | s5 = s6 [ _ck -> (! {[@expl:type invariant] inv_refmut_Box_Node_K_V_Global _33} any) ]
+      | s6 = -{resolve_refmut_Box_Node_K_V_Global _33}- s7
       | s7 = s8 [ _ck -> (! {[@expl:type invariant] inv_refmut_Map_K_V self} any) ]
       | s8 = -{resolve_refmut_Map_K_V self}- s9
-      | s9 = bb19 ]
-    | bb18 = s0
+      | s9 = bb20 ]
+    | bb19 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_refmut_Map_K_V self} any) ]
       | s1 = -{resolve_refmut_Map_K_V self}- s2
-      | s2 = bb19 ]
-    | bb19 = s0 [ s0 = [ &_ret <- r ] s1 | s1 = return {_ret} ] ]
+      | s2 = bb20 ]
+    | bb20 = s0 [ s0 = [ &_ret <- r ] s1 | s1 = return {_ret} ] ]
     [ & _ret: t_Option_tup2_K_V = Any.any_l ()
     | & self: MutBorrow.t t_Map_K_V = self
     | & key'0: t_K = key'0
     | & _9: () = Any.any_l ()
+    | & _11: () = Any.any_l ()
     | & node'0: MutBorrow.t t_Node_K_V = Any.any_l ()
-    | & _12: t_ControlFlow_Option_never_refmut_Box_Node_K_V_Global = Any.any_l ()
-    | & _13: t_Option_refmut_Box_Node_K_V_Global = Any.any_l ()
-    | & _14: MutBorrow.t t_Option_Box_Node_K_V_Global = Any.any_l ()
+    | & _14: t_ControlFlow_Option_never_refmut_Box_Node_K_V_Global = Any.any_l ()
+    | & _15: t_Option_refmut_Box_Node_K_V_Global = Any.any_l ()
+    | & _16: MutBorrow.t t_Option_Box_Node_K_V_Global = Any.any_l ()
     | & residual: t_Option_never = Any.any_l ()
     | & val''0: MutBorrow.t t_Node_K_V = Any.any_l ()
-    | & _21: bool = Any.any_l ()
-    | & _23: t_Color = Any.any_l ()
+    | & _23: bool = Any.any_l ()
+    | & _25: t_Color = Any.any_l ()
     | & r: t_Option_tup2_K_V = Any.any_l ()
-    | & _25: MutBorrow.t t_Tree_K_V = Any.any_l ()
-    | & _28: bool = Any.any_l ()
-    | & _30: t_Color = Any.any_l ()
-    | & _31: MutBorrow.t t_Node_K_V = Any.any_l ()
-    | & _32: t_Option_refmut_Box_Node_K_V_Global = Any.any_l ()
-    | & _33: MutBorrow.t t_Option_Box_Node_K_V_Global = Any.any_l () ])
+    | & _27: MutBorrow.t t_Tree_K_V = Any.any_l ()
+    | & _30: bool = Any.any_l ()
+    | & _32: t_Color = Any.any_l ()
+    | & _33: MutBorrow.t t_Node_K_V = Any.any_l ()
+    | & _34: t_Option_refmut_Box_Node_K_V_Global = Any.any_l ()
+    | & _35: MutBorrow.t t_Option_Box_Node_K_V_Global = Any.any_l () ])
     [ return (result: t_Option_tup2_K_V) ->
     {[@stop_split] [@expl:delete_K ensures] ([@stop_split] [@expl:delete result type invariant] inv_Option_tup2_K_V result)
       /\ ([@stop_split] [@expl:delete ensures #0] match result with
@@ -877,40 +871,32 @@ module M_impl_Map_K_V__delete_max (* Map<K, V> *)
   
   type t_Option_V = None'3 | Some'3 t_V
   
-  function model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) : Map.map t_DeepModelTy t_Option_V =
-    match self with
-      | {node = None} -> accu
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'3 val''0) in model_acc_K right'0 accu2
-      end
+  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V
   
-  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V = model_acc_K self (Const.const (None'3))
+  axiom view_Tree_K_V_spec: forall self: t_Tree_K_V [view_Tree_K_V self]. self.node = None
+      -> view_Tree_K_V self = Const.const (None'3)
   
-  function model_acc_has_mapping_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
-    match self with
-      | {node = None} -> ()
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'3 val''0) in model_acc_has_mapping_K right'0 accu2 k
-      end
-  
-  axiom model_acc_has_mapping_K_spec:
-    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. (@) (model_acc_K self accu) k
-        = (@) accu k
-      \/ (exists v: t_V. (@) (model_acc_K self accu) k = Some'3 v /\ has_mapping_K self k v)
-  
-  function has_mapping_model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
-    match self with
-      | {node = None} -> ()
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'3 val''0) in model_acc_has_mapping_K right'0 accu2 k
-      end
-  
-  axiom has_mapping_model_acc_K_spec:
-    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. bst_invariant_K self
-      -> (forall v: t_V. has_mapping_K self k v -> (@) (model_acc_K self accu) k = Some'3 v)
-  
-  function has_mapping_model_K (self: t_Tree_K_V) (k: t_DeepModelTy) : () =
-    has_mapping_model_acc_K self (Const.const (None'3)) k
+  function has_mapping_model_K (self: t_Tree_K_V) (k: t_DeepModelTy) : ()
   
   axiom has_mapping_model_K_spec: forall self: t_Tree_K_V, k: t_DeepModelTy. bst_invariant_K self
+      -> match (@) (view_Tree_K_V self) k with
+        | Some'3 v -> has_mapping_K self k v
+        | None'3 -> true
+        end
+  
+  axiom has_mapping_model_K_spec'0: forall self: t_Tree_K_V, k: t_DeepModelTy. bst_invariant_K self
       -> (forall v: t_V. has_mapping_K self k v = ((@) (view_Tree_K_V self) k = Some'3 v))
+  
+  function has_mapping_set_K (self: t_Tree_K_V) (other: t_Tree_K_V) (k: t_DeepModelTy) (o: t_Option_V) : ()
+  
+  axiom has_mapping_set_K_spec:
+    forall self: t_Tree_K_V, other: t_Tree_K_V, k: t_DeepModelTy, o: t_Option_V. bst_invariant_K self
+      -> bst_invariant_K other
+      -> (forall k2: t_DeepModelTy, v: t_V. k2 <> k -> has_mapping_K self k2 v = has_mapping_K other k2 v)
+      -> match o with
+          | None'3 -> forall v: t_V. not has_mapping_K other k v
+          | Some'3 v -> has_mapping_K other k v
+          end -> view_Tree_K_V other = Map.set (view_Tree_K_V self) k o
   
   function view_Map_K_V (self: t_Map_K_V) : Map.map t_DeepModelTy t_Option_V = view_Tree_K_V self.f0
   
@@ -922,88 +908,95 @@ module M_impl_Map_K_V__delete_max (* Map<K, V> *)
   {[@stop_split] [@expl:delete_max 'self' type invariant] inv_refmut_Map_K_V self}
     (! bb0
     [ bb0 = s0
-      [ s0 = MutBorrow.borrow_mut <t_Option_Box_Node_K_V_Global> {self.current.f0.node}
+      [ s0 = [ &old_tree <- self.current.f0 ] s1
+      | s1 = MutBorrow.borrow_mut <t_Option_Box_Node_K_V_Global> {self.current.f0.node}
           (fun (_bor: MutBorrow.t t_Option_Box_Node_K_V_Global) ->
-            [ &_7 <- _bor ] -{inv_Option_Box_Node_K_V_Global _bor.final}-
-            [ &self <- { self with current = { f0 = { node = _bor.final } } } ] s1)
+            [ &_10 <- _bor ] -{inv_Option_Box_Node_K_V_Global _bor.final}-
+            [ &self <- { self with current = { f0 = { node = _bor.final } } } ] s2)
         [ _ck -> (! {[@expl:type invariant] inv_Option_Box_Node_K_V_Global self.current.f0.node} any) ]
-      | s1 = as_mut_Box_Node_K_V_Global {_7} (fun (_x: t_Option_refmut_Box_Node_K_V_Global) -> [ &_6 <- _x ] s2)
-      | s2 = branch_Option_refmut_Box_Node_K_V_Global {_6}
-          (fun (_x: t_ControlFlow_Option_never_refmut_Box_Node_K_V_Global) -> [ &_5 <- _x ] s3)
-      | s3 = any
-        [ br0 (x0: MutBorrow.t t_Node_K_V) -> {_5 = Continue x0} (! bb5)
-        | br1 (x0: t_Option_never) -> {_5 = Break x0} (! bb4) ] ]
-    | bb4 = s0
-      [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_ControlFlow_Option_never_refmut_Box_Node_K_V_Global _5} any) ]
-      | s1 = -{resolve_ControlFlow_Option_never_refmut_Box_Node_K_V_Global _5}- s2
-      | s2 = elim_Break {_5} (fun (r0: t_Option_never) -> [ &residual <- r0 ] s3)
+      | s2 = as_mut_Box_Node_K_V_Global {_10} (fun (_x: t_Option_refmut_Box_Node_K_V_Global) -> [ &_9 <- _x ] s3)
+      | s3 = branch_Option_refmut_Box_Node_K_V_Global {_9}
+          (fun (_x: t_ControlFlow_Option_never_refmut_Box_Node_K_V_Global) -> [ &_8 <- _x ] s4)
+      | s4 = any
+        [ br0 (x0: MutBorrow.t t_Node_K_V) -> {_8 = Continue x0} (! bb6)
+        | br1 (x0: t_Option_never) -> {_8 = Break x0} (! bb5) ] ]
+    | bb5 = s0
+      [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_ControlFlow_Option_never_refmut_Box_Node_K_V_Global _8} any) ]
+      | s1 = -{resolve_ControlFlow_Option_never_refmut_Box_Node_K_V_Global _8}- s2
+      | s2 = elim_Break {_8} (fun (r0: t_Option_never) -> [ &residual <- r0 ] s3)
       | s3 = s4 [ _ck -> (! {[@expl:type invariant] inv_refmut_Map_K_V self} any) ]
       | s4 = -{resolve_refmut_Map_K_V self}- s5
       | s5 = from_residual_Option_tup2_K_V {residual} (fun (_x: t_Option_tup2_K_V) -> [ &_ret <- _x ] s6)
       | s6 = return {_ret} ]
-    | bb5 = s0
-      [ s0 = elim_Continue {_5} (fun (r0: MutBorrow.t t_Node_K_V) -> [ &val''0 <- r0 ] s1)
+    | bb6 = s0
+      [ s0 = elim_Continue {_8} (fun (r0: MutBorrow.t t_Node_K_V) -> [ &val''0 <- r0 ] s1)
       | s1 = [ &node'0 <- val''0 ] s2
-      | s2 = is_red_K {node'0.current.left} (fun (_x: bool) -> [ &_14 <- _x ] s3)
-      | s3 = any [ br0 -> {_14 = false} (! bb10) | br1 -> {_14} (! bb9) ] ]
-    | bb9 = s0
+      | s2 = is_red_K {node'0.current.left} (fun (_x: bool) -> [ &_17 <- _x ] s3)
+      | s3 = any [ br0 -> {_17 = false} (! bb11) | br1 -> {_17} (! bb10) ] ]
+    | bb10 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_refmut_Box_Node_K_V_Global node'0} any) ]
       | s1 = -{resolve_refmut_Box_Node_K_V_Global node'0}- s2
-      | s2 = bb11 ]
-    | bb10 = s0
-      [ s0 = [ &_16 <- Red ] s1
-      | s1 = [ &node'0 <- { node'0 with current = { node'0.current with color = _16 } } ] s2
+      | s2 = bb12 ]
+    | bb11 = s0
+      [ s0 = [ &_19 <- Red ] s1
+      | s1 = [ &node'0 <- { node'0 with current = { node'0.current with color = _19 } } ] s2
       | s2 = s3 [ _ck -> (! {[@expl:type invariant] inv_refmut_Box_Node_K_V_Global node'0} any) ]
       | s3 = -{resolve_refmut_Box_Node_K_V_Global node'0}- s4
-      | s4 = bb11 ]
-    | bb11 = s0
-      [ s0 = MutBorrow.borrow_mut <t_Tree_K_V> {self.current.f0}
+      | s4 = bb12 ]
+    | bb12 = s0
+      [ s0 = {[@expl:assertion] forall k: t_DeepModelTy, v: t_V. has_mapping_K old_tree k v
+          = has_mapping_K self.current.f0 k v}
+        s1
+      | s1 = MutBorrow.borrow_mut <t_Tree_K_V> {self.current.f0}
           (fun (_bor: MutBorrow.t t_Tree_K_V) ->
-            [ &_18 <- _bor ] -{inv_Tree_K_V _bor.final}-
-            [ &self <- { self with current = { f0 = _bor.final } } ] s1)
+            [ &_25 <- _bor ] -{inv_Tree_K_V _bor.final}-
+            [ &self <- { self with current = { f0 = _bor.final } } ] s2)
         [ _ck -> (! {[@expl:type invariant] inv_Tree_K_V self.current.f0} any) ]
-      | s1 = delete_max_rec_K {_18} (fun (_x: tup2_K_V) -> [ &r <- _x ] s2)
-      | s2 = is_red_K {self.current.f0} (fun (_x: bool) -> [ &_20 <- _x ] s3)
-      | s3 = any [ br0 -> {_20 = false} (! bb17) | br1 -> {_20} (! bb14) ] ]
-    | bb14 = s0
-      [ s0 = [ &_22 <- Black ] s1
+      | s2 = delete_max_rec_K {_25} (fun (_x: tup2_K_V) -> [ &r <- _x ] s3)
+      | s3 = is_red_K {self.current.f0} (fun (_x: bool) -> [ &_27 <- _x ] s4)
+      | s4 = any [ br0 -> {_27 = false} (! bb18) | br1 -> {_27} (! bb15) ] ]
+    | bb15 = s0
+      [ s0 = [ &_29 <- Black ] s1
       | s1 = MutBorrow.borrow_final <t_Option_Box_Node_K_V_Global> {self.current.f0.node}
           {MutBorrow.inherit_id (MutBorrow.inherit_id (MutBorrow.get_id self) 0) 0}
           (fun (_bor: MutBorrow.t t_Option_Box_Node_K_V_Global) ->
-            [ &_25 <- _bor ] -{inv_Option_Box_Node_K_V_Global _bor.final}-
+            [ &_32 <- _bor ] -{inv_Option_Box_Node_K_V_Global _bor.final}-
             [ &self <- { self with current = { f0 = { node = _bor.final } } } ] s2)
         [ _ck -> (! {[@expl:type invariant] inv_Option_Box_Node_K_V_Global self.current.f0.node} any) ]
-      | s2 = as_mut_Box_Node_K_V_Global {_25} (fun (_x: t_Option_refmut_Box_Node_K_V_Global) -> [ &_24 <- _x ] s3)
-      | s3 = unwrap_refmut_Box_Node_K_V_Global {_24} (fun (_x: MutBorrow.t t_Node_K_V) -> [ &_23 <- _x ] s4)
-      | s4 = [ &_23 <- { _23 with current = { _23.current with color = _22 } } ] s5
-      | s5 = s6 [ _ck -> (! {[@expl:type invariant] inv_refmut_Box_Node_K_V_Global _23} any) ]
-      | s6 = -{resolve_refmut_Box_Node_K_V_Global _23}- s7
+      | s2 = as_mut_Box_Node_K_V_Global {_32} (fun (_x: t_Option_refmut_Box_Node_K_V_Global) -> [ &_31 <- _x ] s3)
+      | s3 = unwrap_refmut_Box_Node_K_V_Global {_31} (fun (_x: MutBorrow.t t_Node_K_V) -> [ &_30 <- _x ] s4)
+      | s4 = [ &_30 <- { _30 with current = { _30.current with color = _29 } } ] s5
+      | s5 = s6 [ _ck -> (! {[@expl:type invariant] inv_refmut_Box_Node_K_V_Global _30} any) ]
+      | s6 = -{resolve_refmut_Box_Node_K_V_Global _30}- s7
       | s7 = s8 [ _ck -> (! {[@expl:type invariant] inv_refmut_Map_K_V self} any) ]
       | s8 = -{resolve_refmut_Map_K_V self}- s9
-      | s9 = bb18 ]
-    | bb17 = s0
+      | s9 = bb19 ]
+    | bb18 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_refmut_Map_K_V self} any) ]
       | s1 = -{resolve_refmut_Map_K_V self}- s2
-      | s2 = bb18 ]
-    | bb18 = s0 [ s0 = [ &_26 <- () ] s1 | s1 = [ &_ret <- Some'2 r ] s2 | s2 = return {_ret} ] ]
+      | s2 = bb19 ]
+    | bb19 = s0
+      [ s0 = [ &_33 <- () ] s1 | s1 = [ &_35 <- () ] s2 | s2 = [ &_ret <- Some'2 r ] s3 | s3 = return {_ret} ] ]
     [ & _ret: t_Option_tup2_K_V = Any.any_l ()
     | & self: MutBorrow.t t_Map_K_V = self
+    | & old_tree: t_Tree_K_V = Any.any_l ()
     | & node'0: MutBorrow.t t_Node_K_V = Any.any_l ()
-    | & _5: t_ControlFlow_Option_never_refmut_Box_Node_K_V_Global = Any.any_l ()
-    | & _6: t_Option_refmut_Box_Node_K_V_Global = Any.any_l ()
-    | & _7: MutBorrow.t t_Option_Box_Node_K_V_Global = Any.any_l ()
+    | & _8: t_ControlFlow_Option_never_refmut_Box_Node_K_V_Global = Any.any_l ()
+    | & _9: t_Option_refmut_Box_Node_K_V_Global = Any.any_l ()
+    | & _10: MutBorrow.t t_Option_Box_Node_K_V_Global = Any.any_l ()
     | & residual: t_Option_never = Any.any_l ()
     | & val''0: MutBorrow.t t_Node_K_V = Any.any_l ()
-    | & _14: bool = Any.any_l ()
-    | & _16: t_Color = Any.any_l ()
+    | & _17: bool = Any.any_l ()
+    | & _19: t_Color = Any.any_l ()
     | & r: tup2_K_V = Any.any_l ()
-    | & _18: MutBorrow.t t_Tree_K_V = Any.any_l ()
-    | & _20: bool = Any.any_l ()
-    | & _22: t_Color = Any.any_l ()
-    | & _23: MutBorrow.t t_Node_K_V = Any.any_l ()
-    | & _24: t_Option_refmut_Box_Node_K_V_Global = Any.any_l ()
-    | & _25: MutBorrow.t t_Option_Box_Node_K_V_Global = Any.any_l ()
-    | & _26: () = Any.any_l () ])
+    | & _25: MutBorrow.t t_Tree_K_V = Any.any_l ()
+    | & _27: bool = Any.any_l ()
+    | & _29: t_Color = Any.any_l ()
+    | & _30: MutBorrow.t t_Node_K_V = Any.any_l ()
+    | & _31: t_Option_refmut_Box_Node_K_V_Global = Any.any_l ()
+    | & _32: MutBorrow.t t_Option_Box_Node_K_V_Global = Any.any_l ()
+    | & _33: () = Any.any_l ()
+    | & _35: () = Any.any_l () ])
     [ return (result: t_Option_tup2_K_V) ->
     {[@stop_split] [@expl:delete_max_K ensures] ([@stop_split] [@expl:delete_max result type invariant] inv_Option_tup2_K_V result)
       /\ ([@stop_split] [@expl:delete_max ensures] match result with
@@ -1075,40 +1068,32 @@ module M_impl_Map_K_V__delete_min (* Map<K, V> *)
   
   type t_Option_V = None'0 | Some'0 t_V
   
-  function model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) : Map.map t_DeepModelTy t_Option_V =
-    match self with
-      | {node = None} -> accu
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_K right'0 accu2
-      end
+  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V
   
-  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V = model_acc_K self (Const.const (None'0))
+  axiom view_Tree_K_V_spec: forall self: t_Tree_K_V [view_Tree_K_V self]. self.node = None
+      -> view_Tree_K_V self = Const.const (None'0)
   
-  function model_acc_has_mapping_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
-    match self with
-      | {node = None} -> ()
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
-      end
-  
-  axiom model_acc_has_mapping_K_spec:
-    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. (@) (model_acc_K self accu) k
-        = (@) accu k
-      \/ (exists v: t_V. (@) (model_acc_K self accu) k = Some'0 v /\ has_mapping_K self k v)
-  
-  function has_mapping_model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
-    match self with
-      | {node = None} -> ()
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
-      end
-  
-  axiom has_mapping_model_acc_K_spec:
-    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. bst_invariant_K self
-      -> (forall v: t_V. has_mapping_K self k v -> (@) (model_acc_K self accu) k = Some'0 v)
-  
-  function has_mapping_model_K (self: t_Tree_K_V) (k: t_DeepModelTy) : () =
-    has_mapping_model_acc_K self (Const.const (None'0)) k
+  function has_mapping_model_K (self: t_Tree_K_V) (k: t_DeepModelTy) : ()
   
   axiom has_mapping_model_K_spec: forall self: t_Tree_K_V, k: t_DeepModelTy. bst_invariant_K self
+      -> match (@) (view_Tree_K_V self) k with
+        | Some'0 v -> has_mapping_K self k v
+        | None'0 -> true
+        end
+  
+  axiom has_mapping_model_K_spec'0: forall self: t_Tree_K_V, k: t_DeepModelTy. bst_invariant_K self
       -> (forall v: t_V. has_mapping_K self k v = ((@) (view_Tree_K_V self) k = Some'0 v))
+  
+  function has_mapping_set_K (self: t_Tree_K_V) (other: t_Tree_K_V) (k: t_DeepModelTy) (o: t_Option_V) : ()
+  
+  axiom has_mapping_set_K_spec:
+    forall self: t_Tree_K_V, other: t_Tree_K_V, k: t_DeepModelTy, o: t_Option_V. bst_invariant_K self
+      -> bst_invariant_K other
+      -> (forall k2: t_DeepModelTy, v: t_V. k2 <> k -> has_mapping_K self k2 v = has_mapping_K other k2 v)
+      -> match o with
+          | None'0 -> forall v: t_V. not has_mapping_K other k v
+          | Some'0 v -> has_mapping_K other k v
+          end -> view_Tree_K_V other = Map.set (view_Tree_K_V self) k o
   
   type t_Map_K_V = { f0: t_Tree_K_V }
   
@@ -1412,88 +1397,90 @@ module M_impl_Map_K_V__delete_min (* Map<K, V> *)
     (! bb0
     [ bb0 = s0
       [ s0 = [ &_4 <- () ] s1
-      | s1 = MutBorrow.borrow_mut <t_Option_Box_Node_K_V_Global> {self.current.f0.node}
+      | s1 = [ &_6 <- () ] s2
+      | s2 = MutBorrow.borrow_mut <t_Option_Box_Node_K_V_Global> {self.current.f0.node}
           (fun (_bor: MutBorrow.t t_Option_Box_Node_K_V_Global) ->
-            [ &_9 <- _bor ] -{inv_Option_Box_Node_K_V_Global _bor.final}-
-            [ &self <- { self with current = { f0 = { node = _bor.final } } } ] s2)
+            [ &_11 <- _bor ] -{inv_Option_Box_Node_K_V_Global _bor.final}-
+            [ &self <- { self with current = { f0 = { node = _bor.final } } } ] s3)
         [ _ck -> (! {[@expl:type invariant] inv_Option_Box_Node_K_V_Global self.current.f0.node} any) ]
-      | s2 = as_mut_Box_Node_K_V_Global {_9} (fun (_x: t_Option_refmut_Box_Node_K_V_Global) -> [ &_8 <- _x ] s3)
-      | s3 = branch_Option_refmut_Box_Node_K_V_Global {_8}
-          (fun (_x: t_ControlFlow_Option_never_refmut_Box_Node_K_V_Global) -> [ &_7 <- _x ] s4)
-      | s4 = any
-        [ br0 (x0: MutBorrow.t t_Node_K_V) -> {_7 = Continue x0} (! bb6)
-        | br1 (x0: t_Option_never) -> {_7 = Break x0} (! bb5) ] ]
-    | bb5 = s0
-      [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_ControlFlow_Option_never_refmut_Box_Node_K_V_Global _7} any) ]
-      | s1 = -{resolve_ControlFlow_Option_never_refmut_Box_Node_K_V_Global _7}- s2
-      | s2 = elim_Break {_7} (fun (r0: t_Option_never) -> [ &residual <- r0 ] s3)
+      | s3 = as_mut_Box_Node_K_V_Global {_11} (fun (_x: t_Option_refmut_Box_Node_K_V_Global) -> [ &_10 <- _x ] s4)
+      | s4 = branch_Option_refmut_Box_Node_K_V_Global {_10}
+          (fun (_x: t_ControlFlow_Option_never_refmut_Box_Node_K_V_Global) -> [ &_9 <- _x ] s5)
+      | s5 = any
+        [ br0 (x0: MutBorrow.t t_Node_K_V) -> {_9 = Continue x0} (! bb7)
+        | br1 (x0: t_Option_never) -> {_9 = Break x0} (! bb6) ] ]
+    | bb6 = s0
+      [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_ControlFlow_Option_never_refmut_Box_Node_K_V_Global _9} any) ]
+      | s1 = -{resolve_ControlFlow_Option_never_refmut_Box_Node_K_V_Global _9}- s2
+      | s2 = elim_Break {_9} (fun (r0: t_Option_never) -> [ &residual <- r0 ] s3)
       | s3 = s4 [ _ck -> (! {[@expl:type invariant] inv_refmut_Map_K_V self} any) ]
       | s4 = -{resolve_refmut_Map_K_V self}- s5
       | s5 = from_residual_Option_tup2_K_V {residual} (fun (_x: t_Option_tup2_K_V) -> [ &_ret <- _x ] s6)
       | s6 = return {_ret} ]
-    | bb6 = s0
-      [ s0 = elim_Continue {_7} (fun (r0: MutBorrow.t t_Node_K_V) -> [ &val''0 <- r0 ] s1)
+    | bb7 = s0
+      [ s0 = elim_Continue {_9} (fun (r0: MutBorrow.t t_Node_K_V) -> [ &val''0 <- r0 ] s1)
       | s1 = [ &node'0 <- val''0 ] s2
-      | s2 = is_red_K {node'0.current.left} (fun (_x: bool) -> [ &_16 <- _x ] s3)
-      | s3 = any [ br0 -> {_16 = false} (! bb11) | br1 -> {_16} (! bb10) ] ]
-    | bb10 = s0
+      | s2 = is_red_K {node'0.current.left} (fun (_x: bool) -> [ &_18 <- _x ] s3)
+      | s3 = any [ br0 -> {_18 = false} (! bb12) | br1 -> {_18} (! bb11) ] ]
+    | bb11 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_refmut_Box_Node_K_V_Global node'0} any) ]
       | s1 = -{resolve_refmut_Box_Node_K_V_Global node'0}- s2
-      | s2 = bb12 ]
-    | bb11 = s0
-      [ s0 = [ &_18 <- Red ] s1
-      | s1 = [ &node'0 <- { node'0 with current = { node'0.current with color = _18 } } ] s2
+      | s2 = bb13 ]
+    | bb12 = s0
+      [ s0 = [ &_20 <- Red ] s1
+      | s1 = [ &node'0 <- { node'0 with current = { node'0.current with color = _20 } } ] s2
       | s2 = s3 [ _ck -> (! {[@expl:type invariant] inv_refmut_Box_Node_K_V_Global node'0} any) ]
       | s3 = -{resolve_refmut_Box_Node_K_V_Global node'0}- s4
-      | s4 = bb12 ]
-    | bb12 = s0
+      | s4 = bb13 ]
+    | bb13 = s0
       [ s0 = MutBorrow.borrow_mut <t_Tree_K_V> {self.current.f0}
           (fun (_bor: MutBorrow.t t_Tree_K_V) ->
-            [ &_20 <- _bor ] -{inv_Tree_K_V _bor.final}-
+            [ &_22 <- _bor ] -{inv_Tree_K_V _bor.final}-
             [ &self <- { self with current = { f0 = _bor.final } } ] s1)
         [ _ck -> (! {[@expl:type invariant] inv_Tree_K_V self.current.f0} any) ]
-      | s1 = delete_min_rec_K {_20} (fun (_x: tup2_K_V) -> [ &r <- _x ] s2)
-      | s2 = is_red_K {self.current.f0} (fun (_x: bool) -> [ &_22 <- _x ] s3)
-      | s3 = any [ br0 -> {_22 = false} (! bb18) | br1 -> {_22} (! bb15) ] ]
-    | bb15 = s0
-      [ s0 = [ &_24 <- Black ] s1
+      | s1 = delete_min_rec_K {_22} (fun (_x: tup2_K_V) -> [ &r <- _x ] s2)
+      | s2 = is_red_K {self.current.f0} (fun (_x: bool) -> [ &_24 <- _x ] s3)
+      | s3 = any [ br0 -> {_24 = false} (! bb19) | br1 -> {_24} (! bb16) ] ]
+    | bb16 = s0
+      [ s0 = [ &_26 <- Black ] s1
       | s1 = MutBorrow.borrow_final <t_Option_Box_Node_K_V_Global> {self.current.f0.node}
           {MutBorrow.inherit_id (MutBorrow.inherit_id (MutBorrow.get_id self) 0) 0}
           (fun (_bor: MutBorrow.t t_Option_Box_Node_K_V_Global) ->
-            [ &_27 <- _bor ] -{inv_Option_Box_Node_K_V_Global _bor.final}-
+            [ &_29 <- _bor ] -{inv_Option_Box_Node_K_V_Global _bor.final}-
             [ &self <- { self with current = { f0 = { node = _bor.final } } } ] s2)
         [ _ck -> (! {[@expl:type invariant] inv_Option_Box_Node_K_V_Global self.current.f0.node} any) ]
-      | s2 = as_mut_Box_Node_K_V_Global {_27} (fun (_x: t_Option_refmut_Box_Node_K_V_Global) -> [ &_26 <- _x ] s3)
-      | s3 = unwrap_refmut_Box_Node_K_V_Global {_26} (fun (_x: MutBorrow.t t_Node_K_V) -> [ &_25 <- _x ] s4)
-      | s4 = [ &_25 <- { _25 with current = { _25.current with color = _24 } } ] s5
-      | s5 = s6 [ _ck -> (! {[@expl:type invariant] inv_refmut_Box_Node_K_V_Global _25} any) ]
-      | s6 = -{resolve_refmut_Box_Node_K_V_Global _25}- s7
+      | s2 = as_mut_Box_Node_K_V_Global {_29} (fun (_x: t_Option_refmut_Box_Node_K_V_Global) -> [ &_28 <- _x ] s3)
+      | s3 = unwrap_refmut_Box_Node_K_V_Global {_28} (fun (_x: MutBorrow.t t_Node_K_V) -> [ &_27 <- _x ] s4)
+      | s4 = [ &_27 <- { _27 with current = { _27.current with color = _26 } } ] s5
+      | s5 = s6 [ _ck -> (! {[@expl:type invariant] inv_refmut_Box_Node_K_V_Global _27} any) ]
+      | s6 = -{resolve_refmut_Box_Node_K_V_Global _27}- s7
       | s7 = s8 [ _ck -> (! {[@expl:type invariant] inv_refmut_Map_K_V self} any) ]
       | s8 = -{resolve_refmut_Map_K_V self}- s9
-      | s9 = bb19 ]
-    | bb18 = s0
+      | s9 = bb20 ]
+    | bb19 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_refmut_Map_K_V self} any) ]
       | s1 = -{resolve_refmut_Map_K_V self}- s2
-      | s2 = bb19 ]
-    | bb19 = s0 [ s0 = [ &_ret <- Some'3 r ] s1 | s1 = return {_ret} ] ]
+      | s2 = bb20 ]
+    | bb20 = s0 [ s0 = [ &_ret <- Some'3 r ] s1 | s1 = return {_ret} ] ]
     [ & _ret: t_Option_tup2_K_V = Any.any_l ()
     | & self: MutBorrow.t t_Map_K_V = self
     | & _4: () = Any.any_l ()
+    | & _6: () = Any.any_l ()
     | & node'0: MutBorrow.t t_Node_K_V = Any.any_l ()
-    | & _7: t_ControlFlow_Option_never_refmut_Box_Node_K_V_Global = Any.any_l ()
-    | & _8: t_Option_refmut_Box_Node_K_V_Global = Any.any_l ()
-    | & _9: MutBorrow.t t_Option_Box_Node_K_V_Global = Any.any_l ()
+    | & _9: t_ControlFlow_Option_never_refmut_Box_Node_K_V_Global = Any.any_l ()
+    | & _10: t_Option_refmut_Box_Node_K_V_Global = Any.any_l ()
+    | & _11: MutBorrow.t t_Option_Box_Node_K_V_Global = Any.any_l ()
     | & residual: t_Option_never = Any.any_l ()
     | & val''0: MutBorrow.t t_Node_K_V = Any.any_l ()
-    | & _16: bool = Any.any_l ()
-    | & _18: t_Color = Any.any_l ()
+    | & _18: bool = Any.any_l ()
+    | & _20: t_Color = Any.any_l ()
     | & r: tup2_K_V = Any.any_l ()
-    | & _20: MutBorrow.t t_Tree_K_V = Any.any_l ()
-    | & _22: bool = Any.any_l ()
-    | & _24: t_Color = Any.any_l ()
-    | & _25: MutBorrow.t t_Node_K_V = Any.any_l ()
-    | & _26: t_Option_refmut_Box_Node_K_V_Global = Any.any_l ()
-    | & _27: MutBorrow.t t_Option_Box_Node_K_V_Global = Any.any_l () ])
+    | & _22: MutBorrow.t t_Tree_K_V = Any.any_l ()
+    | & _24: bool = Any.any_l ()
+    | & _26: t_Color = Any.any_l ()
+    | & _27: MutBorrow.t t_Node_K_V = Any.any_l ()
+    | & _28: t_Option_refmut_Box_Node_K_V_Global = Any.any_l ()
+    | & _29: MutBorrow.t t_Option_Box_Node_K_V_Global = Any.any_l () ])
     [ return (result: t_Option_tup2_K_V) ->
     {[@stop_split] [@expl:delete_min_K ensures] ([@stop_split] [@expl:delete_min result type invariant] inv_Option_tup2_K_V result)
       /\ ([@stop_split] [@expl:delete_min ensures] match result with
@@ -1564,39 +1551,20 @@ module M_impl_Map_K_V__get (* Map<K, V> *)
   
   type t_Option_V = None'0 | Some'0 t_V
   
-  function model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) : Map.map t_DeepModelTy t_Option_V =
-    match self with
-      | {node = None} -> accu
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_K right'0 accu2
-      end
+  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V
   
-  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V = model_acc_K self (Const.const (None'0))
+  axiom view_Tree_K_V_spec: forall self: t_Tree_K_V [view_Tree_K_V self]. self.node = None
+      -> view_Tree_K_V self = Const.const (None'0)
   
-  function model_acc_has_mapping_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
-    match self with
-      | {node = None} -> ()
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
-      end
-  
-  axiom model_acc_has_mapping_K_spec:
-    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. (@) (model_acc_K self accu) k
-        = (@) accu k
-      \/ (exists v: t_V. (@) (model_acc_K self accu) k = Some'0 v /\ has_mapping_K self k v)
-  
-  function has_mapping_model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
-    match self with
-      | {node = None} -> ()
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
-      end
-  
-  axiom has_mapping_model_acc_K_spec:
-    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. bst_invariant_K self
-      -> (forall v: t_V. has_mapping_K self k v -> (@) (model_acc_K self accu) k = Some'0 v)
-  
-  function has_mapping_model_K (self: t_Tree_K_V) (k: t_DeepModelTy) : () =
-    has_mapping_model_acc_K self (Const.const (None'0)) k
+  function has_mapping_model_K (self: t_Tree_K_V) (k: t_DeepModelTy) : ()
   
   axiom has_mapping_model_K_spec: forall self: t_Tree_K_V, k: t_DeepModelTy. bst_invariant_K self
+      -> match (@) (view_Tree_K_V self) k with
+        | Some'0 v -> has_mapping_K self k v
+        | None'0 -> true
+        end
+  
+  axiom has_mapping_model_K_spec'0: forall self: t_Tree_K_V, k: t_DeepModelTy. bst_invariant_K self
       -> (forall v: t_V. has_mapping_K self k v = ((@) (view_Tree_K_V self) k = Some'0 v))
   
   type t_Map_K_V = { f0: t_Tree_K_V }
@@ -1878,40 +1846,32 @@ module M_impl_Map_K_V__get_mut (* Map<K, V> *)
   
   type t_Option_V = None'0 | Some'0 t_V
   
-  function model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) : Map.map t_DeepModelTy t_Option_V =
-    match self with
-      | {node = None} -> accu
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_K right'0 accu2
-      end
+  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V
   
-  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V = model_acc_K self (Const.const (None'0))
+  axiom view_Tree_K_V_spec: forall self: t_Tree_K_V [view_Tree_K_V self]. self.node = None
+      -> view_Tree_K_V self = Const.const (None'0)
   
-  function model_acc_has_mapping_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
-    match self with
-      | {node = None} -> ()
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
-      end
-  
-  axiom model_acc_has_mapping_K_spec:
-    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. (@) (model_acc_K self accu) k
-        = (@) accu k
-      \/ (exists v: t_V. (@) (model_acc_K self accu) k = Some'0 v /\ has_mapping_K self k v)
-  
-  function has_mapping_model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
-    match self with
-      | {node = None} -> ()
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
-      end
-  
-  axiom has_mapping_model_acc_K_spec:
-    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. bst_invariant_K self
-      -> (forall v: t_V. has_mapping_K self k v -> (@) (model_acc_K self accu) k = Some'0 v)
-  
-  function has_mapping_model_K (self: t_Tree_K_V) (k: t_DeepModelTy) : () =
-    has_mapping_model_acc_K self (Const.const (None'0)) k
+  function has_mapping_model_K (self: t_Tree_K_V) (k: t_DeepModelTy) : ()
   
   axiom has_mapping_model_K_spec: forall self: t_Tree_K_V, k: t_DeepModelTy. bst_invariant_K self
+      -> match (@) (view_Tree_K_V self) k with
+        | Some'0 v -> has_mapping_K self k v
+        | None'0 -> true
+        end
+  
+  axiom has_mapping_model_K_spec'0: forall self: t_Tree_K_V, k: t_DeepModelTy. bst_invariant_K self
       -> (forall v: t_V. has_mapping_K self k v = ((@) (view_Tree_K_V self) k = Some'0 v))
+  
+  function has_mapping_set_K (self: t_Tree_K_V) (other: t_Tree_K_V) (k: t_DeepModelTy) (o: t_Option_V) : ()
+  
+  axiom has_mapping_set_K_spec:
+    forall self: t_Tree_K_V, other: t_Tree_K_V, k: t_DeepModelTy, o: t_Option_V. bst_invariant_K self
+      -> bst_invariant_K other
+      -> (forall k2: t_DeepModelTy, v: t_V. k2 <> k -> has_mapping_K self k2 v = has_mapping_K other k2 v)
+      -> match o with
+          | None'0 -> forall v: t_V. not has_mapping_K other k v
+          | Some'0 v -> has_mapping_K other k v
+          end -> view_Tree_K_V other = Map.set (view_Tree_K_V self) k o
   
   type t_Map_K_V = { f0: t_Tree_K_V }
   
@@ -2150,15 +2110,16 @@ module M_impl_Map_K_V__get_mut (* Map<K, V> *)
     (! bb0
     [ bb0 = s0
       [ s0 = [ &_7 <- () ] s1
-      | s1 = MutBorrow.borrow_final <t_Tree_K_V> {self.current.f0} {MutBorrow.inherit_id (MutBorrow.get_id self) 0}
+      | s1 = [ &_9 <- () ] s2
+      | s2 = MutBorrow.borrow_final <t_Tree_K_V> {self.current.f0} {MutBorrow.inherit_id (MutBorrow.get_id self) 0}
           (fun (_bor: MutBorrow.t t_Tree_K_V) ->
             [ &tree <- _bor ] -{inv_Tree_K_V _bor.final}-
-            [ &self <- { self with current = { f0 = _bor.final } } ] s2)
+            [ &self <- { self with current = { f0 = _bor.final } } ] s3)
         [ _ck -> (! {[@expl:type invariant] inv_Tree_K_V self.current.f0} any) ]
-      | s2 = [ &old_tree <- tree ] s3
-      | s3 = bb3 ]
-    | bb3 = bb3
-      [ bb3 = {[@expl:inferred invariant: type invariant] inv_refmut_Tree_K_V tree}
+      | s3 = [ &old_tree <- tree ] s4
+      | s4 = bb4 ]
+    | bb4 = bb4
+      [ bb4 = {[@expl:inferred invariant: type invariant] inv_refmut_Tree_K_V tree}
         {[@expl:loop invariant #0] bst_invariant_K tree.current}
         {[@expl:loop invariant #1] height_invariant_K tree.current}
         {[@expl:loop invariant #2] color_invariant_K tree.current}
@@ -2179,89 +2140,89 @@ module M_impl_Map_K_V__get_mut (* Map<K, V> *)
         [ s0 = MutBorrow.borrow_final <t_Option_Box_Node_K_V_Global> {tree.current.node}
             {MutBorrow.inherit_id (MutBorrow.get_id tree) 0}
             (fun (_bor: MutBorrow.t t_Option_Box_Node_K_V_Global) ->
-              [ &_43 <- _bor ] -{inv_Option_Box_Node_K_V_Global _bor.final}-
+              [ &_45 <- _bor ] -{inv_Option_Box_Node_K_V_Global _bor.final}-
               [ &tree <- { tree with current = { node = _bor.final } } ] s1)
           [ _ck -> (! {[@expl:type invariant] inv_Option_Box_Node_K_V_Global tree.current.node} any) ]
-        | s1 = any [ br0 -> {_43.current = None} (! bb15) | br1 (x0: t_Node_K_V) -> {_43.current = Some x0} (! bb6) ] ]
-        [ bb6 = s0
-          [ s0 = elim_Some {_43.current}
+        | s1 = any [ br0 -> {_45.current = None} (! bb16) | br1 (x0: t_Node_K_V) -> {_45.current = Some x0} (! bb7) ] ]
+        [ bb7 = s0
+          [ s0 = elim_Some {_45.current}
               (fun (r0: t_Node_K_V) ->
-                MutBorrow.borrow_final <t_Node_K_V> {r0} {MutBorrow.inherit_id (MutBorrow.get_id _43) 0}
+                MutBorrow.borrow_final <t_Node_K_V> {r0} {MutBorrow.inherit_id (MutBorrow.get_id _45) 0}
                   (fun (_bor: MutBorrow.t t_Node_K_V) ->
                     [ &node'0 <- _bor ] -{inv_Box_Node_K_V_Global _bor.final}-
-                    [ &_43 <- { _43 with current = Some _bor.final } ] s1)
+                    [ &_45 <- { _45 with current = Some _bor.final } ] s1)
                 [ _ck -> (! {[@expl:type invariant] inv_Box_Node_K_V_Global r0} any) ])
-          | s1 = [ &_49 <- node'0.current.key ] s2
-          | s2 = cmp_K {key'0} {_49} (fun (_x: t_Ordering) -> [ &_46 <- _x ] s3)
+          | s1 = [ &_51 <- node'0.current.key ] s2
+          | s2 = cmp_K {key'0} {_51} (fun (_x: t_Ordering) -> [ &_48 <- _x ] s3)
           | s3 = any
-            [ br0 -> {_46 = Less} (! bb13) | br1 -> {_46 = Equal} (! bb12) | br2 -> {_46 = Greater} (! bb11) ] ]
-        | bb11 = s0
+            [ br0 -> {_48 = Less} (! bb14) | br1 -> {_48 = Equal} (! bb13) | br2 -> {_48 = Greater} (! bb12) ] ]
+        | bb12 = s0
           [ s0 = MutBorrow.borrow_final <t_Tree_K_V> {node'0.current.right}
               {MutBorrow.inherit_id (MutBorrow.get_id node'0) 4}
               (fun (_bor: MutBorrow.t t_Tree_K_V) ->
-                [ &_57 <- _bor ] -{inv_Tree_K_V _bor.final}-
+                [ &_59 <- _bor ] -{inv_Tree_K_V _bor.final}-
                 [ &node'0 <- { node'0 with current = { node'0.current with right = _bor.final } } ] s1)
             [ _ck -> (! {[@expl:type invariant] inv_Tree_K_V node'0.current.right} any) ]
-          | s1 = MutBorrow.borrow_final <t_Tree_K_V> {_57.current} {MutBorrow.get_id _57}
+          | s1 = MutBorrow.borrow_final <t_Tree_K_V> {_59.current} {MutBorrow.get_id _59}
               (fun (_bor: MutBorrow.t t_Tree_K_V) ->
-                [ &_56 <- _bor ] -{inv_Tree_K_V _bor.final}-
-                [ &_57 <- { _57 with current = _bor.final } ] s2)
-            [ _ck -> (! {[@expl:type invariant] inv_Tree_K_V _57.current} any) ]
+                [ &_58 <- _bor ] -{inv_Tree_K_V _bor.final}-
+                [ &_59 <- { _59 with current = _bor.final } ] s2)
+            [ _ck -> (! {[@expl:type invariant] inv_Tree_K_V _59.current} any) ]
           | s2 = s3 [ _ck -> (! {[@expl:type invariant] inv_refmut_Tree_K_V tree} any) ]
           | s3 = -{resolve_refmut_Tree_K_V tree}- s4
-          | s4 = [ &tree <- _56 ] s5
-          | s5 = s6 [ _ck -> (! {[@expl:type invariant] inv_refmut_Tree_K_V _57} any) ]
-          | s6 = -{resolve_refmut_Tree_K_V _57}- s7
-          | s7 = bb14 ]
-        | bb13 = s0
+          | s4 = [ &tree <- _58 ] s5
+          | s5 = s6 [ _ck -> (! {[@expl:type invariant] inv_refmut_Tree_K_V _59} any) ]
+          | s6 = -{resolve_refmut_Tree_K_V _59}- s7
+          | s7 = bb15 ]
+        | bb14 = s0
           [ s0 = MutBorrow.borrow_final <t_Tree_K_V> {node'0.current.left}
               {MutBorrow.inherit_id (MutBorrow.get_id node'0) 0}
               (fun (_bor: MutBorrow.t t_Tree_K_V) ->
-                [ &_52 <- _bor ] -{inv_Tree_K_V _bor.final}-
+                [ &_54 <- _bor ] -{inv_Tree_K_V _bor.final}-
                 [ &node'0 <- { node'0 with current = { node'0.current with left = _bor.final } } ] s1)
             [ _ck -> (! {[@expl:type invariant] inv_Tree_K_V node'0.current.left} any) ]
-          | s1 = MutBorrow.borrow_final <t_Tree_K_V> {_52.current} {MutBorrow.get_id _52}
+          | s1 = MutBorrow.borrow_final <t_Tree_K_V> {_54.current} {MutBorrow.get_id _54}
               (fun (_bor: MutBorrow.t t_Tree_K_V) ->
-                [ &_51 <- _bor ] -{inv_Tree_K_V _bor.final}-
-                [ &_52 <- { _52 with current = _bor.final } ] s2)
-            [ _ck -> (! {[@expl:type invariant] inv_Tree_K_V _52.current} any) ]
+                [ &_53 <- _bor ] -{inv_Tree_K_V _bor.final}-
+                [ &_54 <- { _54 with current = _bor.final } ] s2)
+            [ _ck -> (! {[@expl:type invariant] inv_Tree_K_V _54.current} any) ]
           | s2 = s3 [ _ck -> (! {[@expl:type invariant] inv_refmut_Tree_K_V tree} any) ]
           | s3 = -{resolve_refmut_Tree_K_V tree}- s4
-          | s4 = [ &tree <- _51 ] s5
-          | s5 = s6 [ _ck -> (! {[@expl:type invariant] inv_refmut_Tree_K_V _52} any) ]
-          | s6 = -{resolve_refmut_Tree_K_V _52}- s7
-          | s7 = bb14 ]
-        | bb14 = s0
+          | s4 = [ &tree <- _53 ] s5
+          | s5 = s6 [ _ck -> (! {[@expl:type invariant] inv_refmut_Tree_K_V _54} any) ]
+          | s6 = -{resolve_refmut_Tree_K_V _54}- s7
+          | s7 = bb15 ]
+        | bb15 = s0
           [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_refmut_Box_Node_K_V_Global node'0} any) ]
           | s1 = -{resolve_refmut_Box_Node_K_V_Global node'0}- s2
-          | s2 = s3 [ _ck -> (! {[@expl:type invariant] inv_refmut_Option_Box_Node_K_V_Global _43} any) ]
-          | s3 = -{resolve_refmut_Option_Box_Node_K_V_Global _43}- s4
-          | s4 = bb3 ] ] ]
-    | bb15 = s0
-      [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_refmut_Option_Box_Node_K_V_Global _43} any) ]
-      | s1 = -{resolve_refmut_Option_Box_Node_K_V_Global _43}- s2
+          | s2 = s3 [ _ck -> (! {[@expl:type invariant] inv_refmut_Option_Box_Node_K_V_Global _45} any) ]
+          | s3 = -{resolve_refmut_Option_Box_Node_K_V_Global _45}- s4
+          | s4 = bb4 ] ] ]
+    | bb16 = s0
+      [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_refmut_Option_Box_Node_K_V_Global _45} any) ]
+      | s1 = -{resolve_refmut_Option_Box_Node_K_V_Global _45}- s2
       | s2 = [ &_ret <- None'1 ] s3
-      | s3 = bb16 ]
-    | bb12 = s0
+      | s3 = bb17 ]
+    | bb13 = s0
       [ s0 = MutBorrow.borrow_final <t_V> {node'0.current.val'} {MutBorrow.inherit_id (MutBorrow.get_id node'0) 3}
           (fun (_bor: MutBorrow.t t_V) ->
-            [ &_55 <- _bor ] -{inv_V _bor.final}-
+            [ &_57 <- _bor ] -{inv_V _bor.final}-
             [ &node'0 <- { node'0 with current = { node'0.current with val' = _bor.final } } ] s1)
         [ _ck -> (! {[@expl:type invariant] inv_V node'0.current.val'} any) ]
-      | s1 = MutBorrow.borrow_final <t_V> {_55.current} {MutBorrow.get_id _55}
+      | s1 = MutBorrow.borrow_final <t_V> {_57.current} {MutBorrow.get_id _57}
           (fun (_bor: MutBorrow.t t_V) ->
-            [ &_54 <- _bor ] -{inv_V _bor.final}-
-            [ &_55 <- { _55 with current = _bor.final } ] s2)
-        [ _ck -> (! {[@expl:type invariant] inv_V _55.current} any) ]
-      | s2 = [ &_ret <- Some'1 _54 ] s3
-      | s3 = s4 [ _ck -> (! {[@expl:type invariant] inv_refmut_V _55} any) ]
-      | s4 = -{resolve_refmut_V _55}- s5
+            [ &_56 <- _bor ] -{inv_V _bor.final}-
+            [ &_57 <- { _57 with current = _bor.final } ] s2)
+        [ _ck -> (! {[@expl:type invariant] inv_V _57.current} any) ]
+      | s2 = [ &_ret <- Some'1 _56 ] s3
+      | s3 = s4 [ _ck -> (! {[@expl:type invariant] inv_refmut_V _57} any) ]
+      | s4 = -{resolve_refmut_V _57}- s5
       | s5 = s6 [ _ck -> (! {[@expl:type invariant] inv_refmut_Box_Node_K_V_Global node'0} any) ]
       | s6 = -{resolve_refmut_Box_Node_K_V_Global node'0}- s7
-      | s7 = s8 [ _ck -> (! {[@expl:type invariant] inv_refmut_Option_Box_Node_K_V_Global _43} any) ]
-      | s8 = -{resolve_refmut_Option_Box_Node_K_V_Global _43}- s9
-      | s9 = bb16 ]
-    | bb16 = s0
+      | s7 = s8 [ _ck -> (! {[@expl:type invariant] inv_refmut_Option_Box_Node_K_V_Global _45} any) ]
+      | s8 = -{resolve_refmut_Option_Box_Node_K_V_Global _45}- s9
+      | s9 = bb17 ]
+    | bb17 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_refmut_Tree_K_V tree} any) ]
       | s1 = -{resolve_refmut_Tree_K_V tree}- s2
       | s2 = s3 [ _ck -> (! {[@expl:type invariant] inv_refmut_Map_K_V self} any) ]
@@ -2271,18 +2232,19 @@ module M_impl_Map_K_V__get_mut (* Map<K, V> *)
     | & self: MutBorrow.t t_Map_K_V = self
     | & key'0: t_K = key'0
     | & _7: () = Any.any_l ()
+    | & _9: () = Any.any_l ()
     | & tree: MutBorrow.t t_Tree_K_V = Any.any_l ()
     | & old_tree: MutBorrow.t t_Tree_K_V = Any.any_l ()
-    | & _43: MutBorrow.t t_Option_Box_Node_K_V_Global = Any.any_l ()
+    | & _45: MutBorrow.t t_Option_Box_Node_K_V_Global = Any.any_l ()
     | & node'0: MutBorrow.t t_Node_K_V = Any.any_l ()
-    | & _46: t_Ordering = Any.any_l ()
-    | & _49: t_K = Any.any_l ()
-    | & _51: MutBorrow.t t_Tree_K_V = Any.any_l ()
-    | & _52: MutBorrow.t t_Tree_K_V = Any.any_l ()
-    | & _54: MutBorrow.t t_V = Any.any_l ()
-    | & _55: MutBorrow.t t_V = Any.any_l ()
-    | & _56: MutBorrow.t t_Tree_K_V = Any.any_l ()
-    | & _57: MutBorrow.t t_Tree_K_V = Any.any_l () ])
+    | & _48: t_Ordering = Any.any_l ()
+    | & _51: t_K = Any.any_l ()
+    | & _53: MutBorrow.t t_Tree_K_V = Any.any_l ()
+    | & _54: MutBorrow.t t_Tree_K_V = Any.any_l ()
+    | & _56: MutBorrow.t t_V = Any.any_l ()
+    | & _57: MutBorrow.t t_V = Any.any_l ()
+    | & _58: MutBorrow.t t_Tree_K_V = Any.any_l ()
+    | & _59: MutBorrow.t t_Tree_K_V = Any.any_l () ])
     [ return (result: t_Option_refmut_V) ->
     {[@stop_split] [@expl:get_mut_K ensures] ([@stop_split] [@expl:get_mut result type invariant] inv_Option_refmut_V result)
       /\ ([@stop_split] [@expl:get_mut ensures] match result with
@@ -2311,6 +2273,8 @@ module M_impl_Map_K_V__insert (* Map<K, V> *)
   with t_Tree_K_V = { node: t_Option_Box_Node_K_V_Global }
   
   type t_DeepModelTy
+  
+  type t_Option_V = None'0 | Some'0 t_V
   
   function deep_model_K (self: t_K) : t_DeepModelTy
   
@@ -2350,42 +2314,21 @@ module M_impl_Map_K_V__insert (* Map<K, V> *)
       /\ bst_invariant_K left'0 /\ bst_invariant_K right'0
       end
   
-  type t_Option_V = None'0 | Some'0 t_V
+  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V
   
-  function model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) : Map.map t_DeepModelTy t_Option_V =
-    match self with
-      | {node = None} -> accu
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_K right'0 accu2
-      end
+  axiom view_Tree_K_V_spec: forall self: t_Tree_K_V [view_Tree_K_V self]. self.node = None
+      -> view_Tree_K_V self = Const.const (None'0)
   
-  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V = model_acc_K self (Const.const (None'0))
+  function has_mapping_set_K (self: t_Tree_K_V) (other: t_Tree_K_V) (k: t_DeepModelTy) (o: t_Option_V) : ()
   
-  function model_acc_has_mapping_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
-    match self with
-      | {node = None} -> ()
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
-      end
-  
-  axiom model_acc_has_mapping_K_spec:
-    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. (@) (model_acc_K self accu) k
-        = (@) accu k
-      \/ (exists v: t_V. (@) (model_acc_K self accu) k = Some'0 v /\ has_mapping_K self k v)
-  
-  function has_mapping_model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
-    match self with
-      | {node = None} -> ()
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
-      end
-  
-  axiom has_mapping_model_acc_K_spec:
-    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. bst_invariant_K self
-      -> (forall v: t_V. has_mapping_K self k v -> (@) (model_acc_K self accu) k = Some'0 v)
-  
-  function has_mapping_model_K (self: t_Tree_K_V) (k: t_DeepModelTy) : () =
-    has_mapping_model_acc_K self (Const.const (None'0)) k
-  
-  axiom has_mapping_model_K_spec: forall self: t_Tree_K_V, k: t_DeepModelTy. bst_invariant_K self
-      -> (forall v: t_V. has_mapping_K self k v = ((@) (view_Tree_K_V self) k = Some'0 v))
+  axiom has_mapping_set_K_spec:
+    forall self: t_Tree_K_V, other: t_Tree_K_V, k: t_DeepModelTy, o: t_Option_V. bst_invariant_K self
+      -> bst_invariant_K other
+      -> (forall k2: t_DeepModelTy, v: t_V. k2 <> k -> has_mapping_K self k2 v = has_mapping_K other k2 v)
+      -> match o with
+          | None'0 -> forall v: t_V. not has_mapping_K other k v
+          | Some'0 v -> has_mapping_K other k v
+          end -> view_Tree_K_V other = Map.set (view_Tree_K_V self) k o
   
   type t_Map_K_V = { f0: t_Tree_K_V }
   
@@ -2760,13 +2703,10 @@ module M_impl_Map_K_V__new (* Map<K, V> *)
   
   type t_Option_V = None'0 | Some'0 t_V
   
-  function model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) : Map.map t_DeepModelTy t_Option_V =
-    match self with
-      | {node = None} -> accu
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_K right'0 accu2
-      end
+  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V
   
-  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V = model_acc_K self (Const.const (None'0))
+  axiom view_Tree_K_V_spec: forall self: t_Tree_K_V [view_Tree_K_V self]. self.node = None
+      -> view_Tree_K_V self = Const.const (None'0)
   
   function view_Map_K_V (self: t_Map_K_V) : Map.map t_DeepModelTy t_Option_V = view_Tree_K_V self.f0
   
@@ -5233,6 +5173,7 @@ end
 module M_impl_Resolve_for_Map_K_V__resolve_coherence (* <Map<K, V> as creusot_std::resolve::Resolve> *)
   use map.Map
   use map.Const
+  use int.Int
   
   type t_Color = Red | Black
   
@@ -5256,6 +5197,110 @@ module M_impl_Resolve_for_Map_K_V__resolve_coherence (* <Map<K, V> as creusot_st
       | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> has_mapping_K left'0 k v
       \/ has_mapping_K right'0 k v \/ k = deep_model_K key'0 /\ v = val''0
       end
+  
+  predicate le_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
+  
+  predicate lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
+  
+  function le_lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy) : ()
+  
+  axiom le_lt_log_DeepModelTy_spec: forall self: t_DeepModelTy, other: t_DeepModelTy. le_log_DeepModelTy self other
+      = (lt_log_DeepModelTy self other \/ self = other)
+  
+  function transitive_DeepModelTy (x: t_DeepModelTy) (y: t_DeepModelTy) (z: t_DeepModelTy) : ()
+  
+  axiom transitive_DeepModelTy_spec: forall x: t_DeepModelTy, y: t_DeepModelTy, z: t_DeepModelTy. lt_log_DeepModelTy x y
+      -> lt_log_DeepModelTy y z -> lt_log_DeepModelTy x z
+  
+  function irreflexive_DeepModelTy (self: t_DeepModelTy) : ()
+  
+  axiom irreflexive_DeepModelTy_spec: forall self: t_DeepModelTy. not lt_log_DeepModelTy self self
+  
+  predicate bst_invariant_here_K (self: t_Node_K_V) =
+    (forall k: t_DeepModelTy, v: t_V. has_mapping_K self.left k v -> lt_log_DeepModelTy k (deep_model_K self.key))
+    /\ (forall k: t_DeepModelTy, v: t_V. has_mapping_K self.right k v -> lt_log_DeepModelTy (deep_model_K self.key) k)
+  
+  predicate bst_invariant_K (self: t_Tree_K_V) =
+    match self with
+      | {node = None} -> true
+      | {node = Some ({left = left'0; right = right'0} as node'0)} -> bst_invariant_here_K node'0
+      /\ bst_invariant_K left'0 /\ bst_invariant_K right'0
+      end
+  
+  predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
+  
+  meta "rewrite_def" predicate ge_log_Int
+  
+  function height_K (self: t_Tree_K_V) : int = match self with
+      | {node = None} -> 0
+      | {node = Some {left = left'0; color = Red}} -> height_K left'0
+      | {node = Some {left = left'0; color = Black}} -> height_K left'0 + 1
+      end
+  
+  axiom height_K_spec: forall self: t_Tree_K_V [height_K self]. ge_log_Int (height_K self) 0
+  
+  predicate height_invariant_here_K (self: t_Node_K_V) = height_K self.left = height_K self.right
+  
+  predicate height_invariant_K (self: t_Tree_K_V) =
+    match self with
+      | {node = None} -> true
+      | {node = Some ({left = left'0; right = right'0} as node'0)} -> height_invariant_here_K node'0
+      /\ height_invariant_K left'0 /\ height_invariant_K right'0
+      end
+  
+  predicate internal_invariant_K (self: t_Tree_K_V) = bst_invariant_K self /\ height_invariant_K self
+  
+  function color_K (self: t_Tree_K_V) : t_Color = match self.node with
+      | Some {color = color'0} -> color'0
+      | _ -> Black
+      end
+  
+  predicate color_invariant_here_K (self: t_Node_K_V) =
+    color_K self.right = Black /\ (self.color = Black \/ color_K self.left = Black)
+  
+  predicate color_invariant_K (self: t_Tree_K_V) =
+    match self with
+      | {node = None} -> true
+      | {node = Some ({left = left'0; right = right'0} as node'0)} -> color_invariant_here_K node'0
+      /\ color_invariant_K left'0 /\ color_invariant_K right'0
+      end
+  
+  predicate invariant_Map_K_V (self: t_Map_K_V) =
+    internal_invariant_K self.f0 /\ color_invariant_K self.f0 /\ color_K self.f0 = Black
+  
+  predicate inv_K (_1: t_K)
+  
+  predicate inv_V (_1: t_V)
+  
+  predicate inv_Node_K_V (_1: t_Node_K_V)
+  
+  predicate inv_Tree_K_V (_1: t_Tree_K_V)
+  
+  axiom inv_axiom [@rewrite]: forall _1: t_Node_K_V [inv_Node_K_V _1]. inv_Node_K_V _1
+      = (inv_Tree_K_V _1.left /\ inv_K _1.key /\ inv_V _1.val' /\ inv_Tree_K_V _1.right)
+  
+  predicate invariant_Box_Node_K_V_Global (self: t_Node_K_V) = inv_Node_K_V self
+  
+  predicate inv_Box_Node_K_V_Global [@inline:trivial] (_1: t_Node_K_V) = invariant_Box_Node_K_V_Global _1
+  
+  meta "rewrite_def" predicate inv_Box_Node_K_V_Global
+  
+  predicate inv_Option_Box_Node_K_V_Global (_1: t_Option_Box_Node_K_V_Global)
+  
+  axiom inv_axiom'0 [@rewrite]:
+    forall _1: t_Option_Box_Node_K_V_Global [inv_Option_Box_Node_K_V_Global _1]. inv_Option_Box_Node_K_V_Global _1
+      = match _1 with
+        | None -> true
+        | Some f0'0 -> inv_Box_Node_K_V_Global f0'0
+        end
+  
+  axiom inv_axiom'1 [@rewrite]: forall _1: t_Tree_K_V [inv_Tree_K_V _1]. inv_Tree_K_V _1
+      = inv_Option_Box_Node_K_V_Global _1.node
+  
+  predicate inv_Map_K_V (_1: t_Map_K_V)
+  
+  axiom inv_axiom'2 [@rewrite]: forall _1: t_Map_K_V [inv_Map_K_V _1]. inv_Map_K_V _1
+      = (invariant_Map_K_V _1 /\ inv_Tree_K_V _1.f0)
   
   predicate resolve_V (_1: t_V)
   
@@ -5309,72 +5354,24 @@ module M_impl_Resolve_for_Map_K_V__resolve_coherence (* <Map<K, V> as creusot_st
         | Some'0 x0 -> resolve_V x0
         end
   
-  function model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) : Map.map t_DeepModelTy t_Option_V =
-    match self with
-      | {node = None} -> accu
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_K right'0 accu2
-      end
+  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V
   
-  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V = model_acc_K self (Const.const (None'0))
+  axiom view_Tree_K_V_spec: forall self: t_Tree_K_V [view_Tree_K_V self]. self.node = None
+      -> view_Tree_K_V self = Const.const (None'0)
   
   function view_Map_K_V (self: t_Map_K_V) : Map.map t_DeepModelTy t_Option_V = view_Tree_K_V self.f0
   
   predicate resolve_Map_K_V (self: t_Map_K_V) = forall k: t_DeepModelTy. resolve_Option_V ((@) (view_Map_K_V self) k)
   
-  predicate le_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
-  
-  predicate lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
-  
-  function le_lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy) : ()
-  
-  axiom le_lt_log_DeepModelTy_spec: forall self: t_DeepModelTy, other: t_DeepModelTy. le_log_DeepModelTy self other
-      = (lt_log_DeepModelTy self other \/ self = other)
-  
-  function transitive_DeepModelTy (x: t_DeepModelTy) (y: t_DeepModelTy) (z: t_DeepModelTy) : ()
-  
-  axiom transitive_DeepModelTy_spec: forall x: t_DeepModelTy, y: t_DeepModelTy, z: t_DeepModelTy. lt_log_DeepModelTy x y
-      -> lt_log_DeepModelTy y z -> lt_log_DeepModelTy x z
-  
-  function irreflexive_DeepModelTy (self: t_DeepModelTy) : ()
-  
-  axiom irreflexive_DeepModelTy_spec: forall self: t_DeepModelTy. not lt_log_DeepModelTy self self
-  
-  predicate bst_invariant_here_K (self: t_Node_K_V) =
-    (forall k: t_DeepModelTy, v: t_V. has_mapping_K self.left k v -> lt_log_DeepModelTy k (deep_model_K self.key))
-    /\ (forall k: t_DeepModelTy, v: t_V. has_mapping_K self.right k v -> lt_log_DeepModelTy (deep_model_K self.key) k)
-  
-  predicate bst_invariant_K (self: t_Tree_K_V) =
-    match self with
-      | {node = None} -> true
-      | {node = Some ({left = left'0; right = right'0} as node'0)} -> bst_invariant_here_K node'0
-      /\ bst_invariant_K left'0 /\ bst_invariant_K right'0
-      end
-  
-  function model_acc_has_mapping_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
-    match self with
-      | {node = None} -> ()
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
-      end
-  
-  axiom model_acc_has_mapping_K_spec:
-    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. (@) (model_acc_K self accu) k
-        = (@) accu k
-      \/ (exists v: t_V. (@) (model_acc_K self accu) k = Some'0 v /\ has_mapping_K self k v)
-  
-  function has_mapping_model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
-    match self with
-      | {node = None} -> ()
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
-      end
-  
-  axiom has_mapping_model_acc_K_spec:
-    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. bst_invariant_K self
-      -> (forall v: t_V. has_mapping_K self k v -> (@) (model_acc_K self accu) k = Some'0 v)
-  
-  function has_mapping_model_K (self: t_Tree_K_V) (k: t_DeepModelTy) : () =
-    has_mapping_model_acc_K self (Const.const (None'0)) k
+  function has_mapping_model_K (self: t_Tree_K_V) (k: t_DeepModelTy) : ()
   
   axiom has_mapping_model_K_spec: forall self: t_Tree_K_V, k: t_DeepModelTy. bst_invariant_K self
+      -> match (@) (view_Tree_K_V self) k with
+        | Some'0 v -> has_mapping_K self k v
+        | None'0 -> true
+        end
+  
+  axiom has_mapping_model_K_spec'0: forall self: t_Tree_K_V, k: t_DeepModelTy. bst_invariant_K self
       -> (forall v: t_V. has_mapping_K self k v = ((@) (view_Tree_K_V self) k = Some'0 v))
   
   meta "compute_max_steps" 1000000
@@ -5385,8 +5382,8 @@ module M_impl_Resolve_for_Map_K_V__resolve_coherence (* <Map<K, V> as creusot_st
   
   function resolve_coherence_Map_K_V (self: t_Map_K_V) : ()
   
-  goal vc_resolve_coherence_Map_K_V: structural_resolve_Map_K_V self
-    -> ([@stop_split] [@expl:resolve_coherence ensures] resolve_Map_K_V self)
+  goal vc_resolve_coherence_Map_K_V: inv_Map_K_V self
+    -> structural_resolve_Map_K_V self -> ([@stop_split] [@expl:resolve_coherence ensures] resolve_Map_K_V self)
 end
 module M_impl_Resolve_for_Map_K_V__resolve_coherence__refines (* <Map<K, V> as creusot_std::resolve::Resolve> *)
   use map.Map
@@ -5572,13 +5569,10 @@ module M_impl_Resolve_for_Map_K_V__resolve_coherence__refines (* <Map<K, V> as c
         | Some'0 x0 -> resolve_V x0
         end
   
-  function model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) : Map.map t_DeepModelTy t_Option_V =
-    match self with
-      | {node = None} -> accu
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_K right'0 accu2
-      end
+  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V
   
-  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V = model_acc_K self (Const.const (None'0))
+  axiom view_Tree_K_V_spec: forall self: t_Tree_K_V [view_Tree_K_V self]. self.node = None
+      -> view_Tree_K_V self = Const.const (None'0)
   
   function view_Map_K_V (self: t_Map_K_V) : Map.map t_DeepModelTy t_Option_V = view_Tree_K_V self.f0
   
@@ -5590,7 +5584,8 @@ module M_impl_Resolve_for_Map_K_V__resolve_coherence__refines (* <Map<K, V> as c
   
   goal refines: forall self: t_Map_K_V. inv_Map_K_V self
       -> structural_resolve_Map_K_V self
-      -> structural_resolve_Map_K_V self /\ (forall result: (). resolve_Map_K_V self -> resolve_Map_K_V self)
+      -> inv_Map_K_V self
+      /\ structural_resolve_Map_K_V self /\ (forall result: (). resolve_Map_K_V self -> resolve_Map_K_V self)
 end
 module M_impl_Resolve_for_Node_K_V__resolve_coherence (* <Node<K, V> as creusot_std::resolve::Resolve> *)
   type t_Color = Red | Black
@@ -5946,381 +5941,7 @@ module M_impl_Resolve_for_Tree_K_V__resolve_coherence__refines (* <Tree<K, V> as
       -> structural_resolve_Tree_K_V self
       -> structural_resolve_Tree_K_V self /\ (forall result: (). resolve_Tree_K_V self -> resolve_Tree_K_V self)
 end
-module M_impl_Tree_K_V__model_acc_has_mapping (* Tree<K, V> *)
-  use map.Map
-  
-  type t_Color = Red | Black
-  
-  type t_K
-  
-  type t_V
-  
-  type t_Node_K_V = { left: t_Tree_K_V; color: t_Color; key: t_K; val': t_V; right: t_Tree_K_V }
-  with t_Option_Box_Node_K_V_Global = None | Some t_Node_K_V
-  with t_Tree_K_V = { node: t_Option_Box_Node_K_V_Global }
-  
-  type t_DeepModelTy
-  
-  type t_Option_V = None'0 | Some'0 t_V
-  
-  function deep_model_K (self: t_K) : t_DeepModelTy
-  
-  function model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) : Map.map t_DeepModelTy t_Option_V =
-    match self with
-      | {node = None} -> accu
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_K right'0 accu2
-      end
-  
-  predicate has_mapping_K (self: t_Tree_K_V) (k: t_DeepModelTy) (v: t_V) =
-    match self with
-      | {node = None} -> false
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> has_mapping_K left'0 k v
-      \/ has_mapping_K right'0 k v \/ k = deep_model_K key'0 /\ v = val''0
-      end
-  
-  meta "compute_max_steps" 1000000
-  
-  meta "select_lsinst" "all"
-  
-  constant self : t_Tree_K_V
-  
-  constant accu : Map.map t_DeepModelTy t_Option_V
-  
-  constant k : t_DeepModelTy
-  
-  function model_acc_has_mapping_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : ()
-  
-  goal vc_model_acc_has_mapping_K: match self with
-      | {node = None} -> [@stop_split] [@expl:model_acc_has_mapping ensures] (@) (model_acc_K self accu) k = (@) accu k
-      \/ (exists v: t_V. (@) (model_acc_K self accu) k = Some'0 v /\ has_mapping_K self k v)
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> ([@stop_split] [@expl:model_acc_has_mapping ensures] (@) (model_acc_K left'0 accu) k
-          = (@) accu k
-        \/ (exists v: t_V. (@) (model_acc_K left'0 accu) k = Some'0 v /\ has_mapping_K left'0 k v))
-      -> (let accu2 = Map.set (model_acc_K left'0 accu) (deep_model_K key'0) (Some'0 val''0) in ([@stop_split] [@expl:model_acc_has_mapping ensures] (@) (model_acc_K right'0 accu2) k
-          = (@) accu2 k
-        \/ (exists v: t_V. (@) (model_acc_K right'0 accu2) k = Some'0 v /\ has_mapping_K right'0 k v))
-      -> ([@stop_split] [@expl:model_acc_has_mapping ensures] (@) (model_acc_K self accu) k = (@) accu k
-      \/ (exists v: t_V. (@) (model_acc_K self accu) k = Some'0 v /\ has_mapping_K self k v)))
-      end
-end
-module M_impl_Tree_K_V_0__has_mapping_inj (* Tree<K, V> *)
-  use map.Map
-  use map.Const
-  
-  type t_Color = Red | Black
-  
-  type t_K
-  
-  type t_V
-  
-  type t_Node_K_V = { left: t_Tree_K_V; color: t_Color; key: t_K; val': t_V; right: t_Tree_K_V }
-  with t_Option_Box_Node_K_V_Global = None | Some t_Node_K_V
-  with t_Tree_K_V = { node: t_Option_Box_Node_K_V_Global }
-  
-  type t_DeepModelTy
-  
-  function deep_model_K (self: t_K) : t_DeepModelTy
-  
-  predicate has_mapping_K (self: t_Tree_K_V) (k: t_DeepModelTy) (v: t_V) =
-    match self with
-      | {node = None} -> false
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> has_mapping_K left'0 k v
-      \/ has_mapping_K right'0 k v \/ k = deep_model_K key'0 /\ v = val''0
-      end
-  
-  predicate le_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
-  
-  predicate lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
-  
-  function le_lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy) : ()
-  
-  axiom le_lt_log_DeepModelTy_spec: forall self: t_DeepModelTy, other: t_DeepModelTy. le_log_DeepModelTy self other
-      = (lt_log_DeepModelTy self other \/ self = other)
-  
-  function transitive_DeepModelTy (x: t_DeepModelTy) (y: t_DeepModelTy) (z: t_DeepModelTy) : ()
-  
-  axiom transitive_DeepModelTy_spec: forall x: t_DeepModelTy, y: t_DeepModelTy, z: t_DeepModelTy. lt_log_DeepModelTy x y
-      -> lt_log_DeepModelTy y z -> lt_log_DeepModelTy x z
-  
-  function irreflexive_DeepModelTy (self: t_DeepModelTy) : ()
-  
-  axiom irreflexive_DeepModelTy_spec: forall self: t_DeepModelTy. not lt_log_DeepModelTy self self
-  
-  predicate bst_invariant_here_K (self: t_Node_K_V) =
-    (forall k: t_DeepModelTy, v: t_V. has_mapping_K self.left k v -> lt_log_DeepModelTy k (deep_model_K self.key))
-    /\ (forall k: t_DeepModelTy, v: t_V. has_mapping_K self.right k v -> lt_log_DeepModelTy (deep_model_K self.key) k)
-  
-  predicate bst_invariant_K (self: t_Tree_K_V) =
-    match self with
-      | {node = None} -> true
-      | {node = Some ({left = left'0; right = right'0} as node'0)} -> bst_invariant_here_K node'0
-      /\ bst_invariant_K left'0 /\ bst_invariant_K right'0
-      end
-  
-  type t_Option_V = None'0 | Some'0 t_V
-  
-  function model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) : Map.map t_DeepModelTy t_Option_V =
-    match self with
-      | {node = None} -> accu
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_K right'0 accu2
-      end
-  
-  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V = model_acc_K self (Const.const (None'0))
-  
-  function model_acc_has_mapping_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
-    match self with
-      | {node = None} -> ()
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
-      end
-  
-  axiom model_acc_has_mapping_K_spec:
-    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. (@) (model_acc_K self accu) k
-        = (@) accu k
-      \/ (exists v: t_V. (@) (model_acc_K self accu) k = Some'0 v /\ has_mapping_K self k v)
-  
-  function has_mapping_model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
-    match self with
-      | {node = None} -> ()
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
-      end
-  
-  axiom has_mapping_model_acc_K_spec:
-    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. bst_invariant_K self
-      -> (forall v: t_V. has_mapping_K self k v -> (@) (model_acc_K self accu) k = Some'0 v)
-  
-  function has_mapping_model_K (self: t_Tree_K_V) (k: t_DeepModelTy) : () =
-    has_mapping_model_acc_K self (Const.const (None'0)) k
-  
-  axiom has_mapping_model_K_spec: forall self: t_Tree_K_V, k: t_DeepModelTy. bst_invariant_K self
-      -> (forall v: t_V. has_mapping_K self k v = ((@) (view_Tree_K_V self) k = Some'0 v))
-  
-  meta "compute_max_steps" 1000000
-  
-  meta "select_lsinst" "all"
-  
-  constant self : t_Tree_K_V
-  
-  constant k : t_DeepModelTy
-  
-  constant v1 : t_V
-  
-  constant v2 : t_V
-  
-  function has_mapping_inj_K (self: t_Tree_K_V) (k: t_DeepModelTy) (v1: t_V) (v2: t_V) : ()
-  
-  goal vc_has_mapping_inj_K: bst_invariant_K self
-    -> has_mapping_K self k v1
-    -> has_mapping_K self k v2
-    -> ([@stop_split] [@expl:has_mapping_model requires] bst_invariant_K self)
-    /\ (([@stop_split] [@expl:has_mapping_model ensures] forall v: t_V. has_mapping_K self k v
-        = ((@) (view_Tree_K_V self) k = Some'0 v)) -> ([@stop_split] [@expl:has_mapping_inj ensures] v1 = v2))
-end
-module M_impl_Tree_K_V_0__has_mapping_model (* Tree<K, V> *)
-  use map.Map
-  use map.Const
-  
-  type t_Color = Red | Black
-  
-  type t_K
-  
-  type t_V
-  
-  type t_Node_K_V = { left: t_Tree_K_V; color: t_Color; key: t_K; val': t_V; right: t_Tree_K_V }
-  with t_Option_Box_Node_K_V_Global = None | Some t_Node_K_V
-  with t_Tree_K_V = { node: t_Option_Box_Node_K_V_Global }
-  
-  type t_DeepModelTy
-  
-  function deep_model_K (self: t_K) : t_DeepModelTy
-  
-  predicate has_mapping_K (self: t_Tree_K_V) (k: t_DeepModelTy) (v: t_V) =
-    match self with
-      | {node = None} -> false
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> has_mapping_K left'0 k v
-      \/ has_mapping_K right'0 k v \/ k = deep_model_K key'0 /\ v = val''0
-      end
-  
-  predicate le_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
-  
-  predicate lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
-  
-  function le_lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy) : ()
-  
-  axiom le_lt_log_DeepModelTy_spec: forall self: t_DeepModelTy, other: t_DeepModelTy. le_log_DeepModelTy self other
-      = (lt_log_DeepModelTy self other \/ self = other)
-  
-  function transitive_DeepModelTy (x: t_DeepModelTy) (y: t_DeepModelTy) (z: t_DeepModelTy) : ()
-  
-  axiom transitive_DeepModelTy_spec: forall x: t_DeepModelTy, y: t_DeepModelTy, z: t_DeepModelTy. lt_log_DeepModelTy x y
-      -> lt_log_DeepModelTy y z -> lt_log_DeepModelTy x z
-  
-  function irreflexive_DeepModelTy (self: t_DeepModelTy) : ()
-  
-  axiom irreflexive_DeepModelTy_spec: forall self: t_DeepModelTy. not lt_log_DeepModelTy self self
-  
-  predicate bst_invariant_here_K (self: t_Node_K_V) =
-    (forall k: t_DeepModelTy, v: t_V. has_mapping_K self.left k v -> lt_log_DeepModelTy k (deep_model_K self.key))
-    /\ (forall k: t_DeepModelTy, v: t_V. has_mapping_K self.right k v -> lt_log_DeepModelTy (deep_model_K self.key) k)
-  
-  predicate bst_invariant_K (self: t_Tree_K_V) =
-    match self with
-      | {node = None} -> true
-      | {node = Some ({left = left'0; right = right'0} as node'0)} -> bst_invariant_here_K node'0
-      /\ bst_invariant_K left'0 /\ bst_invariant_K right'0
-      end
-  
-  type t_Option_V = None'0 | Some'0 t_V
-  
-  function model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) : Map.map t_DeepModelTy t_Option_V =
-    match self with
-      | {node = None} -> accu
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_K right'0 accu2
-      end
-  
-  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V = model_acc_K self (Const.const (None'0))
-  
-  function model_acc_has_mapping_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
-    match self with
-      | {node = None} -> ()
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
-      end
-  
-  axiom model_acc_has_mapping_K_spec:
-    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. (@) (model_acc_K self accu) k
-        = (@) accu k
-      \/ (exists v: t_V. (@) (model_acc_K self accu) k = Some'0 v /\ has_mapping_K self k v)
-  
-  function has_mapping_model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
-    match self with
-      | {node = None} -> ()
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
-      end
-  
-  axiom has_mapping_model_acc_K_spec:
-    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. bst_invariant_K self
-      -> (forall v: t_V. has_mapping_K self k v -> (@) (model_acc_K self accu) k = Some'0 v)
-  
-  meta "compute_max_steps" 1000000
-  
-  meta "select_lsinst" "all"
-  
-  constant self : t_Tree_K_V
-  
-  constant k : t_DeepModelTy
-  
-  function has_mapping_model_K (self: t_Tree_K_V) (k: t_DeepModelTy) : ()
-  
-  goal vc_has_mapping_model_K: bst_invariant_K self
-    -> ([@stop_split] [@expl:model_acc_has_mapping ensures] (@) (model_acc_K self (Const.const (None'0))) k
-        = (@) (Const.const (None'0)) k
-      \/ (exists v: t_V. (@) (model_acc_K self (Const.const (None'0))) k = Some'0 v /\ has_mapping_K self k v))
-    -> ([@stop_split] [@expl:has_mapping_model_acc requires] bst_invariant_K self)
-    /\ (([@stop_split] [@expl:has_mapping_model_acc ensures] forall v: t_V. has_mapping_K self k v
-        -> (@) (model_acc_K self (Const.const (None'0))) k = Some'0 v)
-    -> ([@stop_split] [@expl:has_mapping_model ensures] forall v: t_V. has_mapping_K self k v
-      = ((@) (view_Tree_K_V self) k = Some'0 v)))
-end
-module M_impl_Tree_K_V_0__has_mapping_model_acc (* Tree<K, V> *)
-  use map.Map
-  
-  type t_Color = Red | Black
-  
-  type t_K
-  
-  type t_V
-  
-  type t_Node_K_V = { left: t_Tree_K_V; color: t_Color; key: t_K; val': t_V; right: t_Tree_K_V }
-  with t_Option_Box_Node_K_V_Global = None | Some t_Node_K_V
-  with t_Tree_K_V = { node: t_Option_Box_Node_K_V_Global }
-  
-  type t_DeepModelTy
-  
-  type t_Option_V = None'0 | Some'0 t_V
-  
-  function deep_model_K (self: t_K) : t_DeepModelTy
-  
-  predicate has_mapping_K (self: t_Tree_K_V) (k: t_DeepModelTy) (v: t_V) =
-    match self with
-      | {node = None} -> false
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> has_mapping_K left'0 k v
-      \/ has_mapping_K right'0 k v \/ k = deep_model_K key'0 /\ v = val''0
-      end
-  
-  predicate le_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
-  
-  predicate lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
-  
-  function le_lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy) : ()
-  
-  axiom le_lt_log_DeepModelTy_spec: forall self: t_DeepModelTy, other: t_DeepModelTy. le_log_DeepModelTy self other
-      = (lt_log_DeepModelTy self other \/ self = other)
-  
-  function transitive_DeepModelTy (x: t_DeepModelTy) (y: t_DeepModelTy) (z: t_DeepModelTy) : ()
-  
-  axiom transitive_DeepModelTy_spec: forall x: t_DeepModelTy, y: t_DeepModelTy, z: t_DeepModelTy. lt_log_DeepModelTy x y
-      -> lt_log_DeepModelTy y z -> lt_log_DeepModelTy x z
-  
-  function irreflexive_DeepModelTy (self: t_DeepModelTy) : ()
-  
-  axiom irreflexive_DeepModelTy_spec: forall self: t_DeepModelTy. not lt_log_DeepModelTy self self
-  
-  predicate bst_invariant_here_K (self: t_Node_K_V) =
-    (forall k: t_DeepModelTy, v: t_V. has_mapping_K self.left k v -> lt_log_DeepModelTy k (deep_model_K self.key))
-    /\ (forall k: t_DeepModelTy, v: t_V. has_mapping_K self.right k v -> lt_log_DeepModelTy (deep_model_K self.key) k)
-  
-  predicate bst_invariant_K (self: t_Tree_K_V) =
-    match self with
-      | {node = None} -> true
-      | {node = Some ({left = left'0; right = right'0} as node'0)} -> bst_invariant_here_K node'0
-      /\ bst_invariant_K left'0 /\ bst_invariant_K right'0
-      end
-  
-  function model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) : Map.map t_DeepModelTy t_Option_V =
-    match self with
-      | {node = None} -> accu
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_K right'0 accu2
-      end
-  
-  function model_acc_has_mapping_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
-    match self with
-      | {node = None} -> ()
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
-      end
-  
-  axiom model_acc_has_mapping_K_spec:
-    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. (@) (model_acc_K self accu) k
-        = (@) accu k
-      \/ (exists v: t_V. (@) (model_acc_K self accu) k = Some'0 v /\ has_mapping_K self k v)
-  
-  meta "compute_max_steps" 1000000
-  
-  meta "select_lsinst" "all"
-  
-  constant self : t_Tree_K_V
-  
-  constant accu : Map.map t_DeepModelTy t_Option_V
-  
-  constant k : t_DeepModelTy
-  
-  function has_mapping_model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : ()
-  
-  goal vc_has_mapping_model_acc_K: bst_invariant_K self
-    -> match self with
-      | {node = None} -> [@stop_split] [@expl:has_mapping_model_acc ensures] forall v: t_V. has_mapping_K self k v
-        -> (@) (model_acc_K self accu) k = Some'0 v
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> ([@stop_split] [@expl:has_mapping_model_acc requires] bst_invariant_K left'0)
-      /\ (([@stop_split] [@expl:has_mapping_model_acc ensures] forall v: t_V. has_mapping_K left'0 k v
-          -> (@) (model_acc_K left'0 accu) k = Some'0 v)
-      -> (let accu2 = Map.set (model_acc_K left'0 accu) (deep_model_K key'0) (Some'0 val''0) in ([@stop_split] [@expl:has_mapping_model_acc requires] bst_invariant_K right'0)
-      /\ (([@stop_split] [@expl:has_mapping_model_acc ensures] forall v: t_V. has_mapping_K right'0 k v
-          -> (@) (model_acc_K right'0 accu2) k = Some'0 v)
-      -> ([@stop_split] [@expl:model_acc_has_mapping ensures] (@) (model_acc_K right'0 accu2) k = (@) accu2 k
-        \/ (exists v: t_V. (@) (model_acc_K right'0 accu2) k = Some'0 v /\ has_mapping_K right'0 k v))
-      -> ([@stop_split] [@expl:has_mapping_model_acc ensures] forall v: t_V. has_mapping_K self k v
-        -> (@) (model_acc_K self accu) k = Some'0 v))))
-      end
-end
-module M_impl_Tree_K_V_3__height (* Tree<K, V> *)
+module M_impl_Tree_K_V_2__height (* Tree<K, V> *)
   use int.Int
   
   type t_Color = Red | Black
@@ -6353,7 +5974,7 @@ module M_impl_Tree_K_V_3__height (* Tree<K, V> *)
       -> ([@stop_split] [@expl:height ensures] ge_log_Int (height_K left'0 + 1) 0)
       end
 end
-module M_impl_Tree_K_V_5__is_red (* Tree<K, V> *)
+module M_impl_Tree_K_V_4__is_red (* Tree<K, V> *)
   use creusot.int.Int64
   use creusot.prelude.Any
   
@@ -6442,7 +6063,7 @@ module M_impl_Tree_K_V_5__is_red (* Tree<K, V> *)
     [ return (result: bool) -> {[@stop_split] [@expl:is_red ensures] result = (color_K self = Red)}
       (! return {result}) ]
 end
-module M_impl_Tree_K_V_6__delete_max_rec (* Tree<K, V> *)
+module M_impl_Tree_K_V_5__delete_max_rec (* Tree<K, V> *)
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
   use int.Int
@@ -6994,18 +6615,21 @@ module M_impl_Tree_K_V_6__delete_max_rec (* Tree<K, V> *)
             [ &node'0 <- { node'0 with current = { node'0.current with right = _bor.final } } ] s1)
         [ _ck -> (! {[@expl:type invariant] inv_Tree_K_V node'0.current.right} any) ]
       | s1 = delete_max_rec_K {_48} (fun (_x: tup2_K_V) -> [ &r <- _x ] s2)
-      | s2 = MutBorrow.borrow_final <t_Node_K_V> {node'0.current} {MutBorrow.get_id node'0}
+      | s2 = {[@expl:assertion] forall k: t_DeepModelTy, v: t_V. has_mapping_K'0 node'0.current k v
+          -> lt_log_DeepModelTy k (deep_model_K r.f0'0)}
+        s3
+      | s3 = MutBorrow.borrow_final <t_Node_K_V> {node'0.current} {MutBorrow.get_id node'0}
           (fun (_bor: MutBorrow.t t_Node_K_V) ->
-            [ &_50 <- _bor ] -{inv_Node_K_V _bor.final}-
-            [ &node'0 <- { node'0 with current = _bor.final } ] s3)
+            [ &_54 <- _bor ] -{inv_Node_K_V _bor.final}-
+            [ &node'0 <- { node'0 with current = _bor.final } ] s4)
         [ _ck -> (! {[@expl:type invariant] inv_Node_K_V node'0.current} any) ]
-      | s3 = balance_K {_50} (fun (_x: ()) -> [ &_49 <- _x ] s4)
-      | s4 = s5 [ _ck -> (! {[@expl:type invariant] inv_refmut_Node_K_V node'0} any) ]
-      | s5 = -{resolve_refmut_Node_K_V node'0}- s6
-      | s6 = s7 [ _ck -> (! {[@expl:type invariant] inv_refmut_Tree_K_V self} any) ]
-      | s7 = -{resolve_refmut_Tree_K_V self}- s8
-      | s8 = [ &_ret <- r ] s9
-      | s9 = return {_ret} ] ]
+      | s4 = balance_K {_54} (fun (_x: ()) -> [ &_53 <- _x ] s5)
+      | s5 = s6 [ _ck -> (! {[@expl:type invariant] inv_refmut_Node_K_V node'0} any) ]
+      | s6 = -{resolve_refmut_Node_K_V node'0}- s7
+      | s7 = s8 [ _ck -> (! {[@expl:type invariant] inv_refmut_Tree_K_V self} any) ]
+      | s8 = -{resolve_refmut_Tree_K_V self}- s9
+      | s9 = [ &_ret <- r ] s10
+      | s10 = return {_ret} ] ]
     [ & _ret: tup2_K_V = Any.any_l ()
     | & self: MutBorrow.t t_Tree_K_V = self
     | & node'0: MutBorrow.t t_Node_K_V = Any.any_l ()
@@ -7029,8 +6653,8 @@ module M_impl_Tree_K_V_6__delete_max_rec (* Tree<K, V> *)
     | & _46: MutBorrow.t t_Node_K_V = Any.any_l ()
     | & r: tup2_K_V = Any.any_l ()
     | & _48: MutBorrow.t t_Tree_K_V = Any.any_l ()
-    | & _49: () = Any.any_l ()
-    | & _50: MutBorrow.t t_Node_K_V = Any.any_l () ])
+    | & _53: () = Any.any_l ()
+    | & _54: MutBorrow.t t_Node_K_V = Any.any_l () ])
     [ return (result: tup2_K_V) ->
     {[@stop_split] [@expl:delete_max_rec_K ensures] ([@stop_split] [@expl:delete_max_rec result type invariant] inv_tup2_K_V result)
       /\ ([@stop_split] [@expl:delete_max_rec ensures #0] internal_invariant_K'0 self.final)
@@ -7044,7 +6668,7 @@ module M_impl_Tree_K_V_6__delete_max_rec (* Tree<K, V> *)
       /\ ([@stop_split] [@expl:delete_max_rec ensures #6] color_K self.current = Black -> color_K self.final = Black)}
       (! return {result}) ]
 end
-module M_impl_Tree_K_V_6__delete_min_rec (* Tree<K, V> *)
+module M_impl_Tree_K_V_5__delete_min_rec (* Tree<K, V> *)
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
   use int.Int
@@ -7564,18 +7188,21 @@ module M_impl_Tree_K_V_6__delete_min_rec (* Tree<K, V> *)
             [ &node'0 <- { node'0 with current = { node'0.current with left = _bor.final } } ] s1)
         [ _ck -> (! {[@expl:type invariant] inv_Tree_K_V node'0.current.left} any) ]
       | s1 = delete_min_rec_K {_44} (fun (_x: tup2_K_V) -> [ &r <- _x ] s2)
-      | s2 = MutBorrow.borrow_final <t_Node_K_V> {node'0.current} {MutBorrow.get_id node'0}
+      | s2 = {[@expl:assertion] forall k: t_DeepModelTy, v: t_V. has_mapping_K'0 node'0.current k v
+          -> lt_log_DeepModelTy (deep_model_K r.f0) k}
+        s3
+      | s3 = MutBorrow.borrow_final <t_Node_K_V> {node'0.current} {MutBorrow.get_id node'0}
           (fun (_bor: MutBorrow.t t_Node_K_V) ->
-            [ &_46 <- _bor ] -{inv_Node_K_V _bor.final}-
-            [ &node'0 <- { node'0 with current = _bor.final } ] s3)
+            [ &_50 <- _bor ] -{inv_Node_K_V _bor.final}-
+            [ &node'0 <- { node'0 with current = _bor.final } ] s4)
         [ _ck -> (! {[@expl:type invariant] inv_Node_K_V node'0.current} any) ]
-      | s3 = balance_K {_46} (fun (_x: ()) -> [ &_45 <- _x ] s4)
-      | s4 = s5 [ _ck -> (! {[@expl:type invariant] inv_refmut_Node_K_V node'0} any) ]
-      | s5 = -{resolve_refmut_Node_K_V node'0}- s6
-      | s6 = s7 [ _ck -> (! {[@expl:type invariant] inv_refmut_Tree_K_V self} any) ]
-      | s7 = -{resolve_refmut_Tree_K_V self}- s8
-      | s8 = [ &_ret <- r ] s9
-      | s9 = return {_ret} ] ]
+      | s4 = balance_K {_50} (fun (_x: ()) -> [ &_49 <- _x ] s5)
+      | s5 = s6 [ _ck -> (! {[@expl:type invariant] inv_refmut_Node_K_V node'0} any) ]
+      | s6 = -{resolve_refmut_Node_K_V node'0}- s7
+      | s7 = s8 [ _ck -> (! {[@expl:type invariant] inv_refmut_Tree_K_V self} any) ]
+      | s8 = -{resolve_refmut_Tree_K_V self}- s9
+      | s9 = [ &_ret <- r ] s10
+      | s10 = return {_ret} ] ]
     [ & _ret: tup2_K_V = Any.any_l ()
     | & self: MutBorrow.t t_Tree_K_V = self
     | & node'0: MutBorrow.t t_Node_K_V = Any.any_l ()
@@ -7596,8 +7223,8 @@ module M_impl_Tree_K_V_6__delete_min_rec (* Tree<K, V> *)
     | & _42: MutBorrow.t t_Node_K_V = Any.any_l ()
     | & r: tup2_K_V = Any.any_l ()
     | & _44: MutBorrow.t t_Tree_K_V = Any.any_l ()
-    | & _45: () = Any.any_l ()
-    | & _46: MutBorrow.t t_Node_K_V = Any.any_l () ])
+    | & _49: () = Any.any_l ()
+    | & _50: MutBorrow.t t_Node_K_V = Any.any_l () ])
     [ return (result: tup2_K_V) ->
     {[@stop_split] [@expl:delete_min_rec_K ensures] ([@stop_split] [@expl:delete_min_rec result type invariant] inv_tup2_K_V result)
       /\ ([@stop_split] [@expl:delete_min_rec ensures #0] internal_invariant_K'0 self.final)
@@ -7611,10 +7238,8 @@ module M_impl_Tree_K_V_6__delete_min_rec (* Tree<K, V> *)
       /\ ([@stop_split] [@expl:delete_min_rec ensures #6] color_K self.current = Black -> color_K self.final = Black)}
       (! return {result}) ]
 end
-module M_impl_Tree_K_V_6__delete_rec (* Tree<K, V> *)
+module M_impl_Tree_K_V_5__delete_rec (* Tree<K, V> *)
   use creusot.prelude.MutBorrow
-  use map.Map
-  use map.Const
   use creusot.prelude.Any
   use int.Int
   
@@ -8226,44 +7851,7 @@ module M_impl_Tree_K_V_6__delete_rec (* Tree<K, V> *)
       /\ ([@stop_split] [@expl:delete_min_rec ensures #6] color_K self.current = Black -> color_K self.final = Black)}
       (! return {result}) ]
   
-  type t_Option_V = None'4 | Some'4 t_V
-  
-  function model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) : Map.map t_DeepModelTy t_Option_V =
-    match self with
-      | {node = None} -> accu
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'4 val''0) in model_acc_K right'0 accu2
-      end
-  
-  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V = model_acc_K self (Const.const (None'4))
-  
-  function model_acc_has_mapping_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
-    match self with
-      | {node = None} -> ()
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'4 val''0) in model_acc_has_mapping_K right'0 accu2 k
-      end
-  
-  axiom model_acc_has_mapping_K_spec:
-    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. (@) (model_acc_K self accu) k
-        = (@) accu k
-      \/ (exists v: t_V. (@) (model_acc_K self accu) k = Some'4 v /\ has_mapping_K self k v)
-  
-  function has_mapping_model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
-    match self with
-      | {node = None} -> ()
-      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'4 val''0) in model_acc_has_mapping_K right'0 accu2 k
-      end
-  
-  axiom has_mapping_model_acc_K_spec:
-    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. bst_invariant_K self
-      -> (forall v: t_V. has_mapping_K self k v -> (@) (model_acc_K self accu) k = Some'4 v)
-  
-  function has_mapping_model_K (self: t_Tree_K_V) (k: t_DeepModelTy) : () =
-    has_mapping_model_acc_K self (Const.const (None'4)) k
-  
-  axiom has_mapping_model_K_spec: forall self: t_Tree_K_V, k: t_DeepModelTy. bst_invariant_K self
-      -> (forall v: t_V. has_mapping_K self k v = ((@) (view_Tree_K_V self) k = Some'4 v))
-  
-  function has_mapping_inj_K (self: t_Tree_K_V) (k: t_DeepModelTy) (v1: t_V) (v2: t_V) : () = has_mapping_model_K self k
+  function has_mapping_inj_K (self: t_Tree_K_V) (k: t_DeepModelTy) (v1: t_V) (v2: t_V) : ()
   
   axiom has_mapping_inj_K_spec: forall self: t_Tree_K_V, k: t_DeepModelTy, v1: t_V, v2: t_V. bst_invariant_K self
       -> has_mapping_K self k v1 -> has_mapping_K self k v2 -> v1 = v2
@@ -8716,7 +8304,7 @@ module M_impl_Tree_K_V_6__delete_rec (* Tree<K, V> *)
       /\ ([@stop_split] [@expl:delete_rec ensures #5] color_K self.current = Black -> color_K self.final = Black)}
       (! return {result}) ]
 end
-module M_impl_Tree_K_V_6__insert_rec (* Tree<K, V> *)
+module M_impl_Tree_K_V_5__insert_rec (* Tree<K, V> *)
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
   use int.Int
@@ -9189,4 +8777,557 @@ module M_impl_Tree_K_V_6__insert_rec (* Tree<K, V> *)
       /\ ([@stop_split] [@expl:insert_rec ensures #4] forall k: t_DeepModelTy, v: t_V. k = deep_model_K key'0
         \/ has_mapping_K self.current k v = has_mapping_K self.final k v)}
       (! return {result}) ]
+end
+module M_model__impl_Tree_K_V__model_acc_has_mapping (* Tree<K, V> *)
+  use map.Map
+  
+  type t_Color = Red | Black
+  
+  type t_K
+  
+  type t_V
+  
+  type t_Node_K_V = { left: t_Tree_K_V; color: t_Color; key: t_K; val': t_V; right: t_Tree_K_V }
+  with t_Option_Box_Node_K_V_Global = None | Some t_Node_K_V
+  with t_Tree_K_V = { node: t_Option_Box_Node_K_V_Global }
+  
+  type t_DeepModelTy
+  
+  type t_Option_V = None'0 | Some'0 t_V
+  
+  function deep_model_K (self: t_K) : t_DeepModelTy
+  
+  function model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) : Map.map t_DeepModelTy t_Option_V =
+    match self with
+      | {node = None} -> accu
+      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_K right'0 accu2
+      end
+  
+  predicate has_mapping_K (self: t_Tree_K_V) (k: t_DeepModelTy) (v: t_V) =
+    match self with
+      | {node = None} -> false
+      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> has_mapping_K left'0 k v
+      \/ has_mapping_K right'0 k v \/ k = deep_model_K key'0 /\ v = val''0
+      end
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  constant self : t_Tree_K_V
+  
+  constant accu : Map.map t_DeepModelTy t_Option_V
+  
+  constant k : t_DeepModelTy
+  
+  function model_acc_has_mapping_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : ()
+  
+  goal vc_model_acc_has_mapping_K: match self with
+      | {node = None} -> [@stop_split] [@expl:model_acc_has_mapping ensures] (@) (model_acc_K self accu) k = (@) accu k
+      \/ (exists v: t_V. (@) (model_acc_K self accu) k = Some'0 v /\ has_mapping_K self k v)
+      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> ([@stop_split] [@expl:model_acc_has_mapping ensures] (@) (model_acc_K left'0 accu) k
+          = (@) accu k
+        \/ (exists v: t_V. (@) (model_acc_K left'0 accu) k = Some'0 v /\ has_mapping_K left'0 k v))
+      -> (let accu2 = Map.set (model_acc_K left'0 accu) (deep_model_K key'0) (Some'0 val''0) in ([@stop_split] [@expl:model_acc_has_mapping ensures] (@) (model_acc_K right'0 accu2) k
+          = (@) accu2 k
+        \/ (exists v: t_V. (@) (model_acc_K right'0 accu2) k = Some'0 v /\ has_mapping_K right'0 k v))
+      -> ([@stop_split] [@expl:model_acc_has_mapping ensures] (@) (model_acc_K self accu) k = (@) accu k
+      \/ (exists v: t_V. (@) (model_acc_K self accu) k = Some'0 v /\ has_mapping_K self k v)))
+      end
+end
+module M_model__impl_Tree_K_V_0__has_mapping_inj (* Tree<K, V> *)
+  use map.Map
+  use map.Const
+  
+  type t_Color = Red | Black
+  
+  type t_K
+  
+  type t_V
+  
+  type t_Node_K_V = { left: t_Tree_K_V; color: t_Color; key: t_K; val': t_V; right: t_Tree_K_V }
+  with t_Option_Box_Node_K_V_Global = None | Some t_Node_K_V
+  with t_Tree_K_V = { node: t_Option_Box_Node_K_V_Global }
+  
+  type t_DeepModelTy
+  
+  function deep_model_K (self: t_K) : t_DeepModelTy
+  
+  predicate has_mapping_K (self: t_Tree_K_V) (k: t_DeepModelTy) (v: t_V) =
+    match self with
+      | {node = None} -> false
+      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> has_mapping_K left'0 k v
+      \/ has_mapping_K right'0 k v \/ k = deep_model_K key'0 /\ v = val''0
+      end
+  
+  predicate le_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
+  
+  predicate lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
+  
+  function le_lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy) : ()
+  
+  axiom le_lt_log_DeepModelTy_spec: forall self: t_DeepModelTy, other: t_DeepModelTy. le_log_DeepModelTy self other
+      = (lt_log_DeepModelTy self other \/ self = other)
+  
+  function transitive_DeepModelTy (x: t_DeepModelTy) (y: t_DeepModelTy) (z: t_DeepModelTy) : ()
+  
+  axiom transitive_DeepModelTy_spec: forall x: t_DeepModelTy, y: t_DeepModelTy, z: t_DeepModelTy. lt_log_DeepModelTy x y
+      -> lt_log_DeepModelTy y z -> lt_log_DeepModelTy x z
+  
+  function irreflexive_DeepModelTy (self: t_DeepModelTy) : ()
+  
+  axiom irreflexive_DeepModelTy_spec: forall self: t_DeepModelTy. not lt_log_DeepModelTy self self
+  
+  predicate bst_invariant_here_K (self: t_Node_K_V) =
+    (forall k: t_DeepModelTy, v: t_V. has_mapping_K self.left k v -> lt_log_DeepModelTy k (deep_model_K self.key))
+    /\ (forall k: t_DeepModelTy, v: t_V. has_mapping_K self.right k v -> lt_log_DeepModelTy (deep_model_K self.key) k)
+  
+  predicate bst_invariant_K (self: t_Tree_K_V) =
+    match self with
+      | {node = None} -> true
+      | {node = Some ({left = left'0; right = right'0} as node'0)} -> bst_invariant_here_K node'0
+      /\ bst_invariant_K left'0 /\ bst_invariant_K right'0
+      end
+  
+  type t_Option_V = None'0 | Some'0 t_V
+  
+  function model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) : Map.map t_DeepModelTy t_Option_V =
+    match self with
+      | {node = None} -> accu
+      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_K right'0 accu2
+      end
+  
+  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V = model_acc_K self (Const.const (None'0))
+  
+  axiom view_Tree_K_V_spec: forall self: t_Tree_K_V [view_Tree_K_V self]. self.node = None
+      -> view_Tree_K_V self = Const.const (None'0)
+  
+  function model_acc_has_mapping_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
+    match self with
+      | {node = None} -> ()
+      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
+      end
+  
+  axiom model_acc_has_mapping_K_spec:
+    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. (@) (model_acc_K self accu) k
+        = (@) accu k
+      \/ (exists v: t_V. (@) (model_acc_K self accu) k = Some'0 v /\ has_mapping_K self k v)
+  
+  function has_mapping_model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
+    match self with
+      | {node = None} -> ()
+      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
+      end
+  
+  axiom has_mapping_model_acc_K_spec:
+    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. bst_invariant_K self
+      -> (forall v: t_V. has_mapping_K self k v -> (@) (model_acc_K self accu) k = Some'0 v)
+  
+  function has_mapping_model_K (self: t_Tree_K_V) (k: t_DeepModelTy) : () =
+    has_mapping_model_acc_K self (Const.const (None'0)) k
+  
+  axiom has_mapping_model_K_spec: forall self: t_Tree_K_V, k: t_DeepModelTy. bst_invariant_K self
+      -> match (@) (view_Tree_K_V self) k with
+        | Some'0 v -> has_mapping_K self k v
+        | None'0 -> true
+        end
+  
+  axiom has_mapping_model_K_spec'0: forall self: t_Tree_K_V, k: t_DeepModelTy. bst_invariant_K self
+      -> (forall v: t_V. has_mapping_K self k v = ((@) (view_Tree_K_V self) k = Some'0 v))
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  constant self : t_Tree_K_V
+  
+  constant k : t_DeepModelTy
+  
+  constant v1 : t_V
+  
+  constant v2 : t_V
+  
+  function has_mapping_inj_K (self: t_Tree_K_V) (k: t_DeepModelTy) (v1: t_V) (v2: t_V) : ()
+  
+  goal vc_has_mapping_inj_K: bst_invariant_K self
+    -> has_mapping_K self k v1
+    -> has_mapping_K self k v2
+    -> ([@stop_split] [@expl:has_mapping_model requires] bst_invariant_K self)
+    /\ (([@stop_split] [@expl:has_mapping_model ensures] ([@stop_split] [@expl:has_mapping_model ensures #0] match (@) (view_Tree_K_V self) k with
+          | Some'0 v -> has_mapping_K self k v
+          | None'0 -> true
+          end)
+      /\ ([@stop_split] [@expl:has_mapping_model ensures #1] forall v: t_V. has_mapping_K self k v
+        = ((@) (view_Tree_K_V self) k = Some'0 v))) -> ([@stop_split] [@expl:has_mapping_inj ensures] v1 = v2))
+end
+module M_model__impl_Tree_K_V_0__has_mapping_model (* Tree<K, V> *)
+  use map.Map
+  use map.Const
+  
+  type t_Color = Red | Black
+  
+  type t_K
+  
+  type t_V
+  
+  type t_Node_K_V = { left: t_Tree_K_V; color: t_Color; key: t_K; val': t_V; right: t_Tree_K_V }
+  with t_Option_Box_Node_K_V_Global = None | Some t_Node_K_V
+  with t_Tree_K_V = { node: t_Option_Box_Node_K_V_Global }
+  
+  type t_DeepModelTy
+  
+  function deep_model_K (self: t_K) : t_DeepModelTy
+  
+  predicate has_mapping_K (self: t_Tree_K_V) (k: t_DeepModelTy) (v: t_V) =
+    match self with
+      | {node = None} -> false
+      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> has_mapping_K left'0 k v
+      \/ has_mapping_K right'0 k v \/ k = deep_model_K key'0 /\ v = val''0
+      end
+  
+  predicate le_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
+  
+  predicate lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
+  
+  function le_lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy) : ()
+  
+  axiom le_lt_log_DeepModelTy_spec: forall self: t_DeepModelTy, other: t_DeepModelTy. le_log_DeepModelTy self other
+      = (lt_log_DeepModelTy self other \/ self = other)
+  
+  function transitive_DeepModelTy (x: t_DeepModelTy) (y: t_DeepModelTy) (z: t_DeepModelTy) : ()
+  
+  axiom transitive_DeepModelTy_spec: forall x: t_DeepModelTy, y: t_DeepModelTy, z: t_DeepModelTy. lt_log_DeepModelTy x y
+      -> lt_log_DeepModelTy y z -> lt_log_DeepModelTy x z
+  
+  function irreflexive_DeepModelTy (self: t_DeepModelTy) : ()
+  
+  axiom irreflexive_DeepModelTy_spec: forall self: t_DeepModelTy. not lt_log_DeepModelTy self self
+  
+  predicate bst_invariant_here_K (self: t_Node_K_V) =
+    (forall k: t_DeepModelTy, v: t_V. has_mapping_K self.left k v -> lt_log_DeepModelTy k (deep_model_K self.key))
+    /\ (forall k: t_DeepModelTy, v: t_V. has_mapping_K self.right k v -> lt_log_DeepModelTy (deep_model_K self.key) k)
+  
+  predicate bst_invariant_K (self: t_Tree_K_V) =
+    match self with
+      | {node = None} -> true
+      | {node = Some ({left = left'0; right = right'0} as node'0)} -> bst_invariant_here_K node'0
+      /\ bst_invariant_K left'0 /\ bst_invariant_K right'0
+      end
+  
+  type t_Option_V = None'0 | Some'0 t_V
+  
+  function model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) : Map.map t_DeepModelTy t_Option_V =
+    match self with
+      | {node = None} -> accu
+      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_K right'0 accu2
+      end
+  
+  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V = model_acc_K self (Const.const (None'0))
+  
+  axiom view_Tree_K_V_spec: forall self: t_Tree_K_V [view_Tree_K_V self]. self.node = None
+      -> view_Tree_K_V self = Const.const (None'0)
+  
+  function model_acc_has_mapping_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
+    match self with
+      | {node = None} -> ()
+      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
+      end
+  
+  axiom model_acc_has_mapping_K_spec:
+    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. (@) (model_acc_K self accu) k
+        = (@) accu k
+      \/ (exists v: t_V. (@) (model_acc_K self accu) k = Some'0 v /\ has_mapping_K self k v)
+  
+  function has_mapping_model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
+    match self with
+      | {node = None} -> ()
+      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
+      end
+  
+  axiom has_mapping_model_acc_K_spec:
+    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. bst_invariant_K self
+      -> (forall v: t_V. has_mapping_K self k v -> (@) (model_acc_K self accu) k = Some'0 v)
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  constant self : t_Tree_K_V
+  
+  constant k : t_DeepModelTy
+  
+  function has_mapping_model_K (self: t_Tree_K_V) (k: t_DeepModelTy) : ()
+  
+  goal vc_has_mapping_model_K: bst_invariant_K self
+    -> ([@stop_split] [@expl:model_acc_has_mapping ensures] (@) (model_acc_K self (Const.const (None'0))) k
+        = (@) (Const.const (None'0)) k
+      \/ (exists v: t_V. (@) (model_acc_K self (Const.const (None'0))) k = Some'0 v /\ has_mapping_K self k v))
+    -> ([@stop_split] [@expl:has_mapping_model_acc requires] bst_invariant_K self)
+    /\ (([@stop_split] [@expl:has_mapping_model_acc ensures] forall v: t_V. has_mapping_K self k v
+        -> (@) (model_acc_K self (Const.const (None'0))) k = Some'0 v)
+    -> ([@stop_split] [@expl:has_mapping_model_K ensures] ([@stop_split] [@expl:has_mapping_model ensures #0] match (@) (view_Tree_K_V self) k with
+        | Some'0 v -> has_mapping_K self k v
+        | None'0 -> true
+        end)
+    /\ ([@stop_split] [@expl:has_mapping_model ensures #1] forall v: t_V. has_mapping_K self k v
+      = ((@) (view_Tree_K_V self) k = Some'0 v))))
+end
+module M_model__impl_Tree_K_V_0__has_mapping_model_acc (* Tree<K, V> *)
+  use map.Map
+  
+  type t_Color = Red | Black
+  
+  type t_K
+  
+  type t_V
+  
+  type t_Node_K_V = { left: t_Tree_K_V; color: t_Color; key: t_K; val': t_V; right: t_Tree_K_V }
+  with t_Option_Box_Node_K_V_Global = None | Some t_Node_K_V
+  with t_Tree_K_V = { node: t_Option_Box_Node_K_V_Global }
+  
+  type t_DeepModelTy
+  
+  type t_Option_V = None'0 | Some'0 t_V
+  
+  function deep_model_K (self: t_K) : t_DeepModelTy
+  
+  predicate has_mapping_K (self: t_Tree_K_V) (k: t_DeepModelTy) (v: t_V) =
+    match self with
+      | {node = None} -> false
+      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> has_mapping_K left'0 k v
+      \/ has_mapping_K right'0 k v \/ k = deep_model_K key'0 /\ v = val''0
+      end
+  
+  predicate le_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
+  
+  predicate lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
+  
+  function le_lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy) : ()
+  
+  axiom le_lt_log_DeepModelTy_spec: forall self: t_DeepModelTy, other: t_DeepModelTy. le_log_DeepModelTy self other
+      = (lt_log_DeepModelTy self other \/ self = other)
+  
+  function transitive_DeepModelTy (x: t_DeepModelTy) (y: t_DeepModelTy) (z: t_DeepModelTy) : ()
+  
+  axiom transitive_DeepModelTy_spec: forall x: t_DeepModelTy, y: t_DeepModelTy, z: t_DeepModelTy. lt_log_DeepModelTy x y
+      -> lt_log_DeepModelTy y z -> lt_log_DeepModelTy x z
+  
+  function irreflexive_DeepModelTy (self: t_DeepModelTy) : ()
+  
+  axiom irreflexive_DeepModelTy_spec: forall self: t_DeepModelTy. not lt_log_DeepModelTy self self
+  
+  predicate bst_invariant_here_K (self: t_Node_K_V) =
+    (forall k: t_DeepModelTy, v: t_V. has_mapping_K self.left k v -> lt_log_DeepModelTy k (deep_model_K self.key))
+    /\ (forall k: t_DeepModelTy, v: t_V. has_mapping_K self.right k v -> lt_log_DeepModelTy (deep_model_K self.key) k)
+  
+  predicate bst_invariant_K (self: t_Tree_K_V) =
+    match self with
+      | {node = None} -> true
+      | {node = Some ({left = left'0; right = right'0} as node'0)} -> bst_invariant_here_K node'0
+      /\ bst_invariant_K left'0 /\ bst_invariant_K right'0
+      end
+  
+  function model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) : Map.map t_DeepModelTy t_Option_V =
+    match self with
+      | {node = None} -> accu
+      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_K right'0 accu2
+      end
+  
+  function model_acc_has_mapping_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
+    match self with
+      | {node = None} -> ()
+      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
+      end
+  
+  axiom model_acc_has_mapping_K_spec:
+    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. (@) (model_acc_K self accu) k
+        = (@) accu k
+      \/ (exists v: t_V. (@) (model_acc_K self accu) k = Some'0 v /\ has_mapping_K self k v)
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  constant self : t_Tree_K_V
+  
+  constant accu : Map.map t_DeepModelTy t_Option_V
+  
+  constant k : t_DeepModelTy
+  
+  function has_mapping_model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : ()
+  
+  goal vc_has_mapping_model_acc_K: bst_invariant_K self
+    -> match self with
+      | {node = None} -> [@stop_split] [@expl:has_mapping_model_acc ensures] forall v: t_V. has_mapping_K self k v
+        -> (@) (model_acc_K self accu) k = Some'0 v
+      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> ([@stop_split] [@expl:has_mapping_model_acc requires] bst_invariant_K left'0)
+      /\ (([@stop_split] [@expl:has_mapping_model_acc ensures] forall v: t_V. has_mapping_K left'0 k v
+          -> (@) (model_acc_K left'0 accu) k = Some'0 v)
+      -> (let accu2 = Map.set (model_acc_K left'0 accu) (deep_model_K key'0) (Some'0 val''0) in ([@stop_split] [@expl:has_mapping_model_acc requires] bst_invariant_K right'0)
+      /\ (([@stop_split] [@expl:has_mapping_model_acc ensures] forall v: t_V. has_mapping_K right'0 k v
+          -> (@) (model_acc_K right'0 accu2) k = Some'0 v)
+      -> ([@stop_split] [@expl:model_acc_has_mapping ensures] (@) (model_acc_K right'0 accu2) k = (@) accu2 k
+        \/ (exists v: t_V. (@) (model_acc_K right'0 accu2) k = Some'0 v /\ has_mapping_K right'0 k v))
+      -> ([@stop_split] [@expl:has_mapping_model_acc ensures] forall v: t_V. has_mapping_K self k v
+        -> (@) (model_acc_K self accu) k = Some'0 v))))
+      end
+end
+module M_model__impl_Tree_K_V_0__has_mapping_set (* Tree<K, V> *)
+  use map.Map
+  use map.Const
+  
+  type t_Color = Red | Black
+  
+  type t_K
+  
+  type t_V
+  
+  type t_Node_K_V = { left: t_Tree_K_V; color: t_Color; key: t_K; val': t_V; right: t_Tree_K_V }
+  with t_Option_Box_Node_K_V_Global = None | Some t_Node_K_V
+  with t_Tree_K_V = { node: t_Option_Box_Node_K_V_Global }
+  
+  type t_DeepModelTy
+  
+  type t_Option_V = None'0 | Some'0 t_V
+  
+  function deep_model_K (self: t_K) : t_DeepModelTy
+  
+  predicate has_mapping_K (self: t_Tree_K_V) (k: t_DeepModelTy) (v: t_V) =
+    match self with
+      | {node = None} -> false
+      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> has_mapping_K left'0 k v
+      \/ has_mapping_K right'0 k v \/ k = deep_model_K key'0 /\ v = val''0
+      end
+  
+  predicate le_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
+  
+  predicate lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
+  
+  function le_lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy) : ()
+  
+  axiom le_lt_log_DeepModelTy_spec: forall self: t_DeepModelTy, other: t_DeepModelTy. le_log_DeepModelTy self other
+      = (lt_log_DeepModelTy self other \/ self = other)
+  
+  function transitive_DeepModelTy (x: t_DeepModelTy) (y: t_DeepModelTy) (z: t_DeepModelTy) : ()
+  
+  axiom transitive_DeepModelTy_spec: forall x: t_DeepModelTy, y: t_DeepModelTy, z: t_DeepModelTy. lt_log_DeepModelTy x y
+      -> lt_log_DeepModelTy y z -> lt_log_DeepModelTy x z
+  
+  function irreflexive_DeepModelTy (self: t_DeepModelTy) : ()
+  
+  axiom irreflexive_DeepModelTy_spec: forall self: t_DeepModelTy. not lt_log_DeepModelTy self self
+  
+  predicate bst_invariant_here_K (self: t_Node_K_V) =
+    (forall k: t_DeepModelTy, v: t_V. has_mapping_K self.left k v -> lt_log_DeepModelTy k (deep_model_K self.key))
+    /\ (forall k: t_DeepModelTy, v: t_V. has_mapping_K self.right k v -> lt_log_DeepModelTy (deep_model_K self.key) k)
+  
+  predicate bst_invariant_K (self: t_Tree_K_V) =
+    match self with
+      | {node = None} -> true
+      | {node = Some ({left = left'0; right = right'0} as node'0)} -> bst_invariant_here_K node'0
+      /\ bst_invariant_K left'0 /\ bst_invariant_K right'0
+      end
+  
+  function model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) : Map.map t_DeepModelTy t_Option_V =
+    match self with
+      | {node = None} -> accu
+      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_K right'0 accu2
+      end
+  
+  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V = model_acc_K self (Const.const (None'0))
+  
+  axiom view_Tree_K_V_spec: forall self: t_Tree_K_V [view_Tree_K_V self]. self.node = None
+      -> view_Tree_K_V self = Const.const (None'0)
+  
+  function model_acc_has_mapping_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
+    match self with
+      | {node = None} -> ()
+      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
+      end
+  
+  axiom model_acc_has_mapping_K_spec:
+    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. (@) (model_acc_K self accu) k
+        = (@) accu k
+      \/ (exists v: t_V. (@) (model_acc_K self accu) k = Some'0 v /\ has_mapping_K self k v)
+  
+  function has_mapping_model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) (k: t_DeepModelTy) : () =
+    match self with
+      | {node = None} -> ()
+      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_has_mapping_K right'0 accu2 k
+      end
+  
+  axiom has_mapping_model_acc_K_spec:
+    forall self: t_Tree_K_V, accu: Map.map t_DeepModelTy t_Option_V, k: t_DeepModelTy. bst_invariant_K self
+      -> (forall v: t_V. has_mapping_K self k v -> (@) (model_acc_K self accu) k = Some'0 v)
+  
+  function has_mapping_model_K (self: t_Tree_K_V) (k: t_DeepModelTy) : () =
+    has_mapping_model_acc_K self (Const.const (None'0)) k
+  
+  axiom has_mapping_model_K_spec: forall self: t_Tree_K_V, k: t_DeepModelTy. bst_invariant_K self
+      -> match (@) (view_Tree_K_V self) k with
+        | Some'0 v -> has_mapping_K self k v
+        | None'0 -> true
+        end
+  
+  axiom has_mapping_model_K_spec'0: forall self: t_Tree_K_V, k: t_DeepModelTy. bst_invariant_K self
+      -> (forall v: t_V. has_mapping_K self k v = ((@) (view_Tree_K_V self) k = Some'0 v))
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  constant self : t_Tree_K_V
+  
+  constant other : t_Tree_K_V
+  
+  constant k : t_DeepModelTy
+  
+  constant o : t_Option_V
+  
+  function has_mapping_set_K (self: t_Tree_K_V) (other: t_Tree_K_V) (k: t_DeepModelTy) (o: t_Option_V) : ()
+  
+  goal vc_has_mapping_set_K: bst_invariant_K self
+    -> bst_invariant_K other
+    -> (forall k2: t_DeepModelTy, v: t_V. k2 <> k -> has_mapping_K self k2 v = has_mapping_K other k2 v)
+    -> match o with
+        | None'0 -> forall v: t_V. not has_mapping_K other k v
+        | Some'0 v -> has_mapping_K other k v
+        end -> ([@stop_split] [@expl:has_mapping_set ensures] view_Tree_K_V other = Map.set (view_Tree_K_V self) k o)
+end
+module M_model__impl_View_for_Tree_K_V__view (* <Tree<K, V> as creusot_std::model::View> *)
+  use map.Map
+  use map.Const
+  
+  type t_Color = Red | Black
+  
+  type t_K
+  
+  type t_V
+  
+  type t_Node_K_V = { left: t_Tree_K_V; color: t_Color; key: t_K; val': t_V; right: t_Tree_K_V }
+  with t_Option_Box_Node_K_V_Global = None | Some t_Node_K_V
+  with t_Tree_K_V = { node: t_Option_Box_Node_K_V_Global }
+  
+  type t_DeepModelTy
+  
+  type t_Option_V = None'0 | Some'0 t_V
+  
+  function deep_model_K (self: t_K) : t_DeepModelTy
+  
+  function model_acc_K (self: t_Tree_K_V) (accu: Map.map t_DeepModelTy t_Option_V) : Map.map t_DeepModelTy t_Option_V =
+    match self with
+      | {node = None} -> accu
+      | {node = Some {left = left'0; key = key'0; val' = val''0; right = right'0}} -> let accu1 = model_acc_K left'0 accu in let accu2 = Map.set accu1 (deep_model_K key'0) (Some'0 val''0) in model_acc_K right'0 accu2
+      end
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  constant self : t_Tree_K_V
+  
+  function view_Tree_K_V (self: t_Tree_K_V) : Map.map t_DeepModelTy t_Option_V
+  
+  goal vc_view_Tree_K_V: [@stop_split] [@expl:view ensures] self.node = None
+    -> model_acc_K self (Const.const (None'0)) = Const.const (None'0)
 end

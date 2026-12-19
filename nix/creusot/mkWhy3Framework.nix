@@ -18,7 +18,6 @@ let
     (if isFree then [ alt-ergo-free ] else [ alt-ergo ])
     ++ [
       creusot.colibri2
-      cvc4
       cvc5
       creusot.why3
       creusot.why3find

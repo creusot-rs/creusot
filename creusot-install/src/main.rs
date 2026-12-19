@@ -33,13 +33,6 @@ const Z3: ManagedBinary = ManagedBinary {
     opam_package: None,
 };
 
-const CVC4: ManagedBinary = ManagedBinary {
-    bin: setup::CVC4,
-    url: &URLS.cvc4,
-    download: download_from_url_with_cache,
-    opam_package: None,
-};
-
 const CVC5: ManagedBinary = ManagedBinary {
     bin: setup::CVC5,
     url: &URLS.cvc5,
@@ -89,7 +82,6 @@ enum Component {
 enum SetupTool {
     AltErgo,
     Z3,
-    CVC4,
     CVC5,
     Colibri2,
 }
@@ -270,7 +262,6 @@ fn install_provers(paths: &setup::CreusotPaths, args: &Args) -> anyhow::Result<(
     for (bin, tool) in [
         (ALTERGO, SetupTool::AltErgo),
         (Z3, SetupTool::Z3),
-        (CVC4, SetupTool::CVC4),
         (CVC5, SetupTool::CVC5),
         (COLIBRI2, SetupTool::Colibri2),
     ] {

@@ -14,7 +14,7 @@ Requirements to run the `INSTALL` script:
 - [`opam`](https://opam.ocaml.org/) to install `why3`, `why3find` and the provers that have
   no binary release for your platform (`colibri2` everywhere but on x86_64 Linux, `alt-ergo`
   on aarch64 Linux).
-- `curl` to download provers: `alt-ergo`, `z3`, `cvc4`, `cvc5`, `colibri2`.
+- `curl` to download provers: `alt-ergo`, `z3`, `cvc5`, `colibri2`.
 - Where `colibri2` is built with Opam: the development files of [FLINT](https://flintlib.org/)
   (version 3 or later), MPFR and GMP (e.g., `libflint-dev libmpfr-dev` on Debian/Ubuntu,
   `flint-devel mpfr-devel` on Fedora, `brew install flint mpfr` on macOS).
@@ -132,7 +132,6 @@ To use a non-default location, set and export `CREUSOT_DATA_HOME` in your shell 
     - [`alt-ergo`](https://alt-ergo.ocamlpro.com/) (downloadable binaries, except for aarch64 Linux; also on Opam)
     - [`z3`](https://github.com/Z3Prover/z3) (downloadable binaries, also on Opam)
     - [`cvc5`](https://cvc5.github.io/) (downloadable binaries)
-    - [`cvc4`](https://cvc4.github.io/) (downloadable binaries)
     - [`colibri2`](https://colibri.frama-c.com/) (downloadable binary for x86_64 Linux; also on Opam,
         in a switch of its own since it conflicts with `alt-ergo`'s dependencies)
 
@@ -151,7 +150,7 @@ Everything Creusot needs to run.
     - `bin/` containing binaries.
 
         - `why3` and `why3find`
-        - Provers: `alt-ergo`, `z3`, `cvc5`, `cvc4`, `colibri2`
+        - Provers: `alt-ergo`, `z3`, `cvc5`, `colibri2`
 
     - `why3find.json`, the config file for Why3find (which is copied into new Creusot projects with
         `cargo creusot new` or `cargo creusot init`).
