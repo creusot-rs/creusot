@@ -282,7 +282,7 @@ impl SeqLockInv {
         self.snapshots.get(n)
     }
 
-    #[logic(inline)]
+    #[logic]
     fn snapshot_inv(self, n: Int, sn: LockSnapshot) -> bool {
         pearlite! {
             (match self.seq_own.val().lookup(sn.seq_ts) {
@@ -301,7 +301,7 @@ impl SeqLockInv {
     // The history of `seq`: each sequence number is written once, in increasing order,
     // and each even sequence number older than the latest one was immediately overwritten
     // by a writer's CAS.
-    #[logic(inline)]
+    #[logic]
     fn seq_hist_inv(self) -> bool {
         pearlite! {
             (forall<ts> match self.seq_own.val().lookup(ts) {
@@ -322,7 +322,7 @@ impl SeqLockInv {
     }
 
     // The latest writes to `data0` and `data1`.
-    #[logic(inline)]
+    #[logic]
     fn data_hist_inv(self) -> bool {
         pearlite! {
             (forall<ts> self.data0_own.val().contains_logic(ts) ==> ts <= self.l().d0.ts) &&
@@ -341,7 +341,7 @@ impl SeqLockInv {
     // If a data write is newer than a snapshot's data write, then its message view has a
     // newer timestamp for `seq` than the snapshot's write to `seq`.
     // A reader that reads such a data write will then see `seq` change.
-    #[logic(inline)]
+    #[logic]
     fn data_sync_inv(self) -> bool {
         pearlite! {
             (forall<n, ts> match (self.snap(n), self.data0_own.val().lookup(ts)) {
@@ -357,7 +357,7 @@ impl SeqLockInv {
         }
     }
 
-    #[logic(inline)]
+    #[logic]
     fn snapshots_inv(self) -> bool {
         pearlite! {
             // The snapshots are at even sequence numbers so far, and are in the histories
@@ -396,7 +396,7 @@ impl Protocol for SeqLockInv {
         )
     }
 
-    #[logic(inline)]
+    #[logic]
     fn protocol(self) -> bool {
         pearlite! {
             // The writer's half of `latest` is here iff the sequence number is even
@@ -614,7 +614,10 @@ impl SeqLock {
                             let sn = snapshot!(inv.snap(v).unwrap_logic());
                             proof_assert!(inv.snapshot_inv(v, *sn));
                             proof_assert!(c.timestamp() == sn.seq_ts);
+                            let old_inv = snapshot!(*inv);
                             *snap_frag = Some(inv.snapshots.record(snapshot!(v), sn));
+                            // `v` was already recorded, so the snapshot map is unchanged
+                            proof_assert!(forall<n> inv.snap(n) == old_inv.snap(n));
                         }
                     })
                 }},

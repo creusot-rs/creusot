@@ -6,7 +6,7 @@ use rustc_type_ir::{AliasTy, AliasTyKind};
 use why3::{Ident, Name, QName};
 
 use crate::{
-    ctx::{PreMod, TranslationCtx},
+    ctx::TranslationCtx,
     naming::{ascii_item_name, field_name, lowercase_prefix, type_string, uppercase_prefix},
 };
 
@@ -22,7 +22,6 @@ pub(crate) enum Dependency<'tcx> {
     ResolveAxiom(Ty<'tcx>),
     ClosureAccessor(DefId, GenericArgs<'tcx>, u32),
     TupleField(&'tcx List<Ty<'tcx>>, FieldIdx),
-    PreMod(PreMod),
     Eliminator(DefId, GenericArgs<'tcx>),
     DynCast(Ty<'tcx>, Ty<'tcx>),
     PrivateFields(DefId, GenericArgs<'tcx>),
@@ -113,7 +112,6 @@ impl<'tcx> Dependency<'tcx> {
             Dependency::DynCast(source, target) => {
                 &type_string(ctx.tcx, type_string(ctx.tcx, String::new(), target) + "_of", source)
             }
-            Dependency::PreMod(_) => return DepName::Unnamed,
             Dependency::PrivateResolve(..) => "resolve__private",
             Dependency::PrivateTyInv(..) => "inv__private",
         };

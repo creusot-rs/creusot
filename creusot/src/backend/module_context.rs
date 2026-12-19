@@ -14,7 +14,7 @@ use crate::{
 use creusot_args::options::SpanMode;
 use elaborator::Strength;
 use indexmap::IndexSet;
-use itertools::{Either, Itertools};
+use itertools::Itertools;
 use once_map::unsync::OnceMap;
 use petgraph::prelude::DiGraphMap;
 use rustc_abi::{FieldIdx, VariantIdx};
@@ -151,12 +151,19 @@ pub(crate) trait Namer<'tcx> {
         self.tcx().normalize_erasing_regions(self.typing_env(), ty)
     }
 
+    fn import_module(&self, module: &[why3::Symbol]);
+
     fn import_prelude_module(&self, module: PreMod) {
-        self.dependency(Dependency::PreMod(module));
+        self.prelude_module_name(module);
     }
 
     fn prelude_module_name(&self, module: PreMod) -> Box<[why3::Symbol]> {
-        self.dependency(Dependency::PreMod(module));
+        let name = self.raw_prelude_name(module);
+        self.import_module(&name);
+        name
+    }
+
+    fn raw_prelude_name(&self, module: PreMod) -> Box<[why3::Symbol]> {
         let name: &[_] = match (module, self.bitwise_mode()) {
             (PreMod::F(f @ (FloatTy::F32 | FloatTy::F64)), _) => {
                 let width = f.bit_width();
@@ -262,6 +269,7 @@ pub(crate) struct ModuleContext<'a, 'tcx> {
     ///
     /// It is reset at the start of each function.
     namespaces: OnceMap<DefId, Box<Ident>>,
+    modules: RefCell<IndexSet<Use>>,
 }
 
 impl<'a, 'tcx> ModuleContext<'a, 'tcx> {
@@ -276,6 +284,7 @@ impl<'a, 'tcx> ModuleContext<'a, 'tcx> {
             spans: Default::default(),
             constant_setters: Setters::new(),
             namespaces: Default::default(),
+            modules: Default::default(),
         }
     }
 
@@ -331,6 +340,10 @@ impl<'a, 'tcx> Namer<'tcx> for ModuleContext<'a, 'tcx> {
             }
             Box::new(key.fresh_name(self.ctx))
         })
+    }
+
+    fn import_module(&self, module: &[why3::Symbol]) {
+        self.modules.borrow_mut().insert(Use { name: module.into(), export: false });
     }
 
     fn register_constant_setter(&mut self, setter: Ident) {
@@ -433,6 +446,10 @@ impl<'a, 'tcx> Namer<'tcx> for Dependencies<'a, 'tcx> {
     fn raw_dependency(&self, key: Dependency<'tcx>) -> &DepName {
         self.dep_graph.borrow_mut().add_node(key);
         self.names.raw_dependency(key)
+    }
+
+    fn import_module(&self, module: &[why3::Symbol]) {
+        self.names.import_module(module)
     }
 
     fn register_constant_setter(&mut self, setter: Ident) {
@@ -565,19 +582,12 @@ impl<'a, 'tcx> Dependencies<'a, 'tcx> {
             source_id
         );
 
-        // Remove duplicates in `use` declarations, and move them at the beginning of the module
-        let (mut uses, mut decls): (IndexSet<_>, Vec<_>) = decls
-            .into_iter()
-            .flat_map(|d| {
-                if let Decl::UseDecls(u) = d { Either::Left(u) } else { Either::Right([d]) }
-                    .factor_into_iter()
-            })
-            .partition_map(|x| x);
+        let mut uses = std::mem::take(&mut *self.names.modules.borrow_mut());
 
         // If we use the module int.Int, then we make sure we import it last, because it imports
         // notations for arithmetic operators (e.g., '+'), which may be shadowed by e.g., real.Real.
         if let Some(idx) = uses
-            .get_index_of(&Use { name: self.names.prelude_module_name(PreMod::Int), export: false })
+            .get_index_of(&Use { name: self.names.raw_prelude_name(PreMod::Int), export: false })
         {
             uses.move_index(idx, uses.len() - 1);
         }
@@ -642,7 +652,6 @@ fn display_cycle_<'tcx>(
                 args.into_iter().map(|ty| ty.to_string()).join(", "),
                 field_idx.as_u32()
             ),
-            &PreMod(pre_mod) => write!(f, "PreMod::{pre_mod:?}"),
             &Eliminator(def_id, _args) => write!(f, "eliminator {}", tcx.def_path_str(def_id)),
             &DynCast(ty1, ty2) => write!(f, "dyncast {ty1} -> {ty2}"),
             &PrivateFields(def_id, _args) => {

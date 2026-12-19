@@ -13,7 +13,7 @@ use rustc_type_ir::TyKind::*;
 use why3::{
     Ident, Name,
     coma::{Arg, Defn, Expr, Param, Prototype},
-    declaration::{AdtDecl, Attribute, ConstructorDecl, Decl, FieldDecl, SumRecord, TyDecl, Use},
+    declaration::{AdtDecl, Attribute, ConstructorDecl, Decl, FieldDecl, SumRecord, TyDecl},
     exp::{Exp, Pattern},
     ty::Type as MlT,
 };
@@ -239,10 +239,9 @@ pub(crate) fn translate_adtdecl<'tcx>(
             if let Some(qname) = names.ty_as_builtin(ty)
                 && !qname.module.is_empty()
             {
-                vec![Decl::UseDecls(Box::new([Use { name: qname.module.clone(), export: false }]))]
-            } else {
-                vec![]
+                names.import_module(&qname.module);
             }
+            vec![]
         }
         AdtKind::Snapshot(ty) => {
             // Make sure we introduce a dependency, to create a cycle if we are recursing through Snapshot
