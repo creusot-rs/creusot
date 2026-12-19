@@ -5,7 +5,7 @@ use std::{
 };
 
 use crate::{
-    backend::{Why3Generator, dependency::Dependency, module_context::elaborator::Expander},
+    backend::{Why3Generator, module_context::elaborator::Expander},
     contracts_items::{Intrinsic, get_builtin, is_bitwise},
     ctx::*,
     naming::name,
@@ -35,7 +35,10 @@ use why3::{
     ty::Type,
 };
 
+mod dependency;
 mod elaborator;
+
+use dependency::{DepName, Dependency};
 
 // Prelude modules
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, TypeVisitable, TypeFoldable)]
@@ -87,6 +90,10 @@ pub(crate) trait Namer<'tcx> {
     fn ty(&self, ty: Ty<'tcx>) -> Name {
         assert!(!ty.has_escaping_bound_vars());
         self.dependency(Dependency::Type(ty)).name()
+    }
+
+    fn ty_as_builtin(&self, ty: Ty<'tcx>) -> Option<&QName> {
+        self.dependency(Dependency::Type(ty)).as_builtin()
     }
 
     /// Creates a name for a struct or closure projection ie: x.field1
@@ -195,9 +202,9 @@ pub(crate) trait Namer<'tcx> {
 
     // TODO: get rid of this. `erase_and_anonymize_regions` should be the responsibility of the callers.
     // NOTE: should `Namer::ty()` be asserting with `has_erasable_regions` instead?
-    fn raw_dependency(&self, dep: Dependency<'tcx>) -> &Kind;
+    fn raw_dependency(&self, dep: Dependency<'tcx>) -> &DepName;
 
-    fn dependency(&self, dep: Dependency<'tcx>) -> &Kind {
+    fn dependency(&self, dep: Dependency<'tcx>) -> &DepName {
         self.raw_dependency(dep.erase_and_anonymize_regions(self.tcx()))
     }
 
@@ -232,36 +239,6 @@ pub(crate) trait Namer<'tcx> {
     fn bitwise_mode(&self) -> bool;
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
-pub enum Kind {
-    /// This does not corresponds to a defined symbol
-    Unnamed,
-    /// This symbol is locally defined
-    Named(Ident),
-    /// Used, UsedBuiltin: the symbols in the last argument must be acompanied by a `use` statement in Why3
-    UsedBuiltin(QName),
-}
-
-impl Kind {
-    pub(super) fn ident(&self) -> Ident {
-        match self {
-            Kind::Unnamed => panic!("Unnamed item"),
-            Kind::Named(nm) => *nm,
-            Kind::UsedBuiltin(_) => {
-                panic!("cannot get ident of used module {self:?}")
-            }
-        }
-    }
-
-    fn name(&self) -> Name {
-        match self {
-            Kind::Unnamed => panic!("Unnamed item"),
-            Kind::Named(nm) => Name::local(*nm),
-            Kind::UsedBuiltin(qname) => Name::Global(qname.clone().without_search_path()),
-        }
-    }
-}
-
 /// The context information used for the generation of one Coma module
 /// It maintain the mappings from Rust objects to Coma names
 pub(crate) struct ModuleContext<'a, 'tcx> {
@@ -276,7 +253,7 @@ pub(crate) struct ModuleContext<'a, 'tcx> {
     // Should we use the BW version of the machine integer prelude?
     bitwise_mode: bool,
     /// Tracks the name given to each dependency
-    names: OnceMap<Dependency<'tcx>, Box<Kind>>,
+    names: OnceMap<Dependency<'tcx>, Box<DepName>>,
     /// Maps spans to a unique name
     spans: OnceMap<Span, Box<Ident>>,
     /// Program functions to call to set the value of constants
@@ -342,7 +319,7 @@ impl<'a, 'tcx> ModuleContext<'a, 'tcx> {
 }
 
 impl<'a, 'tcx> Namer<'tcx> for ModuleContext<'a, 'tcx> {
-    fn raw_dependency(&self, key: Dependency<'tcx>) -> &Kind {
+    fn raw_dependency(&self, key: Dependency<'tcx>) -> &DepName {
         self.names.insert(key, |_| {
             if let Some((did, _)) = key.did()
                 && let Some(why3_modl) = get_builtin(self.tcx(), did)
@@ -350,11 +327,9 @@ impl<'a, 'tcx> Namer<'tcx> for ModuleContext<'a, 'tcx> {
                 let why3_modl =
                     why3_modl.as_str().replace("$BW$", if self.bitwise_mode { "BW" } else { "" });
                 let qname = QName::parse(&why3_modl);
-                return Box::new(Kind::UsedBuiltin(qname));
+                return Box::new(DepName::UsedBuiltin(qname));
             }
-            Box::new(key.base_ident(self.ctx).map_or(Kind::Unnamed, |base| {
-                Kind::Named(Ident::fresh(crate_name(self.tcx()), base.as_str()))
-            }))
+            Box::new(key.fresh_name(self.ctx))
         })
     }
 
@@ -455,7 +430,7 @@ impl<'a, 'tcx> Namer<'tcx> for Dependencies<'a, 'tcx> {
         self.names.typing_env()
     }
 
-    fn raw_dependency(&self, key: Dependency<'tcx>) -> &Kind {
+    fn raw_dependency(&self, key: Dependency<'tcx>) -> &DepName {
         self.dep_graph.borrow_mut().add_node(key);
         self.names.raw_dependency(key)
     }

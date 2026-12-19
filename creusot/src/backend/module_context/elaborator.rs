@@ -3,7 +3,7 @@ use crate::{
         self, Why3Generator,
         closures::{closure_hist_inv, closure_post, closure_pre, ctor_post, ctor_pre},
         logic::{lower_logical_defn, spec_axioms},
-        module_context::{DepGraphBuilder, Dependency, Kind, ModuleContext, Namer},
+        module_context::{DepGraphBuilder, DepName, Dependency, ModuleContext, Namer},
         program,
         resolve::{ResolveDef, elaborate_resolve_def, structural_resolve},
         signature::{LogicSignature, lower_logic_sig, lower_program_sig},
@@ -82,7 +82,7 @@ struct ExpansionProxy<'a, 'ctx, 'tcx> {
 }
 
 impl<'tcx> Namer<'tcx> for ExpansionProxy<'_, '_, 'tcx> {
-    fn raw_dependency(&self, dep: Dependency<'tcx>) -> &Kind {
+    fn raw_dependency(&self, dep: Dependency<'tcx>) -> &DepName {
         self.dep_graph.borrow_mut().add_edge(self.source, Strength::Strong, dep);
         self.namer.raw_dependency(dep)
     }
@@ -321,8 +321,8 @@ impl<'a, 'ctx, 'tcx> Expander<'a, 'ctx, 'tcx> {
 
         if get_builtin(ctx.tcx, def_id).is_some() {
             match self.namer.dependency(dep) {
-                Kind::Named(_) => return vec![],
-                Kind::UsedBuiltin(qname) => {
+                DepName::Named(_) => return vec![],
+                DepName::UsedBuiltin(qname) => {
                     if qname.module.is_empty() {
                         return vec![];
                     } else {
@@ -332,7 +332,7 @@ impl<'a, 'ctx, 'tcx> Expander<'a, 'ctx, 'tcx> {
                         }]))];
                     }
                 }
-                Kind::Unnamed => unreachable!(),
+                DepName::Unnamed => unreachable!(),
             }
         }
 

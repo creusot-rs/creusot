@@ -11,7 +11,6 @@
 use crate::{
     backend::{
         Why3Generator, common_meta_decls,
-        dependency::Dependency,
         logic::vcgen::wp,
         module_context::{Namer, PreMod},
         optimization::optimizations,
@@ -80,7 +79,7 @@ pub(crate) fn translate_function<'tcx>(
     };
 
     let name = match const_name {
-        None => Ident::fresh_local(names.source_item().base_ident(&ctx.ctx).unwrap().as_str()),
+        None => names.source_item().fresh_name(&ctx.ctx).ident(),
         Some(const_name) => Ident::fresh_local(format!("{}_def", const_name.name().as_str())),
     };
     let (body, sig) = to_why_body(ctx, &names, name, def_id);
@@ -760,7 +759,7 @@ impl<'tcx> RValue<'tcx> {
             RValue::UnaryOp(UnOp::Neg, _) => unreachable!("non-primitive type for negation {ty:?}"),
             RValue::Constructor(id, subst, args) => {
                 if lower.ctx.def_kind(id) == DefKind::Closure {
-                    lower.names.dependency(Dependency::Item(id, subst));
+                    lower.names.item(id, subst);
                 }
                 let args = args.into_iter().map(|a| a.into_why(lower, istmts, span)).collect();
                 constructor(lower.names, args, id, subst)

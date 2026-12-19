@@ -1,7 +1,7 @@
 use std::iter::once;
 
 use crate::{
-    backend::{Why3Generator, dependency::Dependency},
+    backend::Why3Generator,
     contracts_items::{Intrinsic, get_builtin, is_logic, is_opaque},
     ctx::*,
     naming::{field_name, name},
@@ -236,7 +236,7 @@ pub(crate) fn translate_adtdecl<'tcx>(
             for ty in tys {
                 translate_ty(ctx, names, DUMMY_SP, ty);
             }
-            if let Kind::UsedBuiltin(qname) = names.dependency(Dependency::Type(ty))
+            if let Some(qname) = names.ty_as_builtin(ty)
                 && !qname.module.is_empty()
             {
                 vec![Decl::UseDecls(Box::new([Use { name: qname.module.clone(), export: false }]))]

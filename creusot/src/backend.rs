@@ -15,7 +15,6 @@ use std::{
 use why3::declaration::{Attribute, Decl, Meta, MetaArg, MetaIdent};
 
 pub(crate) mod closures;
-pub(crate) mod dependency;
 pub(crate) mod logic;
 pub(crate) mod module_context;
 pub(crate) mod optimization;
