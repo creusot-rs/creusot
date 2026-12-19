@@ -3,9 +3,9 @@ use crate::exp::Exp;
 use serde::{Deserialize, Serialize};
 use std::{
     collections::HashMap,
+    num::NonZero,
     sync::{LazyLock, RwLock, atomic::AtomicU64},
 };
-use string_interner::{DefaultStringInterner, DefaultSymbol};
 
 static FRESH_COUNTER: AtomicU64 = AtomicU64::new(1);
 
@@ -14,30 +14,54 @@ fn fresh_u64() -> u64 {
     FRESH_COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 }
 
-static INTERNER: LazyLock<RwLock<DefaultStringInterner>> =
-    LazyLock::new(|| RwLock::new(DefaultStringInterner::new()));
-
-/// Interned string
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct Symbol(pub(crate) DefaultSymbol);
-
-fn symbol_to_string(s: DefaultSymbol) -> String {
-    INTERNER.read().unwrap().resolve(s).unwrap().to_string()
+/// String interner keyed by leaked strings.
+#[derive(Default)]
+struct Interner {
+    map: HashMap<&'static str, Symbol>,
+    strings: Vec<&'static str>,
 }
 
-fn intern(s: &str) -> DefaultSymbol {
+impl Interner {
+    fn get_or_intern(&mut self, s: &str) -> Symbol {
+        if let Some(&sym) = self.map.get(s) {
+            return sym;
+        }
+        let s: &'static str = Box::leak(s.into());
+        self.strings.push(s);
+        // The symbol is the index plus one (i.e., the new length), so that it is nonzero.
+        let sym = Symbol(
+            u32::try_from(self.strings.len())
+                .ok()
+                .and_then(NonZero::new)
+                .expect("too many interned strings"),
+        );
+        self.map.insert(s, sym);
+        sym
+    }
+}
+
+static INTERNER: LazyLock<RwLock<Interner>> = LazyLock::new(|| {
+    let mut interner = Interner::default();
+    assert!(interner.get_or_intern("") == Symbol::EMPTY);
+    interner.into()
+});
+
+/// Interned string
+///
+/// Wraps a `NonZeroU32` to give a niche to `Option<Symbol>`
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct Symbol(NonZero<u32>);
+
+fn intern(s: &str) -> Symbol {
     INTERNER.write().unwrap().get_or_intern(s)
 }
 
-static EMPTY: LazyLock<Symbol> = LazyLock::new(|| Symbol(intern("")));
+static EMPTY: LazyLock<Symbol> = LazyLock::new(|| intern(""));
 
 impl Symbol {
     /// Return the string that this symbol represents.
-    ///
-    /// Is there a way to safely get a `&str` from a `Symbol`?
-    /// The problem is that the `INTERNER` is behind a lock which is released before this function returns.
-    pub fn to_string(self) -> String {
-        symbol_to_string(self.0)
+    pub fn as_str(self) -> &'static str {
+        INTERNER.read().unwrap().strings[self.0.get() as usize - 1]
     }
 
     /// Return a name which is not a Why3 keyword.
@@ -46,17 +70,24 @@ impl Symbol {
     }
 
     pub fn intern(s: &str) -> Self {
-        Symbol(intern(s))
+        intern(s)
     }
 
-    pub fn empty() -> Self {
-        *EMPTY
+    const EMPTY: Self = {
+        // SAFETY: 1 is nonzero.
+        Symbol(unsafe { NonZero::new_unchecked(1) })
+    };
+}
+
+impl AsRef<str> for Symbol {
+    fn as_ref(&self) -> &str {
+        self.as_str()
     }
 }
 
 impl std::fmt::Debug for Symbol {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{:?}", INTERNER.read().unwrap().resolve(self.0).unwrap())
+        write!(f, "{:?}", self.as_str())
     }
 }
 
@@ -73,12 +104,6 @@ impl Serialize for Symbol {
 impl<'d> Deserialize<'d> for Symbol {
     fn deserialize<D: serde::Deserializer<'d>>(_deserializer: D) -> Result<Self, D::Error> {
         todo! {}
-    }
-}
-
-impl From<Symbol> for String {
-    fn from(id: Symbol) -> Self {
-        symbol_to_string(id.0)
     }
 }
 
@@ -140,7 +165,7 @@ impl Ident {
     }
 
     pub fn fresh_local(name: impl AsRef<str>) -> Self {
-        Self::fresh(Symbol::empty(), name)
+        Self::fresh(Symbol::EMPTY, name)
     }
 
     /// Generate a fresh identifier with the same name as an existing one.
@@ -149,8 +174,8 @@ impl Ident {
     }
 
     /// Like `refresh` with an extra function to modify the name.
-    pub fn refresh_with(&self, f: impl FnOnce(String) -> String) -> Self {
-        Ident { name: f(self.name.to_string()).as_str().into(), src: self.src, id: fresh_u64() }
+    pub fn refresh_with(&self, f: impl for<'a> FnOnce(&'a str) -> String) -> Self {
+        Ident { name: f(self.name.as_str()).as_str().into(), src: self.src, id: fresh_u64() }
     }
 
     /// All `stale` names from the same string are equal.
@@ -216,7 +241,7 @@ impl QName {
         self.module = self
             .module
             .into_iter()
-            .skip_while(|s| s.to_string().starts_with(char::is_lowercase))
+            .skip_while(|s| s.as_str().starts_with(char::is_lowercase))
             .collect();
         self
     }
@@ -224,10 +249,10 @@ impl QName {
     pub fn to_string(&self) -> String {
         let mut s = String::new();
         for i in self.module.iter() {
-            s.push_str(&i.to_string());
+            s.push_str(&i.as_str());
             s.push('.');
         }
-        s.push_str(&self.name.to_string());
+        s.push_str(&self.name.as_str());
         s
     }
 
@@ -314,8 +339,8 @@ static RESERVED: LazyLock<HashMap<Symbol, Symbol>> = LazyLock::new(|| {
     RESERVED_STR
         .into_iter()
         .map(|s| {
-            let s1 = Symbol(interner.get_or_intern(s));
-            let s2 = Symbol(interner.get_or_intern(format!("{}'", s)));
+            let s1 = interner.get_or_intern(s);
+            let s2 = interner.get_or_intern(&format!("{}'", s));
             (s1, s2)
         })
         .collect()

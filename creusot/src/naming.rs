@@ -93,11 +93,7 @@ impl ModulePath {
 
     // `prefix/krate/modl/M_f.coma`
     pub fn file_name(&self, prefix: &Vec<why3::Symbol>) -> PathBuf {
-        prefix
-            .into_iter()
-            .map(|s| s.to_string())
-            .chain(self.path.iter().map(|s| s.to_string()))
-            .collect()
+        prefix.into_iter().map(|s| s.as_str()).chain(self.path.iter().map(|s| s.as_str())).collect()
     }
 }
 

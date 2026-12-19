@@ -90,7 +90,7 @@ pub(crate) fn translate_logic(ctx: &Why3Generator, def_id: DefId) -> Option<File
     };
     body_decls.push(Decl::LogicDecl(val_decl));
 
-    let postcondition = sig.contract.ensures_conj(&name.name().to_string());
+    let postcondition = sig.contract.ensures_conj(name.name().as_str());
 
     let term = ctx.ctx.logic_term(def_id).unwrap();
     let k = |exp| Exp::let_id(name::result(), exp, postcondition.clone());

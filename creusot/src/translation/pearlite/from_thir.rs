@@ -52,7 +52,7 @@ impl<'a> TriggerChecks<'a> {
                         );
                         ctx.dcx().span_note(
                             def_span,
-                            format!("`{}` defined here", ident.name().to_string()),
+                            format!("`{}` defined here", ident.name().as_str()),
                         );
                         e
                     }

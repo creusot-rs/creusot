@@ -460,7 +460,7 @@ impl<'a, 'ctx, 'tcx> Expander<'a, 'ctx, 'tcx> {
             .is_err();
         if size_unknown && self.ctx.is_nonzero_sized(self.typing_env, ty) {
             Some(Decl::Axiom(Axiom {
-                name: Ident::fresh_local(format!("nonzero_{}", name.name().to_string())),
+                name: Ident::fresh_local(format!("nonzero_{}", name.name().as_str())),
                 rewrite: false,
                 axiom: Exp::BinaryOp(
                     why3::exp::BinOp::Gt,

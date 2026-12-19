@@ -217,7 +217,7 @@ fn print_crate<I: Iterator<Item = FileModule>>(
         Output::Directory(dir) => {
             let mut outdir = dir.clone();
             for m in &prefix {
-                outdir.push(m.to_string());
+                outdir.push(m.as_str());
             }
             remove_coma_files(&outdir)?;
             (Some(dir.clone()), OutputHandle::Directory(dir, prefix))
