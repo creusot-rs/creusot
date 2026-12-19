@@ -67,20 +67,17 @@ module M_all_zero
   
   meta "rewrite_def" function index_slice_usize
   
-  function to_mut_seq_slice_usize (self: MutBorrow.t (Slice64.slice UInt64.t)) : Seq.seq (MutBorrow.t UInt64.t)
-  
-  axiom to_mut_seq_slice_usize_spec:
-    forall self: MutBorrow.t (Slice64.slice UInt64.t) [to_mut_seq_slice_usize self]. Seq.length (to_mut_seq_slice_usize self)
-      = Seq.length (Slice64.view self.current)
-  
-  axiom to_mut_seq_slice_usize_spec'0:
-    forall self: MutBorrow.t (Slice64.slice UInt64.t) [to_mut_seq_slice_usize self]. forall i: int. 0 <= i
-          /\ i < Seq.length (to_mut_seq_slice_usize self)
-        -> Seq.get (to_mut_seq_slice_usize self) i
-        = MutBorrow.borrow_logic (index_slice_usize self.current i) (index_slice_usize self.final i) (MutBorrow.inherit_id (MutBorrow.get_id self) i)
-  
   predicate produces_IterMut_usize (self: t_IterMut_usize) (visited: Seq.seq (MutBorrow.t UInt64.t)) (tl: t_IterMut_usize) =
-    to_mut_seq_slice_usize (view_IterMut_usize self) = Seq.(++) visited (to_mut_seq_slice_usize (view_IterMut_usize tl))
+    Seq.length (Slice64.view (view_IterMut_usize self).current)
+      = Seq.length visited + Seq.length (Slice64.view (view_IterMut_usize tl).current)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+        -> Seq.get visited i
+        = MutBorrow.borrow_logic (index_slice_usize (view_IterMut_usize self).current i) (index_slice_usize (view_IterMut_usize self).final i) (MutBorrow.inherit_id (MutBorrow.get_id (view_IterMut_usize self)) i))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_IterMut_usize tl).current)
+      -> MutBorrow.borrow_logic (index_slice_usize (view_IterMut_usize tl).current i) (index_slice_usize (view_IterMut_usize tl).final i) (MutBorrow.inherit_id (MutBorrow.get_id (view_IterMut_usize tl)) i)
+      = MutBorrow.borrow_logic (index_slice_usize (view_IterMut_usize self).current (Seq.length visited
+      + i)) (index_slice_usize (view_IterMut_usize self).final (Seq.length visited
+      + i)) (MutBorrow.inherit_id (MutBorrow.get_id (view_IterMut_usize self)) (Seq.length visited + i)))
   
   function produces_trans_IterMut_usize (a: t_IterMut_usize) (ab: Seq.seq (MutBorrow.t UInt64.t)) (b: t_IterMut_usize) (bc: Seq.seq (MutBorrow.t UInt64.t)) (c: t_IterMut_usize) : ()
   
@@ -315,19 +312,11 @@ module M_counter
   
   meta "rewrite_def" function index_slice_u32
   
-  function to_ref_seq_slice_u32 (self: Slice64.slice UInt32.t) : Seq.seq UInt32.t
-  
-  axiom to_ref_seq_slice_u32_spec:
-    forall self: Slice64.slice UInt32.t [to_ref_seq_slice_u32 self]. Seq.length (to_ref_seq_slice_u32 self)
-      = Seq.length (Slice64.view self)
-  
-  axiom to_ref_seq_slice_u32_spec'0: forall self: Slice64.slice UInt32.t [to_ref_seq_slice_u32 self]. forall i: int. 0
-            <= i
-          /\ i < Seq.length (to_ref_seq_slice_u32 self)
-        -> Seq.get (to_ref_seq_slice_u32 self) i = index_slice_u32 self i
-  
   predicate produces_Iter_u32 (self: t_Iter_u32) (visited: Seq.seq UInt32.t) (tl: t_Iter_u32) =
-    to_ref_seq_slice_u32 (view_Iter_u32 self) = Seq.(++) visited (to_ref_seq_slice_u32 (view_Iter_u32 tl))
+    Seq.length (Slice64.view (view_Iter_u32 self)) = Seq.length visited + Seq.length (Slice64.view (view_Iter_u32 tl))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = index_slice_u32 (view_Iter_u32 self) i)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_u32 tl))
+      -> index_slice_u32 (view_Iter_u32 tl) i = index_slice_u32 (view_Iter_u32 self) (Seq.length visited + i))
   
   function produces_trans_Iter_u32 (a: t_Iter_u32) (ab: Seq.seq UInt32.t) (b: t_Iter_u32) (bc: Seq.seq UInt32.t) (c: t_Iter_u32) : ()
   
@@ -477,22 +466,30 @@ module M_counter
   
   meta "rewrite_def" predicate postcondition_into_iter
   
+  predicate produces_inner_Iter_u32 [@inline:trivial] (self: t_MapInv_Iter_u32_closure0) (visited: Seq.seq UInt32.t) (succ: t_MapInv_Iter_u32_closure0) (fs: Seq.seq (MutBorrow.t closure0)) (s: Seq.seq UInt32.t) =
+    Seq.length s = Seq.length visited
+    /\ produces_Iter_u32 self.iter s succ.iter
+    /\ Seq.length succ.produced = Seq.length self.produced + Seq.length s
+    /\ (forall i: int. 0 <= i /\ i < Seq.length self.produced -> Seq.get succ.produced i = Seq.get self.produced i)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length s -> Seq.get succ.produced (Seq.length self.produced + i) = Seq.get s i)
+    /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
+    /\ (if is_empty_log_u32 visited then
+        self.func = succ.func
+      else
+        (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
+      )
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+      -> hist_inv_closure0 self.func (Seq.get fs i).current
+      /\ postcondition_mut_closure0 (Seq.get fs i).current { f0 = Seq.get s i;
+                                                             f1 = Seq.([..]) succ.produced 0 (Seq.length self.produced
+                                                             + i) } (Seq.get fs i).final (Seq.get visited i))
+  
+  meta "rewrite_def" predicate produces_inner_Iter_u32
+  
   predicate produces_MapInv_Iter_u32_closure0 [@inline:trivial] (self: t_MapInv_Iter_u32_closure0) (visited: Seq.seq UInt32.t) (succ: t_MapInv_Iter_u32_closure0) =
     hist_inv_closure0 self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t closure0). Seq.length fs = Seq.length visited
-      /\ (exists s: Seq.seq UInt32.t. Seq.length s = Seq.length visited
-        /\ produces_Iter_u32 self.iter s succ.iter
-        /\ succ.produced = Seq.(++) self.produced s
-        /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
-        /\ (if is_empty_log_u32 visited then
-            self.func = succ.func
-          else
-            (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
-          )
-        /\ (forall i: int. 0 <= i /\ i < Seq.length visited
-          -> hist_inv_closure0 self.func (Seq.get fs i).current
-          /\ postcondition_mut_closure0 (Seq.get fs i).current { f0 = Seq.get s i;
-                                                                 f1 = Seq.(++) self.produced (Seq.([..]) s 0 i) } (Seq.get fs i).final (Seq.get visited i))))
+      /\ (exists s: Seq.seq UInt32.t [produces_Iter_u32 self.iter s succ.iter]. produces_inner_Iter_u32 self visited succ fs s))
   
   meta "rewrite_def" predicate produces_MapInv_Iter_u32_closure0
   
@@ -1336,9 +1333,11 @@ module M_skip_take
     is_empty_log_Item visited /\ self = o
     \/ UInt64.t'int (n_Skip_Take_I o) = 0
     /\ gt_log_Int (Seq.length visited) 0
-    /\ (exists s: Seq.seq t_Item. Seq.length s = UInt64.t'int (n_Skip_Take_I self)
-      /\ produces_Take_I (iter_Skip_Take_I self) (Seq.(++) s visited) (iter_Skip_Take_I o)
-      /\ (forall i: int. 0 <= i /\ i < Seq.length s -> resolve_Item (Seq.get s i)))
+    /\ (exists s: Seq.seq t_Item. Seq.length s = UInt64.t'int (n_Skip_Take_I self) + Seq.length visited
+      /\ produces_Take_I (iter_Skip_Take_I self) s (iter_Skip_Take_I o)
+      /\ (forall i: int. 0 <= i /\ i < UInt64.t'int (n_Skip_Take_I self) -> resolve_Item (Seq.get s i))
+      /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+        -> Seq.get visited i = Seq.get s (UInt64.t'int (n_Skip_Take_I self) + i)))
   
   function produces_trans_Skip_Take_I (a: t_Skip_Take_I) (ab: Seq.seq t_Item) (b: t_Skip_Take_I) (bc: Seq.seq t_Item) (c: t_Skip_Take_I) : ()
   
@@ -1531,17 +1530,11 @@ module M_slice_iter
   
   meta "rewrite_def" function index_slice_T
   
-  function to_ref_seq_slice_T (self: Slice64.slice t_T) : Seq.seq t_T
-  
-  axiom to_ref_seq_slice_T_spec:
-    forall self: Slice64.slice t_T [to_ref_seq_slice_T self]. Seq.length (to_ref_seq_slice_T self)
-      = Seq.length (Slice64.view self)
-  
-  axiom to_ref_seq_slice_T_spec'0: forall self: Slice64.slice t_T [to_ref_seq_slice_T self]. forall i: int. 0 <= i
-          /\ i < Seq.length (to_ref_seq_slice_T self) -> Seq.get (to_ref_seq_slice_T self) i = index_slice_T self i
-  
   predicate produces_Iter_T (self: t_Iter_T) (visited: Seq.seq t_T) (tl: t_Iter_T) =
-    to_ref_seq_slice_T (view_Iter_T self) = Seq.(++) visited (to_ref_seq_slice_T (view_Iter_T tl))
+    Seq.length (Slice64.view (view_Iter_T self)) = Seq.length visited + Seq.length (Slice64.view (view_Iter_T tl))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = index_slice_T (view_Iter_T self) i)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_T tl))
+      -> index_slice_T (view_Iter_T tl) i = index_slice_T (view_Iter_T self) (Seq.length visited + i))
   
   function produces_trans_Iter_T (a: t_Iter_T) (ab: Seq.seq t_T) (b: t_Iter_T) (bc: Seq.seq t_T) (c: t_Iter_T) : ()
   
@@ -1885,17 +1878,11 @@ module M_vec_iter
   
   meta "rewrite_def" function index_slice_T
   
-  function to_ref_seq_slice_T (self: Slice64.slice t_T) : Seq.seq t_T
-  
-  axiom to_ref_seq_slice_T_spec:
-    forall self: Slice64.slice t_T [to_ref_seq_slice_T self]. Seq.length (to_ref_seq_slice_T self)
-      = Seq.length (Slice64.view self)
-  
-  axiom to_ref_seq_slice_T_spec'0: forall self: Slice64.slice t_T [to_ref_seq_slice_T self]. forall i: int. 0 <= i
-          /\ i < Seq.length (to_ref_seq_slice_T self) -> Seq.get (to_ref_seq_slice_T self) i = index_slice_T self i
-  
   predicate produces_Iter_T (self: t_Iter_T) (visited: Seq.seq t_T) (tl: t_Iter_T) =
-    to_ref_seq_slice_T (view_Iter_T self) = Seq.(++) visited (to_ref_seq_slice_T (view_Iter_T tl))
+    Seq.length (Slice64.view (view_Iter_T self)) = Seq.length visited + Seq.length (Slice64.view (view_Iter_T tl))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = index_slice_T (view_Iter_T self) i)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_T tl))
+      -> index_slice_T (view_Iter_T tl) i = index_slice_T (view_Iter_T self) (Seq.length visited + i))
   
   function produces_trans_Iter_T (a: t_Iter_T) (ab: Seq.seq t_T) (b: t_Iter_T) (bc: Seq.seq t_T) (c: t_Iter_T) : ()
   

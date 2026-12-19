@@ -26,18 +26,18 @@ impl<'a, T> Iterator for IterMut<'a, T> {
 
     #[logic(open, inline)]
     fn produces(self, visited: Seq<Self::Item>, tl: Self) -> bool {
-        self.inner.to_mut_seq() == visited.concat(tl.inner.to_mut_seq())
+        pearlite! {
+            self.inner@.len() == visited.len() + tl.inner@.len()
+            && (forall<i> 0 <= i && i < visited.len() ==> visited[i] == &mut self.inner[i])
+            && (forall<i> 0 <= i && i < tl.inner@.len() ==> &mut tl.inner[i] == &mut self.inner[visited.len() + i])
+        }
     }
 
     #[logic(open, law)]
-    fn produces_refl(self) {
-        let _ = Seq::<Self::Item>::concat_empty;
-    }
+    fn produces_refl(self) {}
 
     #[logic(open, law)]
-    fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
-        let _ = Seq::<Self::Item>::concat_assoc;
-    }
+    fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 
     fn next(&mut self) -> Option<Self::Item> {
         self.inner.split_off_first_mut()
@@ -71,7 +71,11 @@ impl<'a, T> ExactSizeIterator for IterMut<'a, T> {
 impl<'a, T> DoubleEndedIterator for IterMut<'a, T> {
     #[logic(open, inline)]
     fn produces_back(self, visited: Seq<Self::Item>, o: Self) -> bool {
-        self.inner.to_mut_seq() == o.inner.to_mut_seq().concat(visited.reverse())
+        pearlite! {
+            self.inner@.len() == visited.len() + o.inner@.len()
+            && (forall<i> 0 <= i && i < visited.len() ==> visited[i] == &mut self.inner[self.inner@.len() - 1 - i])
+            && (forall<i> 0 <= i && i < o.inner@.len() ==> &mut o.inner[i] == &mut self.inner[i])
+        }
     }
 
     #[logic(open, prophetic)]
@@ -80,16 +84,10 @@ impl<'a, T> DoubleEndedIterator for IterMut<'a, T> {
     }
 
     #[logic(law)]
-    fn produces_back_refl(self) {
-        let _ = Seq::<Self::Item>::reverse_empty();
-        let _ = Seq::<Self::Item>::concat_empty;
-    }
+    fn produces_back_refl(self) {}
 
     #[logic(law)]
-    fn produces_back_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
-        let _ = ab.reverse_concat(bc);
-        let _ = Seq::<Self::Item>::concat_assoc;
-    }
+    fn produces_back_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 
     #[logic(law)]
     fn size_hint_back_spec(&self, r: (usize, Option<usize>)) {}

@@ -77,17 +77,56 @@ axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.se
 
 function iter_FilterMap_I_F (self: t_FilterMap_I_F) : t_I
 
+predicate produces_inner_I [@inline:trivial] (this: t_FilterMap_I_F) (visited: Seq.seq t_B) (succ: t_FilterMap_I_F) (s: Seq.seq t_Item) (f: Map.map int int) =
+  produces_I (iter_FilterMap_I_F this) s (iter_FilterMap_I_F succ)
+  /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> 0 <= (@) f i /\ (@) f i < Seq.length s)
+  /\ (forall i: int, j: int. 0 <= i /\ i < j /\ j < Seq.length visited -> (@) f i < (@) f j)
+  /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+      -> postcondition_mut_F (func_FilterMap_I_F this) (Seq.get s ((@) f i)) (func_FilterMap_I_F this) (Some (Seq.get visited i)))
+  /\ (forall j: int. 0 <= j /\ j < Seq.length s
+    -> (not (exists i: int. 0 <= i /\ i < Seq.length visited /\ (@) f i = j))
+    = postcondition_mut_F (func_FilterMap_I_F this) (Seq.get s j) (func_FilterMap_I_F this) (None))
+
+meta "rewrite_def" predicate produces_inner_I
+
 predicate produces_FilterMap_I_F (self: t_FilterMap_I_F) (visited: Seq.seq t_B) (succ: t_FilterMap_I_F) =
   private_invariant_B self
   -> hist_inv_F (func_FilterMap_I_F self) (func_FilterMap_I_F succ)
-  /\ (exists s: Seq.seq t_Item, f: Map.map int int. produces_I (iter_FilterMap_I_F self) s (iter_FilterMap_I_F succ)
-    /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> 0 <= (@) f i /\ (@) f i < Seq.length s)
-    /\ (forall i: int, j: int. 0 <= i /\ i < j /\ j < Seq.length visited -> (@) f i < (@) f j)
-    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
-        -> postcondition_mut_F (func_FilterMap_I_F self) (Seq.get s ((@) f i)) (func_FilterMap_I_F self) (Some (Seq.get visited i)))
-    /\ (forall j: int. 0 <= j /\ j < Seq.length s
-      -> (not (exists i: int. 0 <= i /\ i < Seq.length visited /\ (@) f i = j))
-      = postcondition_mut_F (func_FilterMap_I_F self) (Seq.get s j) (func_FilterMap_I_F self) (None)))
+  /\ (exists s: Seq.seq t_Item, f: Map.map int int. produces_inner_I self visited succ s f)
+
+function such_that_Seq_Item (p: Map.map (Seq.seq t_Item) bool) : Seq.seq t_Item
+
+axiom such_that_Seq_Item_spec:
+  forall p: Map.map (Seq.seq t_Item) bool [such_that_Seq_Item p]. (exists x: Seq.seq t_Item. (@) p x)
+    -> (@) p (such_that_Seq_Item p)
+
+function produces_elim_seq_I (this: t_FilterMap_I_F) (visited: Seq.seq t_B) (succ: t_FilterMap_I_F) : Seq.seq t_Item =
+  such_that_Seq_Item (fun (s: Seq.seq t_Item) -> exists f: Map.map int int. produces_inner_I this visited succ s f)
+
+axiom produces_elim_seq_I_spec:
+  forall this: t_FilterMap_I_F, visited: Seq.seq t_B, succ: t_FilterMap_I_F [produces_elim_seq_I this visited succ]. (exists s: Seq.seq t_Item, f: Map.map int int. produces_inner_I this visited succ s f)
+    -> (exists f: Map.map int int. produces_inner_I this visited succ (produces_elim_seq_I this visited succ) f)
+
+function such_that_Mapping_Int_Int (p: Map.map (Map.map int int) bool) : Map.map int int
+
+axiom such_that_Mapping_Int_Int_spec:
+  forall p: Map.map (Map.map int int) bool [such_that_Mapping_Int_Int p]. (exists x: Map.map int int. (@) p x)
+    -> (@) p (such_that_Mapping_Int_Int p)
+
+function produces_elim_mapping_I (this: t_FilterMap_I_F) (visited: Seq.seq t_B) (succ: t_FilterMap_I_F) (s: Seq.seq t_Item) : Map.map int int
+ = such_that_Mapping_Int_Int (fun (f: Map.map int int) -> produces_inner_I this visited succ s f)
+
+axiom produces_elim_mapping_I_spec:
+  forall this: t_FilterMap_I_F, visited: Seq.seq t_B, succ: t_FilterMap_I_F, s: Seq.seq t_Item [produces_elim_mapping_I this visited succ s]. (exists f: Map.map int int. produces_inner_I this visited succ s f)
+    -> produces_inner_I this visited succ s (produces_elim_mapping_I this visited succ s)
+
+function produces_intro_I (this: t_FilterMap_I_F) (visited: Seq.seq t_B) (succ: t_FilterMap_I_F) (s: Seq.seq t_Item) (f: Map.map int int) : ()
+ = ()
+
+axiom produces_intro_I_spec:
+  forall this: t_FilterMap_I_F, visited: Seq.seq t_B, succ: t_FilterMap_I_F, s: Seq.seq t_Item, f: Map.map int int. private_invariant_B this
+      -> hist_inv_F (func_FilterMap_I_F this) (func_FilterMap_I_F succ) /\ produces_inner_I this visited succ s f
+    -> produces_FilterMap_I_F this visited succ
 
 meta "compute_max_steps" 1000000
 
@@ -107,4 +146,26 @@ function produces_trans_FilterMap_I_F (a: t_FilterMap_I_F) (ab: Seq.seq t_B) (b:
 
 goal vc_produces_trans_FilterMap_I_F: produces_FilterMap_I_F a ab b
   -> produces_FilterMap_I_F b bc c
-  -> ([@stop_split] [@expl:produces_trans ensures] produces_FilterMap_I_F a (Seq.(++) ab bc) c)
+  -> (if private_invariant_B a then
+    ([@stop_split] [@expl:produces_elim_seq requires] exists s: Seq.seq t_Item, f: Map.map int int. produces_inner_I a ab b s f)
+    /\ (([@stop_split] [@expl:produces_elim_seq ensures] exists f: Map.map int int. produces_inner_I a ab b (produces_elim_seq_I a ab b) f)
+    -> (let s1 = produces_elim_seq_I a ab b in ([@stop_split] [@expl:produces_elim_mapping requires] exists f: Map.map int int. produces_inner_I a ab b s1 f)
+    /\ (([@stop_split] [@expl:produces_elim_mapping ensures] produces_inner_I a ab b s1 (produces_elim_mapping_I a ab b s1))
+    -> ([@stop_split] [@expl:produces_elim_seq requires] exists s: Seq.seq t_Item, f: Map.map int int. produces_inner_I b bc c s f)
+    /\ (([@stop_split] [@expl:produces_elim_seq ensures] exists f: Map.map int int. produces_inner_I b bc c (produces_elim_seq_I b bc c) f)
+    -> (let s2 = produces_elim_seq_I b bc c in ([@stop_split] [@expl:produces_elim_mapping requires] exists f: Map.map int int. produces_inner_I b bc c s2 f)
+    /\ (([@stop_split] [@expl:produces_elim_mapping ensures] produces_inner_I b bc c s2 (produces_elim_mapping_I b bc c s2))
+    -> (forall f: Map.map int int. (forall i: int. if i < Seq.length ab then
+            (@) (produces_elim_mapping_I a ab b s1) i = f i
+          else
+            Seq.length s1 + (@) (produces_elim_mapping_I b bc c s2) (i - Seq.length ab) = f i
+        )
+      -> ([@stop_split] [@expl:produces_intro requires] private_invariant_B a
+        -> hist_inv_F (func_FilterMap_I_F a) (func_FilterMap_I_F c)
+        /\ produces_inner_I a (Seq.(++) ab bc) c (Seq.(++) s1 s2) f)
+      /\ (([@stop_split] [@expl:produces_intro ensures] produces_FilterMap_I_F a (Seq.(++) ab bc) c)
+      -> produces_FilterMap_I_F a (Seq.(++) ab bc) c
+      && ([@stop_split] [@expl:produces_trans ensures] produces_FilterMap_I_F a (Seq.(++) ab bc) c)))))))))
+  else
+    [@stop_split] [@expl:produces_trans ensures] produces_FilterMap_I_F a (Seq.(++) ab bc) c
+  )

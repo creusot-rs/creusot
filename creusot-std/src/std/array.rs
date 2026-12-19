@@ -80,7 +80,11 @@ impl<T, const N: usize> View for IntoIter<T, N> {
 impl<T, const N: usize> IteratorSpec for IntoIter<T, N> {
     #[logic(open, prophetic)]
     fn produces(self, visited: Seq<T>, o: Self) -> bool {
-        pearlite! { self@ == visited.concat(o@) }
+        pearlite! {
+            self@.len() == visited.len() + o@.len()
+            && (forall<i> 0 <= i && i < visited.len() ==> visited[i] == self@[i])
+            && (forall<i> 0 <= i && i < o@.len() ==> o@[i] == self@[visited.len() + i])
+        }
     }
 
     #[logic(open, prophetic)]
@@ -89,15 +93,10 @@ impl<T, const N: usize> IteratorSpec for IntoIter<T, N> {
     }
 
     #[logic(law)]
-    fn produces_refl(self) {
-        let _ = Seq::<T>::concat_empty;
-    }
+    fn produces_refl(self) {}
 
     #[logic(law)]
-    fn produces_trans(a: Self, ab: Seq<T>, b: Self, bc: Seq<T>, c: Self) {
-        let _ = ab.reverse_concat(bc);
-        let _ = Seq::<T>::concat_assoc;
-    }
+    fn produces_trans(a: Self, ab: Seq<T>, b: Self, bc: Seq<T>, c: Self) {}
 }
 
 extern_spec! {
@@ -117,7 +116,9 @@ impl<T, const N: usize> DoubleEndedIteratorSpec for IntoIter<T, N> {
     #[logic(open)]
     fn produces_back(self, visited: Seq<T>, o: Self) -> bool {
         pearlite! {
-            self@ == o@.concat(visited.reverse())
+            self@.len() == visited.len() + o@.len()
+            && (forall<i> 0 <= i && i < visited.len() ==> visited[i] == self@[self@.len() - 1 - i])
+            && (forall<i> 0 <= i && i < o@.len() ==> o@[i] == self@[i])
         }
     }
 
@@ -127,16 +128,10 @@ impl<T, const N: usize> DoubleEndedIteratorSpec for IntoIter<T, N> {
     }
 
     #[logic(law)]
-    fn produces_back_refl(self) {
-        let _ = Seq::<T>::reverse_empty();
-        let _ = Seq::<T>::concat_empty;
-    }
+    fn produces_back_refl(self) {}
 
     #[logic(law)]
-    fn produces_back_trans(a: Self, ab: Seq<T>, b: Self, bc: Seq<T>, c: Self) {
-        let _ = ab.reverse_concat(bc);
-        let _ = Seq::<T>::concat_assoc;
-    }
+    fn produces_back_trans(a: Self, ab: Seq<T>, b: Self, bc: Seq<T>, c: Self) {}
 
     #[logic(law)]
     fn size_hint_back_spec(&self, r: (usize, Option<usize>)) {}

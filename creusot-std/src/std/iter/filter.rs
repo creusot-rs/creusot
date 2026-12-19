@@ -1,5 +1,5 @@
 #[cfg(creusot)]
-use crate::logic::Mapping;
+use crate::logic::{Mapping, such_that};
 use crate::prelude::*;
 use core::iter::Filter;
 
@@ -80,13 +80,7 @@ impl<I: IteratorSpec, F: FnMut(&I::Item) -> bool> IteratorSpec for Filter<I, F> 
             // f here is a mapping from indices of `visited` to those of `s`, where `s` is the whole sequence produced by the underlying iterator
             // Interestingly, Z3 guesses `f` quite readily but gives up *totally* on `s`. However, the addition of the final assertions on the correctness of the values
             // blocks z3's guess for `f`.
-            exists<s: Seq<Self::Item>, f: Mapping<Int, Int>> self.iter().produces(s, succ.iter()) &&
-                (forall<i> 0 <= i && i < visited.len() ==> 0 <= f[i] && f[i] < s.len()) &&
-                // `f` is a monotone mapping
-                (forall<i, j> 0 <= i && i < j && j < visited.len() ==> f[i] < f[j]) &&
-                (forall<i> 0 <= i && i < visited.len() ==> visited[i] == s[f[i]]) &&
-                (forall<i> 0 <= i &&  i < s.len() ==>
-                    (exists<j> 0 <= j && j < visited.len() && f[j] == i) == self.func().postcondition_mut((&s[i],), self.func(), true))
+            exists<s: Seq<Self::Item>, f: Mapping<Int, Int>> produces_inner(self, visited, succ, s, f)
         }
     }
 
@@ -94,5 +88,77 @@ impl<I: IteratorSpec, F: FnMut(&I::Item) -> bool> IteratorSpec for Filter<I, F> 
     fn produces_refl(self) {}
 
     #[logic(law)]
-    fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
+    fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
+        proof_assert! {
+            private_invariant(a) ==> {
+                let s1 = produces_elim_seq(a, ab, b);
+                let f1 = produces_elim_mapping(a, ab, b, s1);
+                let s2 = produces_elim_seq(b, bc, c);
+                let f2 = produces_elim_mapping(b, bc, c, s2);
+                let _ = produces_intro(a, ab.concat(bc), c, s1.concat(s2),
+                    |i| if i < ab.len() { f1[i] } else { s1.len() + f2[i - ab.len()] });
+                a.produces(ab.concat(bc), c)
+            }
+        }
+    }
+}
+
+/// The body of `produces`, for given witnesses.
+#[logic(open, prophetic, inline)]
+pub fn produces_inner<I: IteratorSpec, F: FnMut(&I::Item) -> bool>(
+    this: Filter<I, F>,
+    visited: Seq<I::Item>,
+    succ: Filter<I, F>,
+    s: Seq<I::Item>,
+    f: Mapping<Int, Int>,
+) -> bool {
+    pearlite! {
+        this.iter().produces(s, succ.iter()) &&
+                (forall<i> 0 <= i && i < visited.len() ==> 0 <= f[i] && f[i] < s.len()) &&
+                // `f` is a monotone mapping
+                (forall<i, j> 0 <= i && i < j && j < visited.len() ==> f[i] < f[j]) &&
+                (forall<i> 0 <= i && i < visited.len() ==> visited[i] == s[f[i]]) &&
+                (forall<i> 0 <= i &&  i < s.len() ==>
+                    (exists<j> 0 <= j && j < visited.len() && f[j] == i) == this.func().postcondition_mut((&s[i],), this.func(), true))
+    }
+}
+
+/// First witness of the existential quantifiers of `produces`.
+#[logic(prophetic)]
+#[requires(exists<s: Seq<I::Item>, f: Mapping<Int, Int>> produces_inner(this, visited, succ, s, f))]
+#[ensures(exists<f: Mapping<Int, Int>> produces_inner(this, visited, succ, result, f))]
+fn produces_elim_seq<I: IteratorSpec, F: FnMut(&I::Item) -> bool>(
+    this: Filter<I, F>,
+    visited: Seq<I::Item>,
+    succ: Filter<I, F>,
+) -> Seq<I::Item> {
+    such_that(
+        |s| pearlite! { exists<f: Mapping<Int, Int>> produces_inner(this, visited, succ, s, f) },
+    )
+}
+
+/// Second witness of the existential quantifiers of `produces`.
+#[logic(prophetic)]
+#[requires(exists<f: Mapping<Int, Int>> produces_inner(this, visited, succ, s, f))]
+#[ensures(produces_inner(this, visited, succ, s, result))]
+fn produces_elim_mapping<I: IteratorSpec, F: FnMut(&I::Item) -> bool>(
+    this: Filter<I, F>,
+    visited: Seq<I::Item>,
+    succ: Filter<I, F>,
+    s: Seq<I::Item>,
+) -> Mapping<Int, Int> {
+    such_that(|f| produces_inner(this, visited, succ, s, f))
+}
+
+/// Proves `produces` from explicit witnesses.
+#[logic(prophetic)]
+#[requires(private_invariant(this) ==> this.func().hist_inv(succ.func()) && produces_inner(this, visited, succ, s, f))]
+#[ensures(this.produces(visited, succ))]
+fn produces_intro<I: IteratorSpec, F: FnMut(&I::Item) -> bool>(
+    this: Filter<I, F>,
+    visited: Seq<I::Item>,
+    succ: Filter<I, F>,
+    s: Seq<I::Item>,
+    f: Mapping<Int, Int>,
+) {
 }

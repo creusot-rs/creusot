@@ -1,4 +1,3 @@
-// WHY3PROVE
 #![feature(unboxed_closures)]
 extern crate creusot_std;
 use creusot_std::{invariant::Invariant, prelude::*};
@@ -26,8 +25,20 @@ impl<I: Iterator, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Iterator fo
     #[logic(open, law)]
     fn produces_refl(self) {}
 
-    #[logic(open, law)]
-    fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
+    #[logic(law)]
+    fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
+        proof_assert! {
+            forall<i> 0 <= i && i <= b.produced.len() ==>
+                c.produced.subsequence(0, i) == b.produced.subsequence(0, i)
+        };
+        proof_assert! {
+            forall<fs1: Seq<&mut F>, s1: Seq<I::Item>, fs2: Seq<&mut F>, s2: Seq<I::Item>>
+                #[trigger(fs1.len(), fs2.len(), a.iter.produces(s1, b.iter), b.iter.produces(s2, c.iter))]
+                fs1.len() == ab.len() && a.produces_inner(ab, b, fs1, s1) &&
+                fs2.len() == bc.len() && b.produces_inner(bc, c, fs2, s2) ==>
+                a.produces_inner(ab.concat(bc), c, fs1.concat(fs2), s1.concat(s2))
+        };
+    }
 
     #[logic(open, prophetic, inline)]
     fn produces(self, visited: Seq<Self::Item>, succ: Self) -> bool {
@@ -36,14 +47,7 @@ impl<I: Iterator, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Iterator fo
             && exists<fs: Seq<&mut F>> fs.len() == visited.len()
             && exists<s: Seq<I::Item>>
                 #[trigger(self.iter.produces(s, succ.iter))]
-                s.len() == visited.len() && self.iter.produces(s, succ.iter)
-            && succ.produced.inner() == self.produced.concat(s)
-            && (forall<i> 1 <= i && i < fs.len() ==>  ^fs[i - 1] == * fs[i])
-            && if visited.is_empty() { self.func == succ.func }
-               else { *fs[0] == self.func &&  ^fs[visited.len() - 1] == succ.func }
-            && forall<i> 0 <= i && i < visited.len() ==>
-                 self.func.hist_inv(*fs[i])
-                 && (*fs[i]).postcondition_mut((s[i], Snapshot::new(self.produced.concat(s.subsequence(0, i)))), ^fs[i], visited[i])
+                self.produces_inner(visited, succ, fs, s)
         }
     }
 
@@ -52,13 +56,16 @@ impl<I: Iterator, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Iterator fo
       Some(v) => (*self).produces_one(v, ^self)
     })]
     fn next(&mut self) -> Option<Self::Item> {
+        let _old_self = snapshot! { *self };
         match self.iter.next() {
             Some(v) => {
-                proof_assert! { self.func.precondition((v, self.produced)) };
-                let produced = snapshot! { self.produced.snoc(v) };
-                let r = (self.func)(v, self.produced);
-                self.produced = produced;
-                snapshot! { Self::produces_one_invariant };
+                let _item = snapshot! { v };
+                let func = &mut self.func;
+                let _func = snapshot! { func };
+                let r = func(v, self.produced);
+                self.produced = snapshot! { self.produced.snoc(*_item) };
+                snapshot! { _old_self.produces_one_invariant(*_item, r, *_func, self.iter) };
+                let _ = self; // Make sure self is not resolve until here.
                 Some(r)
             }
             None => {
@@ -92,6 +99,29 @@ impl<I: ExactSizeIterator, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Ex
 }
 
 impl<I: Iterator, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Map<I, F> {
+    /// The body of `produces`, for given witnesses.
+    #[logic(open, prophetic, inline)]
+    pub fn produces_inner(
+        self,
+        visited: Seq<B>,
+        succ: Self,
+        fs: Seq<&mut F>,
+        s: Seq<I::Item>,
+    ) -> bool {
+        pearlite! {
+            s.len() == visited.len() && self.iter.produces(s, succ.iter)
+            && succ.produced.len() == self.produced.len() + s.len()
+            && (forall<i> 0 <= i && i < self.produced.len() ==> succ.produced[i] == self.produced[i])
+            && (forall<i> 0 <= i && i < s.len() ==> succ.produced[self.produced.len() + i] == s[i])
+            && (forall<i> 1 <= i && i < fs.len() ==>  ^fs[i - 1] == * fs[i])
+            && if visited.is_empty() { self.func == succ.func }
+               else { *fs[0] == self.func &&  ^fs[visited.len() - 1] == succ.func }
+            && forall<i> 0 <= i && i < visited.len() ==>
+                 self.func.hist_inv(*fs[i])
+                 && (*fs[i]).postcondition_mut((s[i], Snapshot::new(succ.produced.subsequence(0, self.produced.len() + i))), ^fs[i], visited[i])
+        }
+    }
+
     #[logic(open, prophetic)]
     pub fn next_precondition(iter: I, func: F, produced: Seq<I::Item>) -> bool {
         pearlite! {
@@ -105,6 +135,7 @@ impl<I: Iterator, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Map<I, F> {
     #[logic(prophetic)]
     #[ensures(produced.is_empty() ==> result == Self::preservation(iter, func))]
     fn preservation_inv(iter: I, func: F, produced: Seq<I::Item>) -> bool {
+        let _ = Seq::<I::Item>::concat_empty;
         pearlite! {
             forall<s: Seq<I::Item>, e1: I::Item, e2: I::Item, f: &mut F, b: B, i: I>
                 #[trigger(iter.produces(s.snoc(e1).snoc(e2), i),(*f).postcondition_mut((e1, Snapshot::new(produced.concat(s))), ^f, b))]
@@ -146,20 +177,32 @@ impl<I: Iterator, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Map<I, F> {
     #[requires((*f).postcondition_mut((e, self.produced), ^f, r) )]
     #[ensures(Self::preservation_inv(iter, ^f, self.produced.snoc(e)))]
     #[ensures(Self::next_precondition(iter, ^f, self.produced.snoc(e)))]
+    #[ensures(forall<succ: Self>
+        succ.iter == iter && succ.func == ^f && succ.produced.inner() == self.produced.snoc(e) ==>
+        self.produces_one(r, succ))]
     fn produces_one_invariant(self, e: I::Item, r: B, f: &mut F, iter: I) {
         proof_assert! {
-            forall<s: Seq<I::Item>, e1: I::Item, e2: I::Item, i: I>
-                iter.produces(s.snoc(e1).snoc(e2), i) ==>
-                self.iter.produces(Seq::singleton(e).concat(s).snoc(e1).snoc(e2), i)
-        }
+            forall<s: Seq<I::Item>> self.produced.snoc(e).concat(s) == self.produced.concat(s.cons(e))
+        };
+        proof_assert! {
+            forall<s: Seq<I::Item>, e1: I::Item, e2: I::Item>
+                Seq::singleton(e).concat(s.snoc(e1).snoc(e2)) == s.cons(e).snoc(e1).snoc(e2)
+        };
+        proof_assert! {
+            forall<e2: I::Item> Seq::singleton(e).concat(Seq::singleton(e2)) == Seq::empty().snoc(e).snoc(e2)
+        };
+        let _ = Seq::<I::Item>::concat_empty;
     }
 
     #[logic(open, prophetic)]
     #[ensures(result == self.produces(Seq::singleton(visited), succ))]
     pub fn produces_one(self, visited: B, succ: Self) -> bool {
+        proof_assert! {
+            forall<e: I::Item> self.produced.snoc(e).subsequence(0, self.produced.len()) == self.produced.inner()
+        };
+        proof_assert! { forall<s: Seq<I::Item>> s.len() == 1 ==> s == Seq::singleton(s[0]) };
         pearlite! {
             exists<f: &mut F, e: I::Item>
-                #[trigger((*f).postcondition_mut((e, self.produced), ^f, visited))]
                 *f == self.func && ^f == succ.func
                 && self.iter.produces(Seq::singleton(e), succ.iter)
                 && succ.produced.inner() == self.produced.snoc(e)
@@ -202,7 +245,6 @@ pub fn identity<I: Iterator>(iter: I) {
 )]
 pub fn increment<U: Iterator<Item = u32>>(iter: U) {
     let i = map(iter, |x: u32, _| x + 1);
-
     proof_assert! {
         forall<prod, fin> i.produces(prod, fin) ==>
             forall<x> 0 <= x && x < prod.len() ==> prod[x] <= 11u32

@@ -131,8 +131,9 @@ extern_spec! {
         #[check(ghost)]
         #[requires(ix@ < self@.len())]
         #[ensures(result == self[ix@])]
-        #[ensures((^self)@ == self@.subsequence(0, ix@).concat(self@.subsequence(ix@ + 1, self@.len())))]
         #[ensures((^self)@.len() == self@.len() - 1)]
+        #[ensures(forall<i> 0 <= i && i < ix@ ==> (^self)[i] == self[i])]
+        #[ensures(forall<i> ix@ <= i && i < (^self)@.len() ==> (^self)[i] == self[i + 1])]
         fn remove(&mut self, ix: usize) -> T;
 
         #[check(terminates)] // can OOM
@@ -185,7 +186,10 @@ extern_spec! {
         #[ensures(exists<start_: I::IntoIter, done: &mut I::IntoIter, prod: Seq<T>>
             inv(start_) && inv(done) && inv(prod) &&
             I::into_iter.postcondition((iter,), start_) &&
-            done.completed() && start_.produces(prod, *done) && (^self)@ == self@.concat(prod)
+            done.completed() && start_.produces(prod, *done) &&
+            (^self)@.len() == self@.len() + prod.len() &&
+            (forall<i> 0 <= i && i < self@.len() ==> (^self)[i] == self[i]) &&
+            (forall<i> 0 <= i && i < prod.len() ==> (^self)[self@.len() + i] == prod[i])
         )]
         fn extend<I: IntoIterator<Item = T, IntoIter: IteratorSpec>>(&mut self, iter: I);
     }
@@ -297,19 +301,17 @@ impl<T, A: Allocator> IteratorSpec for IntoIter<T, A> {
     #[logic(open)]
     fn produces(self, visited: Seq<T>, rhs: Self) -> bool {
         pearlite! {
-            self@ == visited.concat(rhs@)
+            self@.len() == visited.len() + rhs@.len()
+            && (forall<i> 0 <= i && i < visited.len() ==> visited[i] == self@[i])
+            && (forall<i> 0 <= i && i < rhs@.len() ==> rhs@[i] == self@[visited.len() + i])
         }
     }
 
     #[logic(law)]
-    fn produces_refl(self) {
-        let _ = Seq::<T>::concat_empty;
-    }
+    fn produces_refl(self) {}
 
     #[logic(law)]
-    fn produces_trans(a: Self, ab: Seq<T>, b: Self, bc: Seq<T>, c: Self) {
-        let _ = Seq::<T>::concat_assoc;
-    }
+    fn produces_trans(a: Self, ab: Seq<T>, b: Self, bc: Seq<T>, c: Self) {}
 }
 
 extern_spec! {
@@ -331,7 +333,9 @@ impl<T, A: Allocator> DoubleEndedIteratorSpec for IntoIter<T, A> {
     #[logic(open)]
     fn produces_back(self, visited: Seq<T>, rhs: Self) -> bool {
         pearlite! {
-            self@ == rhs@.concat(visited.reverse())
+            self@.len() == visited.len() + rhs@.len()
+            && (forall<i> 0 <= i && i < visited.len() ==> visited[i] == self@[self@.len() - 1 - i])
+            && (forall<i> 0 <= i && i < rhs@.len() ==> rhs@[i] == self@[i])
         }
     }
 
@@ -341,16 +345,10 @@ impl<T, A: Allocator> DoubleEndedIteratorSpec for IntoIter<T, A> {
     }
 
     #[logic(law)]
-    fn produces_back_refl(self) {
-        let _ = Seq::<T>::reverse_empty();
-        let _ = Seq::<T>::concat_empty;
-    }
+    fn produces_back_refl(self) {}
 
     #[logic(law)]
-    fn produces_back_trans(a: Self, ab: Seq<T>, b: Self, bc: Seq<T>, c: Self) {
-        let _ = ab.reverse_concat(bc);
-        let _ = Seq::<T>::concat_assoc;
-    }
+    fn produces_back_trans(a: Self, ab: Seq<T>, b: Self, bc: Seq<T>, c: Self) {}
 
     #[logic(law)]
     fn size_hint_back_spec(&self, r: (usize, Option<usize>)) {}

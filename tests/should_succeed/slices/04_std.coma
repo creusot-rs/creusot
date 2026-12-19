@@ -109,19 +109,11 @@ module M_check_iter_len
   
   meta "rewrite_def" function index_slice_i32
   
-  function to_ref_seq_slice_i32 (self: Slice64.slice Int32.t) : Seq.seq Int32.t
-  
-  axiom to_ref_seq_slice_i32_spec:
-    forall self: Slice64.slice Int32.t [to_ref_seq_slice_i32 self]. Seq.length (to_ref_seq_slice_i32 self)
-      = Seq.length (Slice64.view self)
-  
-  axiom to_ref_seq_slice_i32_spec'0: forall self: Slice64.slice Int32.t [to_ref_seq_slice_i32 self]. forall i: int. 0
-            <= i
-          /\ i < Seq.length (to_ref_seq_slice_i32 self)
-        -> Seq.get (to_ref_seq_slice_i32 self) i = index_slice_i32 self i
-  
   predicate produces_Iter_i32 (self: t_Iter_i32) (visited: Seq.seq Int32.t) (tl: t_Iter_i32) =
-    to_ref_seq_slice_i32 (view_Iter_i32 self) = Seq.(++) visited (to_ref_seq_slice_i32 (view_Iter_i32 tl))
+    Seq.length (Slice64.view (view_Iter_i32 self)) = Seq.length visited + Seq.length (Slice64.view (view_Iter_i32 tl))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = index_slice_i32 (view_Iter_i32 self) i)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_i32 tl))
+      -> index_slice_i32 (view_Iter_i32 tl) i = index_slice_i32 (view_Iter_i32 self) (Seq.length visited + i))
   
   function produces_trans_Iter_i32 (a: t_Iter_i32) (ab: Seq.seq Int32.t) (b: t_Iter_i32) (bc: Seq.seq Int32.t) (c: t_Iter_i32) : ()
   
@@ -320,19 +312,11 @@ module M_check_iter_mut_len
   
   meta "rewrite_def" function index_slice_i32
   
-  function to_ref_seq_slice_i32 (self: Slice64.slice Int32.t) : Seq.seq Int32.t
-  
-  axiom to_ref_seq_slice_i32_spec:
-    forall self: Slice64.slice Int32.t [to_ref_seq_slice_i32 self]. Seq.length (to_ref_seq_slice_i32 self)
-      = Seq.length (Slice64.view self)
-  
-  axiom to_ref_seq_slice_i32_spec'0: forall self: Slice64.slice Int32.t [to_ref_seq_slice_i32 self]. forall i: int. 0
-            <= i
-          /\ i < Seq.length (to_ref_seq_slice_i32 self)
-        -> Seq.get (to_ref_seq_slice_i32 self) i = index_slice_i32 self i
-  
   predicate produces_Iter_i32 (self: t_Iter_i32) (visited: Seq.seq Int32.t) (tl: t_Iter_i32) =
-    to_ref_seq_slice_i32 (view_Iter_i32 self) = Seq.(++) visited (to_ref_seq_slice_i32 (view_Iter_i32 tl))
+    Seq.length (Slice64.view (view_Iter_i32 self)) = Seq.length visited + Seq.length (Slice64.view (view_Iter_i32 tl))
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = index_slice_i32 (view_Iter_i32 self) i)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_i32 tl))
+      -> index_slice_i32 (view_Iter_i32 tl) i = index_slice_i32 (view_Iter_i32 self) (Seq.length visited + i))
   
   function produces_trans_Iter_i32 (a: t_Iter_i32) (ab: Seq.seq Int32.t) (b: t_Iter_i32) (bc: Seq.seq Int32.t) (c: t_Iter_i32) : ()
   

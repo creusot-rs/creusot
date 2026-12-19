@@ -2,6 +2,7 @@
 
 use seq.Seq
 use creusot.prelude.MutBorrow
+use int.Int
 
 type t_Chain_A_B
 
@@ -73,7 +74,11 @@ predicate chain_produces_inner_A (x: t_Chain_A_B) (visited_a: Seq.seq t_Item) (v
     end
 
 predicate produces_Chain_A_B [@inline:trivial] (self: t_Chain_A_B) (visited: Seq.seq t_Item) (o: t_Chain_A_B) =
-  exists visited_a: Seq.seq t_Item, visited_b: Seq.seq t_Item. visited = Seq.(++) visited_a visited_b
+  exists visited_a: Seq.seq t_Item, visited_b: Seq.seq t_Item. Seq.length visited
+      = Seq.length visited_a + Seq.length visited_b
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited_a -> Seq.get visited i = Seq.get visited_a i)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited_b
+        -> Seq.get visited (Seq.length visited_a + i) = Seq.get visited_b i)
     /\ chain_produces_inner_A self visited_a visited_b o
 
 meta "rewrite_def" predicate produces_Chain_A_B

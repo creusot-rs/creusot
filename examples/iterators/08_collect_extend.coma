@@ -404,6 +404,11 @@ module M_extend
   axiom view_Vec_T_Global_spec:
     forall self: t_Vec_T_Global [view_Vec_T_Global self]. Seq.length (view_Vec_T_Global self) <= UInt64.t'int const_MAX
   
+  function index_Vec_T_Global [@inline:trivial] (self: t_Vec_T_Global) (ix: int) : t_T =
+    Seq.get (view_Vec_T_Global self) ix
+  
+  meta "rewrite_def" function index_Vec_T_Global
+  
   predicate invariant_ref_T [@inline:trivial] (self: t_T) = inv_T self
   
   meta "rewrite_def" predicate invariant_ref_T
@@ -492,35 +497,40 @@ module M_extend
         {[@expl:inferred invariant: unchanged value] _old = vec.final}
         {[@expl:for invariant] inv_Seq_T produced}
         {[@expl:for invariant] produces_I iter_old produced iter'0}
-        {[@expl:loop invariant] Seq.(==) (view_Vec_T_Global vec.current) (Seq.(++) (view_Vec_T_Global old_vec.current) produced)}
+        {[@expl:loop invariant #0] Seq.length (view_Vec_T_Global vec.current)
+        = Seq.length (view_Vec_T_Global old_vec.current) + Seq.length produced}
+        {[@expl:loop invariant #1] forall i: int. 0 <= i /\ i < Seq.length (view_Vec_T_Global old_vec.current)
+          -> index_Vec_T_Global vec.current i = index_Vec_T_Global old_vec.current i}
+        {[@expl:loop invariant #2] forall i: int. 0 <= i /\ i < Seq.length produced
+          -> index_Vec_T_Global vec.current (Seq.length (view_Vec_T_Global old_vec.current) + i) = Seq.get produced i}
         (! s0)
         [ s0 = MutBorrow.borrow_mut <t_I> {iter'0}
-            (fun (_bor: MutBorrow.t t_I) -> [ &_34 <- _bor ] -{inv_I _bor.final}- [ &iter'0 <- _bor.final ] s1)
+            (fun (_bor: MutBorrow.t t_I) -> [ &_41 <- _bor ] -{inv_I _bor.final}- [ &iter'0 <- _bor.final ] s1)
           [ _ck -> (! {[@expl:type invariant] inv_I iter'0} any) ]
-        | s1 = MutBorrow.borrow_final <t_I> {_34.current} {MutBorrow.get_id _34}
+        | s1 = MutBorrow.borrow_final <t_I> {_41.current} {MutBorrow.get_id _41}
             (fun (_bor: MutBorrow.t t_I) ->
-              [ &_33 <- _bor ] -{inv_I _bor.final}-
-              [ &_34 <- { _34 with current = _bor.final } ] s2)
-          [ _ck -> (! {[@expl:type invariant] inv_I _34.current} any) ]
-        | s2 = next_I {_33} (fun (_x: t_Option_T) -> [ &_32 <- _x ] s3)
-        | s3 = s4 [ _ck -> (! {[@expl:type invariant] inv_refmut_I _34} any) ]
-        | s4 = -{resolve_refmut_I _34}- s5
-        | s5 = any [ br0 -> {_32 = None} (! bb9) | br1 (x0: t_T) -> {_32 = Some x0} (! bb10) ] ]
+              [ &_40 <- _bor ] -{inv_I _bor.final}-
+              [ &_41 <- { _41 with current = _bor.final } ] s2)
+          [ _ck -> (! {[@expl:type invariant] inv_I _41.current} any) ]
+        | s2 = next_I {_40} (fun (_x: t_Option_T) -> [ &_39 <- _x ] s3)
+        | s3 = s4 [ _ck -> (! {[@expl:type invariant] inv_refmut_I _41} any) ]
+        | s4 = -{resolve_refmut_I _41}- s5
+        | s5 = any [ br0 -> {_39 = None} (! bb9) | br1 (x0: t_T) -> {_39 = Some x0} (! bb10) ] ]
         [ bb10 = s0
-          [ s0 = elim_Some {_32} (fun (r0: t_T) -> [ &__creusot_proc_iter_elem <- r0 ] s1)
-          | s1 = [ &_39 <- Seq.(++) produced (Seq.singleton __creusot_proc_iter_elem) ] s2
-          | s2 = [ &produced <- _39 ] s3
+          [ s0 = elim_Some {_39} (fun (r0: t_T) -> [ &__creusot_proc_iter_elem <- r0 ] s1)
+          | s1 = [ &_46 <- Seq.(++) produced (Seq.singleton __creusot_proc_iter_elem) ] s2
+          | s2 = [ &produced <- _46 ] s3
           | s3 = [ &x <- __creusot_proc_iter_elem ] s4
           | s4 = MutBorrow.borrow_mut <t_Vec_T_Global> {vec.current}
               (fun (_bor: MutBorrow.t t_Vec_T_Global) ->
-                [ &_45 <- _bor ] -{inv_Vec_T_Global _bor.final}-
+                [ &_52 <- _bor ] -{inv_Vec_T_Global _bor.final}-
                 [ &vec <- { vec with current = _bor.final } ] s5)
             [ _ck -> (! {[@expl:type invariant] inv_Vec_T_Global vec.current} any) ]
-          | s5 = push_T {_45} {x} (fun (_x: ()) -> [ &_44 <- _x ] s6)
+          | s5 = push_T {_52} {x} (fun (_x: ()) -> [ &_51 <- _x ] s6)
           | s6 = bb5 ] ] ]
     | bb9 = s0
-      [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_Option_T _32} any) ]
-      | s1 = -{resolve_Option_T _32}- s2
+      [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_Option_T _39} any) ]
+      | s1 = -{resolve_Option_T _39}- s2
       | s2 = s3 [ _ck -> (! {[@expl:type invariant] inv_I iter'0} any) ]
       | s3 = -{resolve_I iter'0}- s4
       | s4 = s5 [ _ck -> (! {[@expl:type invariant] inv_refmut_Vec_T_Global vec} any) ]
@@ -535,19 +545,23 @@ module M_extend
     | & iter_old: t_I = Any.any_l ()
     | & produced: Seq.seq t_T = Any.any_l ()
     | & _17: Seq.seq t_T = Any.any_l ()
-    | & _32: t_Option_T = Any.any_l ()
-    | & _33: MutBorrow.t t_I = Any.any_l ()
-    | & _34: MutBorrow.t t_I = Any.any_l ()
+    | & _39: t_Option_T = Any.any_l ()
+    | & _40: MutBorrow.t t_I = Any.any_l ()
+    | & _41: MutBorrow.t t_I = Any.any_l ()
     | & __creusot_proc_iter_elem: t_T = Any.any_l ()
-    | & _39: Seq.seq t_T = Any.any_l ()
+    | & _46: Seq.seq t_T = Any.any_l ()
     | & x: t_T = Any.any_l ()
-    | & _44: () = Any.any_l ()
-    | & _45: MutBorrow.t t_Vec_T_Global = Any.any_l ()
+    | & _51: () = Any.any_l ()
+    | & _52: MutBorrow.t t_Vec_T_Global = Any.any_l ()
     | & _old: t_Vec_T_Global = Any.any_l () ])
     [ return (result: ()) ->
     {[@stop_split] [@expl:extend ensures] exists done': MutBorrow.t t_I, prod: Seq.seq t_T. completed_I done'
         /\ produces_I iter prod done'.current
-        /\ view_Vec_T_Global vec.final = Seq.(++) (view_Vec_T_Global vec.current) prod}
+        /\ Seq.length (view_Vec_T_Global vec.final) = Seq.length (view_Vec_T_Global vec.current) + Seq.length prod
+        /\ (forall i: int. 0 <= i /\ i < Seq.length (view_Vec_T_Global vec.current)
+            -> index_Vec_T_Global vec.final i = index_Vec_T_Global vec.current i)
+        /\ (forall i: int. 0 <= i /\ i < Seq.length prod
+          -> index_Vec_T_Global vec.final (Seq.length (view_Vec_T_Global vec.current) + i) = Seq.get prod i)}
       (! return {result}) ]
 end
 module M_extend_index
@@ -581,7 +595,11 @@ module M_extend_index
       (! return {result}) ]
   
   predicate produces_IntoIter_u32_Global (self: t_IntoIter_u32_Global) (visited: Seq.seq UInt32.t) (rhs: t_IntoIter_u32_Global) =
-    view_IntoIter_u32_Global self = Seq.(++) visited (view_IntoIter_u32_Global rhs)
+    Seq.length (view_IntoIter_u32_Global self) = Seq.length visited + Seq.length (view_IntoIter_u32_Global rhs)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+        -> Seq.get visited i = Seq.get (view_IntoIter_u32_Global self) i)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (view_IntoIter_u32_Global rhs)
+      -> Seq.get (view_IntoIter_u32_Global rhs) i = Seq.get (view_IntoIter_u32_Global self) (Seq.length visited + i))
   
   function produces_trans_IntoIter_u32_Global (a: t_IntoIter_u32_Global) (ab: Seq.seq UInt32.t) (b: t_IntoIter_u32_Global) (bc: Seq.seq UInt32.t) (c: t_IntoIter_u32_Global) : ()
   
@@ -610,13 +628,22 @@ module M_extend_index
   predicate completed_IntoIter_u32_Global (self: MutBorrow.t t_IntoIter_u32_Global) =
     resolve_refmut_IntoIter_u32_Global self /\ is_empty_log_u32 (view_IntoIter_u32_Global self.current)
   
+  function index_Vec_u32_Global [@inline:trivial] (self: t_Vec_u32_Global) (ix: int) : UInt32.t =
+    Seq.get (view_Vec_u32_Global self) ix
+  
+  meta "rewrite_def" function index_Vec_u32_Global
+  
   let extend_u32 (vec: MutBorrow.t t_Vec_u32_Global) (iter: t_IntoIter_u32_Global) (return (x: ())) =
   {[@stop_split] [@expl:extend 'iter' type invariant] inv_IntoIter_u32_Global iter}
     any
     [ return (result: ()) ->
     {[@stop_split] [@expl:extend ensures] exists done': MutBorrow.t t_IntoIter_u32_Global, prod: Seq.seq UInt32.t. completed_IntoIter_u32_Global done'
         /\ produces_IntoIter_u32_Global iter prod done'.current
-        /\ view_Vec_u32_Global vec.final = Seq.(++) (view_Vec_u32_Global vec.current) prod}
+        /\ Seq.length (view_Vec_u32_Global vec.final) = Seq.length (view_Vec_u32_Global vec.current) + Seq.length prod
+        /\ (forall i: int. 0 <= i /\ i < Seq.length (view_Vec_u32_Global vec.current)
+            -> index_Vec_u32_Global vec.final i = index_Vec_u32_Global vec.current i)
+        /\ (forall i: int. 0 <= i /\ i < Seq.length prod
+          -> index_Vec_u32_Global vec.final (Seq.length (view_Vec_u32_Global vec.current) + i) = Seq.get prod i)}
       (! return {result}) ]
   
   predicate resolve_refmut_Vec_u32_Global [@inline:trivial] (_1: MutBorrow.t t_Vec_u32_Global) = _1.final = _1.current

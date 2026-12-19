@@ -48,7 +48,11 @@ impl<T> Iterator for Iter<T> {
 impl<T> IteratorSpec for Iter<T> {
     #[logic(prophetic, inline, open)]
     fn produces(self, visited: Seq<T>, o: Self) -> bool {
-        pearlite! { self@ == visited.concat(o@) }
+        pearlite! {
+            self@.len() == visited.len() + o@.len()
+            && (forall<i> 0 <= i && i < visited.len() ==> visited[i] == self@[i])
+            && (forall<i> 0 <= i && i < o@.len() ==> o@[i] == self@[visited.len() + i])
+        }
     }
 
     #[logic(prophetic, inline, open)]

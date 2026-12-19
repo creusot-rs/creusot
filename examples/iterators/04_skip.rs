@@ -1,5 +1,5 @@
 extern crate creusot_std;
-use creusot_std::{logic::such_that, prelude::*};
+use creusot_std::prelude::*;
 
 pub mod common;
 use common::{ExactSizeIterator, Iterator};
@@ -34,9 +34,10 @@ where
             visited.is_empty() && self == o ||
             o.n@ == 0 && visited.len() > 0
             && exists<s: Seq<Self::Item>>
-                   s.len() == self.n@
-                && self.iter.produces(s.concat(visited), o.iter)
-                && forall<i> 0 <= i && i < s.len() ==> resolve(s[i])
+                   s.len() == self.n@ + visited.len()
+                && self.iter.produces(s, o.iter)
+                && (forall<i> 0 <= i && i < self.n@ ==> resolve(s[i]))
+                && (forall<i> 0 <= i && i < visited.len() ==> visited[i] == s[self.n@ + i])
         }
     }
 
@@ -44,21 +45,7 @@ where
     fn produces_refl(self) {}
 
     #[logic(law)]
-    fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
-        // associativity of concat
-        proof_assert!(forall<s1: Seq<Self::Item>, s2: Seq<Self::Item>, s3: Seq<Self::Item>> s1.concat(s2.concat(s3)) == s1.concat(s2).concat(s3));
-        // empty is neutral for concat
-        proof_assert!(forall<s: Seq<Self::Item>> Seq::empty().concat(s) == s);
-        if ab != Seq::empty() {
-            proof_assert!(
-                // instantiate the existential in `b.produces(bc, c)`
-                let s = such_that(|s: Seq<Self::Item>| {
-                    s.is_empty() && b.iter.produces(s.concat(bc), c.iter)
-                });
-                s.concat(bc) == bc
-            );
-        }
-    }
+    fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 
     fn next(&mut self) -> Option<I::Item> {
         let old_self = snapshot! { self };

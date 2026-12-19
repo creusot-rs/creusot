@@ -710,19 +710,17 @@ impl<'a, T> IteratorSpec for Iter<'a, T> {
     #[logic(open)]
     fn produces(self, visited: Seq<Self::Item>, tl: Self) -> bool {
         pearlite! {
-            self@.to_ref_seq() == visited.concat(tl@.to_ref_seq())
+            self@@.len() == visited.len() + tl@@.len()
+            && (forall<i> 0 <= i && i < visited.len() ==> visited[i] == &self@[i])
+            && (forall<i> 0 <= i && i < tl@@.len() ==> tl@[i] == self@[visited.len() + i])
         }
     }
 
     #[logic(law)]
-    fn produces_refl(self) {
-        let _ = Seq::<Self::Item>::concat_empty;
-    }
+    fn produces_refl(self) {}
 
     #[logic(law)]
-    fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
-        let _ = Seq::<Self::Item>::concat_assoc;
-    }
+    fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 }
 
 extern_spec! {
@@ -742,7 +740,9 @@ impl<'a, T> DoubleEndedIteratorSpec for Iter<'a, T> {
     #[logic(open)]
     fn produces_back(self, visited: Seq<Self::Item>, o: Self) -> bool {
         pearlite! {
-          self@.to_ref_seq() == o@.to_ref_seq().concat(visited.reverse())
+            self@@.len() == visited.len() + o@@.len()
+            && (forall<i> 0 <= i && i < visited.len() ==> visited[i] == &self@[self@@.len() - 1 - i])
+            && (forall<i> 0 <= i && i < o@@.len() ==> o@[i] == self@[i])
         }
     }
 
@@ -752,16 +752,10 @@ impl<'a, T> DoubleEndedIteratorSpec for Iter<'a, T> {
     }
 
     #[logic(law)]
-    fn produces_back_refl(self) {
-        let _ = Seq::<Self::Item>::reverse_empty();
-        let _ = Seq::<Self::Item>::concat_empty;
-    }
+    fn produces_back_refl(self) {}
 
     #[logic(law)]
-    fn produces_back_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
-        let _ = ab.reverse_concat(bc);
-        let _ = Seq::<Self::Item>::concat_assoc;
-    }
+    fn produces_back_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 
     #[logic(law)]
     fn size_hint_back_spec(&self, r: (usize, Option<usize>)) {}
@@ -800,19 +794,17 @@ impl<'a, T> IteratorSpec for IterMut<'a, T> {
     #[logic(open)]
     fn produces(self, visited: Seq<Self::Item>, tl: Self) -> bool {
         pearlite! {
-            self@.to_mut_seq() == visited.concat(tl@.to_mut_seq())
+            self@@.len() == visited.len() + tl@@.len()
+            && (forall<i> 0 <= i && i < visited.len() ==> visited[i] == &mut self@[i])
+            && (forall<i> 0 <= i && i < tl@@.len() ==> &mut tl@[i] == &mut self@[visited.len() + i])
         }
     }
 
     #[logic(law)]
-    fn produces_refl(self) {
-        let _ = Seq::<Self::Item>::concat_empty;
-    }
+    fn produces_refl(self) {}
 
     #[logic(law)]
-    fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
-        let _ = Seq::<Self::Item>::concat_assoc;
-    }
+    fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 }
 
 extern_spec! {
@@ -832,7 +824,9 @@ impl<'a, T> DoubleEndedIteratorSpec for IterMut<'a, T> {
     #[logic(open)]
     fn produces_back(self, visited: Seq<Self::Item>, o: Self) -> bool {
         pearlite! {
-            self@.to_mut_seq() == o@.to_mut_seq().concat(visited.reverse())
+            self@@.len() == visited.len() + o@@.len()
+            && (forall<i> 0 <= i && i < visited.len() ==> visited[i] == &mut self@[self@@.len() - 1 - i])
+            && (forall<i> 0 <= i && i < o@@.len() ==> &mut o@[i] == &mut self@[i])
         }
     }
 
@@ -842,16 +836,10 @@ impl<'a, T> DoubleEndedIteratorSpec for IterMut<'a, T> {
     }
 
     #[logic(law)]
-    fn produces_back_refl(self) {
-        let _ = Seq::<Self::Item>::reverse_empty();
-        let _ = Seq::<Self::Item>::concat_empty;
-    }
+    fn produces_back_refl(self) {}
 
     #[logic(law)]
-    fn produces_back_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
-        let _ = ab.reverse_concat(bc);
-        let _ = Seq::<Self::Item>::concat_assoc;
-    }
+    fn produces_back_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {}
 
     #[logic(law)]
     fn size_hint_back_spec(&self, r: (usize, Option<usize>)) {}

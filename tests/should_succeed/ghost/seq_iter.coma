@@ -95,7 +95,10 @@ module M_reverse_ghost
         end
   
   predicate produces_Iter_T [@inline:trivial] (self: t_Iter_T) (visited: Seq.seq t_T) (o: t_Iter_T) =
-    view_Iter_T self = Seq.(++) visited (view_Iter_T o)
+    Seq.length (view_Iter_T self) = Seq.length visited + Seq.length (view_Iter_T o)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = Seq.get (view_Iter_T self) i)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (view_Iter_T o)
+      -> Seq.get (view_Iter_T o) i = Seq.get (view_Iter_T self) (Seq.length visited + i))
   
   meta "rewrite_def" predicate produces_Iter_T
   
@@ -415,7 +418,10 @@ module M_reverse_ghost_ref
         end
   
   predicate produces_Iter_ref_T [@inline:trivial] (self: t_Iter_ref_T) (visited: Seq.seq t_T) (o: t_Iter_ref_T) =
-    view_Iter_ref_T self = Seq.(++) visited (view_Iter_ref_T o)
+    Seq.length (view_Iter_ref_T self) = Seq.length visited + Seq.length (view_Iter_ref_T o)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = Seq.get (view_Iter_ref_T self) i)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (view_Iter_ref_T o)
+      -> Seq.get (view_Iter_ref_T o) i = Seq.get (view_Iter_ref_T self) (Seq.length visited + i))
   
   meta "rewrite_def" predicate produces_Iter_ref_T
   
