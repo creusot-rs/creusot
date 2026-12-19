@@ -20,6 +20,17 @@ module M_borrows
     {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_refmut_i32_2 result = None}
       (! return {result}) ]
 
+  function seq2 (x0: 'a) (x1: 'a) : Seq.seq 'a
+
+  axiom seq_2_length: forall x0: 'a, x1: 'a. Seq.length (seq2 x0 x1) = 2
+
+  axiom seq_2_get_0: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 0 = x0
+
+  axiom seq_2_get_1: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 1 = x1
+
+  axiom elts_of_seq: forall s: Seq.seq (MutBorrow.t Int32.t) [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
+
   predicate inv_Seq_refmut_i32 [@inline:trivial] (_1: Seq.seq (MutBorrow.t Int32.t)) = true
 
   meta "rewrite_def" predicate inv_Seq_refmut_i32
@@ -139,10 +150,7 @@ module M_borrows
           (fun (_bor: MutBorrow.t Int32.t) -> [ &_9 <- _bor ] [ &b <- _bor.final ] s6)
       | s6 = MutBorrow.borrow_final <Int32.t> {_9.current} {MutBorrow.get_id _9}
           (fun (_bor: MutBorrow.t Int32.t) -> [ &_8 <- _bor ] [ &_9 <- { _9 with current = _bor.final } ] s7)
-      | s7 = any
-        [ any_ (__arr_temp: Slice64.array (MutBorrow.t Int32.t)) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = _7
-          /\ Seq.get __arr_temp.Slice64.elts 1 = _8 /\ Seq.length __arr_temp.Slice64.elts = 2}-
-          [ &_contents <- __arr_temp ] s8) ]
+      | s7 = [ &_contents <- Slice64.of_seq (seq2 _7 _8) ] s8
       | s8 = new_array_refmut_i32_2 {_contents} (fun (_x: t_MaybeUninit_array_refmut_i32_2) -> [ &_6 <- _x ] s9)
       | s9 = box_assume_init_into_vec_unsafe_refmut_i32 {_6} (fun (_x: t_Vec_refmut_i32_Global) -> [ &v <- _x ] s10)
       | s10 = -{resolve_refmut_i32 _9}- s11
@@ -170,8 +178,8 @@ module M_borrows
     | & _contents: Slice64.array (MutBorrow.t Int32.t) = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_coercion
-  use creusot.slice.Slice64
   use creusot.int.Int32
+  use creusot.slice.Slice64
   use creusot.prelude.Any
   use seq.Seq
   use creusot.int.UInt64
@@ -187,6 +195,20 @@ module M_coercion
     [ return (result: t_MaybeUninit_array_ref_slice_i32_2) ->
     {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_ref_slice_i32_2 result = None}
       (! return {result}) ]
+
+  function seq2 (x0: 'a) (x1: 'a) : Seq.seq 'a
+
+  axiom seq_2_length: forall x0: 'a, x1: 'a. Seq.length (seq2 x0 x1) = 2
+
+  axiom seq_2_get_0: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 0 = x0
+
+  axiom seq_2_get_1: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 1 = x1
+
+  axiom elts_of_seq: forall s: Seq.seq Int32.t [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
+
+  axiom elts_of_seq'0: forall s: Seq.seq (Slice64.slice Int32.t) [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
 
   predicate inv_Seq_ref_slice_i32 [@inline:trivial] (_1: Seq.seq (Slice64.slice Int32.t)) = true
 
@@ -244,10 +266,7 @@ module M_coercion
       [ s0 = new_uninit_array_ref_slice_i32_2 (fun (_x: t_MaybeUninit_array_ref_slice_i32_2) -> [ &_3 <- _x ] s1)
       | s1 = bb0'0
         [ bb0'0 = s0'0
-          [ s0'0 = any
-            [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
-              /\ Seq.get __arr_temp.Slice64.elts 1 = (2: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 2}-
-              [ &_1 <- __arr_temp ] s1'0) ]
+          [ s0'0 = [ &_1 <- Slice64.of_seq (seq2 (1: Int32.t) (2: Int32.t)) ] s1'0
           | s1'0 = [ &_ret'0 <- _1 ] s2'0
           | s2'0 = _const_ret {_ret'0} ] ]
         [ & _ret'0: Slice64.array Int32.t = Any.any_l () | & _1: Slice64.array Int32.t = Any.any_l () ]
@@ -255,18 +274,13 @@ module M_coercion
       | s2 = [ &_6 <- _16 ] s3
       | s3 = bb0'0
         [ bb0'0 = s0'0
-          [ s0'0 = any
-            [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.length __arr_temp.Slice64.elts = 0}-
-              [ &_1 <- __arr_temp ] s1'0) ]
+          [ s0'0 = [ &_1 <- Slice64.of_seq (Seq.empty: Seq.seq Int32.t) ] s1'0
           | s1'0 = [ &_ret'0 <- _1 ] s2'0
           | s2'0 = _const_ret {_ret'0} ] ]
         [ & _ret'0: Slice64.array Int32.t = Any.any_l () | & _1: Slice64.array Int32.t = Any.any_l () ]
         [ _const_ret (_const: Slice64.array Int32.t) -> [ &_15 <- _const ] s4 ]
       | s4 = [ &_10 <- _15 ] s5
-      | s5 = any
-        [ any_ (__arr_temp: Slice64.array (Slice64.slice Int32.t)) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = _6
-          /\ Seq.get __arr_temp.Slice64.elts 1 = _10 /\ Seq.length __arr_temp.Slice64.elts = 2}-
-          [ &_contents <- __arr_temp ] s6) ]
+      | s5 = [ &_contents <- Slice64.of_seq (seq2 _6 _10) ] s6
       | s6 = new_array_ref_slice_i32_2 {_contents} (fun (_x: t_MaybeUninit_array_ref_slice_i32_2) -> [ &_3 <- _x ] s7)
       | s7 = box_assume_init_into_vec_unsafe_ref_slice_i32 {_3}
           (fun (_x: t_Vec_ref_slice_i32_Global) -> [ &v <- _x ] s8)
@@ -285,8 +299,8 @@ module M_coercion
     [ return (result: ()) -> (! return {result}) ]
 end
 module M_early_return
-  use creusot.slice.Slice64
   use creusot.int.Int32
+  use creusot.slice.Slice64
   use creusot.prelude.Any
   use seq.Seq
   use creusot.int.UInt64
@@ -325,6 +339,17 @@ module M_early_return
     [ return (result: t_Vec_i32_Global) ->
     {[@stop_split] [@expl:new ensures] is_empty_log_i32 (view_Vec_i32_Global result)}
       (! return {result}) ]
+
+  function seq2 (x0: 'a) (x1: 'a) : Seq.seq 'a
+
+  axiom seq_2_length: forall x0: 'a, x1: 'a. Seq.length (seq2 x0 x1) = 2
+
+  axiom seq_2_get_0: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 0 = x0
+
+  axiom seq_2_get_1: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 1 = x1
+
+  axiom elts_of_seq: forall s: Seq.seq Int32.t [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
 
   predicate inv_Seq_i32 [@inline:trivial] (_1: Seq.seq Int32.t) = true
 
@@ -369,10 +394,7 @@ module M_early_return
       | s1 = any [ br0 -> {b = false} (! bb3) | br1 -> {b} (! bb2) ] ]
     | bb2 = s0 [ s0 = new_i32 (fun (_x: t_Vec_i32_Global) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ]
     | bb3 = s0
-      [ s0 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 1 = (3: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 2}-
-          [ &_contents <- __arr_temp ] s1) ]
+      [ s0 = [ &_contents <- Slice64.of_seq (seq2 (1: Int32.t) (3: Int32.t)) ] s1
       | s1 = new_array_i32_2 {_contents} (fun (_x: t_MaybeUninit_array_i32_2) -> [ &_7 <- _x ] s2)
       | s2 = box_assume_init_into_vec_unsafe_i32 {_7} (fun (_x: t_Vec_i32_Global) -> [ &_ret <- _x ] s3)
       | s3 = return {_ret} ] ]
@@ -406,6 +428,17 @@ module M_generic
     [ return (result: t_MaybeUninit_array_T_2) ->
     {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_T_2 result = None}
       (! return {result}) ]
+
+  function seq2 (x0: 'a) (x1: 'a) : Seq.seq 'a
+
+  axiom seq_2_length: forall x0: 'a, x1: 'a. Seq.length (seq2 x0 x1) = 2
+
+  axiom seq_2_get_0: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 0 = x0
+
+  axiom seq_2_get_1: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 1 = x1
+
+  axiom elts_of_seq: forall s: Seq.seq t_T [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
 
   predicate inv_T (_1: t_T)
 
@@ -481,10 +514,7 @@ module M_generic
     (! bb0
     [ bb0 = s0
       [ s0 = new_uninit_array_T_2 (fun (_x: t_MaybeUninit_array_T_2) -> [ &_7 <- _x ] s1)
-      | s1 = any
-        [ any_ (__arr_temp: Slice64.array t_T) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = x
-          /\ Seq.get __arr_temp.Slice64.elts 1 = y /\ Seq.length __arr_temp.Slice64.elts = 2}-
-          [ &_contents <- __arr_temp ] s2) ]
+      | s1 = [ &_contents <- Slice64.of_seq (seq2 x y) ] s2
       | s2 = new_array_T_2 {_contents} (fun (_x: t_MaybeUninit_array_T_2) -> [ &_7 <- _x ] s3)
       | s3 = box_assume_init_into_vec_unsafe_T {_7} (fun (_x: t_Vec_T_Global) -> [ &_ret <- _x ] s4)
       | s4 = return {_ret} ] ]
@@ -495,12 +525,12 @@ module M_generic
     | & _contents: Slice64.array t_T = Any.any_l () ])
     [ return (result: t_Vec_T_Global) ->
     {[@stop_split] [@expl:generic_T ensures] ([@stop_split] [@expl:generic result type invariant] inv_Vec_T_Global result)
-      /\ ([@stop_split] [@expl:generic ensures] view_Vec_T_Global result = Seq.create 2 [|x;y|])}
+      /\ ([@stop_split] [@expl:generic ensures] view_Vec_T_Global result = seq2 x y)}
       (! return {result}) ]
 end
 module M_in_ghost
-  use creusot.slice.Slice64
   use creusot.int.Int32
+  use creusot.slice.Slice64
   use creusot.prelude.Any
   use seq.Seq
   use creusot.int.UInt64
@@ -516,6 +546,17 @@ module M_in_ghost
     [ return (result: t_MaybeUninit_array_i32_2) ->
     {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_i32_2 result = None}
       (! return {result}) ]
+
+  function seq2 (x0: 'a) (x1: 'a) : Seq.seq 'a
+
+  axiom seq_2_length: forall x0: 'a, x1: 'a. Seq.length (seq2 x0 x1) = 2
+
+  axiom seq_2_get_0: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 0 = x0
+
+  axiom seq_2_get_1: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 1 = x1
+
+  axiom elts_of_seq: forall s: Seq.seq Int32.t [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
 
   predicate inv_Seq_i32 [@inline:trivial] (_1: Seq.seq Int32.t) = true
 
@@ -571,6 +612,12 @@ module M_in_ghost
     {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_i32_1 result = None'0}
       (! return {result}) ]
 
+  function seq1 (x0: 'a) : Seq.seq 'a
+
+  axiom seq_1_length: forall x0: 'a. Seq.length (seq1 x0) = 1
+
+  axiom seq_1_get_0: forall x0: 'a. Seq.get (seq1 x0) 0 = x0
+
   predicate invariant_array_i32_1 (self: Slice64.array Int32.t) =
     inv_Seq_i32 (Slice64.view self) /\ Seq.length (Slice64.view self) = UInt64.t'int (1: UInt64.t)
 
@@ -610,18 +657,12 @@ module M_in_ghost
   let in_ghost (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = new_uninit_array_i32_2 (fun (_x: t_MaybeUninit_array_i32_2) -> [ &_3 <- _x ] s1)
-      | s1 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 1 = (2: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 2}-
-          [ &_contents <- __arr_temp ] s2) ]
+      | s1 = [ &_contents <- Slice64.of_seq (seq2 (1: Int32.t) (2: Int32.t)) ] s2
       | s2 = new_array_i32_2 {_contents} (fun (_x: t_MaybeUninit_array_i32_2) -> [ &_3 <- _x ] s3)
       | s3 = box_assume_init_into_vec_unsafe_i32 {_3} (fun (_x: t_Vec_i32_Global) -> [ &v <- _x ] s4)
       | s4 = {[@expl:assertion] Seq.length (view_Vec_i32_Global v) = 2} s5
       | s5 = new_uninit_array_i32_1 (fun (_x: t_MaybeUninit_array_i32_1) -> [ &_11 <- _x ] s6)
-      | s6 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
-          /\ Seq.length __arr_temp.Slice64.elts = 1}-
-          [ &_contents'0 <- __arr_temp ] s7) ]
+      | s6 = [ &_contents'0 <- Slice64.of_seq (seq1 (1: Int32.t)) ] s7
       | s7 = new_array_i32_1 {_contents'0} (fun (_x: t_MaybeUninit_array_i32_1) -> [ &_11 <- _x ] s8)
       | s8 = box_assume_init_into_vec_unsafe_i32'0 {_11} (fun (_x: t_Vec_i32_Global) -> [ &w <- _x ] s9)
       | s9 = {[@expl:assertion] Seq.length (view_Vec_i32_Global w) = 1} s10
@@ -667,6 +708,17 @@ module M_in_loop
     [ return (result: t_MaybeUninit_array_usize_2) ->
     {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_usize_2 result = None}
       (! return {result}) ]
+
+  function seq2 (x0: 'a) (x1: 'a) : Seq.seq 'a
+
+  axiom seq_2_length: forall x0: 'a, x1: 'a. Seq.length (seq2 x0 x1) = 2
+
+  axiom seq_2_get_0: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 0 = x0
+
+  axiom seq_2_get_1: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 1 = x1
+
+  axiom elts_of_seq: forall s: Seq.seq UInt64.t [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
 
   predicate inv_Seq_usize [@inline:trivial] (_1: Seq.seq UInt64.t) = true
 
@@ -742,10 +794,7 @@ module M_in_loop
         [ s0 = [ &_14 <- UInt64.lt i n ] s1 | s1 = any [ br0 -> {_14 = false} (! bb10) | br1 -> {_14} (! bb3) ] ]
         [ bb3 = s0
           [ s0 = new_uninit_array_usize_2 (fun (_x: t_MaybeUninit_array_usize_2) -> [ &_19 <- _x ] s1)
-          | s1 = any
-            [ any_ (__arr_temp: Slice64.array UInt64.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = i
-              /\ Seq.get __arr_temp.Slice64.elts 1 = (1: UInt64.t) /\ Seq.length __arr_temp.Slice64.elts = 2}-
-              [ &_contents <- __arr_temp ] s2) ]
+          | s1 = [ &_contents <- Slice64.of_seq (seq2 i (1: UInt64.t)) ] s2
           | s2 = new_array_usize_2 {_contents} (fun (_x: t_MaybeUninit_array_usize_2) -> [ &_19 <- _x ] s3)
           | s3 = box_assume_init_into_vec_unsafe_usize {_19} (fun (_x: t_Vec_usize_Global) -> [ &v <- _x ] s4)
           | s4 = index_Vec_usize_Global {v} {0: UInt64.t} (fun (_x: UInt64.t) -> [ &_22 <- _x ] s5)
@@ -770,9 +819,9 @@ module M_invariant
   use creusot.int.UInt32
   use creusot.slice.Slice64
   use creusot.prelude.Any
-  use int.ComputerDivision
   use seq.Seq
   use creusot.int.UInt64
+  use int.ComputerDivision
   use int.Int
 
   type t_MaybeUninit_array_Even_2
@@ -787,6 +836,17 @@ module M_invariant
     [ return (result: t_MaybeUninit_array_Even_2) ->
     {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_Even_2 result = None}
       (! return {result}) ]
+
+  function seq2 (x0: 'a) (x1: 'a) : Seq.seq 'a
+
+  axiom seq_2_length: forall x0: 'a, x1: 'a. Seq.length (seq2 x0 x1) = 2
+
+  axiom seq_2_get_0: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 0 = x0
+
+  axiom seq_2_get_1: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 1 = x1
+
+  axiom elts_of_seq: forall s: Seq.seq t_Even [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
 
   predicate invariant_Even (self: t_Even) = ComputerDivision.mod (UInt32.t'int self.f0) 2 = 0
 
@@ -868,10 +928,7 @@ module M_invariant
     [ bb0 = s0
       [ s0 = new_uninit_array_Even_2 (fun (_x: t_MaybeUninit_array_Even_2) -> [ &_5 <- _x ] s1)
       | s1 = [ &_7 <- { f0 = 4: UInt32.t } ] s2
-      | s2 = any
-        [ any_ (__arr_temp: Slice64.array t_Even) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = x
-          /\ Seq.get __arr_temp.Slice64.elts 1 = _7 /\ Seq.length __arr_temp.Slice64.elts = 2}-
-          [ &_contents <- __arr_temp ] s3) ]
+      | s2 = [ &_contents <- Slice64.of_seq (seq2 x _7) ] s3
       | s3 = new_array_Even_2 {_contents} (fun (_x: t_MaybeUninit_array_Even_2) -> [ &_5 <- _x ] s4)
       | s4 = box_assume_init_into_vec_unsafe_Even {_5} (fun (_x: t_Vec_Even_Global) -> [ &v <- _x ] s5)
       | s5 = {[@expl:assertion] ComputerDivision.mod (UInt32.t'int (Seq.get (view_Vec_Even_Global v) 0).f0) 2 = 0} s6
@@ -889,8 +946,8 @@ module M_invariant
       (! return {result}) ]
 end
 module M_literals
-  use creusot.slice.Slice64
   use creusot.int.Int32
+  use creusot.slice.Slice64
   use creusot.prelude.Any
   use seq.Seq
   use creusot.int.UInt64
@@ -906,6 +963,17 @@ module M_literals
     [ return (result: t_MaybeUninit_array_i32_2) ->
     {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_i32_2 result = None}
       (! return {result}) ]
+
+  function seq2 (x0: 'a) (x1: 'a) : Seq.seq 'a
+
+  axiom seq_2_length: forall x0: 'a, x1: 'a. Seq.length (seq2 x0 x1) = 2
+
+  axiom seq_2_get_0: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 0 = x0
+
+  axiom seq_2_get_1: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 1 = x1
+
+  axiom elts_of_seq: forall s: Seq.seq Int32.t [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
 
   predicate inv_Seq_i32 [@inline:trivial] (_1: Seq.seq Int32.t) = true
 
@@ -957,10 +1025,7 @@ module M_literals
   let literals (return (x: t_Vec_i32_Global)) = (! bb0
     [ bb0 = s0
       [ s0 = new_uninit_array_i32_2 (fun (_x: t_MaybeUninit_array_i32_2) -> [ &_4 <- _x ] s1)
-      | s1 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (2: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 1 = (3: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 2}-
-          [ &_contents <- __arr_temp ] s2) ]
+      | s1 = [ &_contents <- Slice64.of_seq (seq2 (2: Int32.t) (3: Int32.t)) ] s2
       | s2 = new_array_i32_2 {_contents} (fun (_x: t_MaybeUninit_array_i32_2) -> [ &_4 <- _x ] s3)
       | s3 = box_assume_init_into_vec_unsafe_i32 {_4} (fun (_x: t_Vec_i32_Global) -> [ &_ret <- _x ] s4)
       | s4 = return {_ret} ] ]
@@ -975,8 +1040,8 @@ module M_literals
       (! return {result}) ]
 end
 module M_nested
-  use creusot.slice.Slice64
   use creusot.int.Int32
+  use creusot.slice.Slice64
   use creusot.prelude.Any
   use seq.Seq
   use creusot.int.UInt64
@@ -1005,6 +1070,15 @@ module M_nested
     [ return (result: t_MaybeUninit_array_i32_1) ->
     {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_i32_1 result = None'0}
       (! return {result}) ]
+
+  function seq1 (x0: 'a) : Seq.seq 'a
+
+  axiom seq_1_length: forall x0: 'a. Seq.length (seq1 x0) = 1
+
+  axiom seq_1_get_0: forall x0: 'a. Seq.get (seq1 x0) 0 = x0
+
+  axiom elts_of_seq: forall s: Seq.seq Int32.t [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
 
   predicate inv_Seq_i32 [@inline:trivial] (_1: Seq.seq Int32.t) = true
 
@@ -1071,6 +1145,14 @@ module M_nested
     {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_i32_2 result = None'1}
       (! return {result}) ]
 
+  function seq2 (x0: 'a) (x1: 'a) : Seq.seq 'a
+
+  axiom seq_2_length: forall x0: 'a, x1: 'a. Seq.length (seq2 x0 x1) = 2
+
+  axiom seq_2_get_0: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 0 = x0
+
+  axiom seq_2_get_1: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 1 = x1
+
   predicate invariant_array_i32_2 (self: Slice64.array Int32.t) =
     inv_Seq_i32 (Slice64.view self) /\ Seq.length (Slice64.view self) = UInt64.t'int (2: UInt64.t)
 
@@ -1099,6 +1181,19 @@ module M_nested
     {[@stop_split] [@expl:box_assume_init_into_vec_unsafe ensures] view_Vec_i32_Global result
       = Slice64.view (unwrap_Option_array_i32_2 (view_MaybeUninit_array_i32_2 b))}
       (! return {result}) ]
+
+  function seq3 (x0: 'a) (x1: 'a) (x2: 'a) : Seq.seq 'a
+
+  axiom seq_3_length: forall x0: 'a, x1: 'a, x2: 'a. Seq.length (seq3 x0 x1 x2) = 3
+
+  axiom seq_3_get_0: forall x0: 'a, x1: 'a, x2: 'a. Seq.get (seq3 x0 x1 x2) 0 = x0
+
+  axiom seq_3_get_1: forall x0: 'a, x1: 'a, x2: 'a. Seq.get (seq3 x0 x1 x2) 1 = x1
+
+  axiom seq_3_get_2: forall x0: 'a, x1: 'a, x2: 'a. Seq.get (seq3 x0 x1 x2) 2 = x2
+
+  axiom elts_of_seq'0: forall s: Seq.seq t_Vec_i32_Global [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
 
   predicate inv_Seq_Vec_i32_Global [@inline:trivial] (_1: Seq.seq t_Vec_i32_Global) = true
 
@@ -1153,25 +1248,15 @@ module M_nested
     [ bb0 = s0
       [ s0 = new_uninit_array_Vec_i32_Global_3 (fun (_x: t_MaybeUninit_array_Vec_i32_Global_3) -> [ &_3 <- _x ] s1)
       | s1 = new_uninit_array_i32_1 (fun (_x: t_MaybeUninit_array_i32_1) -> [ &_6 <- _x ] s2)
-      | s2 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
-          /\ Seq.length __arr_temp.Slice64.elts = 1}-
-          [ &_contents <- __arr_temp ] s3) ]
+      | s2 = [ &_contents <- Slice64.of_seq (seq1 (1: Int32.t)) ] s3
       | s3 = new_array_i32_1 {_contents} (fun (_x: t_MaybeUninit_array_i32_1) -> [ &_6 <- _x ] s4)
       | s4 = box_assume_init_into_vec_unsafe_i32 {_6} (fun (_x: t_Vec_i32_Global) -> [ &_4 <- _x ] s5)
       | s5 = new_i32 (fun (_x: t_Vec_i32_Global) -> [ &_7 <- _x ] s6)
       | s6 = new_uninit_array_i32_2 (fun (_x: t_MaybeUninit_array_i32_2) -> [ &_10 <- _x ] s7)
-      | s7 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (2: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 1 = (3: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 2}-
-          [ &_contents'0 <- __arr_temp ] s8) ]
+      | s7 = [ &_contents'0 <- Slice64.of_seq (seq2 (2: Int32.t) (3: Int32.t)) ] s8
       | s8 = new_array_i32_2 {_contents'0} (fun (_x: t_MaybeUninit_array_i32_2) -> [ &_10 <- _x ] s9)
       | s9 = box_assume_init_into_vec_unsafe_i32'0 {_10} (fun (_x: t_Vec_i32_Global) -> [ &_8 <- _x ] s10)
-      | s10 = any
-        [ any_ (__arr_temp: Slice64.array t_Vec_i32_Global) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = _4
-          /\ Seq.get __arr_temp.Slice64.elts 1 = _7
-          /\ Seq.get __arr_temp.Slice64.elts 2 = _8 /\ Seq.length __arr_temp.Slice64.elts = 3}-
-          [ &_contents'1 <- __arr_temp ] s11) ]
+      | s10 = [ &_contents'1 <- Slice64.of_seq (seq3 _4 _7 _8) ] s11
       | s11 = new_array_Vec_i32_Global_3 {_contents'1}
           (fun (_x: t_MaybeUninit_array_Vec_i32_Global_3) -> [ &_3 <- _x ] s12)
       | s12 = box_assume_init_into_vec_unsafe_Vec_i32_Global {_3}

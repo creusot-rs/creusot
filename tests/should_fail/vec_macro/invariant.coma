@@ -2,8 +2,8 @@ module M_broken_invariant
   use creusot.int.UInt32
   use creusot.slice.Slice64
   use creusot.prelude.Any
-  use creusot.int.UInt64
   use seq.Seq
+  use creusot.int.UInt64
   use int.ComputerDivision
   use int.Int
 
@@ -19,6 +19,17 @@ module M_broken_invariant
     [ return (result: t_MaybeUninit_array_Even_2) ->
     {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_Even_2 result = None}
       (! return {result}) ]
+
+  function seq2 (x0: 'a) (x1: 'a) : Seq.seq 'a
+
+  axiom seq_2_length: forall x0: 'a, x1: 'a. Seq.length (seq2 x0 x1) = 2
+
+  axiom seq_2_get_0: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 0 = x0
+
+  axiom seq_2_get_1: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 1 = x1
+
+  axiom elts_of_seq: forall s: Seq.seq t_Even [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
 
   predicate invariant_Even (self: t_Even) = ComputerDivision.mod (UInt32.t'int self.f0) 2 = 0
 
@@ -99,10 +110,7 @@ module M_broken_invariant
       [ s0 = new_uninit_array_Even_2 (fun (_x: t_MaybeUninit_array_Even_2) -> [ &_3 <- _x ] s1)
       | s1 = [ &_4 <- { f0 = 4: UInt32.t } ] s2
       | s2 = [ &_5 <- { f0 = 3: UInt32.t } ] s3
-      | s3 = any
-        [ any_ (__arr_temp: Slice64.array t_Even) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = _4
-          /\ Seq.get __arr_temp.Slice64.elts 1 = _5 /\ Seq.length __arr_temp.Slice64.elts = 2}-
-          [ &_contents <- __arr_temp ] s4) ]
+      | s3 = [ &_contents <- Slice64.of_seq (seq2 _4 _5) ] s4
       | s4 = new_array_Even_2 {_contents} (fun (_x: t_MaybeUninit_array_Even_2) -> [ &_3 <- _x ] s5)
       | s5 = box_assume_init_into_vec_unsafe_Even {_3} (fun (_x: t_Vec_Even_Global) -> [ &_1 <- _x ] s6)
       | s6 = s7 [ _ck -> (! {[@expl:type invariant] inv_Vec_Even_Global _1} any) ]

@@ -5077,8 +5077,8 @@ module M_implementation__impl_PersistentArray_T__set (* implementation::Persiste
       (! return {result}) ]
 end
 module M_testing
-  use creusot.slice.Slice64
   use creusot.int.Int32
+  use creusot.slice.Slice64
   use creusot.prelude.MutBorrow
   use creusot.int.UInt64
   use creusot.prelude.Any
@@ -5100,6 +5100,21 @@ module M_testing
     [ return (result: t_MaybeUninit_array_i32_4) ->
     {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_i32_4 result = None}
       (! return {result}) ]
+
+  function seq4 (x0: 'a) (x1: 'a) (x2: 'a) (x3: 'a) : Seq.seq 'a
+
+  axiom seq_4_length: forall x0: 'a, x1: 'a, x2: 'a, x3: 'a. Seq.length (seq4 x0 x1 x2 x3) = 4
+
+  axiom seq_4_get_0: forall x0: 'a, x1: 'a, x2: 'a, x3: 'a. Seq.get (seq4 x0 x1 x2 x3) 0 = x0
+
+  axiom seq_4_get_1: forall x0: 'a, x1: 'a, x2: 'a, x3: 'a. Seq.get (seq4 x0 x1 x2 x3) 1 = x1
+
+  axiom seq_4_get_2: forall x0: 'a, x1: 'a, x2: 'a, x3: 'a. Seq.get (seq4 x0 x1 x2 x3) 2 = x2
+
+  axiom seq_4_get_3: forall x0: 'a, x1: 'a, x2: 'a, x3: 'a. Seq.get (seq4 x0 x1 x2 x3) 3 = x3
+
+  axiom elts_of_seq: forall s: Seq.seq Int32.t [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
 
   predicate inv_Seq_i32 [@inline:trivial] (_1: Seq.seq Int32.t) = true
 
@@ -5228,12 +5243,7 @@ module M_testing
     (! bb0
     [ bb0 = s0
       [ s0 = new_uninit_array_i32_4 (fun (_x: t_MaybeUninit_array_i32_4) -> [ &_7 <- _x ] s1)
-      | s1 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 1 = (2: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 2 = (3: Int32.t)
-          /\ Seq.get __arr_temp.Slice64.elts 3 = (4: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 4}-
-          [ &_contents <- __arr_temp ] s2) ]
+      | s1 = [ &_contents <- Slice64.of_seq (seq4 (1: Int32.t) (2: Int32.t) (3: Int32.t) (4: Int32.t)) ] s2
       | s2 = new_array_i32_4 {_contents} (fun (_x: t_MaybeUninit_array_i32_4) -> [ &_7 <- _x ] s3)
       | s3 = box_assume_init_into_vec_unsafe_i32 {_7} (fun (_x: t_Vec_i32_Global) -> [ &_5 <- _x ] s4)
       | s4 = new_i32 {_5} (fun (_x: t_PersistentArray_i32) -> [ &a <- _x ] s5)
@@ -5264,9 +5274,9 @@ module M_testing
       | s25 = clone_PersistentArray_i32 {a} (fun (_x: t_PersistentArray_i32) -> [ &a4 <- _x ] s26)
       | s26 = s27 [ _ck -> (! {[@expl:type invariant] inv_PersistentArray_i32 a4} any) ]
       | s27 = -{resolve_PersistentArray_i32 a4}- s28
-      | s28 = [ &a_model <- Seq.create 4 [|1: Int32.t;2: Int32.t;3: Int32.t;4: Int32.t|] ] s29
-      | s29 = [ &a2_model <- Seq.create 4 [|1: Int32.t;42: Int32.t;3: Int32.t;4: Int32.t|] ] s30
-      | s30 = [ &a3_model <- Seq.create 4 [|50: Int32.t;2: Int32.t;3: Int32.t;4: Int32.t|] ] s31
+      | s28 = [ &a_model <- seq4 (1: Int32.t) (2: Int32.t) (3: Int32.t) (4: Int32.t) ] s29
+      | s29 = [ &a2_model <- seq4 (1: Int32.t) (42: Int32.t) (3: Int32.t) (4: Int32.t) ] s30
+      | s30 = [ &a3_model <- seq4 (50: Int32.t) (2: Int32.t) (3: Int32.t) (4: Int32.t) ] s31
       | s31 = {[@expl:assertion] view_PersistentArray_i32 a = a_model} s32
       | s32 = {[@expl:assertion] view_PersistentArray_i32 a2 = a2_model} s33
       | s33 = {[@expl:assertion] view_PersistentArray_i32 a3 = a3_model} s34

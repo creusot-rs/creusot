@@ -117,8 +117,11 @@ impl<'tcx, N: Namer<'tcx>> VCGenCtx<'_, 'tcx, N> {
             // VC(l, Q) = Q(l)
             TermKind::Lit(l) => k(self.lower_literal(l, t.ty)),
             TermKind::SeqLiteral(elts) => self.build_wp_slice(elts, &|elts: Box<[Exp]>| {
-                k(Exp::qvar(name::seq_create())
-                    .app([Exp::int(elts.len() as i128), Exp::FunLiteral(elts)]))
+                let elt_ty = || {
+                    let TyKind::Adt(_, args) = t.ty.kind() else { unreachable!(); };
+                    self.ty(args.type_at(0), t.span)
+                };
+                k(self.names.seq(elts, elt_ty))
             }),
             TermKind::Cast { arg } => {
                 let argty = arg.ty;

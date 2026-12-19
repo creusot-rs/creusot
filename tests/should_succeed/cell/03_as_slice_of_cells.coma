@@ -8,6 +8,14 @@ module M_splits_up
   use seq.Seq
   use int.Int
 
+  function seq2 (x0: 'a) (x1: 'a) : Seq.seq 'a
+
+  axiom seq_2_length: forall x0: 'a, x1: 'a. Seq.length (seq2 x0 x1) = 2
+
+  axiom seq_2_get_0: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 0 = x0
+
+  axiom seq_2_get_1: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 1 = x1
+
   type t_PredCell_slice_u32
 
   type t_PredCell_u32
@@ -57,8 +65,7 @@ module M_splits_up
     (! bb0
     [ bb0 = s0
       [ s0 = [ &snapshot <- let pred0 = fun (z: UInt32.t) -> ComputerDivision.mod (UInt32.t'int z) 2
-        = 0 in let pred1 = fun (z: UInt32.t) -> ComputerDivision.mod (UInt32.t'int z) 2
-        = 1 in Seq.create 2 [|pred0;pred1|] ] s1
+        = 0 in let pred1 = fun (z: UInt32.t) -> ComputerDivision.mod (UInt32.t'int z) 2 = 1 in seq2 pred0 pred1 ] s1
       | s1 = as_slice_of_cells_u32 {cell} {snapshot} (fun (_x: Slice64.slice t_PredCell_u32) -> [ &slice <- _x ] s2)
       | s2 = [ &_12 <- 0: UInt64.t ] s3
       | s3 = [ &_13 <- Slice64.length slice ] s4

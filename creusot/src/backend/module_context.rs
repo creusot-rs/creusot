@@ -145,6 +145,24 @@ pub(crate) trait Namer<'tcx> {
         self.dependency(Dependency::PrivateResolve(struct_id, subst)).ident()
     }
 
+    fn seq_name(&self, n: usize) -> Name {
+        self.dependency(Dependency::Seq(n)).name()
+    }
+
+    // Also works for empty sequences
+    fn seq(&self, elts: Box<[Exp]>, elt_ty: impl FnOnce() -> Type) -> Exp {
+        if elts.is_empty() {
+            let seq_ty = Type::qconstructor(name::seq()).tapp([elt_ty()]);
+            Exp::Var(Name::Global(name::seq_empty())).ascribe(seq_ty)
+        } else {
+            Exp::Var(self.seq_name(elts.len())).app(elts)
+        }
+    }
+
+    fn elts_of_seq_axiom(&self, ty: Ty<'tcx>) {
+        self.dependency(Dependency::AxiomEltsOfSeq(ty));
+    }
+
     /// Ideally we'd like to avoid caring about normalization in the backend,
     /// but we still need this for normalizing field types after instantiation.
     /// Also for normalizing RPITs but that seems easier to get rid of if we ever care to.
@@ -668,6 +686,8 @@ fn display_cycle_<'tcx>(
             &PrivateTyInv(def_id, _args) => {
                 write!(f, "private ty inv {}", tcx.def_path_str(def_id))
             }
+            Seq(n) => write!(f, "seq_{n} contructor"),
+            AxiomEltsOfSeq(ty) => write!(f, "elts_of_eq axiom {ty}"),
         }?;
         f.write_str(";")?;
         if i < scc.len() - 1 {

@@ -848,16 +848,10 @@ impl<'tcx> RValue<'tcx> {
                 }
             }
             RValue::Array(fields) => {
-                assert!(ty.is_array());
-                let seq_exp = if fields.is_empty() {
-                    Exp::qvar(name::seq_empty())
-                } else {
-                    let len = fields.len();
-                    let field_exps: Box<[Exp]> =
-                        fields.into_iter().map(|f| f.into_why(lower, istmts, span)).collect();
-                    Exp::qvar(name::seq_create())
-                        .app([Exp::int(len as i128), Exp::FunLiteral(field_exps)])
-                };
+                let &TyKind::Array(ty, _) = ty.kind() else { unreachable!() };
+                let fields = fields.into_iter().map(|f| f.into_why(lower, istmts, span)).collect();
+                let seq_exp = lower.names.seq(fields, || lower.ty(ty));
+                lower.names.elts_of_seq_axiom(ty);
                 Exp::qvar(lower.names.in_pre(PreMod::Slice, "of_seq")).app([seq_exp])
             }
             RValue::Repeat(e, len) => {

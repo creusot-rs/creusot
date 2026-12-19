@@ -4,8 +4,8 @@ module M_zst_pointers_may_be_equal
   use creusot.int.UInt64
   use creusot.prelude.Any
   use creusot.prelude.Opaque
-  use creusot.prelude.Ptr
   use seq.Seq
+  use creusot.prelude.Ptr
   use int.Int
 
   type t_MaybeUninit_array_unit_1
@@ -18,6 +18,15 @@ module M_zst_pointers_may_be_equal
     [ return (result: t_MaybeUninit_array_unit_1) ->
     {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_unit_1 result = None}
       (! return {result}) ]
+
+  function seq1 (x0: 'a) : Seq.seq 'a
+
+  axiom seq_1_length: forall x0: 'a. Seq.length (seq1 x0) = 1
+
+  axiom seq_1_get_0: forall x0: 'a. Seq.get (seq1 x0) 0 = x0
+
+  axiom elts_of_seq: forall s: Seq.seq () [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
 
   predicate inv_Seq_unit [@inline:trivial] (_1: Seq.seq ()) = true
 
@@ -355,17 +364,11 @@ module M_zst_pointers_may_be_equal
   let zst_pointers_may_be_equal (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = new_uninit_array_unit_1 (fun (_x: t_MaybeUninit_array_unit_1) -> [ &_3 <- _x ] s1)
-      | s1 = any
-        [ any_ (__arr_temp: Slice64.array ()) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = _4
-          /\ Seq.length __arr_temp.Slice64.elts = 1}-
-          [ &_contents <- __arr_temp ] s2) ]
+      | s1 = [ &_contents <- Slice64.of_seq (seq1 _4) ] s2
       | s2 = new_array_unit_1 {_contents} (fun (_x: t_MaybeUninit_array_unit_1) -> [ &_3 <- _x ] s3)
       | s3 = box_assume_init_into_vec_unsafe_unit {_3} (fun (_x: t_Vec_unit_Global) -> [ &v0 <- _x ] s4)
       | s4 = new_uninit_array_unit_1 (fun (_x: t_MaybeUninit_array_unit_1) -> [ &_7 <- _x ] s5)
-      | s5 = any
-        [ any_ (__arr_temp: Slice64.array ()) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = _8
-          /\ Seq.length __arr_temp.Slice64.elts = 1}-
-          [ &_contents'0 <- __arr_temp ] s6) ]
+      | s5 = [ &_contents'0 <- Slice64.of_seq (seq1 _8) ] s6
       | s6 = new_array_unit_1 {_contents'0} (fun (_x: t_MaybeUninit_array_unit_1) -> [ &_7 <- _x ] s7)
       | s7 = box_assume_init_into_vec_unsafe_unit {_7} (fun (_x: t_Vec_unit_Global) -> [ &v1 <- _x ] s8)
       | s8 = MutBorrow.borrow_mut <t_Vec_unit_Global> {v0}
