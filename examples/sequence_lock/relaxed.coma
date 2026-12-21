@@ -2434,7 +2434,7 @@ module M_impl_SeqLock__lock_write (* SeqLock *)
     f0'3: t_Option_tup2_usize_SyncView;
     f1'3: t_Option_tup2_usize_SyncView }
   
-  predicate seq_hist_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate seq_hist_inv (self: t_SeqLockInv) =
     (forall ts'1: int. match lookup_Int (val_AtomicUsize self.seq_own) ts'1 with
           | Some'1 {f0'0 = v} -> UInt64.t'int v <= s self
           /\ ts'1 <= (l self).seq'0.ts
@@ -2451,8 +2451,6 @@ module M_impl_SeqLock__lock_write (* SeqLock *)
         | {f0'3 = Some'1 {f0'0 = v1}; f1'3 = Some'1 {f0'0 = v2}} -> t1 < t2 -> UInt64.t'int v1 < UInt64.t'int v2
         | _ -> true
         end)
-  
-  meta "rewrite_def" predicate seq_hist_inv
   
   type t_FMap_Int_tup2_u32_SyncView
   
@@ -2479,7 +2477,7 @@ module M_impl_SeqLock__lock_write (* SeqLock *)
   
   meta "rewrite_def" function val_AtomicU32
   
-  predicate data_hist_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate data_hist_inv (self: t_SeqLockInv) =
     (forall ts'1: int. contains_Int'0 (val_AtomicU32 self.data0_own) ts'1 -> ts'1 <= (l self).d0'0.ts'0)
     /\ match lookup_Int'0 (val_AtomicU32 self.data0_own) (l self).d0'0.ts'0 with
         | Some'2 {f0'4 = v} -> v = (l self).d0'0.val''0
@@ -2490,8 +2488,6 @@ module M_impl_SeqLock__lock_write (* SeqLock *)
       | Some'2 {f0'4 = v} -> v = (l self).d1'0.val''0
       | None'2 -> false
       end
-  
-  meta "rewrite_def" predicate data_hist_inv
   
   type t_LockSnapshot = { v0: UInt32.t; v1: UInt32.t; seq_ts: int; d0_ts: int; d1_ts: int }
   
@@ -2513,7 +2509,7 @@ module M_impl_SeqLock__lock_write (* SeqLock *)
     forall self: t_AtomicU32, x: t_SyncView, y: t_SyncView. le_log_SyncView x y
       -> get_timestamp_AtomicU32 self x <= get_timestamp_AtomicU32 self y
   
-  predicate snapshot_inv [@inline:trivial] (self: t_SeqLockInv) (n: int) (sn: t_LockSnapshot) =
+  predicate snapshot_inv (self: t_SeqLockInv) (n: int) (sn: t_LockSnapshot) =
     match lookup_Int (val_AtomicUsize self.seq_own) sn.seq_ts with
         | Some'1 {f0'0 = v; f1'0 = mv} -> UInt64.t'int v = n
         /\ ge_log_Int (get_timestamp_AtomicU32 (ward_AtomicU32 self.data0_own) mv) sn.d0_ts
@@ -2529,11 +2525,9 @@ module M_impl_SeqLock__lock_write (* SeqLock *)
       | None'2 -> false
       end
   
-  meta "rewrite_def" predicate snapshot_inv
-  
   function value (self: t_LockSnapshot) : tup2_u32_u32 = { f0 = self.v0; f1 = self.v1 }
   
-  predicate snapshots_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate snapshots_inv (self: t_SeqLockInv) =
     (forall n: int. match snap self n with
           | Some'3 sn -> ComputerDivision.mod n 2 = 0 /\ 0 <= n /\ n <= s self /\ snapshot_inv self n sn
           | None'3 -> true
@@ -2551,8 +2545,6 @@ module M_impl_SeqLock__lock_write (* SeqLock *)
                d0_ts = (l self).d0'0.ts'0;
                d1_ts = (l self).d1'0.ts'0 })
   
-  meta "rewrite_def" predicate snapshots_inv
-  
   type tup2_Option_LockSnapshot_Option_tup2_u32_SyncView = {
     f0'5: t_Option_LockSnapshot;
     f1'5: t_Option_tup2_u32_SyncView }
@@ -2561,7 +2553,7 @@ module M_impl_SeqLock__lock_write (* SeqLock *)
   
   meta "rewrite_def" predicate gt_log_Int
   
-  predicate data_sync_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate data_sync_inv (self: t_SeqLockInv) =
     (forall n: int, ts'1: int. match { f0'5 = snap self n;
                                        f1'5 = lookup_Int'0 (val_AtomicU32 self.data0_own) ts'1 } with
           | {f0'5 = Some'3 sn; f1'5 = Some'2 {f1'4 = mv}} -> gt_log_Int ts'1 sn.d0_ts
@@ -2575,9 +2567,7 @@ module M_impl_SeqLock__lock_write (* SeqLock *)
         | _ -> true
         end)
   
-  meta "rewrite_def" predicate data_sync_inv
-  
-  predicate protocol_SeqLockInv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate protocol_SeqLockInv (self: t_SeqLockInv) =
     match self.latest_frag with
         | Some'0 f -> ComputerDivision.mod (s self) 2 = 0 /\ id_Latest'0 f = id_Latest self.latest
         | None'0 -> ComputerDivision.mod (s self) 2 = 1
@@ -2590,8 +2580,6 @@ module M_impl_SeqLock__lock_write (* SeqLock *)
       )
     /\ (forall i: int. 0 <= i /\ i < Seq.length (l self).log'0 -> (@) self.pred (Seq.get (l self).log'0 i))
     /\ seq_hist_inv self /\ data_hist_inv self /\ snapshots_inv self /\ data_sync_inv self
-  
-  meta "rewrite_def" predicate protocol_SeqLockInv
   
   predicate precondition_closure0 (self: closure0) (args: MutBorrow.t t_SeqLockInv) =
     let inv'0 = args in forall bor_self: MutBorrow.t closure0. bor_self.current = self -> closure0'pre bor_self inv'0
@@ -4610,7 +4598,7 @@ module M_impl_SeqLock__new (* SeqLock *)
     f0'8: t_Option_tup2_usize_SyncView;
     f1'8: t_Option_tup2_usize_SyncView }
   
-  predicate seq_hist_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate seq_hist_inv (self: t_SeqLockInv) =
     (forall ts'1: int. match lookup_Int'0 (val_AtomicUsize self.seq_own'0) ts'1 with
           | Some'0 {f0'2 = v} -> UInt64.t'int v <= s self
           /\ ts'1 <= (l self).seq.ts
@@ -4628,9 +4616,7 @@ module M_impl_SeqLock__new (* SeqLock *)
         | _ -> true
         end)
   
-  meta "rewrite_def" predicate seq_hist_inv
-  
-  predicate data_hist_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate data_hist_inv (self: t_SeqLockInv) =
     (forall ts'1: int. contains_Int (val_AtomicU32 self.data0_own'0) ts'1 -> ts'1 <= (l self).d0.ts'0)
     /\ match lookup_Int (val_AtomicU32 self.data0_own'0) (l self).d0.ts'0 with
         | Some {f0'0 = v} -> v = (l self).d0.val''0
@@ -4642,11 +4628,9 @@ module M_impl_SeqLock__new (* SeqLock *)
       | None -> false
       end
   
-  meta "rewrite_def" predicate data_hist_inv
-  
   function snap (self: t_SeqLockInv) (n: int) : t_Option_LockSnapshot = get_LockSnapshot self.snapshots'0 n
   
-  predicate snapshot_inv [@inline:trivial] (self: t_SeqLockInv) (n: int) (sn: t_LockSnapshot) =
+  predicate snapshot_inv (self: t_SeqLockInv) (n: int) (sn: t_LockSnapshot) =
     match lookup_Int'0 (val_AtomicUsize self.seq_own'0) sn.seq_ts with
         | Some'0 {f0'2 = v; f1'2 = mv} -> UInt64.t'int v = n
         /\ ge_log_Int (get_timestamp_AtomicU32 (ward_AtomicU32 self.data0_own'0) mv) sn.d0_ts
@@ -4662,11 +4646,9 @@ module M_impl_SeqLock__new (* SeqLock *)
       | None -> false
       end
   
-  meta "rewrite_def" predicate snapshot_inv
-  
   function value (self: t_LockSnapshot) : tup2_u32_u32 = { f0'3 = self.v0; f1'3 = self.v1 }
   
-  predicate snapshots_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate snapshots_inv (self: t_SeqLockInv) =
     (forall n: int. match snap self n with
           | Some'1 sn -> ComputerDivision.mod n 2 = 0 /\ 0 <= n /\ n <= s self /\ snapshot_inv self n sn
           | None'1 -> true
@@ -4684,8 +4666,6 @@ module M_impl_SeqLock__new (* SeqLock *)
                d0_ts = (l self).d0.ts'0;
                d1_ts = (l self).d1.ts'0 })
   
-  meta "rewrite_def" predicate snapshots_inv
-  
   type tup2_Option_LockSnapshot_Option_tup2_u32_SyncView = {
     f0'9: t_Option_LockSnapshot;
     f1'9: t_Option_tup2_u32_SyncView }
@@ -4694,7 +4674,7 @@ module M_impl_SeqLock__new (* SeqLock *)
   
   meta "rewrite_def" predicate gt_log_Int
   
-  predicate data_sync_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate data_sync_inv (self: t_SeqLockInv) =
     (forall n: int, ts'1: int. match { f0'9 = snap self n;
                                        f1'9 = lookup_Int (val_AtomicU32 self.data0_own'0) ts'1 } with
           | {f0'9 = Some'1 sn; f1'9 = Some {f1'0 = mv}} -> gt_log_Int ts'1 sn.d0_ts
@@ -4708,9 +4688,7 @@ module M_impl_SeqLock__new (* SeqLock *)
         | _ -> true
         end)
   
-  meta "rewrite_def" predicate data_sync_inv
-  
-  predicate protocol_SeqLockInv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate protocol_SeqLockInv (self: t_SeqLockInv) =
     match self.latest_frag'0 with
         | Some'2 f -> ComputerDivision.mod (s self) 2 = 0 /\ id_Latest'0 f = id_Latest self.latest'0
         | None'2 -> ComputerDivision.mod (s self) 2 = 1
@@ -4723,8 +4701,6 @@ module M_impl_SeqLock__new (* SeqLock *)
       )
     /\ (forall i: int. 0 <= i /\ i < Seq.length (l self).log -> (@) self.pred'0 (Seq.get (l self).log i))
     /\ seq_hist_inv self /\ data_hist_inv self /\ snapshots_inv self /\ data_sync_inv self
-  
-  meta "rewrite_def" predicate protocol_SeqLockInv
   
   type tup7_AtomicUsize_AtomicU32_AtomicU32_Id_Id_Id_Mapping_tup2_u32_u32_bool = {
     f0'10: t_AtomicUsize;
@@ -5364,7 +5340,7 @@ module M_impl_SeqLock__read (* SeqLock *)
   
   meta "rewrite_def" function val_AtomicU32
   
-  predicate snapshot_inv [@inline:trivial] (self: t_SeqLockInv) (n: int) (sn: t_LockSnapshot) =
+  predicate snapshot_inv (self: t_SeqLockInv) (n: int) (sn: t_LockSnapshot) =
     match lookup_Int (val_AtomicUsize self.seq_own) sn.seq_ts with
         | Some'2 {f0'0 = v; f1'0 = mv} -> UInt64.t'int v = n
         /\ ge_log_Int (get_timestamp_AtomicU32 (ward_AtomicU32 self.data0_own) mv) sn.d0_ts
@@ -5379,8 +5355,6 @@ module M_impl_SeqLock__read (* SeqLock *)
       | Some'4 {f0'1 = v} -> v = sn.v1
       | None'4 -> false
       end
-  
-  meta "rewrite_def" predicate snapshot_inv
   
   predicate inv_Authority_LockSnapshot (_1: t_Authority_LockSnapshot)
   
@@ -5567,7 +5541,7 @@ module M_impl_SeqLock__read (* SeqLock *)
       | s16 = new'0 {(0: Int128.t)} (fun (_x: int) -> [ &_26 <- _x ] s17)
       | s17 = into_inner_Int {_26} (fun (_x: int) -> [ &_25 <- _x ] s18)
       | s18 = eq_Int {_20} {_25} (fun (_x: bool) -> [ &_18 <- _x ] s19)
-      | s19 = any [ br0 -> {_18 = false} (! bb17) | br1 -> {_18} (! bb12) ] ]
+      | s19 = any [ br0 -> {_18 = false} (! bb18) | br1 -> {_18} (! bb12) ] ]
     | bb12 = s0
       [ s0 = {[@expl:assertion] 2 * ComputerDivision.div v 2 = v
         /\ ComputerDivision.div v 2 < Seq.length (l inv'0.current).log'0}
@@ -5578,34 +5552,36 @@ module M_impl_SeqLock__read (* SeqLock *)
         [ _ck -> (! {[@stop_split] [@expl:unwrap_logic requires] snap inv'0.current v <> None'3} any) ]
       | s2 = {[@expl:assertion] snapshot_inv inv'0.current v sn} s3
       | s3 = {[@expl:assertion] timestamp_AtomicUsize self.current.c0'0 = sn.seq_ts} s4
-      | s4 = [ &_47 <- v ] s5
-      | s5 = MutBorrow.borrow_final <t_Authority_LockSnapshot> {inv'0.current.snapshots}
+      | s4 = [ &old_inv <- inv'0.current ] s5
+      | s5 = [ &_50 <- v ] s6
+      | s6 = MutBorrow.borrow_final <t_Authority_LockSnapshot> {inv'0.current.snapshots}
           {MutBorrow.inherit_id (MutBorrow.get_id inv'0) 6}
           (fun (_bor: MutBorrow.t t_Authority_LockSnapshot) ->
-            [ &_46 <- _bor ] -{inv_Authority_LockSnapshot _bor.final}-
-            [ &inv'0 <- { inv'0 with current = { inv'0.current with snapshots = _bor.final } } ] s6)
+            [ &_49 <- _bor ] -{inv_Authority_LockSnapshot _bor.final}-
+            [ &inv'0 <- { inv'0 with current = { inv'0.current with snapshots = _bor.final } } ] s7)
         [ _ck -> (! {[@expl:type invariant] inv_Authority_LockSnapshot inv'0.current.snapshots} any) ]
-      | s6 = record_LockSnapshot {_46} {_47} {sn} (fun (_x: t_Fragment_LockSnapshot) -> [ &_45 <- _x ] s7)
-      | s7 = s8 [ _ck -> (! {[@expl:type invariant] inv_refmut_SeqLockInv inv'0} any) ]
-      | s8 = -{resolve_refmut_SeqLockInv inv'0}- s9
-      | s9 = [ &_44 <- Some'0 _45 ] s10
-      | s10 = MutBorrow.borrow_mut <t_Option_Fragment_LockSnapshot> {self.current.c2'0.current}
+      | s7 = record_LockSnapshot {_49} {_50} {sn} (fun (_x: t_Fragment_LockSnapshot) -> [ &_48 <- _x ] s8)
+      | s8 = s9 [ _ck -> (! {[@expl:type invariant] inv_refmut_SeqLockInv inv'0} any) ]
+      | s9 = -{resolve_refmut_SeqLockInv inv'0}- s10
+      | s10 = [ &_47 <- Some'0 _48 ] s11
+      | s11 = MutBorrow.borrow_mut <t_Option_Fragment_LockSnapshot> {self.current.c2'0.current}
           (fun (_bor: MutBorrow.t t_Option_Fragment_LockSnapshot) ->
-            [ &_52 <- _bor ] -{inv_Ghost_Option_Fragment_LockSnapshot _bor.final}-
+            [ &_55 <- _bor ] -{inv_Ghost_Option_Fragment_LockSnapshot _bor.final}-
             [ &self <- { self with current = { self.current with c2'0 = { self.current.c2'0 with current = _bor.final } } } ]
-            s11)
+            s12)
         [ _ck -> (! {[@expl:type invariant] inv_Ghost_Option_Fragment_LockSnapshot self.current.c2'0.current} any) ]
-      | s11 = deref_mut_Ghost_Option_Fragment_LockSnapshot {_52}
-          (fun (_x: MutBorrow.t t_Option_Fragment_LockSnapshot) -> [ &_51 <- _x ] s12)
-      | s12 = s13 [ _ck -> (! {[@expl:type invariant] inv_Option_Fragment_LockSnapshot _51.current} any) ]
-      | s13 = -{resolve_Option_Fragment_LockSnapshot _51.current}- s14
-      | s14 = [ &_51 <- { _51 with current = _44 } ] s15
-      | s15 = s16 [ _ck -> (! {[@expl:type invariant] inv_refmut_Option_Fragment_LockSnapshot _51} any) ]
-      | s16 = -{resolve_refmut_Option_Fragment_LockSnapshot _51}- s17
-      | s17 = s18 [ _ck -> (! {[@expl:type invariant] inv_refmut_closure0 self} any) ]
-      | s18 = -{resolve_refmut_closure0 self}- s19
-      | s19 = return {_ret} ]
-    | bb17 = s0
+      | s12 = deref_mut_Ghost_Option_Fragment_LockSnapshot {_55}
+          (fun (_x: MutBorrow.t t_Option_Fragment_LockSnapshot) -> [ &_54 <- _x ] s13)
+      | s13 = s14 [ _ck -> (! {[@expl:type invariant] inv_Option_Fragment_LockSnapshot _54.current} any) ]
+      | s14 = -{resolve_Option_Fragment_LockSnapshot _54.current}- s15
+      | s15 = [ &_54 <- { _54 with current = _47 } ] s16
+      | s16 = s17 [ _ck -> (! {[@expl:type invariant] inv_refmut_Option_Fragment_LockSnapshot _54} any) ]
+      | s17 = -{resolve_refmut_Option_Fragment_LockSnapshot _54}- s18
+      | s18 = s19 [ _ck -> (! {[@expl:type invariant] inv_refmut_closure0 self} any) ]
+      | s19 = -{resolve_refmut_closure0 self}- s20
+      | s20 = {[@expl:assertion] forall n: int. snap inv'0.current n = snap old_inv n} s21
+      | s21 = return {_ret} ]
+    | bb18 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_refmut_SeqLockInv inv'0} any) ]
       | s1 = -{resolve_refmut_SeqLockInv inv'0}- s2
       | s2 = s3 [ _ck -> (! {[@expl:type invariant] inv_refmut_closure0 self} any) ]
@@ -5632,12 +5608,13 @@ module M_impl_SeqLock__read (* SeqLock *)
     | & _25: int = Any.any_l ()
     | & _26: int = Any.any_l ()
     | & sn: t_LockSnapshot = Any.any_l ()
-    | & _44: t_Option_Fragment_LockSnapshot = Any.any_l ()
-    | & _45: t_Fragment_LockSnapshot = Any.any_l ()
-    | & _46: MutBorrow.t t_Authority_LockSnapshot = Any.any_l ()
-    | & _47: int = Any.any_l ()
-    | & _51: MutBorrow.t t_Option_Fragment_LockSnapshot = Any.any_l ()
-    | & _52: MutBorrow.t t_Option_Fragment_LockSnapshot = Any.any_l () ]
+    | & old_inv: t_SeqLockInv = Any.any_l ()
+    | & _47: t_Option_Fragment_LockSnapshot = Any.any_l ()
+    | & _48: t_Fragment_LockSnapshot = Any.any_l ()
+    | & _49: MutBorrow.t t_Authority_LockSnapshot = Any.any_l ()
+    | & _50: int = Any.any_l ()
+    | & _54: MutBorrow.t t_Option_Fragment_LockSnapshot = Any.any_l ()
+    | & _55: MutBorrow.t t_Option_Fragment_LockSnapshot = Any.any_l () ]
     [ return (result: ()) -> {[@stop_split] [@expl:closure hist_inv post] hist_inv_closure0 self.current self.final}
       return {result} ]
   
@@ -5709,7 +5686,7 @@ module M_impl_SeqLock__read (* SeqLock *)
     f0'4: t_Option_tup2_usize_SyncView;
     f1'4: t_Option_tup2_usize_SyncView }
   
-  predicate seq_hist_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate seq_hist_inv (self: t_SeqLockInv) =
     (forall ts'1: int. match lookup_Int (val_AtomicUsize self.seq_own) ts'1 with
           | Some'2 {f0'0 = v} -> UInt64.t'int v <= s self
           /\ ts'1 <= (l self).seq'0.ts
@@ -5727,14 +5704,12 @@ module M_impl_SeqLock__read (* SeqLock *)
         | _ -> true
         end)
   
-  meta "rewrite_def" predicate seq_hist_inv
-  
   predicate contains_Int'0 [@inline:trivial] (self: t_FMap_Int_tup2_u32_SyncView) (k: int) =
     lookup_Int'0 self k <> None'4
   
   meta "rewrite_def" predicate contains_Int'0
   
-  predicate data_hist_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate data_hist_inv (self: t_SeqLockInv) =
     (forall ts'1: int. contains_Int'0 (val_AtomicU32 self.data0_own) ts'1 -> ts'1 <= (l self).d0'0.ts'0)
     /\ match lookup_Int'0 (val_AtomicU32 self.data0_own) (l self).d0'0.ts'0 with
         | Some'4 {f0'1 = v} -> v = (l self).d0'0.val''0
@@ -5746,11 +5721,9 @@ module M_impl_SeqLock__read (* SeqLock *)
       | None'4 -> false
       end
   
-  meta "rewrite_def" predicate data_hist_inv
-  
   function value (self: t_LockSnapshot) : tup2_u32_u32 = { f0 = self.v0; f1 = self.v1 }
   
-  predicate snapshots_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate snapshots_inv (self: t_SeqLockInv) =
     (forall n: int. match snap self n with
           | Some'3 sn -> ComputerDivision.mod n 2 = 0 /\ 0 <= n /\ n <= s self /\ snapshot_inv self n sn
           | None'3 -> true
@@ -5768,8 +5741,6 @@ module M_impl_SeqLock__read (* SeqLock *)
                d0_ts = (l self).d0'0.ts'0;
                d1_ts = (l self).d1'0.ts'0 })
   
-  meta "rewrite_def" predicate snapshots_inv
-  
   type tup2_Option_LockSnapshot_Option_tup2_u32_SyncView = {
     f0'5: t_Option_LockSnapshot;
     f1'5: t_Option_tup2_u32_SyncView }
@@ -5778,7 +5749,7 @@ module M_impl_SeqLock__read (* SeqLock *)
   
   meta "rewrite_def" predicate gt_log_Int
   
-  predicate data_sync_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate data_sync_inv (self: t_SeqLockInv) =
     (forall n: int, ts'1: int. match { f0'5 = snap self n;
                                        f1'5 = lookup_Int'0 (val_AtomicU32 self.data0_own) ts'1 } with
           | {f0'5 = Some'3 sn; f1'5 = Some'4 {f1'1 = mv}} -> gt_log_Int ts'1 sn.d0_ts
@@ -5792,9 +5763,7 @@ module M_impl_SeqLock__read (* SeqLock *)
         | _ -> true
         end)
   
-  meta "rewrite_def" predicate data_sync_inv
-  
-  predicate protocol_SeqLockInv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate protocol_SeqLockInv (self: t_SeqLockInv) =
     match self.latest_frag with
         | Some'1 f -> ComputerDivision.mod (s self) 2 = 0 /\ id_Latest'0 f = id_Latest self.latest
         | None'1 -> ComputerDivision.mod (s self) 2 = 1
@@ -5807,8 +5776,6 @@ module M_impl_SeqLock__read (* SeqLock *)
       )
     /\ (forall i: int. 0 <= i /\ i < Seq.length (l self).log'0 -> (@) self.pred (Seq.get (l self).log'0 i))
     /\ seq_hist_inv self /\ data_hist_inv self /\ snapshots_inv self /\ data_sync_inv self
-  
-  meta "rewrite_def" predicate protocol_SeqLockInv
   
   predicate precondition_closure0 (self: closure0) (args: MutBorrow.t t_SeqLockInv) =
     let inv'0 = args in forall bor_self: MutBorrow.t closure0. bor_self.current = self /\ inv_closure0 bor_self.final
@@ -6646,18 +6613,13 @@ module M_impl_SeqLock__read (* SeqLock *)
       | s19 = unwrap_ref_Fragment_LockSnapshot {_17} (fun (_x: t_Fragment_LockSnapshot) -> [ &_16 <- _x ] s20)
       | s20 = witness_LockSnapshot {inv'0.current.snapshots} {_16} (fun (_x: ()) -> [ &_13 <- _x ] s21)
       | s21 = {[@expl:assertion] snap inv'0.current (UInt64.t'int self.current.c4'4) = Some'3 (self.current.c5'4)} s22
-      | s22 = {[@expl:assertion] snapshot_inv inv'0.current (UInt64.t'int self.current.c4'4) self.current.c5'4} s23
-      | s23 = {[@expl:assertion] ge_log_Int (timestamp_AtomicU32 self.current.c1'4) self.current.c5'4.d1_ts} s24
-      | s24 = {[@expl:assertion] timestamp_AtomicU32 self.current.c1'4 = self.current.c5'4.d1_ts
-        -> val_load_AtomicU32 self.current.c1'4 = self.current.c5'4.v1}
-        s25
-      | s25 = {[@expl:assertion] gt_log_Int (timestamp_AtomicU32 self.current.c1'4) self.current.c5'4.d1_ts
+      | s22 = {[@expl:assertion] gt_log_Int (timestamp_AtomicU32 self.current.c1'4) self.current.c5'4.d1_ts
         -> gt_log_Int (get_timestamp_AtomicUsize self.current.c6'4.seq (view_AcquireSyncView self.current.c0'4.current)) self.current.c5'4.seq_ts}
-        s26
-      | s26 = {[@expl:assertion] val_load_AtomicU32 self.current.c1'4 = self.current.c5'4.v1
+        s23
+      | s23 = {[@expl:assertion] val_load_AtomicU32 self.current.c1'4 = self.current.c5'4.v1
         \/ gt_log_Int (get_timestamp_AtomicUsize self.current.c6'4.seq (view_AcquireSyncView self.current.c0'4.current)) self.current.c5'4.seq_ts}
-        s27
-      | s27 = return {_ret} ] ]
+        s24
+      | s24 = return {_ret} ] ]
     [ & _ret: () = Any.any_l ()
     | & self: MutBorrow.t closure0'1 = self
     | & inv'0: MutBorrow.t t_SeqLockInv = inv'0
@@ -8525,7 +8487,7 @@ module M_impl_SeqLockGuard__read (* SeqLockGuard<'_> *)
     f0'4: t_Option_tup2_usize_SyncView;
     f1'4: t_Option_tup2_usize_SyncView }
   
-  predicate seq_hist_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate seq_hist_inv (self: t_SeqLockInv) =
     (forall ts'1: int. match lookup_Int'0 (val_AtomicUsize self.seq_own) ts'1 with
           | Some'1 {f0'3 = v} -> UInt64.t'int v <= s self
           /\ ts'1 <= (l self).seq'1.ts
@@ -8543,13 +8505,11 @@ module M_impl_SeqLockGuard__read (* SeqLockGuard<'_> *)
         | _ -> true
         end)
   
-  meta "rewrite_def" predicate seq_hist_inv
-  
   predicate contains_Int'0 [@inline:trivial] (self: t_FMap_Int_tup2_u32_SyncView) (k: int) = lookup_Int self k <> None'0
   
   meta "rewrite_def" predicate contains_Int'0
   
-  predicate data_hist_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate data_hist_inv (self: t_SeqLockInv) =
     (forall ts'1: int. contains_Int'0 (val_AtomicU32 self.data0_own) ts'1 -> ts'1 <= (l self).d0'1.ts'0)
     /\ match lookup_Int (val_AtomicU32 self.data0_own) (l self).d0'1.ts'0 with
         | Some'0 {f0'0 = v} -> v = (l self).d0'1.val''0
@@ -8561,8 +8521,6 @@ module M_impl_SeqLockGuard__read (* SeqLockGuard<'_> *)
       | None'0 -> false
       end
   
-  meta "rewrite_def" predicate data_hist_inv
-  
   type t_LockSnapshot = { v0: UInt32.t; v1: UInt32.t; seq_ts: int; d0_ts: int; d1_ts: int }
   
   type t_Option_LockSnapshot = None'2 | Some'2 t_LockSnapshot
@@ -8571,7 +8529,7 @@ module M_impl_SeqLockGuard__read (* SeqLockGuard<'_> *)
   
   function snap (self: t_SeqLockInv) (n: int) : t_Option_LockSnapshot = get_LockSnapshot self.snapshots n
   
-  predicate snapshot_inv [@inline:trivial] (self: t_SeqLockInv) (n: int) (sn: t_LockSnapshot) =
+  predicate snapshot_inv (self: t_SeqLockInv) (n: int) (sn: t_LockSnapshot) =
     match lookup_Int'0 (val_AtomicUsize self.seq_own) sn.seq_ts with
         | Some'1 {f0'3 = v; f1'3 = mv} -> UInt64.t'int v = n
         /\ ge_log_Int (get_timestamp_AtomicU32 (ward_AtomicU32'0 self.data0_own) mv) sn.d0_ts
@@ -8587,11 +8545,9 @@ module M_impl_SeqLockGuard__read (* SeqLockGuard<'_> *)
       | None'0 -> false
       end
   
-  meta "rewrite_def" predicate snapshot_inv
-  
   function value (self: t_LockSnapshot) : tup2_u32_u32 = { f0 = self.v0; f1 = self.v1 }
   
-  predicate snapshots_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate snapshots_inv (self: t_SeqLockInv) =
     (forall n: int. match snap self n with
           | Some'2 sn -> ComputerDivision.mod n 2 = 0 /\ 0 <= n /\ n <= s self /\ snapshot_inv self n sn
           | None'2 -> true
@@ -8609,8 +8565,6 @@ module M_impl_SeqLockGuard__read (* SeqLockGuard<'_> *)
                d0_ts = (l self).d0'1.ts'0;
                d1_ts = (l self).d1'1.ts'0 })
   
-  meta "rewrite_def" predicate snapshots_inv
-  
   type tup2_Option_LockSnapshot_Option_tup2_u32_SyncView = {
     f0'5: t_Option_LockSnapshot;
     f1'5: t_Option_tup2_u32_SyncView }
@@ -8619,7 +8573,7 @@ module M_impl_SeqLockGuard__read (* SeqLockGuard<'_> *)
   
   meta "rewrite_def" predicate gt_log_Int
   
-  predicate data_sync_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate data_sync_inv (self: t_SeqLockInv) =
     (forall n: int, ts'1: int. match { f0'5 = snap self n; f1'5 = lookup_Int (val_AtomicU32 self.data0_own) ts'1 } with
           | {f0'5 = Some'2 sn; f1'5 = Some'0 {f1'0 = mv}} -> gt_log_Int ts'1 sn.d0_ts
           -> gt_log_Int (get_timestamp_AtomicUsize (ward_AtomicUsize self.seq_own) mv) sn.seq_ts
@@ -8632,9 +8586,7 @@ module M_impl_SeqLockGuard__read (* SeqLockGuard<'_> *)
         | _ -> true
         end)
   
-  meta "rewrite_def" predicate data_sync_inv
-  
-  predicate protocol_SeqLockInv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate protocol_SeqLockInv (self: t_SeqLockInv) =
     match self.latest_frag with
         | Some f -> ComputerDivision.mod (s self) 2 = 0 /\ id_Latest f = id_Latest'0 self.latest
         | None -> ComputerDivision.mod (s self) 2 = 1
@@ -8647,8 +8599,6 @@ module M_impl_SeqLockGuard__read (* SeqLockGuard<'_> *)
       )
     /\ (forall i: int. 0 <= i /\ i < Seq.length (l self).log'1 -> (@) self.pred (Seq.get (l self).log'1 i))
     /\ seq_hist_inv self /\ data_hist_inv self /\ snapshots_inv self /\ data_sync_inv self
-  
-  meta "rewrite_def" predicate protocol_SeqLockInv
   
   predicate precondition_closure0 (self: closure0) (args: MutBorrow.t t_SeqLockInv) =
     let inv'0 = args in forall bor_self: MutBorrow.t closure0. bor_self.current = self /\ inv_closure0 bor_self.final
@@ -10043,7 +9993,7 @@ module M_impl_SeqLockGuard__unlock (* SeqLockGuard<'_> *)
     f0'3: t_Option_tup2_usize_SyncView;
     f1'3: t_Option_tup2_usize_SyncView }
   
-  predicate seq_hist_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate seq_hist_inv (self: t_SeqLockInv) =
     (forall ts'1: int. match lookup_Int (val_AtomicUsize self.seq_own) ts'1 with
           | Some'0 {f0'0 = v} -> UInt64.t'int v <= s self
           /\ ts'1 <= (l self).seq'1.ts
@@ -10060,8 +10010,6 @@ module M_impl_SeqLockGuard__unlock (* SeqLockGuard<'_> *)
         | {f0'3 = Some'0 {f0'0 = v1'0}; f1'3 = Some'0 {f0'0 = v2}} -> t1 < t2 -> UInt64.t'int v1'0 < UInt64.t'int v2
         | _ -> true
         end)
-  
-  meta "rewrite_def" predicate seq_hist_inv
   
   type t_FMap_Int_tup2_u32_SyncView
   
@@ -10088,7 +10036,7 @@ module M_impl_SeqLockGuard__unlock (* SeqLockGuard<'_> *)
   
   meta "rewrite_def" function val_AtomicU32
   
-  predicate data_hist_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate data_hist_inv (self: t_SeqLockInv) =
     (forall ts'1: int. contains_Int'0 (val_AtomicU32 self.data0_own) ts'1 -> ts'1 <= (l self).d0'1.ts'0)
     /\ match lookup_Int'0 (val_AtomicU32 self.data0_own) (l self).d0'1.ts'0 with
         | Some'2 {f0'4 = v} -> v = (l self).d0'1.val''0
@@ -10100,8 +10048,6 @@ module M_impl_SeqLockGuard__unlock (* SeqLockGuard<'_> *)
       | None'2 -> false
       end
   
-  meta "rewrite_def" predicate data_hist_inv
-  
   function snap (self: t_SeqLockInv) (n: int) : t_Option_LockSnapshot = get_LockSnapshot self.snapshots n
   
   function get_timestamp_AtomicU32 (self: t_AtomicU32) (_2: t_SyncView) : int
@@ -10112,7 +10058,7 @@ module M_impl_SeqLockGuard__unlock (* SeqLockGuard<'_> *)
     forall self: t_AtomicU32, x: t_SyncView, y: t_SyncView. le_log_SyncView x y
       -> get_timestamp_AtomicU32 self x <= get_timestamp_AtomicU32 self y
   
-  predicate snapshot_inv [@inline:trivial] (self: t_SeqLockInv) (n: int) (sn: t_LockSnapshot) =
+  predicate snapshot_inv (self: t_SeqLockInv) (n: int) (sn: t_LockSnapshot) =
     match lookup_Int (val_AtomicUsize self.seq_own) sn.seq_ts with
         | Some'0 {f0'0 = v; f1'0 = mv} -> UInt64.t'int v = n
         /\ ge_log_Int (get_timestamp_AtomicU32 (ward_AtomicU32 self.data0_own) mv) sn.d0_ts
@@ -10128,11 +10074,9 @@ module M_impl_SeqLockGuard__unlock (* SeqLockGuard<'_> *)
       | None'2 -> false
       end
   
-  meta "rewrite_def" predicate snapshot_inv
-  
   function value (self: t_LockSnapshot) : tup2_u32_u32 = { f0 = self.v0; f1 = self.v1 }
   
-  predicate snapshots_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate snapshots_inv (self: t_SeqLockInv) =
     (forall n: int. match snap self n with
           | Some'1 sn -> ComputerDivision.mod n 2 = 0 /\ 0 <= n /\ n <= s self /\ snapshot_inv self n sn
           | None'1 -> true
@@ -10150,8 +10094,6 @@ module M_impl_SeqLockGuard__unlock (* SeqLockGuard<'_> *)
                d0_ts = (l self).d0'1.ts'0;
                d1_ts = (l self).d1'1.ts'0 })
   
-  meta "rewrite_def" predicate snapshots_inv
-  
   type tup2_Option_LockSnapshot_Option_tup2_u32_SyncView = {
     f0'5: t_Option_LockSnapshot;
     f1'5: t_Option_tup2_u32_SyncView }
@@ -10160,7 +10102,7 @@ module M_impl_SeqLockGuard__unlock (* SeqLockGuard<'_> *)
   
   meta "rewrite_def" predicate gt_log_Int
   
-  predicate data_sync_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate data_sync_inv (self: t_SeqLockInv) =
     (forall n: int, ts'1: int. match { f0'5 = snap self n;
                                        f1'5 = lookup_Int'0 (val_AtomicU32 self.data0_own) ts'1 } with
           | {f0'5 = Some'1 sn; f1'5 = Some'2 {f1'4 = mv}} -> gt_log_Int ts'1 sn.d0_ts
@@ -10174,9 +10116,7 @@ module M_impl_SeqLockGuard__unlock (* SeqLockGuard<'_> *)
         | _ -> true
         end)
   
-  meta "rewrite_def" predicate data_sync_inv
-  
-  predicate protocol_SeqLockInv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate protocol_SeqLockInv (self: t_SeqLockInv) =
     match self.latest_frag with
         | Some f -> ComputerDivision.mod (s self) 2 = 0 /\ id_Latest'0 f = id_Latest self.latest
         | None -> ComputerDivision.mod (s self) 2 = 1
@@ -10189,8 +10129,6 @@ module M_impl_SeqLockGuard__unlock (* SeqLockGuard<'_> *)
       )
     /\ (forall i: int. 0 <= i /\ i < Seq.length (l self).log'1 -> (@) self.pred (Seq.get (l self).log'1 i))
     /\ seq_hist_inv self /\ data_hist_inv self /\ snapshots_inv self /\ data_sync_inv self
-  
-  meta "rewrite_def" predicate protocol_SeqLockInv
   
   predicate precondition_closure0 (self: closure0) (args: MutBorrow.t t_SeqLockInv) =
     let inv'0 = args in closure0'pre self inv'0
@@ -10494,9 +10432,9 @@ module M_impl_SeqLockGuard__write (* SeqLockGuard<'_> *)
   use creusot.int.UInt32
   use map.Map
   use seq.Seq
+  use int.ComputerDivision
   use creusot.prelude.Any
   use set.Set
-  use int.ComputerDivision
   use int.Int
   
   type namespace_other
@@ -10918,171 +10856,11 @@ module M_impl_SeqLockGuard__write (* SeqLockGuard<'_> *)
   
   meta "rewrite_def" predicate resolve_refmut_closure0
   
-  predicate hist_inv_closure0 (self: closure0) (result_state: closure0) =
-    result_state.c0'0.final = self.c0'0.final
-    /\ result_state.c1'0.final = self.c1'0.final
-    /\ result_state.c2'0 = self.c2'0 /\ result_state.c3'0.final = self.c3'0.final /\ result_state.c4'0 = self.c4'0
-  
-  let closure0 [@coma:extspec] (self: MutBorrow.t closure0) (inv'0: MutBorrow.t t_SeqLockInv) (return (x: ())) =
-  {[@stop_split] [@expl:closure0 requires] ([@stop_split] [@expl:closure 'self' type invariant] inv_refmut_closure0 self)
-    /\ ([@stop_split] [@expl:closure 'inv' type invariant] inv_refmut_SeqLockInv inv'0)}
-    bb0
-    [ bb0 = s0
-      [ s0 = [ &_8 <- self.current.c0'0.current ] s1
-      | s1 = deref_Ghost_Fragment_Latest {_8} (fun (_x: t_Fragment_Latest) -> [ &_6 <- _x ] s2)
-      | s2 = agree_Latest {inv'0.current.latest} {_6} (fun (_x: ()) -> [ &_3 <- _x ] s3)
-      | s3 = MutBorrow.borrow_final <t_Perm_AtomicU32> {inv'0.current.data0_own}
-          {MutBorrow.inherit_id (MutBorrow.get_id inv'0) 1}
-          (fun (_bor: MutBorrow.t t_Perm_AtomicU32) ->
-            [ &_12 <- _bor ] [ &inv'0 <- { inv'0 with current = { inv'0.current with data0_own = _bor.final } } ] s4)
-      | s4 = MutBorrow.borrow_mut <t_SyncView> {self.current.c1'0.current}
-          (fun (_bor: MutBorrow.t t_SyncView) ->
-            [ &_16 <- _bor ]
-            [ &self <- { self with current = { self.current with c1'0 = { self.current.c1'0 with current = _bor.final } } } ]
-            s5)
-      | s5 = MutBorrow.borrow_final <t_SyncView> {_16.current} {MutBorrow.get_id _16}
-          (fun (_bor: MutBorrow.t t_SyncView) -> [ &_15 <- _bor ] [ &_16 <- { _16 with current = _bor.final } ] s6)
-      | s6 = deref_mut_Ghost_SyncView {_15} (fun (_x: MutBorrow.t t_SyncView) -> [ &_14 <- _x ] s7)
-      | s7 = deref_Ghost_ReleaseSyncView {self.current.c2'0} (fun (_x: t_ReleaseSyncView) -> [ &_18 <- _x ] s8)
-      | s8 = MutBorrow.borrow_mut <t_Committer_AtomicU32_u32_unit_Relaxed> {self.current.c3'0.current.current}
-          (fun (_bor: MutBorrow.t t_Committer_AtomicU32_u32_unit_Relaxed) ->
-            [ &_10 <- _bor ]
-            [ &self <- { self with current = { self.current with c3'0 = { self.current.c3'0 with current = { self.current.c3'0.current with current = _bor.final } } } } ]
-            s9)
-      | s9 = MutBorrow.borrow_final <t_Perm_AtomicU32> {_12.current} {MutBorrow.get_id _12}
-          (fun (_bor: MutBorrow.t t_Perm_AtomicU32) ->
-            [ &_11 <- _bor ] [ &_12 <- { _12 with current = _bor.final } ] s10)
-      | s10 = MutBorrow.borrow_final <t_SyncView> {_14.current} {MutBorrow.get_id _14}
-          (fun (_bor: MutBorrow.t t_SyncView) -> [ &_13 <- _bor ] [ &_14 <- { _14 with current = _bor.final } ] s11)
-      | s11 = shoot_store_AtomicU32 {_10} {_11} {_13} {_18} (fun (_x: ()) -> [ &_9 <- _x ] s12)
-      | s12 = -{resolve_refmut_Ghost_SyncView _16}- s13
-      | s13 = -{resolve_refmut_SyncView _14}- s14
-      | s14 = -{resolve_refmut_Perm_AtomicU32 _12}- s15
-      | s15 = [ &l'0 <- l inv'0.current ] s16
-      | s16 = [ &new_l <- { seq'1 = l'0.seq'1;
-                            d0'1 = { val''0 = self.current.c4'0;
-                                     ts'0 = timestamp_AtomicU32 self.current.c3'0.current.current + 1 };
-                            d1'1 = l'0.d1'1;
-                            log'1 = l'0.log'1 } ] s17
-      | s17 = MutBorrow.borrow_mut <t_Fragment_Latest> {self.current.c0'0.current}
-          (fun (_bor: MutBorrow.t t_Fragment_Latest) ->
-            [ &_33 <- _bor ] -{inv_Ghost_Fragment_Latest _bor.final}-
-            [ &self <- { self with current = { self.current with c0'0 = { self.current.c0'0 with current = _bor.final } } } ]
-            s18) [ _ck -> (! {[@expl:type invariant] inv_Ghost_Fragment_Latest self.current.c0'0.current} any) ]
-      | s18 = MutBorrow.borrow_final <t_Fragment_Latest> {_33.current} {MutBorrow.get_id _33}
-          (fun (_bor: MutBorrow.t t_Fragment_Latest) ->
-            [ &_32 <- _bor ] -{inv_Ghost_Fragment_Latest _bor.final}-
-            [ &_33 <- { _33 with current = _bor.final } ] s19)
-        [ _ck -> (! {[@expl:type invariant] inv_Ghost_Fragment_Latest _33.current} any) ]
-      | s19 = deref_mut_Ghost_Fragment_Latest {_32} (fun (_x: MutBorrow.t t_Fragment_Latest) -> [ &_31 <- _x ] s20)
-      | s20 = MutBorrow.borrow_final <t_Authority_Latest> {inv'0.current.latest}
-          {MutBorrow.inherit_id (MutBorrow.get_id inv'0) 3}
-          (fun (_bor: MutBorrow.t t_Authority_Latest) ->
-            [ &_29 <- _bor ] -{inv_Authority_Latest _bor.final}-
-            [ &inv'0 <- { inv'0 with current = { inv'0.current with latest = _bor.final } } ] s21)
-        [ _ck -> (! {[@expl:type invariant] inv_Authority_Latest inv'0.current.latest} any) ]
-      | s21 = MutBorrow.borrow_final <t_Fragment_Latest> {_31.current} {MutBorrow.get_id _31}
-          (fun (_bor: MutBorrow.t t_Fragment_Latest) ->
-            [ &_30 <- _bor ] -{inv_Fragment_Latest _bor.final}-
-            [ &_31 <- { _31 with current = _bor.final } ] s22)
-        [ _ck -> (! {[@expl:type invariant] inv_Fragment_Latest _31.current} any) ]
-      | s22 = update_Latest {_29} {_30} {new_l} (fun (_x: ()) -> [ &_28 <- _x ] s23)
-      | s23 = s24 [ _ck -> (! {[@expl:type invariant] inv_refmut_Ghost_Fragment_Latest _33} any) ]
-      | s24 = -{resolve_refmut_Ghost_Fragment_Latest _33}- s25
-      | s25 = s26 [ _ck -> (! {[@expl:type invariant] inv_refmut_Fragment_Latest _31} any) ]
-      | s26 = -{resolve_refmut_Fragment_Latest _31}- s27
-      | s27 = s28 [ _ck -> (! {[@expl:type invariant] inv_refmut_SeqLockInv inv'0} any) ]
-      | s28 = -{resolve_refmut_SeqLockInv inv'0}- s29
-      | s29 = s30 [ _ck -> (! {[@expl:type invariant] inv_refmut_closure0 self} any) ]
-      | s30 = -{resolve_refmut_closure0 self}- s31
-      | s31 = return {_ret} ] ]
-    [ & _ret: () = Any.any_l ()
-    | & self: MutBorrow.t closure0 = self
-    | & inv'0: MutBorrow.t t_SeqLockInv = inv'0
-    | & _3: () = Any.any_l ()
-    | & _6: t_Fragment_Latest = Any.any_l ()
-    | & _8: t_Fragment_Latest = Any.any_l ()
-    | & _9: () = Any.any_l ()
-    | & _10: MutBorrow.t t_Committer_AtomicU32_u32_unit_Relaxed = Any.any_l ()
-    | & _11: MutBorrow.t t_Perm_AtomicU32 = Any.any_l ()
-    | & _12: MutBorrow.t t_Perm_AtomicU32 = Any.any_l ()
-    | & _13: MutBorrow.t t_SyncView = Any.any_l ()
-    | & _14: MutBorrow.t t_SyncView = Any.any_l ()
-    | & _15: MutBorrow.t t_SyncView = Any.any_l ()
-    | & _16: MutBorrow.t t_SyncView = Any.any_l ()
-    | & _18: t_ReleaseSyncView = Any.any_l ()
-    | & l'0: t_Latest = Any.any_l ()
-    | & new_l: t_Latest = Any.any_l ()
-    | & _28: () = Any.any_l ()
-    | & _29: MutBorrow.t t_Authority_Latest = Any.any_l ()
-    | & _30: MutBorrow.t t_Fragment_Latest = Any.any_l ()
-    | & _31: MutBorrow.t t_Fragment_Latest = Any.any_l ()
-    | & _32: MutBorrow.t t_Fragment_Latest = Any.any_l ()
-    | & _33: MutBorrow.t t_Fragment_Latest = Any.any_l () ]
-    [ return (result: ()) -> {[@stop_split] [@expl:closure hist_inv post] hist_inv_closure0 self.current self.final}
-      return {result} ]
-  
-  meta "rewrite_def" predicate closure0'pre
-  
-  meta "rewrite_def" predicate closure0'post'return
-  
-  type t_FnGhostWrapper_closure0 = { f0'1: closure0 }
-  
-  predicate inv_FnGhostWrapper_closure0 (_1: t_FnGhostWrapper_closure0)
-  
-  axiom inv_axiom'4 [@rewrite]:
-    forall _1: t_FnGhostWrapper_closure0 [inv_FnGhostWrapper_closure0 _1]. inv_FnGhostWrapper_closure0 _1
-      = inv_closure0 _1.f0'1
-  
-  let __new_closure0 (f: closure0) (return (x: t_FnGhostWrapper_closure0)) =
-  {[@stop_split] [@expl:__new 'f' type invariant] inv_closure0 f}
-    any
-    [ return (result: t_FnGhostWrapper_closure0) ->
-    {[@stop_split] [@expl:__new_closure0 ensures] ([@stop_split] [@expl:__new result type invariant] inv_FnGhostWrapper_closure0 result)
-      /\ ([@stop_split] [@expl:__new ensures] result.f0'1 = f)}
-      (! return {result}) ]
-  
-  predicate contains_Namespace [@inline:trivial] (self: Set.set t_Namespace) (e: t_Namespace) = Set.mem e self
-  
-  meta "rewrite_def" predicate contains_Namespace
-  
-  function view_Tokens (self: t_Tokens) : Set.set t_Namespace
-  
-  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (view_Tokens self) namespace
-  
-  function namespace_SeqLockInv (self: t_AtomicInvariant_SeqLockInv) : t_Namespace
-  
-  type tup7_AtomicUsize_AtomicU32_AtomicU32_Id_Id_Id_Mapping_tup2_u32_u32_bool = {
-    f0'2: t_AtomicUsize;
-    f1'2: t_AtomicU32;
-    f2'2: t_AtomicU32;
-    f3'2: t_Id;
-    f4'2: t_Id;
-    f5'2: t_Id;
-    f6'2: Map.map tup2_u32_u32 bool }
-  
-  function ward_AtomicUsize (self: t_Perm_AtomicUsize) : t_AtomicUsize
-  
-  function id_Seq_tup2_u32_u32 (self: t_Authority_Seq_tup2_u32_u32) : t_Id
-  
-  function id_LockSnapshot (self: t_Authority_LockSnapshot) : t_Id
-  
-  function public_SeqLockInv (self: t_SeqLockInv) : tup7_AtomicUsize_AtomicU32_AtomicU32_Id_Id_Id_Mapping_tup2_u32_u32_bool
-   = { f0'2 = ward_AtomicUsize self.seq_own;
-       f1'2 = ward_AtomicU32'0 self.data0_own;
-       f2'2 = ward_AtomicU32'0 self.data1_own;
-       f3'2 = id_Latest self.latest;
-       f4'2 = id_Seq_tup2_u32_u32 self.log;
-       f5'2 = id_LockSnapshot self.snapshots;
-       f6'2 = self.pred }
-  
-  function public_SeqLockInv'0 (self: t_AtomicInvariant_SeqLockInv) : tup7_AtomicUsize_AtomicU32_AtomicU32_Id_Id_Id_Mapping_tup2_u32_u32_bool
-  
   function s (self: t_SeqLockInv) : int = UInt64.t'int (l self).seq'1.val'
   
   function val_Seq_tup2_u32_u32 (self: t_Authority_Seq_tup2_u32_u32) : Seq.seq tup2_u32_u32
   
-  type tup2_usize_SyncView = { f0'3: UInt64.t; f1'3: t_SyncView }
+  type tup2_usize_SyncView = { f0'1: UInt64.t; f1'1: t_SyncView }
   
   type t_Option_tup2_usize_SyncView = None'1 | Some'1 tup2_usize_SyncView
   
@@ -11108,30 +10886,28 @@ module M_impl_SeqLockGuard__write (* SeqLockGuard<'_> *)
   meta "rewrite_def" predicate contains_Int'0
   
   type tup2_Option_tup2_usize_SyncView_Option_tup2_usize_SyncView = {
-    f0'4: t_Option_tup2_usize_SyncView;
-    f1'4: t_Option_tup2_usize_SyncView }
+    f0'2: t_Option_tup2_usize_SyncView;
+    f1'2: t_Option_tup2_usize_SyncView }
   
-  predicate seq_hist_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate seq_hist_inv (self: t_SeqLockInv) =
     (forall ts'1: int. match lookup_Int'0 (val_AtomicUsize self.seq_own) ts'1 with
-          | Some'1 {f0'3 = v} -> UInt64.t'int v <= s self
+          | Some'1 {f0'1 = v} -> UInt64.t'int v <= s self
           /\ ts'1 <= (l self).seq'1.ts
           /\ (ComputerDivision.mod (UInt64.t'int v) 2 = 0 /\ ts'1 <> (l self).seq'1.ts
           -> contains_Int'0 (val_AtomicUsize self.seq_own) (ts'1 + 1))
           | None'1 -> true
           end)
     /\ match lookup_Int'0 (val_AtomicUsize self.seq_own) (l self).seq'1.ts with
-        | Some'1 {f0'3 = v} -> v = (l self).seq'1.val'
+        | Some'1 {f0'1 = v} -> v = (l self).seq'1.val'
         | None'1 -> false
         end
-    /\ (forall t1: int, t2: int. match { f0'4 = lookup_Int'0 (val_AtomicUsize self.seq_own) t1;
-                                         f1'4 = lookup_Int'0 (val_AtomicUsize self.seq_own) t2 } with
-        | {f0'4 = Some'1 {f0'3 = v1}; f1'4 = Some'1 {f0'3 = v2}} -> t1 < t2 -> UInt64.t'int v1 < UInt64.t'int v2
+    /\ (forall t1: int, t2: int. match { f0'2 = lookup_Int'0 (val_AtomicUsize self.seq_own) t1;
+                                         f1'2 = lookup_Int'0 (val_AtomicUsize self.seq_own) t2 } with
+        | {f0'2 = Some'1 {f0'1 = v1}; f1'2 = Some'1 {f0'1 = v2}} -> t1 < t2 -> UInt64.t'int v1 < UInt64.t'int v2
         | _ -> true
         end)
   
-  meta "rewrite_def" predicate seq_hist_inv
-  
-  predicate data_hist_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate data_hist_inv (self: t_SeqLockInv) =
     (forall ts'1: int. contains_Int (val_AtomicU32 self.data0_own) ts'1 -> ts'1 <= (l self).d0'1.ts'0)
     /\ match lookup_Int (val_AtomicU32 self.data0_own) (l self).d0'1.ts'0 with
         | Some'0 {f0'0 = v} -> v = (l self).d0'1.val''0
@@ -11143,8 +10919,6 @@ module M_impl_SeqLockGuard__write (* SeqLockGuard<'_> *)
       | None'0 -> false
       end
   
-  meta "rewrite_def" predicate data_hist_inv
-  
   type t_LockSnapshot = { v0: UInt32.t; v1: UInt32.t; seq_ts: int; d0_ts: int; d1_ts: int }
   
   type t_Option_LockSnapshot = None'2 | Some'2 t_LockSnapshot
@@ -11153,9 +10927,9 @@ module M_impl_SeqLockGuard__write (* SeqLockGuard<'_> *)
   
   function snap (self: t_SeqLockInv) (n: int) : t_Option_LockSnapshot = get_LockSnapshot self.snapshots n
   
-  predicate snapshot_inv [@inline:trivial] (self: t_SeqLockInv) (n: int) (sn: t_LockSnapshot) =
+  predicate snapshot_inv (self: t_SeqLockInv) (n: int) (sn: t_LockSnapshot) =
     match lookup_Int'0 (val_AtomicUsize self.seq_own) sn.seq_ts with
-        | Some'1 {f0'3 = v; f1'3 = mv} -> UInt64.t'int v = n
+        | Some'1 {f0'1 = v; f1'1 = mv} -> UInt64.t'int v = n
         /\ ge_log_Int (get_timestamp_AtomicU32 (ward_AtomicU32'0 self.data0_own) mv) sn.d0_ts
         /\ ge_log_Int (get_timestamp_AtomicU32 (ward_AtomicU32'0 self.data1_own) mv) sn.d1_ts
         | None'1 -> false
@@ -11169,11 +10943,9 @@ module M_impl_SeqLockGuard__write (* SeqLockGuard<'_> *)
       | None'0 -> false
       end
   
-  meta "rewrite_def" predicate snapshot_inv
-  
   function value (self: t_LockSnapshot) : tup2_u32_u32 = { f0 = self.v0; f1 = self.v1 }
   
-  predicate snapshots_inv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate snapshots_inv (self: t_SeqLockInv) =
     (forall n: int. match snap self n with
           | Some'2 sn -> ComputerDivision.mod n 2 = 0 /\ 0 <= n /\ n <= s self /\ snapshot_inv self n sn
           | None'2 -> true
@@ -11191,11 +10963,9 @@ module M_impl_SeqLockGuard__write (* SeqLockGuard<'_> *)
                d0_ts = (l self).d0'1.ts'0;
                d1_ts = (l self).d1'1.ts'0 })
   
-  meta "rewrite_def" predicate snapshots_inv
-  
   type tup2_Option_LockSnapshot_Option_tup2_u32_SyncView = {
-    f0'5: t_Option_LockSnapshot;
-    f1'5: t_Option_tup2_u32_SyncView }
+    f0'3: t_Option_LockSnapshot;
+    f1'3: t_Option_tup2_u32_SyncView }
   
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
   
@@ -11209,22 +10979,22 @@ module M_impl_SeqLockGuard__write (* SeqLockGuard<'_> *)
     forall self: t_AtomicUsize, x: t_SyncView, y: t_SyncView. le_log_SyncView x y
       -> get_timestamp_AtomicUsize self x <= get_timestamp_AtomicUsize self y
   
-  predicate data_sync_inv [@inline:trivial] (self: t_SeqLockInv) =
-    (forall n: int, ts'1: int. match { f0'5 = snap self n; f1'5 = lookup_Int (val_AtomicU32 self.data0_own) ts'1 } with
-          | {f0'5 = Some'2 sn; f1'5 = Some'0 {f1'0 = mv}} -> gt_log_Int ts'1 sn.d0_ts
+  function ward_AtomicUsize (self: t_Perm_AtomicUsize) : t_AtomicUsize
+  
+  predicate data_sync_inv (self: t_SeqLockInv) =
+    (forall n: int, ts'1: int. match { f0'3 = snap self n; f1'3 = lookup_Int (val_AtomicU32 self.data0_own) ts'1 } with
+          | {f0'3 = Some'2 sn; f1'3 = Some'0 {f1'0 = mv}} -> gt_log_Int ts'1 sn.d0_ts
           -> gt_log_Int (get_timestamp_AtomicUsize (ward_AtomicUsize self.seq_own) mv) sn.seq_ts
           | _ -> true
           end)
-    /\ (forall n: int, ts'1: int. match { f0'5 = snap self n;
-                                          f1'5 = lookup_Int (val_AtomicU32 self.data1_own) ts'1 } with
-        | {f0'5 = Some'2 sn; f1'5 = Some'0 {f1'0 = mv}} -> gt_log_Int ts'1 sn.d1_ts
+    /\ (forall n: int, ts'1: int. match { f0'3 = snap self n;
+                                          f1'3 = lookup_Int (val_AtomicU32 self.data1_own) ts'1 } with
+        | {f0'3 = Some'2 sn; f1'3 = Some'0 {f1'0 = mv}} -> gt_log_Int ts'1 sn.d1_ts
         -> gt_log_Int (get_timestamp_AtomicUsize (ward_AtomicUsize self.seq_own) mv) sn.seq_ts
         | _ -> true
         end)
   
-  meta "rewrite_def" predicate data_sync_inv
-  
-  predicate protocol_SeqLockInv [@inline:trivial] (self: t_SeqLockInv) =
+  predicate protocol_SeqLockInv (self: t_SeqLockInv) =
     match self.latest_frag with
         | Some f -> ComputerDivision.mod (s self) 2 = 0 /\ id_Latest'0 f = id_Latest self.latest
         | None -> ComputerDivision.mod (s self) 2 = 1
@@ -11238,7 +11008,264 @@ module M_impl_SeqLockGuard__write (* SeqLockGuard<'_> *)
     /\ (forall i: int. 0 <= i /\ i < Seq.length (l self).log'1 -> (@) self.pred (Seq.get (l self).log'1 i))
     /\ seq_hist_inv self /\ data_hist_inv self /\ snapshots_inv self /\ data_sync_inv self
   
-  meta "rewrite_def" predicate protocol_SeqLockInv
+  function store_data0_preserves (self: t_SeqLockInv) (new: t_SeqLockInv) (ts'1: int) (v: UInt32.t) (mv: t_SyncView) : ()
+  
+  axiom store_data0_preserves_spec:
+    forall self: t_SeqLockInv, new: t_SeqLockInv, ts'1: int, v: UInt32.t, mv: t_SyncView. protocol_SeqLockInv self
+        /\ ComputerDivision.mod (s self) 2 = 1
+      -> new.seq_own = self.seq_own
+        /\ new.data1_own = self.data1_own
+        /\ new.log = self.log
+        /\ new.snapshots = self.snapshots
+        /\ new.latest_frag = self.latest_frag
+        /\ new.pred = self.pred /\ ward_AtomicU32'0 new.data0_own = ward_AtomicU32'0 self.data0_own
+      -> (l self).d0'1.ts'0 < ts'1
+      -> val_AtomicU32 new.data0_own = add_Int (val_AtomicU32 self.data0_own) ts'1 { f0'0 = v; f1'0 = mv }
+      -> ge_log_Int (get_timestamp_AtomicUsize (ward_AtomicUsize self.seq_own) mv) (l self).seq'1.ts
+      -> l new
+        = { seq'1 = (l self).seq'1; d0'1 = { val''0 = v; ts'0 = ts'1 }; d1'1 = (l self).d1'1; log'1 = (l self).log'1 }
+      -> seq_hist_inv new
+  
+  axiom store_data0_preserves_spec'0:
+    forall self: t_SeqLockInv, new: t_SeqLockInv, ts'1: int, v: UInt32.t, mv: t_SyncView. protocol_SeqLockInv self
+        /\ ComputerDivision.mod (s self) 2 = 1
+      -> new.seq_own = self.seq_own
+        /\ new.data1_own = self.data1_own
+        /\ new.log = self.log
+        /\ new.snapshots = self.snapshots
+        /\ new.latest_frag = self.latest_frag
+        /\ new.pred = self.pred /\ ward_AtomicU32'0 new.data0_own = ward_AtomicU32'0 self.data0_own
+      -> (l self).d0'1.ts'0 < ts'1
+      -> val_AtomicU32 new.data0_own = add_Int (val_AtomicU32 self.data0_own) ts'1 { f0'0 = v; f1'0 = mv }
+      -> ge_log_Int (get_timestamp_AtomicUsize (ward_AtomicUsize self.seq_own) mv) (l self).seq'1.ts
+      -> l new
+        = { seq'1 = (l self).seq'1; d0'1 = { val''0 = v; ts'0 = ts'1 }; d1'1 = (l self).d1'1; log'1 = (l self).log'1 }
+      -> data_hist_inv new
+  
+  axiom store_data0_preserves_spec'1:
+    forall self: t_SeqLockInv, new: t_SeqLockInv, ts'1: int, v: UInt32.t, mv: t_SyncView. protocol_SeqLockInv self
+        /\ ComputerDivision.mod (s self) 2 = 1
+      -> new.seq_own = self.seq_own
+        /\ new.data1_own = self.data1_own
+        /\ new.log = self.log
+        /\ new.snapshots = self.snapshots
+        /\ new.latest_frag = self.latest_frag
+        /\ new.pred = self.pred /\ ward_AtomicU32'0 new.data0_own = ward_AtomicU32'0 self.data0_own
+      -> (l self).d0'1.ts'0 < ts'1
+      -> val_AtomicU32 new.data0_own = add_Int (val_AtomicU32 self.data0_own) ts'1 { f0'0 = v; f1'0 = mv }
+      -> ge_log_Int (get_timestamp_AtomicUsize (ward_AtomicUsize self.seq_own) mv) (l self).seq'1.ts
+      -> l new
+        = { seq'1 = (l self).seq'1; d0'1 = { val''0 = v; ts'0 = ts'1 }; d1'1 = (l self).d1'1; log'1 = (l self).log'1 }
+      -> snapshots_inv new
+  
+  axiom store_data0_preserves_spec'2:
+    forall self: t_SeqLockInv, new: t_SeqLockInv, ts'1: int, v: UInt32.t, mv: t_SyncView. protocol_SeqLockInv self
+        /\ ComputerDivision.mod (s self) 2 = 1
+      -> new.seq_own = self.seq_own
+        /\ new.data1_own = self.data1_own
+        /\ new.log = self.log
+        /\ new.snapshots = self.snapshots
+        /\ new.latest_frag = self.latest_frag
+        /\ new.pred = self.pred /\ ward_AtomicU32'0 new.data0_own = ward_AtomicU32'0 self.data0_own
+      -> (l self).d0'1.ts'0 < ts'1
+      -> val_AtomicU32 new.data0_own = add_Int (val_AtomicU32 self.data0_own) ts'1 { f0'0 = v; f1'0 = mv }
+      -> ge_log_Int (get_timestamp_AtomicUsize (ward_AtomicUsize self.seq_own) mv) (l self).seq'1.ts
+      -> l new
+        = { seq'1 = (l self).seq'1; d0'1 = { val''0 = v; ts'0 = ts'1 }; d1'1 = (l self).d1'1; log'1 = (l self).log'1 }
+      -> data_sync_inv new
+  
+  predicate hist_inv_closure0 (self: closure0) (result_state: closure0) =
+    result_state.c0'0.final = self.c0'0.final
+    /\ result_state.c1'0.final = self.c1'0.final
+    /\ result_state.c2'0 = self.c2'0 /\ result_state.c3'0.final = self.c3'0.final /\ result_state.c4'0 = self.c4'0
+  
+  let closure0 [@coma:extspec] (self: MutBorrow.t closure0) (inv'0: MutBorrow.t t_SeqLockInv) (return (x: ())) =
+  {[@stop_split] [@expl:closure0 requires] ([@stop_split] [@expl:closure 'self' type invariant] inv_refmut_closure0 self)
+    /\ ([@stop_split] [@expl:closure 'inv' type invariant] inv_refmut_SeqLockInv inv'0)}
+    bb0
+    [ bb0 = s0
+      [ s0 = [ &_8 <- self.current.c0'0.current ] s1
+      | s1 = deref_Ghost_Fragment_Latest {_8} (fun (_x: t_Fragment_Latest) -> [ &_6 <- _x ] s2)
+      | s2 = agree_Latest {inv'0.current.latest} {_6} (fun (_x: ()) -> [ &_3 <- _x ] s3)
+      | s3 = [ &old_inv <- inv'0.current ] s4
+      | s4 = MutBorrow.borrow_final <t_Perm_AtomicU32> {inv'0.current.data0_own}
+          {MutBorrow.inherit_id (MutBorrow.get_id inv'0) 1}
+          (fun (_bor: MutBorrow.t t_Perm_AtomicU32) ->
+            [ &_15 <- _bor ] [ &inv'0 <- { inv'0 with current = { inv'0.current with data0_own = _bor.final } } ] s5)
+      | s5 = MutBorrow.borrow_mut <t_SyncView> {self.current.c1'0.current}
+          (fun (_bor: MutBorrow.t t_SyncView) ->
+            [ &_19 <- _bor ]
+            [ &self <- { self with current = { self.current with c1'0 = { self.current.c1'0 with current = _bor.final } } } ]
+            s6)
+      | s6 = MutBorrow.borrow_final <t_SyncView> {_19.current} {MutBorrow.get_id _19}
+          (fun (_bor: MutBorrow.t t_SyncView) -> [ &_18 <- _bor ] [ &_19 <- { _19 with current = _bor.final } ] s7)
+      | s7 = deref_mut_Ghost_SyncView {_18} (fun (_x: MutBorrow.t t_SyncView) -> [ &_17 <- _x ] s8)
+      | s8 = deref_Ghost_ReleaseSyncView {self.current.c2'0} (fun (_x: t_ReleaseSyncView) -> [ &_21 <- _x ] s9)
+      | s9 = MutBorrow.borrow_mut <t_Committer_AtomicU32_u32_unit_Relaxed> {self.current.c3'0.current.current}
+          (fun (_bor: MutBorrow.t t_Committer_AtomicU32_u32_unit_Relaxed) ->
+            [ &_13 <- _bor ]
+            [ &self <- { self with current = { self.current with c3'0 = { self.current.c3'0 with current = { self.current.c3'0.current with current = _bor.final } } } } ]
+            s10)
+      | s10 = MutBorrow.borrow_final <t_Perm_AtomicU32> {_15.current} {MutBorrow.get_id _15}
+          (fun (_bor: MutBorrow.t t_Perm_AtomicU32) ->
+            [ &_14 <- _bor ] [ &_15 <- { _15 with current = _bor.final } ] s11)
+      | s11 = MutBorrow.borrow_final <t_SyncView> {_17.current} {MutBorrow.get_id _17}
+          (fun (_bor: MutBorrow.t t_SyncView) -> [ &_16 <- _bor ] [ &_17 <- { _17 with current = _bor.final } ] s12)
+      | s12 = shoot_store_AtomicU32 {_13} {_14} {_16} {_21} (fun (_x: ()) -> [ &_12 <- _x ] s13)
+      | s13 = -{resolve_refmut_Ghost_SyncView _19}- s14
+      | s14 = -{resolve_refmut_SyncView _17}- s15
+      | s15 = -{resolve_refmut_Perm_AtomicU32 _15}- s16
+      | s16 = [ &l'0 <- l inv'0.current ] s17
+      | s17 = [ &new_l <- { seq'1 = l'0.seq'1;
+                            d0'1 = { val''0 = self.current.c4'0;
+                                     ts'0 = timestamp_AtomicU32 self.current.c3'0.current.current + 1 };
+                            d1'1 = l'0.d1'1;
+                            log'1 = l'0.log'1 } ] s18
+      | s18 = MutBorrow.borrow_mut <t_Fragment_Latest> {self.current.c0'0.current}
+          (fun (_bor: MutBorrow.t t_Fragment_Latest) ->
+            [ &_36 <- _bor ] -{inv_Ghost_Fragment_Latest _bor.final}-
+            [ &self <- { self with current = { self.current with c0'0 = { self.current.c0'0 with current = _bor.final } } } ]
+            s19) [ _ck -> (! {[@expl:type invariant] inv_Ghost_Fragment_Latest self.current.c0'0.current} any) ]
+      | s19 = MutBorrow.borrow_final <t_Fragment_Latest> {_36.current} {MutBorrow.get_id _36}
+          (fun (_bor: MutBorrow.t t_Fragment_Latest) ->
+            [ &_35 <- _bor ] -{inv_Ghost_Fragment_Latest _bor.final}-
+            [ &_36 <- { _36 with current = _bor.final } ] s20)
+        [ _ck -> (! {[@expl:type invariant] inv_Ghost_Fragment_Latest _36.current} any) ]
+      | s20 = deref_mut_Ghost_Fragment_Latest {_35} (fun (_x: MutBorrow.t t_Fragment_Latest) -> [ &_34 <- _x ] s21)
+      | s21 = MutBorrow.borrow_final <t_Authority_Latest> {inv'0.current.latest}
+          {MutBorrow.inherit_id (MutBorrow.get_id inv'0) 3}
+          (fun (_bor: MutBorrow.t t_Authority_Latest) ->
+            [ &_32 <- _bor ] -{inv_Authority_Latest _bor.final}-
+            [ &inv'0 <- { inv'0 with current = { inv'0.current with latest = _bor.final } } ] s22)
+        [ _ck -> (! {[@expl:type invariant] inv_Authority_Latest inv'0.current.latest} any) ]
+      | s22 = MutBorrow.borrow_final <t_Fragment_Latest> {_34.current} {MutBorrow.get_id _34}
+          (fun (_bor: MutBorrow.t t_Fragment_Latest) ->
+            [ &_33 <- _bor ] -{inv_Fragment_Latest _bor.final}-
+            [ &_34 <- { _34 with current = _bor.final } ] s23)
+        [ _ck -> (! {[@expl:type invariant] inv_Fragment_Latest _34.current} any) ]
+      | s23 = update_Latest {_32} {_33} {new_l} (fun (_x: ()) -> [ &_31 <- _x ] s24)
+      | s24 = s25 [ _ck -> (! {[@expl:type invariant] inv_refmut_Ghost_Fragment_Latest _36} any) ]
+      | s25 = -{resolve_refmut_Ghost_Fragment_Latest _36}- s26
+      | s26 = s27 [ _ck -> (! {[@expl:type invariant] inv_refmut_Fragment_Latest _34} any) ]
+      | s27 = -{resolve_refmut_Fragment_Latest _34}- s28
+      | s28 = s29 [ _ck -> (! {[@expl:type invariant] inv_refmut_SeqLockInv inv'0} any) ]
+      | s29 = -{resolve_refmut_SeqLockInv inv'0}- s30
+      | s30 = s31 [ _ck -> (! {[@expl:type invariant] inv_refmut_closure0 self} any) ]
+      | s31 = -{resolve_refmut_closure0 self}- s32
+      | s32 = any
+        [ any_ (_dest: ()) ->
+        (! -{([@stop_split] [@expl:store_data0_preserves ensures] ([@stop_split] [@expl:store_data0_preserves ensures #0] seq_hist_inv inv'0.current)
+            /\ ([@stop_split] [@expl:store_data0_preserves ensures #1] data_hist_inv inv'0.current)
+            /\ ([@stop_split] [@expl:store_data0_preserves ensures #2] snapshots_inv inv'0.current)
+            /\ ([@stop_split] [@expl:store_data0_preserves ensures #3] data_sync_inv inv'0.current))
+          /\ _dest
+          = store_data0_preserves old_inv inv'0.current (timestamp_AtomicU32 self.current.c3'0.current.current
+          + 1) self.current.c4'0 (view_ReleaseSyncView self.current.c2'0)}-
+          [ &_38 <- _dest ] s33) ]
+        [ _ck ->
+        (! {[@stop_split] [@expl:store_data0_preserves requires] ([@stop_split] [@expl:store_data0_preserves requires #0] protocol_SeqLockInv old_inv
+            /\ ComputerDivision.mod (s old_inv) 2 = 1)
+          /\ ([@stop_split] [@expl:store_data0_preserves requires #1] inv'0.current.seq_own = old_inv.seq_own
+            /\ inv'0.current.data1_own = old_inv.data1_own
+            /\ inv'0.current.log = old_inv.log
+            /\ inv'0.current.snapshots = old_inv.snapshots
+            /\ inv'0.current.latest_frag = old_inv.latest_frag
+            /\ inv'0.current.pred = old_inv.pred
+            /\ ward_AtomicU32'0 inv'0.current.data0_own = ward_AtomicU32'0 old_inv.data0_own)
+          /\ ([@stop_split] [@expl:store_data0_preserves requires #2] (l old_inv).d0'1.ts'0
+            < timestamp_AtomicU32 self.current.c3'0.current.current + 1)
+          /\ ([@stop_split] [@expl:store_data0_preserves requires #3] val_AtomicU32 inv'0.current.data0_own
+            = add_Int (val_AtomicU32 old_inv.data0_own) (timestamp_AtomicU32 self.current.c3'0.current.current
+            + 1) { f0'0 = self.current.c4'0; f1'0 = view_ReleaseSyncView self.current.c2'0 })
+          /\ ([@stop_split] [@expl:store_data0_preserves requires #4] ge_log_Int (get_timestamp_AtomicUsize (ward_AtomicUsize old_inv.seq_own) (view_ReleaseSyncView self.current.c2'0)) (l old_inv).seq'1.ts)
+          /\ ([@stop_split] [@expl:store_data0_preserves requires #5] l inv'0.current
+          = { seq'1 = (l old_inv).seq'1;
+              d0'1 = { val''0 = self.current.c4'0; ts'0 = timestamp_AtomicU32 self.current.c3'0.current.current + 1 };
+              d1'1 = (l old_inv).d1'1;
+              log'1 = (l old_inv).log'1 })}
+          any) ]
+      | s33 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l ()
+    | & self: MutBorrow.t closure0 = self
+    | & inv'0: MutBorrow.t t_SeqLockInv = inv'0
+    | & _3: () = Any.any_l ()
+    | & _6: t_Fragment_Latest = Any.any_l ()
+    | & _8: t_Fragment_Latest = Any.any_l ()
+    | & old_inv: t_SeqLockInv = Any.any_l ()
+    | & _12: () = Any.any_l ()
+    | & _13: MutBorrow.t t_Committer_AtomicU32_u32_unit_Relaxed = Any.any_l ()
+    | & _14: MutBorrow.t t_Perm_AtomicU32 = Any.any_l ()
+    | & _15: MutBorrow.t t_Perm_AtomicU32 = Any.any_l ()
+    | & _16: MutBorrow.t t_SyncView = Any.any_l ()
+    | & _17: MutBorrow.t t_SyncView = Any.any_l ()
+    | & _18: MutBorrow.t t_SyncView = Any.any_l ()
+    | & _19: MutBorrow.t t_SyncView = Any.any_l ()
+    | & _21: t_ReleaseSyncView = Any.any_l ()
+    | & l'0: t_Latest = Any.any_l ()
+    | & new_l: t_Latest = Any.any_l ()
+    | & _31: () = Any.any_l ()
+    | & _32: MutBorrow.t t_Authority_Latest = Any.any_l ()
+    | & _33: MutBorrow.t t_Fragment_Latest = Any.any_l ()
+    | & _34: MutBorrow.t t_Fragment_Latest = Any.any_l ()
+    | & _35: MutBorrow.t t_Fragment_Latest = Any.any_l ()
+    | & _36: MutBorrow.t t_Fragment_Latest = Any.any_l ()
+    | & _38: () = Any.any_l () ]
+    [ return (result: ()) -> {[@stop_split] [@expl:closure hist_inv post] hist_inv_closure0 self.current self.final}
+      return {result} ]
+  
+  meta "rewrite_def" predicate closure0'pre
+  
+  meta "rewrite_def" predicate closure0'post'return
+  
+  type t_FnGhostWrapper_closure0 = { f0'4: closure0 }
+  
+  predicate inv_FnGhostWrapper_closure0 (_1: t_FnGhostWrapper_closure0)
+  
+  axiom inv_axiom'4 [@rewrite]:
+    forall _1: t_FnGhostWrapper_closure0 [inv_FnGhostWrapper_closure0 _1]. inv_FnGhostWrapper_closure0 _1
+      = inv_closure0 _1.f0'4
+  
+  let __new_closure0 (f: closure0) (return (x: t_FnGhostWrapper_closure0)) =
+  {[@stop_split] [@expl:__new 'f' type invariant] inv_closure0 f}
+    any
+    [ return (result: t_FnGhostWrapper_closure0) ->
+    {[@stop_split] [@expl:__new_closure0 ensures] ([@stop_split] [@expl:__new result type invariant] inv_FnGhostWrapper_closure0 result)
+      /\ ([@stop_split] [@expl:__new ensures] result.f0'4 = f)}
+      (! return {result}) ]
+  
+  predicate contains_Namespace [@inline:trivial] (self: Set.set t_Namespace) (e: t_Namespace) = Set.mem e self
+  
+  meta "rewrite_def" predicate contains_Namespace
+  
+  function view_Tokens (self: t_Tokens) : Set.set t_Namespace
+  
+  predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (view_Tokens self) namespace
+  
+  function namespace_SeqLockInv (self: t_AtomicInvariant_SeqLockInv) : t_Namespace
+  
+  type tup7_AtomicUsize_AtomicU32_AtomicU32_Id_Id_Id_Mapping_tup2_u32_u32_bool = {
+    f0'5: t_AtomicUsize;
+    f1'5: t_AtomicU32;
+    f2'5: t_AtomicU32;
+    f3'5: t_Id;
+    f4'5: t_Id;
+    f5'5: t_Id;
+    f6'5: Map.map tup2_u32_u32 bool }
+  
+  function id_Seq_tup2_u32_u32 (self: t_Authority_Seq_tup2_u32_u32) : t_Id
+  
+  function id_LockSnapshot (self: t_Authority_LockSnapshot) : t_Id
+  
+  function public_SeqLockInv (self: t_SeqLockInv) : tup7_AtomicUsize_AtomicU32_AtomicU32_Id_Id_Id_Mapping_tup2_u32_u32_bool
+   = { f0'5 = ward_AtomicUsize self.seq_own;
+       f1'5 = ward_AtomicU32'0 self.data0_own;
+       f2'5 = ward_AtomicU32'0 self.data1_own;
+       f3'5 = id_Latest self.latest;
+       f4'5 = id_Seq_tup2_u32_u32 self.log;
+       f5'5 = id_LockSnapshot self.snapshots;
+       f6'5 = self.pred }
+  
+  function public_SeqLockInv'0 (self: t_AtomicInvariant_SeqLockInv) : tup7_AtomicUsize_AtomicU32_AtomicU32_Id_Id_Id_Mapping_tup2_u32_u32_bool
   
   predicate precondition_closure0 (self: closure0) (args: MutBorrow.t t_SeqLockInv) =
     let inv'0 = args in forall bor_self: MutBorrow.t closure0. bor_self.current = self /\ inv_closure0 bor_self.final
@@ -11247,7 +11274,7 @@ module M_impl_SeqLockGuard__write (* SeqLockGuard<'_> *)
   meta "rewrite_def" predicate precondition_closure0
   
   predicate precondition_FnGhostWrapper_closure0 (self: t_FnGhostWrapper_closure0) (args: MutBorrow.t t_SeqLockInv) =
-    precondition_closure0 self.f0'1 args
+    precondition_closure0 self.f0'4 args
   
   meta "rewrite_def" predicate precondition_FnGhostWrapper_closure0
   
@@ -11270,7 +11297,7 @@ module M_impl_SeqLockGuard__write (* SeqLockGuard<'_> *)
   meta "rewrite_def" predicate postcondition_once_closure0
   
   predicate postcondition_once_FnGhostWrapper_closure0 (self: t_FnGhostWrapper_closure0) (args: MutBorrow.t t_SeqLockInv) (result: ()) =
-    postcondition_once_closure0 self.f0'1 args result
+    postcondition_once_closure0 self.f0'4 args result
   
   meta "rewrite_def" predicate postcondition_once_FnGhostWrapper_closure0
   
@@ -11302,7 +11329,7 @@ module M_impl_SeqLockGuard__write (* SeqLockGuard<'_> *)
   meta "rewrite_def" predicate resolve_refmut_Committer_AtomicU32_u32_unit_Relaxed
   
   predicate invariant_SeqLock [@inline:trivial] (self: t_SeqLock) =
-    let {f0'2 = seq'2; f1'2 = data0'0; f2'2 = data1'0} = public_SeqLockInv'0 self.inv in seq'2 = self.seq
+    let {f0'5 = seq'2; f1'5 = data0'0; f2'5 = data1'0} = public_SeqLockInv'0 self.inv in seq'2 = self.seq
     /\ data0'0 = self.data0 /\ data1'0 = self.data1 /\ namespace_SeqLockInv self.inv = Namespace_SEQLOCK 0
   
   meta "rewrite_def" predicate invariant_SeqLock
@@ -11536,6 +11563,72 @@ module M_impl_SeqLockGuard__write (* SeqLockGuard<'_> *)
   
   meta "rewrite_def" predicate resolve_refmut_closure0'0
   
+  function store_data1_preserves (self: t_SeqLockInv) (new: t_SeqLockInv) (ts'1: int) (v: UInt32.t) (mv: t_SyncView) : ()
+  
+  axiom store_data1_preserves_spec:
+    forall self: t_SeqLockInv, new: t_SeqLockInv, ts'1: int, v: UInt32.t, mv: t_SyncView. protocol_SeqLockInv self
+        /\ ComputerDivision.mod (s self) 2 = 1
+      -> new.seq_own = self.seq_own
+        /\ new.data0_own = self.data0_own
+        /\ new.log = self.log
+        /\ new.snapshots = self.snapshots
+        /\ new.latest_frag = self.latest_frag
+        /\ new.pred = self.pred /\ ward_AtomicU32'0 new.data1_own = ward_AtomicU32'0 self.data1_own
+      -> (l self).d1'1.ts'0 < ts'1
+      -> val_AtomicU32 new.data1_own = add_Int (val_AtomicU32 self.data1_own) ts'1 { f0'0 = v; f1'0 = mv }
+      -> ge_log_Int (get_timestamp_AtomicUsize (ward_AtomicUsize self.seq_own) mv) (l self).seq'1.ts
+      -> l new
+        = { seq'1 = (l self).seq'1; d0'1 = (l self).d0'1; d1'1 = { val''0 = v; ts'0 = ts'1 }; log'1 = (l self).log'1 }
+      -> seq_hist_inv new
+  
+  axiom store_data1_preserves_spec'0:
+    forall self: t_SeqLockInv, new: t_SeqLockInv, ts'1: int, v: UInt32.t, mv: t_SyncView. protocol_SeqLockInv self
+        /\ ComputerDivision.mod (s self) 2 = 1
+      -> new.seq_own = self.seq_own
+        /\ new.data0_own = self.data0_own
+        /\ new.log = self.log
+        /\ new.snapshots = self.snapshots
+        /\ new.latest_frag = self.latest_frag
+        /\ new.pred = self.pred /\ ward_AtomicU32'0 new.data1_own = ward_AtomicU32'0 self.data1_own
+      -> (l self).d1'1.ts'0 < ts'1
+      -> val_AtomicU32 new.data1_own = add_Int (val_AtomicU32 self.data1_own) ts'1 { f0'0 = v; f1'0 = mv }
+      -> ge_log_Int (get_timestamp_AtomicUsize (ward_AtomicUsize self.seq_own) mv) (l self).seq'1.ts
+      -> l new
+        = { seq'1 = (l self).seq'1; d0'1 = (l self).d0'1; d1'1 = { val''0 = v; ts'0 = ts'1 }; log'1 = (l self).log'1 }
+      -> data_hist_inv new
+  
+  axiom store_data1_preserves_spec'1:
+    forall self: t_SeqLockInv, new: t_SeqLockInv, ts'1: int, v: UInt32.t, mv: t_SyncView. protocol_SeqLockInv self
+        /\ ComputerDivision.mod (s self) 2 = 1
+      -> new.seq_own = self.seq_own
+        /\ new.data0_own = self.data0_own
+        /\ new.log = self.log
+        /\ new.snapshots = self.snapshots
+        /\ new.latest_frag = self.latest_frag
+        /\ new.pred = self.pred /\ ward_AtomicU32'0 new.data1_own = ward_AtomicU32'0 self.data1_own
+      -> (l self).d1'1.ts'0 < ts'1
+      -> val_AtomicU32 new.data1_own = add_Int (val_AtomicU32 self.data1_own) ts'1 { f0'0 = v; f1'0 = mv }
+      -> ge_log_Int (get_timestamp_AtomicUsize (ward_AtomicUsize self.seq_own) mv) (l self).seq'1.ts
+      -> l new
+        = { seq'1 = (l self).seq'1; d0'1 = (l self).d0'1; d1'1 = { val''0 = v; ts'0 = ts'1 }; log'1 = (l self).log'1 }
+      -> snapshots_inv new
+  
+  axiom store_data1_preserves_spec'2:
+    forall self: t_SeqLockInv, new: t_SeqLockInv, ts'1: int, v: UInt32.t, mv: t_SyncView. protocol_SeqLockInv self
+        /\ ComputerDivision.mod (s self) 2 = 1
+      -> new.seq_own = self.seq_own
+        /\ new.data0_own = self.data0_own
+        /\ new.log = self.log
+        /\ new.snapshots = self.snapshots
+        /\ new.latest_frag = self.latest_frag
+        /\ new.pred = self.pred /\ ward_AtomicU32'0 new.data1_own = ward_AtomicU32'0 self.data1_own
+      -> (l self).d1'1.ts'0 < ts'1
+      -> val_AtomicU32 new.data1_own = add_Int (val_AtomicU32 self.data1_own) ts'1 { f0'0 = v; f1'0 = mv }
+      -> ge_log_Int (get_timestamp_AtomicUsize (ward_AtomicUsize self.seq_own) mv) (l self).seq'1.ts
+      -> l new
+        = { seq'1 = (l self).seq'1; d0'1 = (l self).d0'1; d1'1 = { val''0 = v; ts'0 = ts'1 }; log'1 = (l self).log'1 }
+      -> data_sync_inv new
+  
   predicate hist_inv_closure0'0 (self: closure0'0) (result_state: closure0'0) =
     result_state.c0'2.final = self.c0'2.final
     /\ result_state.c1'2.final = self.c1'2.final
@@ -11549,94 +11642,129 @@ module M_impl_SeqLockGuard__write (* SeqLockGuard<'_> *)
       [ s0 = [ &_8 <- self.current.c0'2.current ] s1
       | s1 = deref_Ghost_Fragment_Latest {_8} (fun (_x: t_Fragment_Latest) -> [ &_6 <- _x ] s2)
       | s2 = agree_Latest {inv'0.current.latest} {_6} (fun (_x: ()) -> [ &_3 <- _x ] s3)
-      | s3 = MutBorrow.borrow_final <t_Perm_AtomicU32> {inv'0.current.data1_own}
+      | s3 = [ &old_inv <- inv'0.current ] s4
+      | s4 = MutBorrow.borrow_final <t_Perm_AtomicU32> {inv'0.current.data1_own}
           {MutBorrow.inherit_id (MutBorrow.get_id inv'0) 2}
           (fun (_bor: MutBorrow.t t_Perm_AtomicU32) ->
-            [ &_12 <- _bor ] [ &inv'0 <- { inv'0 with current = { inv'0.current with data1_own = _bor.final } } ] s4)
-      | s4 = MutBorrow.borrow_mut <t_SyncView> {self.current.c1'2.current}
+            [ &_15 <- _bor ] [ &inv'0 <- { inv'0 with current = { inv'0.current with data1_own = _bor.final } } ] s5)
+      | s5 = MutBorrow.borrow_mut <t_SyncView> {self.current.c1'2.current}
           (fun (_bor: MutBorrow.t t_SyncView) ->
-            [ &_16 <- _bor ]
+            [ &_19 <- _bor ]
             [ &self <- { self with current = { self.current with c1'2 = { self.current.c1'2 with current = _bor.final } } } ]
-            s5)
-      | s5 = MutBorrow.borrow_final <t_SyncView> {_16.current} {MutBorrow.get_id _16}
-          (fun (_bor: MutBorrow.t t_SyncView) -> [ &_15 <- _bor ] [ &_16 <- { _16 with current = _bor.final } ] s6)
-      | s6 = deref_mut_Ghost_SyncView {_15} (fun (_x: MutBorrow.t t_SyncView) -> [ &_14 <- _x ] s7)
-      | s7 = deref_Ghost_ReleaseSyncView {self.current.c2'2} (fun (_x: t_ReleaseSyncView) -> [ &_18 <- _x ] s8)
-      | s8 = MutBorrow.borrow_mut <t_Committer_AtomicU32_u32_unit_Relaxed> {self.current.c3'2.current.current}
+            s6)
+      | s6 = MutBorrow.borrow_final <t_SyncView> {_19.current} {MutBorrow.get_id _19}
+          (fun (_bor: MutBorrow.t t_SyncView) -> [ &_18 <- _bor ] [ &_19 <- { _19 with current = _bor.final } ] s7)
+      | s7 = deref_mut_Ghost_SyncView {_18} (fun (_x: MutBorrow.t t_SyncView) -> [ &_17 <- _x ] s8)
+      | s8 = deref_Ghost_ReleaseSyncView {self.current.c2'2} (fun (_x: t_ReleaseSyncView) -> [ &_21 <- _x ] s9)
+      | s9 = MutBorrow.borrow_mut <t_Committer_AtomicU32_u32_unit_Relaxed> {self.current.c3'2.current.current}
           (fun (_bor: MutBorrow.t t_Committer_AtomicU32_u32_unit_Relaxed) ->
-            [ &_10 <- _bor ]
+            [ &_13 <- _bor ]
             [ &self <- { self with current = { self.current with c3'2 = { self.current.c3'2 with current = { self.current.c3'2.current with current = _bor.final } } } } ]
-            s9)
-      | s9 = MutBorrow.borrow_final <t_Perm_AtomicU32> {_12.current} {MutBorrow.get_id _12}
+            s10)
+      | s10 = MutBorrow.borrow_final <t_Perm_AtomicU32> {_15.current} {MutBorrow.get_id _15}
           (fun (_bor: MutBorrow.t t_Perm_AtomicU32) ->
-            [ &_11 <- _bor ] [ &_12 <- { _12 with current = _bor.final } ] s10)
-      | s10 = MutBorrow.borrow_final <t_SyncView> {_14.current} {MutBorrow.get_id _14}
-          (fun (_bor: MutBorrow.t t_SyncView) -> [ &_13 <- _bor ] [ &_14 <- { _14 with current = _bor.final } ] s11)
-      | s11 = shoot_store_AtomicU32 {_10} {_11} {_13} {_18} (fun (_x: ()) -> [ &_9 <- _x ] s12)
-      | s12 = -{resolve_refmut_Ghost_SyncView _16}- s13
-      | s13 = -{resolve_refmut_SyncView _14}- s14
-      | s14 = -{resolve_refmut_Perm_AtomicU32 _12}- s15
-      | s15 = [ &l'0 <- l inv'0.current ] s16
-      | s16 = [ &new_l <- { seq'1 = l'0.seq'1;
+            [ &_14 <- _bor ] [ &_15 <- { _15 with current = _bor.final } ] s11)
+      | s11 = MutBorrow.borrow_final <t_SyncView> {_17.current} {MutBorrow.get_id _17}
+          (fun (_bor: MutBorrow.t t_SyncView) -> [ &_16 <- _bor ] [ &_17 <- { _17 with current = _bor.final } ] s12)
+      | s12 = shoot_store_AtomicU32 {_13} {_14} {_16} {_21} (fun (_x: ()) -> [ &_12 <- _x ] s13)
+      | s13 = -{resolve_refmut_Ghost_SyncView _19}- s14
+      | s14 = -{resolve_refmut_SyncView _17}- s15
+      | s15 = -{resolve_refmut_Perm_AtomicU32 _15}- s16
+      | s16 = [ &l'0 <- l inv'0.current ] s17
+      | s17 = [ &new_l <- { seq'1 = l'0.seq'1;
                             d0'1 = l'0.d0'1;
                             d1'1 = { val''0 = self.current.c4'2;
                                      ts'0 = timestamp_AtomicU32 self.current.c3'2.current.current + 1 };
-                            log'1 = l'0.log'1 } ] s17
-      | s17 = MutBorrow.borrow_mut <t_Fragment_Latest> {self.current.c0'2.current}
+                            log'1 = l'0.log'1 } ] s18
+      | s18 = MutBorrow.borrow_mut <t_Fragment_Latest> {self.current.c0'2.current}
           (fun (_bor: MutBorrow.t t_Fragment_Latest) ->
-            [ &_33 <- _bor ] -{inv_Ghost_Fragment_Latest _bor.final}-
+            [ &_36 <- _bor ] -{inv_Ghost_Fragment_Latest _bor.final}-
             [ &self <- { self with current = { self.current with c0'2 = { self.current.c0'2 with current = _bor.final } } } ]
-            s18) [ _ck -> (! {[@expl:type invariant] inv_Ghost_Fragment_Latest self.current.c0'2.current} any) ]
-      | s18 = MutBorrow.borrow_final <t_Fragment_Latest> {_33.current} {MutBorrow.get_id _33}
+            s19) [ _ck -> (! {[@expl:type invariant] inv_Ghost_Fragment_Latest self.current.c0'2.current} any) ]
+      | s19 = MutBorrow.borrow_final <t_Fragment_Latest> {_36.current} {MutBorrow.get_id _36}
           (fun (_bor: MutBorrow.t t_Fragment_Latest) ->
-            [ &_32 <- _bor ] -{inv_Ghost_Fragment_Latest _bor.final}-
-            [ &_33 <- { _33 with current = _bor.final } ] s19)
-        [ _ck -> (! {[@expl:type invariant] inv_Ghost_Fragment_Latest _33.current} any) ]
-      | s19 = deref_mut_Ghost_Fragment_Latest {_32} (fun (_x: MutBorrow.t t_Fragment_Latest) -> [ &_31 <- _x ] s20)
-      | s20 = MutBorrow.borrow_final <t_Authority_Latest> {inv'0.current.latest}
+            [ &_35 <- _bor ] -{inv_Ghost_Fragment_Latest _bor.final}-
+            [ &_36 <- { _36 with current = _bor.final } ] s20)
+        [ _ck -> (! {[@expl:type invariant] inv_Ghost_Fragment_Latest _36.current} any) ]
+      | s20 = deref_mut_Ghost_Fragment_Latest {_35} (fun (_x: MutBorrow.t t_Fragment_Latest) -> [ &_34 <- _x ] s21)
+      | s21 = MutBorrow.borrow_final <t_Authority_Latest> {inv'0.current.latest}
           {MutBorrow.inherit_id (MutBorrow.get_id inv'0) 3}
           (fun (_bor: MutBorrow.t t_Authority_Latest) ->
-            [ &_29 <- _bor ] -{inv_Authority_Latest _bor.final}-
-            [ &inv'0 <- { inv'0 with current = { inv'0.current with latest = _bor.final } } ] s21)
+            [ &_32 <- _bor ] -{inv_Authority_Latest _bor.final}-
+            [ &inv'0 <- { inv'0 with current = { inv'0.current with latest = _bor.final } } ] s22)
         [ _ck -> (! {[@expl:type invariant] inv_Authority_Latest inv'0.current.latest} any) ]
-      | s21 = MutBorrow.borrow_final <t_Fragment_Latest> {_31.current} {MutBorrow.get_id _31}
+      | s22 = MutBorrow.borrow_final <t_Fragment_Latest> {_34.current} {MutBorrow.get_id _34}
           (fun (_bor: MutBorrow.t t_Fragment_Latest) ->
-            [ &_30 <- _bor ] -{inv_Fragment_Latest _bor.final}-
-            [ &_31 <- { _31 with current = _bor.final } ] s22)
-        [ _ck -> (! {[@expl:type invariant] inv_Fragment_Latest _31.current} any) ]
-      | s22 = update_Latest {_29} {_30} {new_l} (fun (_x: ()) -> [ &_28 <- _x ] s23)
-      | s23 = s24 [ _ck -> (! {[@expl:type invariant] inv_refmut_Ghost_Fragment_Latest _33} any) ]
-      | s24 = -{resolve_refmut_Ghost_Fragment_Latest _33}- s25
-      | s25 = s26 [ _ck -> (! {[@expl:type invariant] inv_refmut_Fragment_Latest _31} any) ]
-      | s26 = -{resolve_refmut_Fragment_Latest _31}- s27
-      | s27 = s28 [ _ck -> (! {[@expl:type invariant] inv_refmut_SeqLockInv inv'0} any) ]
-      | s28 = -{resolve_refmut_SeqLockInv inv'0}- s29
-      | s29 = s30 [ _ck -> (! {[@expl:type invariant] inv_refmut_closure0'0 self} any) ]
-      | s30 = -{resolve_refmut_closure0'0 self}- s31
-      | s31 = return {_ret} ] ]
+            [ &_33 <- _bor ] -{inv_Fragment_Latest _bor.final}-
+            [ &_34 <- { _34 with current = _bor.final } ] s23)
+        [ _ck -> (! {[@expl:type invariant] inv_Fragment_Latest _34.current} any) ]
+      | s23 = update_Latest {_32} {_33} {new_l} (fun (_x: ()) -> [ &_31 <- _x ] s24)
+      | s24 = s25 [ _ck -> (! {[@expl:type invariant] inv_refmut_Ghost_Fragment_Latest _36} any) ]
+      | s25 = -{resolve_refmut_Ghost_Fragment_Latest _36}- s26
+      | s26 = s27 [ _ck -> (! {[@expl:type invariant] inv_refmut_Fragment_Latest _34} any) ]
+      | s27 = -{resolve_refmut_Fragment_Latest _34}- s28
+      | s28 = s29 [ _ck -> (! {[@expl:type invariant] inv_refmut_SeqLockInv inv'0} any) ]
+      | s29 = -{resolve_refmut_SeqLockInv inv'0}- s30
+      | s30 = s31 [ _ck -> (! {[@expl:type invariant] inv_refmut_closure0'0 self} any) ]
+      | s31 = -{resolve_refmut_closure0'0 self}- s32
+      | s32 = any
+        [ any_ (_dest: ()) ->
+        (! -{([@stop_split] [@expl:store_data1_preserves ensures] ([@stop_split] [@expl:store_data1_preserves ensures #0] seq_hist_inv inv'0.current)
+            /\ ([@stop_split] [@expl:store_data1_preserves ensures #1] data_hist_inv inv'0.current)
+            /\ ([@stop_split] [@expl:store_data1_preserves ensures #2] snapshots_inv inv'0.current)
+            /\ ([@stop_split] [@expl:store_data1_preserves ensures #3] data_sync_inv inv'0.current))
+          /\ _dest
+          = store_data1_preserves old_inv inv'0.current (timestamp_AtomicU32 self.current.c3'2.current.current
+          + 1) self.current.c4'2 (view_ReleaseSyncView self.current.c2'2)}-
+          [ &_38 <- _dest ] s33) ]
+        [ _ck ->
+        (! {[@stop_split] [@expl:store_data1_preserves requires] ([@stop_split] [@expl:store_data1_preserves requires #0] protocol_SeqLockInv old_inv
+            /\ ComputerDivision.mod (s old_inv) 2 = 1)
+          /\ ([@stop_split] [@expl:store_data1_preserves requires #1] inv'0.current.seq_own = old_inv.seq_own
+            /\ inv'0.current.data0_own = old_inv.data0_own
+            /\ inv'0.current.log = old_inv.log
+            /\ inv'0.current.snapshots = old_inv.snapshots
+            /\ inv'0.current.latest_frag = old_inv.latest_frag
+            /\ inv'0.current.pred = old_inv.pred
+            /\ ward_AtomicU32'0 inv'0.current.data1_own = ward_AtomicU32'0 old_inv.data1_own)
+          /\ ([@stop_split] [@expl:store_data1_preserves requires #2] (l old_inv).d1'1.ts'0
+            < timestamp_AtomicU32 self.current.c3'2.current.current + 1)
+          /\ ([@stop_split] [@expl:store_data1_preserves requires #3] val_AtomicU32 inv'0.current.data1_own
+            = add_Int (val_AtomicU32 old_inv.data1_own) (timestamp_AtomicU32 self.current.c3'2.current.current
+            + 1) { f0'0 = self.current.c4'2; f1'0 = view_ReleaseSyncView self.current.c2'2 })
+          /\ ([@stop_split] [@expl:store_data1_preserves requires #4] ge_log_Int (get_timestamp_AtomicUsize (ward_AtomicUsize old_inv.seq_own) (view_ReleaseSyncView self.current.c2'2)) (l old_inv).seq'1.ts)
+          /\ ([@stop_split] [@expl:store_data1_preserves requires #5] l inv'0.current
+          = { seq'1 = (l old_inv).seq'1;
+              d0'1 = (l old_inv).d0'1;
+              d1'1 = { val''0 = self.current.c4'2; ts'0 = timestamp_AtomicU32 self.current.c3'2.current.current + 1 };
+              log'1 = (l old_inv).log'1 })}
+          any) ]
+      | s33 = return {_ret} ] ]
     [ & _ret: () = Any.any_l ()
     | & self: MutBorrow.t closure0'0 = self
     | & inv'0: MutBorrow.t t_SeqLockInv = inv'0
     | & _3: () = Any.any_l ()
     | & _6: t_Fragment_Latest = Any.any_l ()
     | & _8: t_Fragment_Latest = Any.any_l ()
-    | & _9: () = Any.any_l ()
-    | & _10: MutBorrow.t t_Committer_AtomicU32_u32_unit_Relaxed = Any.any_l ()
-    | & _11: MutBorrow.t t_Perm_AtomicU32 = Any.any_l ()
-    | & _12: MutBorrow.t t_Perm_AtomicU32 = Any.any_l ()
-    | & _13: MutBorrow.t t_SyncView = Any.any_l ()
-    | & _14: MutBorrow.t t_SyncView = Any.any_l ()
-    | & _15: MutBorrow.t t_SyncView = Any.any_l ()
+    | & old_inv: t_SeqLockInv = Any.any_l ()
+    | & _12: () = Any.any_l ()
+    | & _13: MutBorrow.t t_Committer_AtomicU32_u32_unit_Relaxed = Any.any_l ()
+    | & _14: MutBorrow.t t_Perm_AtomicU32 = Any.any_l ()
+    | & _15: MutBorrow.t t_Perm_AtomicU32 = Any.any_l ()
     | & _16: MutBorrow.t t_SyncView = Any.any_l ()
-    | & _18: t_ReleaseSyncView = Any.any_l ()
+    | & _17: MutBorrow.t t_SyncView = Any.any_l ()
+    | & _18: MutBorrow.t t_SyncView = Any.any_l ()
+    | & _19: MutBorrow.t t_SyncView = Any.any_l ()
+    | & _21: t_ReleaseSyncView = Any.any_l ()
     | & l'0: t_Latest = Any.any_l ()
     | & new_l: t_Latest = Any.any_l ()
-    | & _28: () = Any.any_l ()
-    | & _29: MutBorrow.t t_Authority_Latest = Any.any_l ()
-    | & _30: MutBorrow.t t_Fragment_Latest = Any.any_l ()
-    | & _31: MutBorrow.t t_Fragment_Latest = Any.any_l ()
-    | & _32: MutBorrow.t t_Fragment_Latest = Any.any_l ()
-    | & _33: MutBorrow.t t_Fragment_Latest = Any.any_l () ]
+    | & _31: () = Any.any_l ()
+    | & _32: MutBorrow.t t_Authority_Latest = Any.any_l ()
+    | & _33: MutBorrow.t t_Fragment_Latest = Any.any_l ()
+    | & _34: MutBorrow.t t_Fragment_Latest = Any.any_l ()
+    | & _35: MutBorrow.t t_Fragment_Latest = Any.any_l ()
+    | & _36: MutBorrow.t t_Fragment_Latest = Any.any_l ()
+    | & _38: () = Any.any_l () ]
     [ return (result: ()) -> {[@stop_split] [@expl:closure hist_inv post] hist_inv_closure0'0 self.current self.final}
       return {result} ]
   
@@ -11868,7 +11996,7 @@ module M_impl_SeqLockGuard__write (* SeqLockGuard<'_> *)
         /\ val_store_AtomicU32 c.current = val''1 /\ postcondition_once_FnGhostWrapper_closure5 f c ()}
       (! return {result}) ]
   
-  function latest_id (self: t_SeqLock) : t_Id = (public_SeqLockInv'0 self.inv).f3'2
+  function latest_id (self: t_SeqLock) : t_Id = (public_SeqLockInv'0 self.inv).f3'5
   
   function log_at_lock (self: t_SeqLockGuard) : Seq.seq tup2_u32_u32 = (val_Latest'0 self.latest'0).log'1
   
@@ -11989,4 +12117,634 @@ module M_impl_SeqLockGuard__write (* SeqLockGuard<'_> *)
       /\ ([@stop_split] [@expl:write ensures #1] log_at_lock self.final = log_at_lock self.current)
       /\ ([@stop_split] [@expl:write ensures #2] value'0 self.final = { f0 = val0; f1 = val1 })}
       (! return {result}) ]
+end
+module M_impl_SeqLockInv_0__store_data0_preserves (* SeqLockInv *)
+  use creusot.int.UInt32
+  use map.Map
+  use int.ComputerDivision
+  use creusot.int.UInt64
+  use seq.Seq
+  use int.Int
+  
+  type t_Perm_AtomicUsize
+  
+  type t_Perm_AtomicU32
+  
+  type t_Authority_Latest
+  
+  type t_Fragment_Latest
+  
+  type t_Option_Fragment_Latest = None | Some t_Fragment_Latest
+  
+  type t_Authority_Seq_tup2_u32_u32
+  
+  type t_Authority_LockSnapshot
+  
+  type tup2_u32_u32 = { f0: UInt32.t; f1: UInt32.t }
+  
+  type t_SeqLockInv = {
+    seq_own: t_Perm_AtomicUsize;
+    data0_own: t_Perm_AtomicU32;
+    data1_own: t_Perm_AtomicU32;
+    latest: t_Authority_Latest;
+    latest_frag: t_Option_Fragment_Latest;
+    log: t_Authority_Seq_tup2_u32_u32;
+    snapshots: t_Authority_LockSnapshot;
+    pred: Map.map tup2_u32_u32 bool }
+  
+  type t_SyncView
+  
+  type t_Write_usize = { val': UInt64.t; ts: int }
+  
+  type t_Write_u32 = { val''0: UInt32.t; ts'0: int }
+  
+  type t_Latest = { seq'0: t_Write_usize; d0'0: t_Write_u32; d1'0: t_Write_u32; log'0: Seq.seq tup2_u32_u32 }
+  
+  function val_Latest (self: t_Authority_Latest) : t_Latest
+  
+  function l (self: t_SeqLockInv) : t_Latest = val_Latest self.latest
+  
+  function s (self: t_SeqLockInv) : int = UInt64.t'int (l self).seq'0.val'
+  
+  type t_Id
+  
+  function id_Latest (self: t_Fragment_Latest) : t_Id
+  
+  function id_Latest'0 (self: t_Authority_Latest) : t_Id
+  
+  function val_Seq_tup2_u32_u32 (self: t_Authority_Seq_tup2_u32_u32) : Seq.seq tup2_u32_u32
+  
+  type tup2_usize_SyncView = { f0'0: UInt64.t; f1'0: t_SyncView }
+  
+  type t_Option_tup2_usize_SyncView = None'0 | Some'0 tup2_usize_SyncView
+  
+  type t_FMap_Int_tup2_usize_SyncView
+  
+  function to_mapping_Int (self: t_FMap_Int_tup2_usize_SyncView) : Map.map int t_Option_tup2_usize_SyncView
+  
+  function lookup_Int [@inline:trivial] (self: t_FMap_Int_tup2_usize_SyncView) (k: int) : t_Option_tup2_usize_SyncView =
+    (@) (to_mapping_Int self) k
+  
+  meta "rewrite_def" function lookup_Int
+  
+  function val_unsized_AtomicUsize (self: t_Perm_AtomicUsize) : t_FMap_Int_tup2_usize_SyncView
+  
+  function val_AtomicUsize [@inline:trivial] (self: t_Perm_AtomicUsize) : t_FMap_Int_tup2_usize_SyncView =
+    val_unsized_AtomicUsize self
+  
+  meta "rewrite_def" function val_AtomicUsize
+  
+  predicate contains_Int [@inline:trivial] (self: t_FMap_Int_tup2_usize_SyncView) (k: int) = lookup_Int self k <> None'0
+  
+  meta "rewrite_def" predicate contains_Int
+  
+  type tup2_Option_tup2_usize_SyncView_Option_tup2_usize_SyncView = {
+    f0'1: t_Option_tup2_usize_SyncView;
+    f1'1: t_Option_tup2_usize_SyncView }
+  
+  predicate seq_hist_inv (self: t_SeqLockInv) =
+    (forall ts'1: int. match lookup_Int (val_AtomicUsize self.seq_own) ts'1 with
+          | Some'0 {f0'0 = v} -> UInt64.t'int v <= s self
+          /\ ts'1 <= (l self).seq'0.ts
+          /\ (ComputerDivision.mod (UInt64.t'int v) 2 = 0 /\ ts'1 <> (l self).seq'0.ts
+          -> contains_Int (val_AtomicUsize self.seq_own) (ts'1 + 1))
+          | None'0 -> true
+          end)
+    /\ match lookup_Int (val_AtomicUsize self.seq_own) (l self).seq'0.ts with
+        | Some'0 {f0'0 = v} -> v = (l self).seq'0.val'
+        | None'0 -> false
+        end
+    /\ (forall t1: int, t2: int. match { f0'1 = lookup_Int (val_AtomicUsize self.seq_own) t1;
+                                         f1'1 = lookup_Int (val_AtomicUsize self.seq_own) t2 } with
+        | {f0'1 = Some'0 {f0'0 = v1}; f1'1 = Some'0 {f0'0 = v2}} -> t1 < t2 -> UInt64.t'int v1 < UInt64.t'int v2
+        | _ -> true
+        end)
+  
+  type t_FMap_Int_tup2_u32_SyncView
+  
+  type tup2_u32_SyncView = { f0'2: UInt32.t; f1'2: t_SyncView }
+  
+  type t_Option_tup2_u32_SyncView = None'1 | Some'1 tup2_u32_SyncView
+  
+  function to_mapping_Int'0 (self: t_FMap_Int_tup2_u32_SyncView) : Map.map int t_Option_tup2_u32_SyncView
+  
+  function lookup_Int'0 [@inline:trivial] (self: t_FMap_Int_tup2_u32_SyncView) (k: int) : t_Option_tup2_u32_SyncView =
+    (@) (to_mapping_Int'0 self) k
+  
+  meta "rewrite_def" function lookup_Int'0
+  
+  predicate contains_Int'0 [@inline:trivial] (self: t_FMap_Int_tup2_u32_SyncView) (k: int) =
+    lookup_Int'0 self k <> None'1
+  
+  meta "rewrite_def" predicate contains_Int'0
+  
+  function val_unsized_AtomicU32 (self: t_Perm_AtomicU32) : t_FMap_Int_tup2_u32_SyncView
+  
+  function val_AtomicU32 [@inline:trivial] (self: t_Perm_AtomicU32) : t_FMap_Int_tup2_u32_SyncView =
+    val_unsized_AtomicU32 self
+  
+  meta "rewrite_def" function val_AtomicU32
+  
+  predicate data_hist_inv (self: t_SeqLockInv) =
+    (forall ts'1: int. contains_Int'0 (val_AtomicU32 self.data0_own) ts'1 -> ts'1 <= (l self).d0'0.ts'0)
+    /\ match lookup_Int'0 (val_AtomicU32 self.data0_own) (l self).d0'0.ts'0 with
+        | Some'1 {f0'2 = v} -> v = (l self).d0'0.val''0
+        | None'1 -> false
+        end
+    /\ (forall ts'1: int. contains_Int'0 (val_AtomicU32 self.data1_own) ts'1 -> ts'1 <= (l self).d1'0.ts'0)
+    /\ match lookup_Int'0 (val_AtomicU32 self.data1_own) (l self).d1'0.ts'0 with
+      | Some'1 {f0'2 = v} -> v = (l self).d1'0.val''0
+      | None'1 -> false
+      end
+  
+  type t_LockSnapshot = { v0: UInt32.t; v1: UInt32.t; seq_ts: int; d0_ts: int; d1_ts: int }
+  
+  type t_Option_LockSnapshot = None'2 | Some'2 t_LockSnapshot
+  
+  function get_LockSnapshot (self: t_Authority_LockSnapshot) (n: int) : t_Option_LockSnapshot
+  
+  function snap (self: t_SeqLockInv) (n: int) : t_Option_LockSnapshot = get_LockSnapshot self.snapshots n
+  
+  predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
+  
+  meta "rewrite_def" predicate ge_log_Int
+  
+  type t_AtomicU32
+  
+  predicate lt_log_SyncView (self: t_SyncView) (_2: t_SyncView)
+  
+  predicate le_log_SyncView [@inline:trivial] (self: t_SyncView) (other: t_SyncView) =
+    lt_log_SyncView self other \/ self = other
+  
+  meta "rewrite_def" predicate le_log_SyncView
+  
+  function le_lt_log_SyncView (self: t_SyncView) (other: t_SyncView) : ()
+  
+  axiom le_lt_log_SyncView_spec: forall self: t_SyncView, other: t_SyncView. le_log_SyncView self other
+      = (lt_log_SyncView self other \/ self = other)
+  
+  function transitive_SyncView (x: t_SyncView) (y: t_SyncView) (z: t_SyncView) : ()
+  
+  axiom transitive_SyncView_spec: forall x: t_SyncView, y: t_SyncView, z: t_SyncView. lt_log_SyncView x y
+      -> lt_log_SyncView y z -> lt_log_SyncView x z
+  
+  function irreflexive_SyncView (self: t_SyncView) : ()
+  
+  axiom irreflexive_SyncView_spec: forall self: t_SyncView. not lt_log_SyncView self self
+  
+  function get_timestamp_AtomicU32 (self: t_AtomicU32) (_2: t_SyncView) : int
+  
+  function get_timestamp_monotonic_AtomicU32 (self: t_AtomicU32) (x: t_SyncView) (y: t_SyncView) : ()
+  
+  axiom get_timestamp_monotonic_AtomicU32_spec:
+    forall self: t_AtomicU32, x: t_SyncView, y: t_SyncView. le_log_SyncView x y
+      -> get_timestamp_AtomicU32 self x <= get_timestamp_AtomicU32 self y
+  
+  function ward_AtomicU32 (self: t_Perm_AtomicU32) : t_AtomicU32
+  
+  predicate snapshot_inv (self: t_SeqLockInv) (n: int) (sn: t_LockSnapshot) =
+    match lookup_Int (val_AtomicUsize self.seq_own) sn.seq_ts with
+        | Some'0 {f0'0 = v; f1'0 = mv} -> UInt64.t'int v = n
+        /\ ge_log_Int (get_timestamp_AtomicU32 (ward_AtomicU32 self.data0_own) mv) sn.d0_ts
+        /\ ge_log_Int (get_timestamp_AtomicU32 (ward_AtomicU32 self.data1_own) mv) sn.d1_ts
+        | None'0 -> false
+        end
+    /\ match lookup_Int'0 (val_AtomicU32 self.data0_own) sn.d0_ts with
+        | Some'1 {f0'2 = v} -> v = sn.v0
+        | None'1 -> false
+        end
+    /\ match lookup_Int'0 (val_AtomicU32 self.data1_own) sn.d1_ts with
+      | Some'1 {f0'2 = v} -> v = sn.v1
+      | None'1 -> false
+      end
+  
+  function value (self: t_LockSnapshot) : tup2_u32_u32 = { f0 = self.v0; f1 = self.v1 }
+  
+  predicate snapshots_inv (self: t_SeqLockInv) =
+    (forall n: int. match snap self n with
+          | Some'2 sn -> ComputerDivision.mod n 2 = 0 /\ 0 <= n /\ n <= s self /\ snapshot_inv self n sn
+          | None'2 -> true
+          end)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (l self).log'0
+        -> match snap self (2 * i) with
+          | Some'2 sn -> Seq.get (l self).log'0 i = value sn
+          | None'2 -> false
+          end)
+    /\ (ComputerDivision.mod (s self) 2 = 0
+    -> snap self (s self)
+    = Some'2 { v0 = (l self).d0'0.val''0;
+               v1 = (l self).d1'0.val''0;
+               seq_ts = (l self).seq'0.ts;
+               d0_ts = (l self).d0'0.ts'0;
+               d1_ts = (l self).d1'0.ts'0 })
+  
+  type tup2_Option_LockSnapshot_Option_tup2_u32_SyncView = {
+    f0'3: t_Option_LockSnapshot;
+    f1'3: t_Option_tup2_u32_SyncView }
+  
+  predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
+  
+  meta "rewrite_def" predicate gt_log_Int
+  
+  type t_AtomicUsize
+  
+  function get_timestamp_AtomicUsize (self: t_AtomicUsize) (_2: t_SyncView) : int
+  
+  function get_timestamp_monotonic_AtomicUsize (self: t_AtomicUsize) (x: t_SyncView) (y: t_SyncView) : ()
+  
+  axiom get_timestamp_monotonic_AtomicUsize_spec:
+    forall self: t_AtomicUsize, x: t_SyncView, y: t_SyncView. le_log_SyncView x y
+      -> get_timestamp_AtomicUsize self x <= get_timestamp_AtomicUsize self y
+  
+  function ward_AtomicUsize (self: t_Perm_AtomicUsize) : t_AtomicUsize
+  
+  predicate data_sync_inv (self: t_SeqLockInv) =
+    (forall n: int, ts'1: int. match { f0'3 = snap self n;
+                                       f1'3 = lookup_Int'0 (val_AtomicU32 self.data0_own) ts'1 } with
+          | {f0'3 = Some'2 sn; f1'3 = Some'1 {f1'2 = mv}} -> gt_log_Int ts'1 sn.d0_ts
+          -> gt_log_Int (get_timestamp_AtomicUsize (ward_AtomicUsize self.seq_own) mv) sn.seq_ts
+          | _ -> true
+          end)
+    /\ (forall n: int, ts'1: int. match { f0'3 = snap self n;
+                                          f1'3 = lookup_Int'0 (val_AtomicU32 self.data1_own) ts'1 } with
+        | {f0'3 = Some'2 sn; f1'3 = Some'1 {f1'2 = mv}} -> gt_log_Int ts'1 sn.d1_ts
+        -> gt_log_Int (get_timestamp_AtomicUsize (ward_AtomicUsize self.seq_own) mv) sn.seq_ts
+        | _ -> true
+        end)
+  
+  predicate protocol_SeqLockInv (self: t_SeqLockInv) =
+    match self.latest_frag with
+        | Some f -> ComputerDivision.mod (s self) 2 = 0 /\ id_Latest f = id_Latest'0 self.latest
+        | None -> ComputerDivision.mod (s self) 2 = 1
+        end
+    /\ (l self).log'0 = val_Seq_tup2_u32_u32 self.log
+    /\ (if ComputerDivision.mod (s self) 2 = 0 then
+        s self = 2 * Seq.length (l self).log'0 - 2
+      else
+        s self = 2 * Seq.length (l self).log'0 - 1
+      )
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (l self).log'0 -> (@) self.pred (Seq.get (l self).log'0 i))
+    /\ seq_hist_inv self /\ data_hist_inv self /\ snapshots_inv self /\ data_sync_inv self
+  
+  function len_Int (self: t_FMap_Int_tup2_u32_SyncView) : int
+  
+  axiom len_Int_spec: forall self: t_FMap_Int_tup2_u32_SyncView [len_Int self]. ge_log_Int (len_Int self) 0
+  
+  function add_Int (self: t_FMap_Int_tup2_u32_SyncView) (k: int) (v: tup2_u32_SyncView) : t_FMap_Int_tup2_u32_SyncView
+  
+  axiom add_Int_spec:
+    forall self: t_FMap_Int_tup2_u32_SyncView, k: int, v: tup2_u32_SyncView [add_Int self k v]. to_mapping_Int'0 (add_Int self k v)
+      = Map.set (to_mapping_Int'0 self) k (Some'1 v)
+  
+  axiom add_Int_spec'0:
+    forall self: t_FMap_Int_tup2_u32_SyncView, k: int, v: tup2_u32_SyncView [add_Int self k v]. len_Int (add_Int self k v)
+      = (if contains_Int'0 self k then len_Int self else len_Int self + 1)
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  constant self : t_SeqLockInv
+  
+  constant new : t_SeqLockInv
+  
+  constant ts'1 : int
+  
+  constant v : UInt32.t
+  
+  constant mv : t_SyncView
+  
+  function store_data0_preserves (self: t_SeqLockInv) (new: t_SeqLockInv) (ts'1: int) (v: UInt32.t) (mv: t_SyncView) : ()
+  
+  goal vc_store_data0_preserves: protocol_SeqLockInv self /\ ComputerDivision.mod (s self) 2 = 1
+    -> new.seq_own = self.seq_own
+      /\ new.data1_own = self.data1_own
+      /\ new.log = self.log
+      /\ new.snapshots = self.snapshots
+      /\ new.latest_frag = self.latest_frag
+      /\ new.pred = self.pred /\ ward_AtomicU32 new.data0_own = ward_AtomicU32 self.data0_own
+    -> (l self).d0'0.ts'0 < ts'1
+    -> val_AtomicU32 new.data0_own = add_Int (val_AtomicU32 self.data0_own) ts'1 { f0'2 = v; f1'2 = mv }
+    -> ge_log_Int (get_timestamp_AtomicUsize (ward_AtomicUsize self.seq_own) mv) (l self).seq'0.ts
+    -> l new
+      = { seq'0 = (l self).seq'0; d0'0 = { val''0 = v; ts'0 = ts'1 }; d1'0 = (l self).d1'0; log'0 = (l self).log'0 }
+    -> ([@stop_split] [@expl:store_data0_preserves ensures] ([@stop_split] [@expl:store_data0_preserves ensures #0] seq_hist_inv new)
+    /\ ([@stop_split] [@expl:store_data0_preserves ensures #1] data_hist_inv new)
+    /\ ([@stop_split] [@expl:store_data0_preserves ensures #2] snapshots_inv new)
+    /\ ([@stop_split] [@expl:store_data0_preserves ensures #3] data_sync_inv new))
+end
+module M_impl_SeqLockInv_0__store_data1_preserves (* SeqLockInv *)
+  use creusot.int.UInt32
+  use map.Map
+  use int.ComputerDivision
+  use creusot.int.UInt64
+  use seq.Seq
+  use int.Int
+  
+  type t_Perm_AtomicUsize
+  
+  type t_Perm_AtomicU32
+  
+  type t_Authority_Latest
+  
+  type t_Fragment_Latest
+  
+  type t_Option_Fragment_Latest = None | Some t_Fragment_Latest
+  
+  type t_Authority_Seq_tup2_u32_u32
+  
+  type t_Authority_LockSnapshot
+  
+  type tup2_u32_u32 = { f0: UInt32.t; f1: UInt32.t }
+  
+  type t_SeqLockInv = {
+    seq_own: t_Perm_AtomicUsize;
+    data0_own: t_Perm_AtomicU32;
+    data1_own: t_Perm_AtomicU32;
+    latest: t_Authority_Latest;
+    latest_frag: t_Option_Fragment_Latest;
+    log: t_Authority_Seq_tup2_u32_u32;
+    snapshots: t_Authority_LockSnapshot;
+    pred: Map.map tup2_u32_u32 bool }
+  
+  type t_SyncView
+  
+  type t_Write_usize = { val': UInt64.t; ts: int }
+  
+  type t_Write_u32 = { val''0: UInt32.t; ts'0: int }
+  
+  type t_Latest = { seq'0: t_Write_usize; d0'0: t_Write_u32; d1'0: t_Write_u32; log'0: Seq.seq tup2_u32_u32 }
+  
+  function val_Latest (self: t_Authority_Latest) : t_Latest
+  
+  function l (self: t_SeqLockInv) : t_Latest = val_Latest self.latest
+  
+  function s (self: t_SeqLockInv) : int = UInt64.t'int (l self).seq'0.val'
+  
+  type t_Id
+  
+  function id_Latest (self: t_Fragment_Latest) : t_Id
+  
+  function id_Latest'0 (self: t_Authority_Latest) : t_Id
+  
+  function val_Seq_tup2_u32_u32 (self: t_Authority_Seq_tup2_u32_u32) : Seq.seq tup2_u32_u32
+  
+  type tup2_usize_SyncView = { f0'0: UInt64.t; f1'0: t_SyncView }
+  
+  type t_Option_tup2_usize_SyncView = None'0 | Some'0 tup2_usize_SyncView
+  
+  type t_FMap_Int_tup2_usize_SyncView
+  
+  function to_mapping_Int (self: t_FMap_Int_tup2_usize_SyncView) : Map.map int t_Option_tup2_usize_SyncView
+  
+  function lookup_Int [@inline:trivial] (self: t_FMap_Int_tup2_usize_SyncView) (k: int) : t_Option_tup2_usize_SyncView =
+    (@) (to_mapping_Int self) k
+  
+  meta "rewrite_def" function lookup_Int
+  
+  function val_unsized_AtomicUsize (self: t_Perm_AtomicUsize) : t_FMap_Int_tup2_usize_SyncView
+  
+  function val_AtomicUsize [@inline:trivial] (self: t_Perm_AtomicUsize) : t_FMap_Int_tup2_usize_SyncView =
+    val_unsized_AtomicUsize self
+  
+  meta "rewrite_def" function val_AtomicUsize
+  
+  predicate contains_Int [@inline:trivial] (self: t_FMap_Int_tup2_usize_SyncView) (k: int) = lookup_Int self k <> None'0
+  
+  meta "rewrite_def" predicate contains_Int
+  
+  type tup2_Option_tup2_usize_SyncView_Option_tup2_usize_SyncView = {
+    f0'1: t_Option_tup2_usize_SyncView;
+    f1'1: t_Option_tup2_usize_SyncView }
+  
+  predicate seq_hist_inv (self: t_SeqLockInv) =
+    (forall ts'1: int. match lookup_Int (val_AtomicUsize self.seq_own) ts'1 with
+          | Some'0 {f0'0 = v} -> UInt64.t'int v <= s self
+          /\ ts'1 <= (l self).seq'0.ts
+          /\ (ComputerDivision.mod (UInt64.t'int v) 2 = 0 /\ ts'1 <> (l self).seq'0.ts
+          -> contains_Int (val_AtomicUsize self.seq_own) (ts'1 + 1))
+          | None'0 -> true
+          end)
+    /\ match lookup_Int (val_AtomicUsize self.seq_own) (l self).seq'0.ts with
+        | Some'0 {f0'0 = v} -> v = (l self).seq'0.val'
+        | None'0 -> false
+        end
+    /\ (forall t1: int, t2: int. match { f0'1 = lookup_Int (val_AtomicUsize self.seq_own) t1;
+                                         f1'1 = lookup_Int (val_AtomicUsize self.seq_own) t2 } with
+        | {f0'1 = Some'0 {f0'0 = v1}; f1'1 = Some'0 {f0'0 = v2}} -> t1 < t2 -> UInt64.t'int v1 < UInt64.t'int v2
+        | _ -> true
+        end)
+  
+  type t_FMap_Int_tup2_u32_SyncView
+  
+  type tup2_u32_SyncView = { f0'2: UInt32.t; f1'2: t_SyncView }
+  
+  type t_Option_tup2_u32_SyncView = None'1 | Some'1 tup2_u32_SyncView
+  
+  function to_mapping_Int'0 (self: t_FMap_Int_tup2_u32_SyncView) : Map.map int t_Option_tup2_u32_SyncView
+  
+  function lookup_Int'0 [@inline:trivial] (self: t_FMap_Int_tup2_u32_SyncView) (k: int) : t_Option_tup2_u32_SyncView =
+    (@) (to_mapping_Int'0 self) k
+  
+  meta "rewrite_def" function lookup_Int'0
+  
+  predicate contains_Int'0 [@inline:trivial] (self: t_FMap_Int_tup2_u32_SyncView) (k: int) =
+    lookup_Int'0 self k <> None'1
+  
+  meta "rewrite_def" predicate contains_Int'0
+  
+  function val_unsized_AtomicU32 (self: t_Perm_AtomicU32) : t_FMap_Int_tup2_u32_SyncView
+  
+  function val_AtomicU32 [@inline:trivial] (self: t_Perm_AtomicU32) : t_FMap_Int_tup2_u32_SyncView =
+    val_unsized_AtomicU32 self
+  
+  meta "rewrite_def" function val_AtomicU32
+  
+  predicate data_hist_inv (self: t_SeqLockInv) =
+    (forall ts'1: int. contains_Int'0 (val_AtomicU32 self.data0_own) ts'1 -> ts'1 <= (l self).d0'0.ts'0)
+    /\ match lookup_Int'0 (val_AtomicU32 self.data0_own) (l self).d0'0.ts'0 with
+        | Some'1 {f0'2 = v} -> v = (l self).d0'0.val''0
+        | None'1 -> false
+        end
+    /\ (forall ts'1: int. contains_Int'0 (val_AtomicU32 self.data1_own) ts'1 -> ts'1 <= (l self).d1'0.ts'0)
+    /\ match lookup_Int'0 (val_AtomicU32 self.data1_own) (l self).d1'0.ts'0 with
+      | Some'1 {f0'2 = v} -> v = (l self).d1'0.val''0
+      | None'1 -> false
+      end
+  
+  type t_LockSnapshot = { v0: UInt32.t; v1: UInt32.t; seq_ts: int; d0_ts: int; d1_ts: int }
+  
+  type t_Option_LockSnapshot = None'2 | Some'2 t_LockSnapshot
+  
+  function get_LockSnapshot (self: t_Authority_LockSnapshot) (n: int) : t_Option_LockSnapshot
+  
+  function snap (self: t_SeqLockInv) (n: int) : t_Option_LockSnapshot = get_LockSnapshot self.snapshots n
+  
+  predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
+  
+  meta "rewrite_def" predicate ge_log_Int
+  
+  type t_AtomicU32
+  
+  predicate lt_log_SyncView (self: t_SyncView) (_2: t_SyncView)
+  
+  predicate le_log_SyncView [@inline:trivial] (self: t_SyncView) (other: t_SyncView) =
+    lt_log_SyncView self other \/ self = other
+  
+  meta "rewrite_def" predicate le_log_SyncView
+  
+  function le_lt_log_SyncView (self: t_SyncView) (other: t_SyncView) : ()
+  
+  axiom le_lt_log_SyncView_spec: forall self: t_SyncView, other: t_SyncView. le_log_SyncView self other
+      = (lt_log_SyncView self other \/ self = other)
+  
+  function transitive_SyncView (x: t_SyncView) (y: t_SyncView) (z: t_SyncView) : ()
+  
+  axiom transitive_SyncView_spec: forall x: t_SyncView, y: t_SyncView, z: t_SyncView. lt_log_SyncView x y
+      -> lt_log_SyncView y z -> lt_log_SyncView x z
+  
+  function irreflexive_SyncView (self: t_SyncView) : ()
+  
+  axiom irreflexive_SyncView_spec: forall self: t_SyncView. not lt_log_SyncView self self
+  
+  function get_timestamp_AtomicU32 (self: t_AtomicU32) (_2: t_SyncView) : int
+  
+  function get_timestamp_monotonic_AtomicU32 (self: t_AtomicU32) (x: t_SyncView) (y: t_SyncView) : ()
+  
+  axiom get_timestamp_monotonic_AtomicU32_spec:
+    forall self: t_AtomicU32, x: t_SyncView, y: t_SyncView. le_log_SyncView x y
+      -> get_timestamp_AtomicU32 self x <= get_timestamp_AtomicU32 self y
+  
+  function ward_AtomicU32 (self: t_Perm_AtomicU32) : t_AtomicU32
+  
+  predicate snapshot_inv (self: t_SeqLockInv) (n: int) (sn: t_LockSnapshot) =
+    match lookup_Int (val_AtomicUsize self.seq_own) sn.seq_ts with
+        | Some'0 {f0'0 = v; f1'0 = mv} -> UInt64.t'int v = n
+        /\ ge_log_Int (get_timestamp_AtomicU32 (ward_AtomicU32 self.data0_own) mv) sn.d0_ts
+        /\ ge_log_Int (get_timestamp_AtomicU32 (ward_AtomicU32 self.data1_own) mv) sn.d1_ts
+        | None'0 -> false
+        end
+    /\ match lookup_Int'0 (val_AtomicU32 self.data0_own) sn.d0_ts with
+        | Some'1 {f0'2 = v} -> v = sn.v0
+        | None'1 -> false
+        end
+    /\ match lookup_Int'0 (val_AtomicU32 self.data1_own) sn.d1_ts with
+      | Some'1 {f0'2 = v} -> v = sn.v1
+      | None'1 -> false
+      end
+  
+  function value (self: t_LockSnapshot) : tup2_u32_u32 = { f0 = self.v0; f1 = self.v1 }
+  
+  predicate snapshots_inv (self: t_SeqLockInv) =
+    (forall n: int. match snap self n with
+          | Some'2 sn -> ComputerDivision.mod n 2 = 0 /\ 0 <= n /\ n <= s self /\ snapshot_inv self n sn
+          | None'2 -> true
+          end)
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (l self).log'0
+        -> match snap self (2 * i) with
+          | Some'2 sn -> Seq.get (l self).log'0 i = value sn
+          | None'2 -> false
+          end)
+    /\ (ComputerDivision.mod (s self) 2 = 0
+    -> snap self (s self)
+    = Some'2 { v0 = (l self).d0'0.val''0;
+               v1 = (l self).d1'0.val''0;
+               seq_ts = (l self).seq'0.ts;
+               d0_ts = (l self).d0'0.ts'0;
+               d1_ts = (l self).d1'0.ts'0 })
+  
+  type tup2_Option_LockSnapshot_Option_tup2_u32_SyncView = {
+    f0'3: t_Option_LockSnapshot;
+    f1'3: t_Option_tup2_u32_SyncView }
+  
+  predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
+  
+  meta "rewrite_def" predicate gt_log_Int
+  
+  type t_AtomicUsize
+  
+  function get_timestamp_AtomicUsize (self: t_AtomicUsize) (_2: t_SyncView) : int
+  
+  function get_timestamp_monotonic_AtomicUsize (self: t_AtomicUsize) (x: t_SyncView) (y: t_SyncView) : ()
+  
+  axiom get_timestamp_monotonic_AtomicUsize_spec:
+    forall self: t_AtomicUsize, x: t_SyncView, y: t_SyncView. le_log_SyncView x y
+      -> get_timestamp_AtomicUsize self x <= get_timestamp_AtomicUsize self y
+  
+  function ward_AtomicUsize (self: t_Perm_AtomicUsize) : t_AtomicUsize
+  
+  predicate data_sync_inv (self: t_SeqLockInv) =
+    (forall n: int, ts'1: int. match { f0'3 = snap self n;
+                                       f1'3 = lookup_Int'0 (val_AtomicU32 self.data0_own) ts'1 } with
+          | {f0'3 = Some'2 sn; f1'3 = Some'1 {f1'2 = mv}} -> gt_log_Int ts'1 sn.d0_ts
+          -> gt_log_Int (get_timestamp_AtomicUsize (ward_AtomicUsize self.seq_own) mv) sn.seq_ts
+          | _ -> true
+          end)
+    /\ (forall n: int, ts'1: int. match { f0'3 = snap self n;
+                                          f1'3 = lookup_Int'0 (val_AtomicU32 self.data1_own) ts'1 } with
+        | {f0'3 = Some'2 sn; f1'3 = Some'1 {f1'2 = mv}} -> gt_log_Int ts'1 sn.d1_ts
+        -> gt_log_Int (get_timestamp_AtomicUsize (ward_AtomicUsize self.seq_own) mv) sn.seq_ts
+        | _ -> true
+        end)
+  
+  predicate protocol_SeqLockInv (self: t_SeqLockInv) =
+    match self.latest_frag with
+        | Some f -> ComputerDivision.mod (s self) 2 = 0 /\ id_Latest f = id_Latest'0 self.latest
+        | None -> ComputerDivision.mod (s self) 2 = 1
+        end
+    /\ (l self).log'0 = val_Seq_tup2_u32_u32 self.log
+    /\ (if ComputerDivision.mod (s self) 2 = 0 then
+        s self = 2 * Seq.length (l self).log'0 - 2
+      else
+        s self = 2 * Seq.length (l self).log'0 - 1
+      )
+    /\ (forall i: int. 0 <= i /\ i < Seq.length (l self).log'0 -> (@) self.pred (Seq.get (l self).log'0 i))
+    /\ seq_hist_inv self /\ data_hist_inv self /\ snapshots_inv self /\ data_sync_inv self
+  
+  function len_Int (self: t_FMap_Int_tup2_u32_SyncView) : int
+  
+  axiom len_Int_spec: forall self: t_FMap_Int_tup2_u32_SyncView [len_Int self]. ge_log_Int (len_Int self) 0
+  
+  function add_Int (self: t_FMap_Int_tup2_u32_SyncView) (k: int) (v: tup2_u32_SyncView) : t_FMap_Int_tup2_u32_SyncView
+  
+  axiom add_Int_spec:
+    forall self: t_FMap_Int_tup2_u32_SyncView, k: int, v: tup2_u32_SyncView [add_Int self k v]. to_mapping_Int'0 (add_Int self k v)
+      = Map.set (to_mapping_Int'0 self) k (Some'1 v)
+  
+  axiom add_Int_spec'0:
+    forall self: t_FMap_Int_tup2_u32_SyncView, k: int, v: tup2_u32_SyncView [add_Int self k v]. len_Int (add_Int self k v)
+      = (if contains_Int'0 self k then len_Int self else len_Int self + 1)
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  constant self : t_SeqLockInv
+  
+  constant new : t_SeqLockInv
+  
+  constant ts'1 : int
+  
+  constant v : UInt32.t
+  
+  constant mv : t_SyncView
+  
+  function store_data1_preserves (self: t_SeqLockInv) (new: t_SeqLockInv) (ts'1: int) (v: UInt32.t) (mv: t_SyncView) : ()
+  
+  goal vc_store_data1_preserves: protocol_SeqLockInv self /\ ComputerDivision.mod (s self) 2 = 1
+    -> new.seq_own = self.seq_own
+      /\ new.data0_own = self.data0_own
+      /\ new.log = self.log
+      /\ new.snapshots = self.snapshots
+      /\ new.latest_frag = self.latest_frag
+      /\ new.pred = self.pred /\ ward_AtomicU32 new.data1_own = ward_AtomicU32 self.data1_own
+    -> (l self).d1'0.ts'0 < ts'1
+    -> val_AtomicU32 new.data1_own = add_Int (val_AtomicU32 self.data1_own) ts'1 { f0'2 = v; f1'2 = mv }
+    -> ge_log_Int (get_timestamp_AtomicUsize (ward_AtomicUsize self.seq_own) mv) (l self).seq'0.ts
+    -> l new
+      = { seq'0 = (l self).seq'0; d0'0 = (l self).d0'0; d1'0 = { val''0 = v; ts'0 = ts'1 }; log'0 = (l self).log'0 }
+    -> ([@stop_split] [@expl:store_data1_preserves ensures] ([@stop_split] [@expl:store_data1_preserves ensures #0] seq_hist_inv new)
+    /\ ([@stop_split] [@expl:store_data1_preserves ensures #1] data_hist_inv new)
+    /\ ([@stop_split] [@expl:store_data1_preserves ensures #2] snapshots_inv new)
+    /\ ([@stop_split] [@expl:store_data1_preserves ensures #3] data_sync_inv new))
 end

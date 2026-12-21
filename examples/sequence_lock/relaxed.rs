@@ -282,7 +282,7 @@ impl SeqLockInv {
         self.snapshots.get(n)
     }
 
-    #[logic(inline)]
+    #[logic]
     fn snapshot_inv(self, n: Int, sn: LockSnapshot) -> bool {
         pearlite! {
             (match self.seq_own.val().lookup(sn.seq_ts) {
@@ -301,7 +301,7 @@ impl SeqLockInv {
     // The history of `seq`: each sequence number is written once, in increasing order,
     // and each even sequence number older than the latest one was immediately overwritten
     // by a writer's CAS.
-    #[logic(inline)]
+    #[logic]
     fn seq_hist_inv(self) -> bool {
         pearlite! {
             (forall<ts> match self.seq_own.val().lookup(ts) {
@@ -322,7 +322,7 @@ impl SeqLockInv {
     }
 
     // The latest writes to `data0` and `data1`.
-    #[logic(inline)]
+    #[logic]
     fn data_hist_inv(self) -> bool {
         pearlite! {
             (forall<ts> self.data0_own.val().contains_logic(ts) ==> ts <= self.l().d0.ts) &&
@@ -341,7 +341,7 @@ impl SeqLockInv {
     // If a data write is newer than a snapshot's data write, then its message view has a
     // newer timestamp for `seq` than the snapshot's write to `seq`.
     // A reader that reads such a data write will then see `seq` change.
-    #[logic(inline)]
+    #[logic]
     fn data_sync_inv(self) -> bool {
         pearlite! {
             (forall<n, ts> match (self.snap(n), self.data0_own.val().lookup(ts)) {
@@ -357,7 +357,7 @@ impl SeqLockInv {
         }
     }
 
-    #[logic(inline)]
+    #[logic]
     fn snapshots_inv(self) -> bool {
         pearlite! {
             // The snapshots are at even sequence numbers so far, and are in the histories
@@ -380,6 +380,50 @@ impl SeqLockInv {
     }
 }
 
+impl SeqLockInv {
+    // A relaxed store to `data0` by the lock holder preserves the protocol:
+    // the new write is the latest one, and its message view contains the latest write to `seq`,
+    // which is newer than every snapshot.
+    #[logic(opaque)]
+    #[requires(self.protocol() && self.s() % 2 == 1)]
+    // `new` is `self` after the store, with only `data0_own` and `latest` changed
+    #[requires(
+        new.seq_own == self.seq_own && new.data1_own == self.data1_own &&
+        new.log == self.log && new.snapshots == self.snapshots &&
+        new.latest_frag == self.latest_frag && new.pred == self.pred &&
+        new.data0_own.ward() == self.data0_own.ward()
+    )]
+    #[requires(self.l().d0.ts < ts)]
+    #[requires(new.data0_own.val() == self.data0_own.val().add(ts, (v, mv)))]
+    #[requires(self.seq_own.ward().get_timestamp(mv) >= self.l().seq.ts)]
+    #[requires(new.l() == Latest { seq: self.l().seq, d0: Write { val: v, ts }, d1: self.l().d1, log: self.l().log })]
+    #[ensures(new.seq_hist_inv())]
+    #[ensures(new.data_hist_inv())]
+    #[ensures(new.snapshots_inv())]
+    #[ensures(new.data_sync_inv())]
+    fn store_data0_preserves(self, new: SeqLockInv, ts: Timestamp, v: u32, mv: SyncView) {}
+
+    // Same as `store_data0_preserves`, for `data1`.
+    #[logic(opaque)]
+    #[requires(self.protocol() && self.s() % 2 == 1)]
+    // `new` is `self` after the store, with only `data1_own` and `latest` changed
+    #[requires(
+        new.seq_own == self.seq_own && new.data0_own == self.data0_own &&
+        new.log == self.log && new.snapshots == self.snapshots &&
+        new.latest_frag == self.latest_frag && new.pred == self.pred &&
+        new.data1_own.ward() == self.data1_own.ward()
+    )]
+    #[requires(self.l().d1.ts < ts)]
+    #[requires(new.data1_own.val() == self.data1_own.val().add(ts, (v, mv)))]
+    #[requires(self.seq_own.ward().get_timestamp(mv) >= self.l().seq.ts)]
+    #[requires(new.l() == Latest { seq: self.l().seq, d0: self.l().d0, d1: Write { val: v, ts }, log: self.l().log })]
+    #[ensures(new.seq_hist_inv())]
+    #[ensures(new.data_hist_inv())]
+    #[ensures(new.snapshots_inv())]
+    #[ensures(new.data_sync_inv())]
+    fn store_data1_preserves(self, new: SeqLockInv, ts: Timestamp, v: u32, mv: SyncView) {}
+}
+
 impl Protocol for SeqLockInv {
     type Public = (AtomicUsize, AtomicU32, AtomicU32, Id, Id, Id, Mapping<(u32, u32), bool>);
 
@@ -396,7 +440,7 @@ impl Protocol for SeqLockInv {
         )
     }
 
-    #[logic(inline)]
+    #[logic]
     fn protocol(self) -> bool {
         pearlite! {
             // The writer's half of `latest` is here iff the sequence number is even
@@ -614,7 +658,10 @@ impl SeqLock {
                             let sn = snapshot!(inv.snap(v).unwrap_logic());
                             proof_assert!(inv.snapshot_inv(v, *sn));
                             proof_assert!(c.timestamp() == sn.seq_ts);
+                            let old_inv = snapshot!(*inv);
                             *snap_frag = Some(inv.snapshots.record(snapshot!(v), sn));
+                            // `v` was already recorded, so the snapshot map is unchanged
+                            proof_assert!(forall<n> inv.snap(n) == old_inv.snap(n));
                         }
                     })
                 }},
@@ -652,9 +699,6 @@ impl SeqLock {
                         *acq1 = c.shoot_load(&inv.data1_own, &mut view);
                         inv.snapshots.witness(snap_frag.as_ref().unwrap());
                         proof_assert!(inv.snap(seq1@) == Some(*sn));
-                        proof_assert!(inv.snapshot_inv(seq1@, *sn));
-                        proof_assert!(c.timestamp() >= sn.d1_ts);
-                        proof_assert!(c.timestamp() == sn.d1_ts ==> c.val_load() == sn.v1);
                         proof_assert!(c.timestamp() > sn.d1_ts ==> self.seq.get_timestamp((*acq1)@) > sn.seq_ts);
                         proof_assert!(c.val_load() == sn.v1 || self.seq.get_timestamp((*acq1)@) > sn.seq_ts);
                     })
@@ -905,6 +949,7 @@ impl SeqLockGuard<'_> {
             ghost! { |c: &mut Committer<AtomicU32, u32, (), Relaxed>| {
                 self.seqlock.inv.open(tokens.reborrow(), |inv: &mut SeqLockInv| {
                     inv.latest.agree(&self.latest);
+                    let old_inv = snapshot!(*inv);
                     c.shoot_store(&mut inv.data0_own, &mut self.view, *self.rel);
                     let l = snapshot!(inv.l());
                     let new_l = snapshot!(Latest {
@@ -914,6 +959,7 @@ impl SeqLockGuard<'_> {
                         log: l.log,
                     });
                     inv.latest.update(&mut self.latest, new_l);
+                    let _ = snapshot!(old_inv.store_data0_preserves(*inv, c.timestamp() + 1, val0, (*self.rel)@));
                 })
             }},
         );
@@ -923,6 +969,7 @@ impl SeqLockGuard<'_> {
             ghost! { |c: &mut Committer<AtomicU32, u32, (), Relaxed>| {
                 self.seqlock.inv.open(tokens.reborrow(), |inv: &mut SeqLockInv| {
                     inv.latest.agree(&self.latest);
+                    let old_inv = snapshot!(*inv);
                     c.shoot_store(&mut inv.data1_own, &mut self.view, *self.rel);
                     let l = snapshot!(inv.l());
                     let new_l = snapshot!(Latest {
@@ -932,6 +979,7 @@ impl SeqLockGuard<'_> {
                         log: l.log,
                     });
                     inv.latest.update(&mut self.latest, new_l);
+                    let _ = snapshot!(old_inv.store_data1_preserves(*inv, c.timestamp() + 1, val1, (*self.rel)@));
                 })
             }},
         );
