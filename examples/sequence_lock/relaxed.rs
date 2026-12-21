@@ -15,9 +15,8 @@ use creusot_std::{
         FnGhost,
         invariant::{AtomicInvariant, Protocol, Tokens, declare_namespace},
         perm::Perm,
-        resource,
     },
-    logic::{FMap, Id, Mapping, ra::agree::Ag},
+    logic::{Id, Mapping},
     prelude::*,
     std::sync::{
         atomic::{
@@ -112,6 +111,87 @@ mod ghost_var {
     }
 }
 
+/// A ghost map where each key, once recorded, holds a fixed value.
+mod ghost_map {
+    use creusot_std::{
+        ghost::resource,
+        logic::{FMap, Id, ra::agree::Ag},
+        prelude::*,
+    };
+
+    pub struct Authority<T>(resource::Authority<FMap<Int, Ag<T>>>);
+
+    pub struct Fragment<T> {
+        frag: resource::Fragment<FMap<Int, Ag<T>>>,
+        key: Snapshot<Int>,
+        val: Snapshot<T>,
+    }
+
+    impl<T> Invariant for Fragment<T> {
+        #[logic(inline)]
+        fn invariant(self) -> bool {
+            pearlite! { self.frag@ == FMap::singleton(*self.key, Ag(*self.val)) }
+        }
+    }
+
+    impl<T> Authority<T> {
+        #[logic]
+        pub fn id(self) -> Id {
+            self.0.id()
+        }
+
+        #[logic]
+        pub fn get(self, n: Int) -> Option<T> {
+            pearlite! {
+                match self.0@.lookup(n) {
+                    Some(Ag(v)) => Some(v),
+                    None => None,
+                }
+            }
+        }
+
+        #[check(ghost)]
+        #[ensures(forall<n> result.get(n) == None)]
+        pub fn alloc() -> Ghost<Self> {
+            ghost!(Authority(resource::Authority::alloc().into_inner()))
+        }
+
+        #[check(ghost)]
+        #[requires(self.get(*n) == None || self.get(*n) == Some(*v))]
+        #[ensures(forall<m> (^self).get(m) == if m == *n { Some(*v) } else { self.get(m) })]
+        #[ensures(result.key() == *n && result.val() == *v)]
+        #[ensures(result.id() == self.id() && (^self).id() == self.id())]
+        pub fn record(&mut self, n: Snapshot<Int>, v: Snapshot<T>) -> Fragment<T> {
+            let frag = self.0.add_fragment(snapshot!(FMap::singleton(*n, Ag(*v))));
+            Fragment { frag, key: n, val: v }
+        }
+
+        #[check(ghost)]
+        #[requires(self.id() == f.id())]
+        #[ensures(self.get(f.key()) == Some(f.val()))]
+        pub fn witness(&self, f: &Fragment<T>) {
+            self.0.frag_lemma(&f.frag);
+        }
+    }
+
+    impl<T> Fragment<T> {
+        #[logic]
+        pub fn id(self) -> Id {
+            self.frag.id()
+        }
+
+        #[logic]
+        pub fn key(self) -> Int {
+            *self.key
+        }
+
+        #[logic]
+        pub fn val(self) -> T {
+            *self.val
+        }
+    }
+}
+
 use ghost_var::{Authority, Fragment};
 
 pub struct Write<T> {
@@ -159,8 +239,6 @@ impl View for SeqLockLog {
     }
 }
 
-type Snapshots = FMap<Int, Ag<LockSnapshot>>;
-
 /// Joins two witnesses of the acquire view of the current thread.
 ///
 /// FIXME: this is missing from `creusot_std`. It is sound because both arguments are lower
@@ -182,7 +260,7 @@ struct SeqLockInv {
     latest_frag: Option<Fragment<Latest>>,
 
     log: Authority<Seq<(u32, u32)>>,
-    snapshots: resource::Authority<Snapshots>,
+    snapshots: ghost_map::Authority<LockSnapshot>,
     // The client's invariant on the values stored in the lock
     pred: Snapshot<Mapping<(u32, u32), bool>>,
 }
@@ -201,12 +279,7 @@ impl SeqLockInv {
 
     #[logic]
     fn snap(self, n: Int) -> Option<LockSnapshot> {
-        pearlite! {
-            match self.snapshots@.lookup(n) {
-                Some(Ag(sn)) => Some(sn),
-                None => None,
-            }
-        }
+        self.snapshots.get(n)
     }
 
     #[logic(inline)]
@@ -474,13 +547,13 @@ impl SeqLock {
         .split();
 
         let (log, log_frag) = ghost!(Authority::alloc(log0).into_inner()).split();
-        let mut snapshots = ghost!(resource::Authority::alloc().into_inner());
+        let mut snapshots = ghost!(ghost_map::Authority::alloc().into_inner());
 
         ghost! {
             let snap0 = snapshot!(LockSnapshot {
                 v0: val0, v1: val1, seq_ts: *seq_ts, d0_ts: *d0_ts, d1_ts: *d1_ts,
             });
-            snapshots.add_fragment(snapshot!(FMap::singleton(0, Ag(*snap0))));
+            snapshots.record(snapshot!(0), snap0);
         };
 
         let inv = ghost!(
@@ -527,7 +600,7 @@ impl SeqLock {
         loop {
             // Load the first sequence number. The acquire ordering ensures that
             // this is done before reading the data.
-            let mut snap_frag: Ghost<Option<resource::Fragment<Snapshots>>> = ghost!(None);
+            let mut snap_frag: Ghost<Option<ghost_map::Fragment<LockSnapshot>>> = ghost!(None);
 
             let seq1 = self.seq.load(
                 Ordering::Acquire,
@@ -541,13 +614,10 @@ impl SeqLock {
                             let sn = snapshot!(inv.snap(v).unwrap_logic());
                             proof_assert!(inv.snapshot_inv(v, *sn));
                             proof_assert!(c.timestamp() == sn.seq_ts);
-                            let old_snaps = snapshot!(inv.snapshots@);
-                            *snap_frag = Some(inv.snapshots.add_fragment(snapshot!(FMap::singleton(v, Ag(*sn)))));
-                            proof_assert!(inv.snapshots@.lookup(v) == Some(Ag(*sn)));
-                            proof_assert!(inv.snapshots@.ext_eq(*old_snaps));
+                            *snap_frag = Some(inv.snapshots.record(snapshot!(v), sn));
                         }
                     })
-                }}
+                }},
             );
 
             // If the sequence number is odd then it means a writer is currently
@@ -556,7 +626,7 @@ impl SeqLock {
                 continue;
             }
 
-            let sn = snapshot!(snap_frag.unwrap_logic()@.lookup(seq1@).unwrap_logic().0);
+            let sn = snapshot!(snap_frag.unwrap_logic().val());
 
             // The data may be concurrently modified by a writer,
             // so these loads may read values from a later critical section.
@@ -567,10 +637,9 @@ impl SeqLock {
                 ghost! { |c: &Committer<AtomicU32, u32, Relaxed, ()>| {
                     self.inv.open(tokens.reborrow(), |inv: &mut SeqLockInv| {
                         *acq0 = c.shoot_load(&inv.data0_own, &mut view);
-                        inv.snapshots.frag_lemma(snap_frag.as_ref().unwrap());
+                        inv.snapshots.witness(snap_frag.as_ref().unwrap());
                         proof_assert!(inv.snap(seq1@) == Some(*sn));
                         proof_assert!(c.timestamp() > sn.d0_ts ==> self.seq.get_timestamp((*acq0)@) > sn.seq_ts);
-                        proof_assert!(self.data1.get_timestamp(*view) >= sn.d1_ts);
                     })
                 }},
             );
@@ -581,9 +650,12 @@ impl SeqLock {
                 ghost! { |c: &Committer<AtomicU32, u32, Relaxed, ()>| {
                     self.inv.open(tokens.reborrow(), |inv: &mut SeqLockInv| {
                         *acq1 = c.shoot_load(&inv.data1_own, &mut view);
-                        inv.snapshots.frag_lemma(snap_frag.as_ref().unwrap());
+                        inv.snapshots.witness(snap_frag.as_ref().unwrap());
                         proof_assert!(inv.snap(seq1@) == Some(*sn));
+                        proof_assert!(inv.snapshot_inv(seq1@, *sn));
                         proof_assert!(c.timestamp() >= sn.d1_ts);
+                        proof_assert!(c.timestamp() == sn.d1_ts ==> c.val_load() == sn.v1);
+                        proof_assert!(c.timestamp() > sn.d1_ts ==> self.seq.get_timestamp((*acq1)@) > sn.seq_ts);
                         proof_assert!(c.val_load() == sn.v1 || self.seq.get_timestamp((*acq1)@) > sn.seq_ts);
                     })
                 }}
@@ -596,6 +668,9 @@ impl SeqLock {
             // so that a later write to either one forces `seq2 != seq1`.
             let fence_view = fence_acquire(Ordering::Acquire, ghost!(acq_join(*acq0, *acq1)));
             ghost! { view.join_in(*fence_view) };
+            // A later write to either data location is visible as a later write to `seq`
+            proof_assert!(result0 == sn.v0 || self.seq.get_timestamp(*view) > sn.seq_ts);
+            proof_assert!(result1 == sn.v1 || self.seq.get_timestamp(*view) > sn.seq_ts);
 
             // If the sequence number is the same then the data wasn't modified
             // while we were reading it, and can be returned.
@@ -608,9 +683,11 @@ impl SeqLock {
                         if c.val_load() == seq1 {
                             // The write to `seq` that we read is the one at `sn.seq_ts`,
                             // so neither data load read from a later critical section
-                            inv.snapshots.frag_lemma(snap_frag.as_ref().unwrap());
+                            inv.snapshots.witness(snap_frag.as_ref().unwrap());
                             proof_assert!(c.timestamp() == sn.seq_ts);
-                            proof_assert!(inv.log.val()[seq1@ / 2] == (result0, result1));
+                            proof_assert!(result0 == sn.v0 && result1 == sn.v1);
+                            proof_assert!(2 * (seq1@ / 2) == seq1@);
+                            proof_assert!(inv.log.val()[seq1@ / 2] == sn.value());
                             // Linearization point: the values of the snapshot are a log entry
                             let old_log = snapshot!(inv.log.val());
                             f.take().unwrap()(&mut SeqLockCommitter {
@@ -898,7 +975,7 @@ impl SeqLockGuard<'_> {
                         d0_ts: l.d0.ts,
                         d1_ts: l.d1.ts,
                     });
-                    inv.snapshots.add_fragment(snapshot!(FMap::singleton(next_seq@, Ag(*new_snap))));
+                    inv.snapshots.record(snapshot!(next_seq@), new_snap);
                     let old_log = snapshot!(l.log);
                     let new_log = snapshot!(old_log.snoc((l.d0.val, l.d1.val)));
                     let new_l = snapshot!(Latest {
