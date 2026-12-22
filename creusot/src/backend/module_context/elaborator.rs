@@ -1493,7 +1493,7 @@ fn term<'tcx>(
         Intrinsic::MetadataMatches => metadata_matches_term(ctx, names, subst, inputs),
         _ => {
             let term = EarlyBinder::bind(ctx.tcx, ctx.logic_term(def_id).unwrap().clone());
-            Some(normalize(ctx, typing_env, term.instantiate(ctx.tcx, subst).skip_normalization()))
+            Some(normalize(ctx, typing_env, term.instantiate(ctx.tcx, subst)))
         }
     }
 }

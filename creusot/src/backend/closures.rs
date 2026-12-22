@@ -18,8 +18,8 @@ use rustc_index::IndexVec;
 use rustc_middle::{
     mir::Mutability,
     ty::{
-        BorrowKind, CapturedPlace, ClosureKind, EarlyBinder, GenericArg, GenericArgs, Ty, TyCtxt,
-        TyKind, UpvarCapture,
+        self, BorrowKind, CapturedPlace, ClosureKind, EarlyBinder, GenericArg, GenericArgs, Ty,
+        TyCtxt, TyKind, UpvarCapture,
     },
 };
 use std::{assert_matches, iter::once};
@@ -78,7 +78,9 @@ pub(crate) fn closure_hist_inv<'tcx>(
         }
     }
 
-    normalize(ctx, ctx.typing_env(def_id.into()), hist_inv).span(span)
+    // The types in this term come from typeck of the closure, under the same `ParamEnv` as
+    // `typing_env`, so their rigid aliases are still rigid here.
+    normalize(ctx, ctx.typing_env(def_id.into()), ty::Unnormalized::new(hist_inv)).span(span)
 }
 
 pub(crate) fn closure_pre<'tcx>(
@@ -143,7 +145,9 @@ pub(crate) fn closure_pre<'tcx>(
         pre = Term::let_(pattern, args, pre, ctx.def_span(def_id));
     }
 
-    normalize(ctx, typing_env, pre)
+    // The types in this term come from typeck of the closure, under the same `ParamEnv` as
+    // `typing_env`, so their rigid aliases are still rigid here.
+    normalize(ctx, typing_env, ty::Unnormalized::new(pre))
 }
 
 pub(crate) fn closure_post<'tcx>(
@@ -315,7 +319,9 @@ pub(crate) fn closure_post<'tcx>(
         post = Term::let_(pattern, args, post, ctx.def_span(def_id));
     }
 
-    normalize(ctx, typing_env, post)
+    // The types in this term come from typeck of the closure, under the same `ParamEnv` as
+    // `typing_env`, so their rigid aliases are still rigid here.
+    normalize(ctx, typing_env, ty::Unnormalized::new(post))
 }
 
 pub(crate) fn ctor_pre<'tcx>(

@@ -117,31 +117,36 @@ impl<'tcx> PreContract<'tcx> {
         }
     }
 
+    /// Normalize the terms of the contract (see `pearlite::try_normalize`).
     pub(crate) fn try_normalize(
-        mut self,
         ctx: &TranslationCtx<'tcx>,
         typing_env: TypingEnv<'tcx>,
+        contract: Unnormalized<'tcx, Self>,
     ) -> Result<Self, NormalizeError<'tcx>> {
-        for term in self
+        let mut contract = contract.skip_normalization();
+        for term in contract
             .requires
             .iter_mut()
             .map(|cond| &mut cond.term)
-            .chain(self.ensures.iter_mut().flat_map(|(triggers, cond)| {
+            .chain(contract.ensures.iter_mut().flat_map(|(triggers, cond)| {
                 std::iter::once(&mut cond.term).chain(triggers.iter_mut().flat_map(|t| &mut t.0))
             }))
-            .chain(self.variant.iter_mut())
+            .chain(contract.variant.iter_mut())
         {
-            *term = try_normalize(
-                ctx,
-                typing_env,
-                std::mem::replace(term, /*Dummy*/ Term::true_(ctx.tcx)),
-            )?;
+            // The terms are as unnormalized as the contract they come from.
+            let unnormalized =
+                Unnormalized::new(std::mem::replace(term, /*Dummy*/ Term::true_(ctx.tcx)));
+            *term = try_normalize(ctx, typing_env, unnormalized)?;
         }
-        Ok(self)
+        Ok(contract)
     }
 
-    pub(crate) fn normalize(self, ctx: &TranslationCtx<'tcx>, typing_env: TypingEnv<'tcx>) -> Self {
-        self.try_normalize(ctx, typing_env).unwrap_or_else(|err| err.report(ctx))
+    pub(crate) fn normalize(
+        ctx: &TranslationCtx<'tcx>,
+        typing_env: TypingEnv<'tcx>,
+        contract: Unnormalized<'tcx, Self>,
+    ) -> Self {
+        Self::try_normalize(ctx, typing_env, contract).unwrap_or_else(|err| err.report(ctx))
     }
 
     pub(crate) fn is_requires_false(&self) -> bool {
@@ -515,12 +520,16 @@ pub(crate) fn contract_of<'tcx>(ctx: &TranslationCtx<'tcx>, def_id: DefId) -> Pr
         // Normalization may fail in implementations of extern traits
         // without extra bounds needed by their specifications; an
         // error will eventually be raised by `validate_traits`.
-        let contract = contract.try_normalize(ctx, ctx.typing_env(def_id)).unwrap_or_else(|_| {
-            ctx.tcx
-                .dcx()
-                .span_delayed_bug(ctx.def_span(def_id), "Failed to normalize inherited contract");
-            PreContract::new(purity, ContractSource::Inherited)
-        });
+        // The terms of `contract` come from `EarlyBinder::instantiate`, so they have no rigid aliases.
+        let contract = Unnormalized::new(contract);
+        let contract = PreContract::try_normalize(ctx, ctx.typing_env(def_id), contract)
+            .unwrap_or_else(|_| {
+                ctx.tcx.dcx().span_delayed_bug(
+                    ctx.def_span(def_id),
+                    "Failed to normalize inherited contract",
+                );
+                PreContract::new(purity, ContractSource::Inherited)
+            });
         let inputs = inputs.into();
         PreSignature { inputs, output, contract }
     } else if matches!(ctx.def_kind(def_id), DefKind::Ctor(..)) {
@@ -557,7 +566,9 @@ pub(crate) fn contract_of<'tcx>(ctx: &TranslationCtx<'tcx>, def_id: DefId) -> Pr
             contract.check_ensures_no_trigger(ctx);
         }
         let inputs = inputs.into();
-        let contract = contract.normalize(ctx, ctx.typing_env(def_id));
+        // The terms of `contract` come from `EarlyBinder::instantiate`, so they have no rigid aliases.
+        let contract =
+            PreContract::normalize(ctx, ctx.typing_env(def_id), Unnormalized::new(contract));
         PreSignature { inputs, output, contract }
     }
 }
@@ -587,13 +598,13 @@ impl<'tcx> PreSignature<'tcx> {
         subst: GenericArgs<'tcx>,
         typing_env: TypingEnv<'tcx>,
     ) -> Self {
-        let mut sig =
-            EarlyBinder::bind(ctx.tcx, self).instantiate(ctx.tcx, subst).skip_normalization();
-        sig.contract = sig.contract.normalize(ctx, typing_env);
-        (sig.inputs, sig.output) = ctx
-            .tcx
-            .normalize_erasing_regions(typing_env, Unnormalized::new((sig.inputs, sig.output)));
-        sig
+        let (contract, inputs_output) = EarlyBinder::bind(ctx.tcx, self)
+            .instantiate(ctx.tcx, subst)
+            .map(|sig| (sig.contract, (sig.inputs, sig.output)))
+            .unzip();
+        let contract = PreContract::normalize(ctx, typing_env, contract);
+        let (inputs, output) = ctx.normalize_erasing_regions(typing_env, inputs_output);
+        PreSignature { inputs, output, contract }
     }
 }
 
