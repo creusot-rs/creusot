@@ -3,7 +3,7 @@ use crate::{
         self, Why3Generator,
         closures::{closure_hist_inv, closure_post, closure_pre, ctor_post, ctor_pre},
         logic::{lower_logical_defn, spec_axioms},
-        module_context::{DepGraphBuilder, Dependency, Kind, ModuleContext, Namer},
+        module_context::{DepGraphBuilder, DepName, Dependency, ModuleContext, Namer},
         program,
         resolve::{ResolveDef, elaborate_resolve_def, structural_resolve},
         signature::{LogicSignature, lower_logic_sig, lower_program_sig},
@@ -14,7 +14,7 @@ use crate::{
         },
         ty_inv::{TyInvDef, elaborate_tyinv_def, inv_call, sig_add_type_invariant_spec},
     },
-    contracts_items::{Intrinsic, get_builtin, is_law, is_logic, why3_metas},
+    contracts_items::{Intrinsic, is_law, is_logic, why3_metas},
     ctx::{BodyId, HasTyCtxt, ItemType},
     naming::name,
     resolution::TraitResolved,
@@ -43,9 +43,7 @@ use std::{
 use why3::{
     Exp, Ident, Name,
     coma::{Defn, Expr, Param, Prototype},
-    declaration::{
-        Axiom, Decl, DeclKind, LogicDecl, Meta, MetaArg, MetaIdent, Signature, TyDecl, Use,
-    },
+    declaration::{Axiom, Decl, DeclKind, LogicDecl, Meta, MetaArg, MetaIdent, Signature, TyDecl},
     ty::Type,
 };
 
@@ -82,9 +80,13 @@ struct ExpansionProxy<'a, 'ctx, 'tcx> {
 }
 
 impl<'tcx> Namer<'tcx> for ExpansionProxy<'_, '_, 'tcx> {
-    fn raw_dependency(&self, dep: Dependency<'tcx>) -> &Kind {
+    fn raw_dependency(&self, dep: Dependency<'tcx>) -> &DepName {
         self.dep_graph.borrow_mut().add_edge(self.source, Strength::Strong, dep);
         self.namer.raw_dependency(dep)
+    }
+
+    fn import_module(&self, module: &[why3::Symbol]) {
+        self.namer.import_module(module)
     }
 
     fn register_constant_setter(&mut self, setter: Ident) {
@@ -319,21 +321,11 @@ impl<'a, 'ctx, 'tcx> Expander<'a, 'ctx, 'tcx> {
             _ => (),
         }
 
-        if get_builtin(ctx.tcx, def_id).is_some() {
-            match self.namer.dependency(dep) {
-                Kind::Named(_) => return vec![],
-                Kind::UsedBuiltin(qname) => {
-                    if qname.module.is_empty() {
-                        return vec![];
-                    } else {
-                        return vec![Decl::UseDecls(Box::new([Use {
-                            name: qname.module.clone(),
-                            export: false,
-                        }]))];
-                    }
-                }
-                Kind::Unnamed => unreachable!(),
+        if let DepName::UsedBuiltin(qname) = self.namer.dependency(dep) {
+            if !qname.module.is_empty() {
+                self.namer.import_module(&qname.module);
             }
+            return vec![];
         }
 
         let typing_env = self.typing_env;
@@ -748,12 +740,6 @@ impl<'a, 'ctx, 'tcx> Expander<'a, 'ctx, 'tcx> {
             Dependency::TyInvAxiom(ty) => self.expand_ty_inv_axiom(ty),
             Dependency::ResolveAxiom(ty) => self.expand_resolve_axiom(ty),
             Dependency::ClosureAccessor(_, _, _) | Dependency::TupleField(_, _) => vec![],
-            Dependency::PreMod(b) => {
-                vec![Decl::UseDecls(Box::new([Use {
-                    name: self.namer.prelude_module_name(b),
-                    export: false,
-                }]))]
-            }
             Dependency::Eliminator(def_id, subst) => {
                 vec![eliminator(ctx, &self.namer(dep), def_id, subst)]
             }

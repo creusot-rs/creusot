@@ -1,7 +1,7 @@
 use std::iter::once;
 
 use crate::{
-    backend::{Why3Generator, dependency::Dependency},
+    backend::Why3Generator,
     contracts_items::{Intrinsic, get_builtin, is_logic, is_opaque},
     ctx::*,
     naming::{field_name, name},
@@ -13,7 +13,7 @@ use rustc_type_ir::TyKind::*;
 use why3::{
     Ident, Name,
     coma::{Arg, Defn, Expr, Param, Prototype},
-    declaration::{AdtDecl, Attribute, ConstructorDecl, Decl, FieldDecl, SumRecord, TyDecl, Use},
+    declaration::{AdtDecl, Attribute, ConstructorDecl, Decl, FieldDecl, SumRecord, TyDecl},
     exp::{Exp, Pattern},
     ty::Type as MlT,
 };
@@ -236,13 +236,12 @@ pub(crate) fn translate_adtdecl<'tcx>(
             for ty in tys {
                 translate_ty(ctx, names, DUMMY_SP, ty);
             }
-            if let Kind::UsedBuiltin(qname) = names.dependency(Dependency::Type(ty))
+            if let Some(qname) = names.ty_as_builtin(ty)
                 && !qname.module.is_empty()
             {
-                vec![Decl::UseDecls(Box::new([Use { name: qname.module.clone(), export: false }]))]
-            } else {
-                vec![]
+                names.import_module(&qname.module);
             }
+            vec![]
         }
         AdtKind::Snapshot(ty) => {
             // Make sure we introduce a dependency, to create a cycle if we are recursing through Snapshot

@@ -5,7 +5,7 @@ use std::{
 };
 
 use crate::{
-    backend::{Why3Generator, dependency::Dependency, module_context::elaborator::Expander},
+    backend::{Why3Generator, module_context::elaborator::Expander},
     contracts_items::{Intrinsic, get_builtin, is_bitwise},
     ctx::*,
     naming::name,
@@ -14,7 +14,7 @@ use crate::{
 use creusot_args::options::SpanMode;
 use elaborator::Strength;
 use indexmap::IndexSet;
-use itertools::{Either, Itertools};
+use itertools::Itertools;
 use once_map::unsync::OnceMap;
 use petgraph::prelude::DiGraphMap;
 use rustc_abi::{FieldIdx, VariantIdx};
@@ -35,7 +35,10 @@ use why3::{
     ty::Type,
 };
 
+mod dependency;
 mod elaborator;
+
+use dependency::{DepName, Dependency};
 
 // Prelude modules
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, TypeVisitable, TypeFoldable)]
@@ -87,6 +90,10 @@ pub(crate) trait Namer<'tcx> {
     fn ty(&self, ty: Ty<'tcx>) -> Name {
         assert!(!ty.has_escaping_bound_vars());
         self.dependency(Dependency::Type(ty)).name()
+    }
+
+    fn ty_as_builtin(&self, ty: Ty<'tcx>) -> Option<&QName> {
+        self.dependency(Dependency::Type(ty)).as_builtin()
     }
 
     /// Creates a name for a struct or closure projection ie: x.field1
@@ -144,12 +151,19 @@ pub(crate) trait Namer<'tcx> {
         self.tcx().normalize_erasing_regions(self.typing_env(), ty)
     }
 
+    fn import_module(&self, module: &[why3::Symbol]);
+
     fn import_prelude_module(&self, module: PreMod) {
-        self.dependency(Dependency::PreMod(module));
+        self.prelude_module_name(module);
     }
 
     fn prelude_module_name(&self, module: PreMod) -> Box<[why3::Symbol]> {
-        self.dependency(Dependency::PreMod(module));
+        let name = self.raw_prelude_name(module);
+        self.import_module(&name);
+        name
+    }
+
+    fn raw_prelude_name(&self, module: PreMod) -> Box<[why3::Symbol]> {
         let name: &[_] = match (module, self.bitwise_mode()) {
             (PreMod::F(f @ (FloatTy::F32 | FloatTy::F64)), _) => {
                 let width = f.bit_width();
@@ -195,9 +209,9 @@ pub(crate) trait Namer<'tcx> {
 
     // TODO: get rid of this. `erase_and_anonymize_regions` should be the responsibility of the callers.
     // NOTE: should `Namer::ty()` be asserting with `has_erasable_regions` instead?
-    fn raw_dependency(&self, dep: Dependency<'tcx>) -> &Kind;
+    fn raw_dependency(&self, dep: Dependency<'tcx>) -> &DepName;
 
-    fn dependency(&self, dep: Dependency<'tcx>) -> &Kind {
+    fn dependency(&self, dep: Dependency<'tcx>) -> &DepName {
         self.raw_dependency(dep.erase_and_anonymize_regions(self.tcx()))
     }
 
@@ -232,36 +246,6 @@ pub(crate) trait Namer<'tcx> {
     fn bitwise_mode(&self) -> bool;
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
-pub enum Kind {
-    /// This does not corresponds to a defined symbol
-    Unnamed,
-    /// This symbol is locally defined
-    Named(Ident),
-    /// Used, UsedBuiltin: the symbols in the last argument must be acompanied by a `use` statement in Why3
-    UsedBuiltin(QName),
-}
-
-impl Kind {
-    pub(super) fn ident(&self) -> Ident {
-        match self {
-            Kind::Unnamed => panic!("Unnamed item"),
-            Kind::Named(nm) => *nm,
-            Kind::UsedBuiltin(_) => {
-                panic!("cannot get ident of used module {self:?}")
-            }
-        }
-    }
-
-    fn name(&self) -> Name {
-        match self {
-            Kind::Unnamed => panic!("Unnamed item"),
-            Kind::Named(nm) => Name::local(*nm),
-            Kind::UsedBuiltin(qname) => Name::Global(qname.clone().without_search_path()),
-        }
-    }
-}
-
 /// The context information used for the generation of one Coma module
 /// It maintain the mappings from Rust objects to Coma names
 pub(crate) struct ModuleContext<'a, 'tcx> {
@@ -276,7 +260,7 @@ pub(crate) struct ModuleContext<'a, 'tcx> {
     // Should we use the BW version of the machine integer prelude?
     bitwise_mode: bool,
     /// Tracks the name given to each dependency
-    names: OnceMap<Dependency<'tcx>, Box<Kind>>,
+    names: OnceMap<Dependency<'tcx>, Box<DepName>>,
     /// Maps spans to a unique name
     spans: OnceMap<Span, Box<Ident>>,
     /// Program functions to call to set the value of constants
@@ -285,6 +269,7 @@ pub(crate) struct ModuleContext<'a, 'tcx> {
     ///
     /// It is reset at the start of each function.
     namespaces: OnceMap<DefId, Box<Ident>>,
+    modules: RefCell<IndexSet<Use>>,
 }
 
 impl<'a, 'tcx> ModuleContext<'a, 'tcx> {
@@ -299,6 +284,7 @@ impl<'a, 'tcx> ModuleContext<'a, 'tcx> {
             spans: Default::default(),
             constant_setters: Setters::new(),
             namespaces: Default::default(),
+            modules: Default::default(),
         }
     }
 
@@ -342,7 +328,7 @@ impl<'a, 'tcx> ModuleContext<'a, 'tcx> {
 }
 
 impl<'a, 'tcx> Namer<'tcx> for ModuleContext<'a, 'tcx> {
-    fn raw_dependency(&self, key: Dependency<'tcx>) -> &Kind {
+    fn raw_dependency(&self, key: Dependency<'tcx>) -> &DepName {
         self.names.insert(key, |_| {
             if let Some((did, _)) = key.did()
                 && let Some(why3_modl) = get_builtin(self.tcx(), did)
@@ -350,12 +336,14 @@ impl<'a, 'tcx> Namer<'tcx> for ModuleContext<'a, 'tcx> {
                 let why3_modl =
                     why3_modl.as_str().replace("$BW$", if self.bitwise_mode { "BW" } else { "" });
                 let qname = QName::parse(&why3_modl);
-                return Box::new(Kind::UsedBuiltin(qname));
+                return Box::new(DepName::UsedBuiltin(qname));
             }
-            Box::new(key.base_ident(self.ctx).map_or(Kind::Unnamed, |base| {
-                Kind::Named(Ident::fresh(crate_name(self.tcx()), base.as_str()))
-            }))
+            Box::new(key.fresh_name(self.ctx))
         })
+    }
+
+    fn import_module(&self, module: &[why3::Symbol]) {
+        self.modules.borrow_mut().insert(Use { name: module.into(), export: false });
     }
 
     fn register_constant_setter(&mut self, setter: Ident) {
@@ -455,9 +443,13 @@ impl<'a, 'tcx> Namer<'tcx> for Dependencies<'a, 'tcx> {
         self.names.typing_env()
     }
 
-    fn raw_dependency(&self, key: Dependency<'tcx>) -> &Kind {
+    fn raw_dependency(&self, key: Dependency<'tcx>) -> &DepName {
         self.dep_graph.borrow_mut().add_node(key);
         self.names.raw_dependency(key)
+    }
+
+    fn import_module(&self, module: &[why3::Symbol]) {
+        self.names.import_module(module)
     }
 
     fn register_constant_setter(&mut self, setter: Ident) {
@@ -590,19 +582,12 @@ impl<'a, 'tcx> Dependencies<'a, 'tcx> {
             source_id
         );
 
-        // Remove duplicates in `use` declarations, and move them at the beginning of the module
-        let (mut uses, mut decls): (IndexSet<_>, Vec<_>) = decls
-            .into_iter()
-            .flat_map(|d| {
-                if let Decl::UseDecls(u) = d { Either::Left(u) } else { Either::Right([d]) }
-                    .factor_into_iter()
-            })
-            .partition_map(|x| x);
+        let mut uses = std::mem::take(&mut *self.names.modules.borrow_mut());
 
         // If we use the module int.Int, then we make sure we import it last, because it imports
         // notations for arithmetic operators (e.g., '+'), which may be shadowed by e.g., real.Real.
         if let Some(idx) = uses
-            .get_index_of(&Use { name: self.names.prelude_module_name(PreMod::Int), export: false })
+            .get_index_of(&Use { name: self.names.raw_prelude_name(PreMod::Int), export: false })
         {
             uses.move_index(idx, uses.len() - 1);
         }
@@ -667,7 +652,6 @@ fn display_cycle_<'tcx>(
                 args.into_iter().map(|ty| ty.to_string()).join(", "),
                 field_idx.as_u32()
             ),
-            &PreMod(pre_mod) => write!(f, "PreMod::{pre_mod:?}"),
             &Eliminator(def_id, _args) => write!(f, "eliminator {}", tcx.def_path_str(def_id)),
             &DynCast(ty1, ty2) => write!(f, "dyncast {ty1} -> {ty2}"),
             &PrivateFields(def_id, _args) => {

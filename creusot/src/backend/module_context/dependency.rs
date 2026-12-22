@@ -2,11 +2,11 @@ use rustc_abi::FieldIdx;
 use rustc_hir::{def::DefKind, def_id::DefId};
 use rustc_macros::{TypeFoldable, TypeVisitable};
 use rustc_middle::ty::{GenericArgKind, GenericArgs, List, Ty, TyCtxt, TyKind};
-use rustc_span::Symbol;
 use rustc_type_ir::{AliasTy, AliasTyKind};
+use why3::{Ident, Name, QName};
 
 use crate::{
-    ctx::{PreMod, TranslationCtx},
+    ctx::TranslationCtx,
     naming::{ascii_item_name, field_name, lowercase_prefix, type_string, uppercase_prefix},
 };
 
@@ -22,7 +22,6 @@ pub(crate) enum Dependency<'tcx> {
     ResolveAxiom(Ty<'tcx>),
     ClosureAccessor(DefId, GenericArgs<'tcx>, u32),
     TupleField(&'tcx List<Ty<'tcx>>, FieldIdx),
-    PreMod(PreMod),
     Eliminator(DefId, GenericArgs<'tcx>),
     DynCast(Ty<'tcx>, Ty<'tcx>),
     PrivateFields(DefId, GenericArgs<'tcx>),
@@ -56,35 +55,33 @@ impl<'tcx> Dependency<'tcx> {
         tcx.erase_and_anonymize_regions(self)
     }
 
-    pub(crate) fn base_ident(self, ctx: &TranslationCtx<'tcx>) -> Option<Symbol> {
-        match self {
-            Dependency::Type(ty) => Some(Symbol::intern(&lowercase_prefix(
-                "t_",
-                &type_string(ctx.tcx, String::new(), ty),
-            ))),
+    /// Generate a fresh Ident for dependencies that need a name.
+    pub(crate) fn fresh_name(self, ctx: &TranslationCtx<'tcx>) -> DepName {
+        let base = match self {
+            Dependency::Type(ty) => {
+                &lowercase_prefix("t_", &type_string(ctx.tcx, String::new(), ty))
+            }
             Dependency::PrivateFields(did, _) => {
                 assert_eq!(ctx.def_kind(did), DefKind::Struct);
-                let mut name = lowercase_prefix("t_", ctx.item_name(did).as_str());
-                name.push_str("__private");
-                Some(Symbol::intern(&name))
+                &(lowercase_prefix("t_", ctx.item_name(did).as_str()) + "__private")
             }
-            Dependency::Item(did, subst) => match ctx.def_kind(did) {
-                DefKind::Closure => Some(Symbol::intern(&format!(
-                    "closure{}",
-                    ctx.def_key(did).disambiguated_data.disambiguator
-                ))),
-                DefKind::Field => Some(Symbol::intern(&field_name(ctx.item_name(did).as_str()))),
-                DefKind::Variant => {
-                    Some(Symbol::intern(&uppercase_prefix("C_", ctx.item_name(did).as_str())))
+            Dependency::Item(did, subst) => &match ctx.def_kind(did) {
+                DefKind::Closure => {
+                    format!("closure{}", ctx.def_key(did).disambiguated_data.disambiguator)
                 }
-                DefKind::Ctor(..) => {
-                    Some(Symbol::intern(&lowercase_prefix("c_", ctx.item_name(did).as_str())))
+                DefKind::Field => field_name(ctx.item_name(did).as_str()),
+                DefKind::Variant => uppercase_prefix("C_", ctx.item_name(did).as_str()),
+                DefKind::Ctor(..) => lowercase_prefix("c_", ctx.item_name(did).as_str()),
+                DefKind::Const { .. } | DefKind::AssocConst { .. } | DefKind::ConstParam => {
+                    let Some(name) = ctx.opt_item_name(did) else {
+                        return DepName::Unnamed;
+                    };
+                    lowercase_prefix("const_", name.as_str())
                 }
-                DefKind::Const { .. } | DefKind::AssocConst { .. } | DefKind::ConstParam => ctx
-                    .opt_item_name(did)
-                    .map(|name| Symbol::intern(&lowercase_prefix("const_", name.as_str()))),
                 _ => {
-                    let name = ctx.opt_item_name(did)?;
+                    let Some(name) = ctx.opt_item_name(did) else {
+                        return DepName::Unnamed;
+                    };
                     let name = name.as_str();
                     let mut name =
                         lowercase_prefix("f_", name.strip_suffix("_logic").unwrap_or(name));
@@ -104,25 +101,21 @@ impl<'tcx> Dependency<'tcx> {
                     if let Some(ty) = first_ty {
                         name = type_string(ctx.tcx, name, ty);
                     }
-                    Some(Symbol::intern(&name))
+                    name
                 }
             },
-            Dependency::ClosureAccessor(_, _, ix) => Some(Symbol::intern(&format!("c{ix}"))),
-            Dependency::TupleField(_, ix) => Some(Symbol::intern(&format!("f{}", ix.as_u32()))),
-            Dependency::TyInvAxiom(..) => Some(Symbol::intern("inv_axiom")),
-            Dependency::ResolveAxiom(..) => Some(Symbol::intern("resolve_axiom")),
-            Dependency::Eliminator(did, _) => {
-                Some(Symbol::intern(&ascii_item_name("elim_", ctx.tcx, did)))
+            Dependency::ClosureAccessor(_, _, ix) => &format!("c{ix}"),
+            Dependency::TupleField(_, ix) => &format!("f{}", ix.as_u32()),
+            Dependency::TyInvAxiom(..) => "inv_axiom",
+            Dependency::ResolveAxiom(..) => "resolve_axiom",
+            Dependency::Eliminator(did, _) => &ascii_item_name("elim_", ctx.tcx, did),
+            Dependency::DynCast(source, target) => {
+                &type_string(ctx.tcx, type_string(ctx.tcx, String::new(), target) + "_of", source)
             }
-            Dependency::DynCast(source, target) => Some(Symbol::intern(&type_string(
-                ctx.tcx,
-                type_string(ctx.tcx, String::new(), target) + "_of",
-                source,
-            ))),
-            Dependency::PreMod(_) => None,
-            Dependency::PrivateResolve(..) => Some(Symbol::intern("resolve__private")),
-            Dependency::PrivateTyInv(..) => Some(Symbol::intern("inv__private")),
-        }
+            Dependency::PrivateResolve(..) => "resolve__private",
+            Dependency::PrivateTyInv(..) => "inv__private",
+        };
+        DepName::Named(Ident::fresh_local(base))
     }
 }
 
@@ -130,4 +123,41 @@ fn first_ty_arg(args: GenericArgs) -> Option<Ty> {
     args.iter()
         .filter_map(|arg| if let GenericArgKind::Type(ty) = arg.kind() { Some(ty) } else { None })
         .next()
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum DepName {
+    /// This does not corresponds to a defined symbol
+    Unnamed,
+    /// This symbol is locally defined
+    Named(Ident),
+    /// UsedBuiltin: the symbols in the last argument must be acompanied by a `use` statement in Why3
+    UsedBuiltin(QName),
+}
+
+impl DepName {
+    pub fn ident(&self) -> Ident {
+        match self {
+            DepName::Unnamed => panic!("Unnamed item"),
+            DepName::Named(nm) => *nm,
+            DepName::UsedBuiltin(_) => {
+                panic!("cannot get ident of used module {self:?}")
+            }
+        }
+    }
+
+    pub fn name(&self) -> Name {
+        match self {
+            DepName::Unnamed => panic!("Unnamed item"),
+            DepName::Named(nm) => Name::local(*nm),
+            DepName::UsedBuiltin(qname) => Name::Global(qname.clone().without_search_path()),
+        }
+    }
+
+    pub fn as_builtin(&self) -> Option<&QName> {
+        match self {
+            DepName::UsedBuiltin(qname) => Some(qname),
+            _ => None,
+        }
+    }
 }
