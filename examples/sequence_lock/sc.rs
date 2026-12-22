@@ -13,9 +13,8 @@ use creusot_std::{
         FnGhost,
         invariant::{AtomicInvariantSC, Protocol, Tokens, declare_namespace},
         perm::Perm,
-        resource,
     },
-    logic::{FMap, Id, Mapping, ra::agree::Ag},
+    logic::{Id, Mapping},
     prelude::*,
     std::sync::{
         atomic_sc::{AtomicU32, AtomicUsize, ordering::SeqCst},
@@ -103,6 +102,87 @@ mod ghost_var {
     }
 }
 
+/// A ghost map where each key, once recorded, holds a fixed value.
+mod ghost_map {
+    use creusot_std::{
+        ghost::resource,
+        logic::{FMap, Id, ra::agree::Ag},
+        prelude::*,
+    };
+
+    pub struct Authority<T>(resource::Authority<FMap<Int, Ag<T>>>);
+
+    pub struct Fragment<T> {
+        frag: resource::Fragment<FMap<Int, Ag<T>>>,
+        key: Snapshot<Int>,
+        val: Snapshot<T>,
+    }
+
+    impl<T> Invariant for Fragment<T> {
+        #[logic(inline)]
+        fn invariant(self) -> bool {
+            pearlite! { self.frag@ == FMap::singleton(*self.key, Ag(*self.val)) }
+        }
+    }
+
+    impl<T> Authority<T> {
+        #[logic]
+        pub fn id(self) -> Id {
+            self.0.id()
+        }
+
+        #[logic]
+        pub fn get(self, n: Int) -> Option<T> {
+            pearlite! {
+                match self.0@.lookup(n) {
+                    Some(Ag(v)) => Some(v),
+                    None => None,
+                }
+            }
+        }
+
+        #[check(ghost)]
+        #[ensures(forall<n> result.get(n) == None)]
+        pub fn alloc() -> Ghost<Self> {
+            ghost!(Authority(resource::Authority::alloc().into_inner()))
+        }
+
+        #[check(ghost)]
+        #[requires(self.get(*n) == None || self.get(*n) == Some(*v))]
+        #[ensures(forall<m> (^self).get(m) == if m == *n { Some(*v) } else { self.get(m) })]
+        #[ensures(result.key() == *n && result.val() == *v)]
+        #[ensures(result.id() == self.id() && (^self).id() == self.id())]
+        pub fn record(&mut self, n: Snapshot<Int>, v: Snapshot<T>) -> Fragment<T> {
+            let frag = self.0.add_fragment(snapshot!(FMap::singleton(*n, Ag(*v))));
+            Fragment { frag, key: n, val: v }
+        }
+
+        #[check(ghost)]
+        #[requires(self.id() == f.id())]
+        #[ensures(self.get(f.key()) == Some(f.val()))]
+        pub fn witness(&self, f: &Fragment<T>) {
+            self.0.frag_lemma(&f.frag);
+        }
+    }
+
+    impl<T> Fragment<T> {
+        #[logic]
+        pub fn id(self) -> Id {
+            self.frag.id()
+        }
+
+        #[logic]
+        pub fn key(self) -> Int {
+            *self.key
+        }
+
+        #[logic]
+        pub fn val(self) -> T {
+            *self.val
+        }
+    }
+}
+
 use ghost_var::{Authority, Fragment};
 
 pub struct Latest {
@@ -130,8 +210,6 @@ impl View for SeqLockLog {
     }
 }
 
-type Snapshots = FMap<Int, Ag<(u32, u32)>>;
-
 struct SeqLockInv {
     seq_own: Perm<AtomicUsize>,
     data0_own: Perm<AtomicU32>,
@@ -141,7 +219,7 @@ struct SeqLockInv {
     latest_frag: Option<Fragment<Latest>>,
 
     log: Authority<Seq<(u32, u32)>>,
-    snapshots: resource::Authority<Snapshots>,
+    snapshots: ghost_map::Authority<(u32, u32)>,
     // The client's invariant on the values stored in the lock
     pred: Snapshot<Mapping<(u32, u32), bool>>,
 }
@@ -160,12 +238,7 @@ impl SeqLockInv {
 
     #[logic]
     fn snap(self, n: Int) -> Option<(u32, u32)> {
-        pearlite! {
-            match self.snapshots@.lookup(n) {
-                Some(Ag(v)) => Some(v),
-                None => None,
-            }
-        }
+        self.snapshots.get(n)
     }
 }
 
@@ -334,10 +407,10 @@ impl SeqLock {
         .split();
 
         let (log, log_frag) = ghost!(Authority::alloc(log0).into_inner()).split();
-        let mut snapshots = ghost!(resource::Authority::alloc().into_inner());
+        let mut snapshots = ghost!(ghost_map::Authority::alloc().into_inner());
 
         ghost! {
-            snapshots.add_fragment(snapshot!(FMap::singleton(0, Ag((val0, val1)))));
+            snapshots.record(snapshot!(0), snapshot!((val0, val1)));
         };
 
         let inv = ghost!(
@@ -381,7 +454,7 @@ impl SeqLock {
         #[invariant(*f == Some(*f_snap))]
         loop {
             // Load the first sequence number, and learn the snapshot at `seq1`.
-            let mut snap_frag: Ghost<Option<resource::Fragment<Snapshots>>> = ghost!(None);
+            let mut snap_frag: Ghost<Option<ghost_map::Fragment<(u32, u32)>>> = ghost!(None);
             let seq1 = self.seq.load(
                 Ordering::SeqCst,
                 ghost! { |c: &Committer<AtomicUsize, usize, SeqCst, ()>| {
@@ -389,9 +462,9 @@ impl SeqLock {
                         c.shoot_load(&inv.seq_own);
                         let s = snapshot!(inv.s());
                         let sn = snapshot!(inv.snap(*s).unwrap_logic());
-                        *snap_frag = Some(inv.snapshots.add_fragment(snapshot!(FMap::singleton(*s, Ag(*sn)))));
+                        *snap_frag = Some(inv.snapshots.record(s, sn));
                     })
-                }}
+                }},
             );
 
             // If the sequence number is odd then it means a writer is currently
@@ -403,32 +476,32 @@ impl SeqLock {
             // The data may be concurrently modified by a writer.
             // We record the sequence number at the time of each data load
             // (as a fragment of `snapshots`, which is a lower bound for later sequence numbers).
-            let mut lb0: Ghost<Option<resource::Fragment<Snapshots>>> = ghost!(None);
+            let mut lb0: Ghost<Option<ghost_map::Fragment<(u32, u32)>>> = ghost!(None);
             let result0 = self.data0.load(
                 Ordering::SeqCst,
                 ghost! { |c: &Committer<AtomicU32, u32, SeqCst, ()>| {
                     self.inv.open(tokens.reborrow(), |inv: &mut SeqLockInv| {
                         c.shoot_load(&inv.data0_own);
-                        inv.snapshots.frag_lemma(snap_frag.as_ref().unwrap());
+                        inv.snapshots.witness(snap_frag.as_ref().unwrap());
                         let s = snapshot!(inv.s());
                         let v = snapshot!(inv.snap(*s).unwrap_logic());
-                        *lb0 = Some(inv.snapshots.add_fragment(snapshot!(FMap::singleton(*s, Ag(*v)))));
+                        *lb0 = Some(inv.snapshots.record(s, v));
                     })
                 }},
             );
 
-            let mut lb1: Ghost<Option<resource::Fragment<Snapshots>>> = ghost!(None);
+            let mut lb1: Ghost<Option<ghost_map::Fragment<(u32, u32)>>> = ghost!(None);
             let result1 = self.data1.load(
                 Ordering::SeqCst,
                 ghost! { |c: &Committer<AtomicU32, u32, SeqCst, ()>| {
                     self.inv.open(tokens.reborrow(), |inv: &mut SeqLockInv| {
                         c.shoot_load(&inv.data1_own);
-                        inv.snapshots.frag_lemma(lb0.as_ref().unwrap());
+                        inv.snapshots.witness(lb0.as_ref().unwrap());
                         let s = snapshot!(inv.s());
                         let v = snapshot!(inv.snap(*s).unwrap_logic());
-                        *lb1 = Some(inv.snapshots.add_fragment(snapshot!(FMap::singleton(*s, Ag(*v)))));
+                        *lb1 = Some(inv.snapshots.record(s, v));
                     })
-                }}
+                }},
             );
 
             // If the sequence number is the same then the data wasn't modified
@@ -438,7 +511,7 @@ impl SeqLock {
                 ghost! { |c: &Committer<AtomicUsize, usize, SeqCst, ()>| {
                     self.inv.open(tokens.reborrow(), |inv: &mut SeqLockInv| {
                         c.shoot_load(&inv.seq_own);
-                        inv.snapshots.frag_lemma(lb1.as_ref().unwrap());
+                        inv.snapshots.witness(lb1.as_ref().unwrap());
                         if c.val_load() == seq1 {
                             proof_assert!(inv.log.val()[seq1@ / 2] == (result0, result1));
                             // Linearization point: the values of the snapshot are a log entry
@@ -514,7 +587,7 @@ impl SeqLock {
                         let l = snapshot!(inv.l());
                         let new_l = snapshot!(Latest { seq: next_seq, d0: l.d0, d1: l.d1, log: l.log });
                         inv.latest.update(&mut fr, new_l);
-                        inv.snapshots.add_fragment(snapshot!(FMap::singleton(next_seq@, Ag((l.d0, l.d1)))));
+                        inv.snapshots.record(snapshot!(next_seq@), snapshot!((l.d0, l.d1)));
                         // Linearization point: acquire the lock
                         let old_log = snapshot!(inv.log.val());
                         f.take().unwrap()(&mut SeqLockCommitter {
@@ -683,7 +756,7 @@ impl SeqLockGuard<'_> {
                     inv.latest.agree(&latest);
                     c.shoot_store(&mut inv.seq_own);
                     let l = snapshot!(inv.l());
-                    inv.snapshots.add_fragment(snapshot!(FMap::singleton(next_seq@, Ag((l.d0, l.d1)))));
+                    inv.snapshots.record(snapshot!(next_seq@), snapshot!((l.d0, l.d1)));
                     let old_log = snapshot!(l.log);
                     let new_log = snapshot!(old_log.snoc((l.d0, l.d1)));
                     let new_l = snapshot!(Latest { seq: next_seq, d0: l.d0, d1: l.d1, log: *new_log });
