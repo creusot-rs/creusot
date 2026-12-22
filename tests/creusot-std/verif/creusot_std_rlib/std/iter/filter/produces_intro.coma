@@ -24,8 +24,6 @@ predicate precondition_F (self: t_F) (args: t_Item)
 
 predicate no_precondition_ref_Item (_1: t_F) = forall f: t_F, i: t_Item. inv_F f /\ inv_ref_Item i -> precondition_F f i
 
-function func_Filter_I_F (self: t_Filter_I_F) : t_F
-
 predicate postcondition_once_F (self: t_F) (args: t_Item) (result: bool)
 
 predicate resolve_F (_1: t_F)
@@ -61,9 +59,9 @@ predicate immutable_ref_Item (_1: t_F) = forall f: t_F, g: t_F. hist_inv_F f g -
 predicate precise_ref_Item (_1: t_F) =
   forall f1: t_F, f2: t_F, i: t_Item. not (postcondition_mut_F f1 i f2 true /\ postcondition_mut_F f1 i f2 false)
 
-predicate private_invariant_I (f: t_Filter_I_F) =
-  no_precondition_ref_Item (func_Filter_I_F f)
-  /\ immutable_ref_Item (func_Filter_I_F f) /\ precise_ref_Item (func_Filter_I_F f)
+predicate private_invariant_ref_Item (f: t_F) = no_precondition_ref_Item f /\ immutable_ref_Item f /\ precise_ref_Item f
+
+function func_Filter_I_F (self: t_Filter_I_F) : t_F
 
 type t_I
 
@@ -92,7 +90,7 @@ predicate produces_inner_I [@inline:trivial] (this: t_Filter_I_F) (visited: Seq.
 meta "rewrite_def" predicate produces_inner_I
 
 predicate produces_Filter_I_F (self: t_Filter_I_F) (visited: Seq.seq t_Item) (succ: t_Filter_I_F) =
-  private_invariant_I self
+  private_invariant_ref_Item (func_Filter_I_F self)
   -> hist_inv_F (func_Filter_I_F self) (func_Filter_I_F succ)
   /\ (exists s: Seq.seq t_Item, f: Map.map int int. produces_inner_I self visited succ s f)
 
@@ -124,6 +122,6 @@ constant f : Map.map int int
 
 function produces_intro_I (this: t_Filter_I_F) (visited: Seq.seq t_Item) (succ: t_Filter_I_F) (s: Seq.seq t_Item) (f: Map.map int int) : ()
 
-goal vc_produces_intro_I: private_invariant_I this
+goal vc_produces_intro_I: private_invariant_ref_Item (func_Filter_I_F this)
     -> hist_inv_F (func_Filter_I_F this) (func_Filter_I_F succ) /\ produces_inner_I this visited succ s f
   -> ([@stop_split] [@expl:produces_intro ensures] produces_Filter_I_F this visited succ)

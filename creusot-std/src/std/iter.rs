@@ -27,7 +27,9 @@ pub use copied::CopiedExt;
 pub use enumerate::EnumerateExt;
 pub use filter::FilterExt;
 pub use filter_map::FilterMapExt;
-pub use fuse::FusedIteratorSpec;
+pub use fuse::{FusableIteratorSpec, FusedIteratorSpec};
+#[cfg(creusot)]
+pub use fuse::{is_fused, is_fused_true};
 pub use map::MapExt;
 pub use map_inv::MapInv;
 pub use rev::RevExt;
@@ -123,6 +125,33 @@ extern_spec! {
                     Some(v) => (*self).produces(Seq::singleton(v), ^self)
                 })]
                 fn next(&mut self) -> Option<Self::Item>;
+
+                #[ensures(match result {
+                    None => exists<visited, fin: &mut Self> (*self).produces(visited, *fin)
+                        && resolve(visited) && fin.completed() && ^fin == ^self && visited.len() <= n@,
+                    Some(v) => exists<visited> (*self).produces(visited, ^self) && visited.len() == n@ + 1
+                        && resolve(visited[..n@]) && visited[n@] == v,
+                })]
+                fn nth(&mut self, n: usize) -> Option<Self::Item>;
+
+                #[requires(forall<visited, fin: Self> (*self).produces(visited, fin)
+                    ==> exists<n> 0 <= n && n <= visited.len()
+                        && (forall<i, f2> 0 <= i && i < n && f.hist_inv(f2) ==> f2.precondition((&visited[i],)))
+                        && (n < visited.len() ==> forall<f2> f.hist_inv(f2) ==> f2.precondition((&visited[n],))
+                                && forall<f3, r> f2.postcondition_mut((&visited[n],), f3, r) ==> r)
+                )]
+                #[ensures(exists<visited, fs: Seq<&mut P>, fin: &mut Self> (*self).produces(visited, *fin) && ^fin == ^self
+                    && visited.len() == fs.len()
+                    && (forall<i> 0 <= i && i < fs.len() - 1 ==> (*fs[i]).postcondition_mut((&visited[i],), ^fs[i], false) && resolve(visited[i]) && ^fs[i] == *fs[i+1])
+                    && (fs.len() == 0 ==> resolve(f))
+                    && (0 < fs.len() ==> f == *fs[0]
+                        && (*fs[fs.len() - 1]).postcondition_mut((&visited[fs.len() - 1],), ^fs[fs.len() - 1], result != None)
+                        && resolve(^fs[fs.len() - 1]))
+                    && (0 < fs.len() && result == Some(visited[fs.len() - 1]) && *fin == ^fin
+                        || result == None && resolve(visited) && fin.completed())
+                )]
+                fn find<P>(&mut self, f: P) -> Option<Self::Item>
+                    where Self: Sized, P: FnMut(&Self::Item) -> bool;
 
                 #[check(ghost)]
                 #[ensures(result.iter() == self && result.n() == n)]
@@ -282,7 +311,8 @@ impl<I: IteratorSpec + ?Sized> IteratorSpec for &mut I {
 
     #[logic(open, prophetic)]
     fn completed(&mut self) -> bool {
-        pearlite! { (*self).completed() && ^*self == ^^self }
+        pearlite! { exists<i: &mut I> i.completed()
+        && *i == **self && ^i == *^self && ^*self == ^^self }
     }
 
     #[logic(law)]

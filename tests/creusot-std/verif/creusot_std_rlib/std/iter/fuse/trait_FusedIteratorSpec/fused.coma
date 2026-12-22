@@ -1,0 +1,60 @@
+use creusot.prelude.MutBorrow
+use seq.Seq
+
+type t_Self
+
+type t_Item
+
+predicate produces_Self (self: t_Self) (visited: Seq.seq t_Item) (o: t_Self)
+
+function produces_trans_Self (a: t_Self) (ab: Seq.seq t_Item) (b: t_Self) (bc: Seq.seq t_Item) (c: t_Self) : ()
+
+axiom produces_trans_Self_spec:
+  forall a: t_Self, ab: Seq.seq t_Item, b: t_Self, bc: Seq.seq t_Item, c: t_Self. produces_Self a ab b
+    -> produces_Self b bc c -> produces_Self a (Seq.(++) ab bc) c
+
+function produces_refl_Self (self: t_Self) : ()
+
+axiom produces_refl_Self_spec: forall self: t_Self. produces_Self self (Seq.empty: Seq.seq t_Item) self
+
+predicate completed_Self (self: MutBorrow.t t_Self)
+
+predicate is_empty_log_Item (self: Seq.seq t_Item)
+
+axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+    = (Seq.length self = 0)
+
+axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+    = (self = (Seq.empty: Seq.seq t_Item))
+
+predicate is_fused_Self
+
+constant is_fused_true_Self: () = ()
+
+axiom is_fused_true_Self_spec: is_fused_Self
+
+function fusable_Self (self: MutBorrow.t t_Self) (steps: Seq.seq t_Item) (next: t_Self) : ()
+
+axiom fusable_Self_spec: forall self: MutBorrow.t t_Self, steps: Seq.seq t_Item, next: t_Self. is_fused_Self
+    -> completed_Self self -> produces_Self self.final steps next -> is_empty_log_Item steps
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : MutBorrow.t t_Self
+
+constant steps : Seq.seq t_Item
+
+constant next : t_Self
+
+function fused_Self (self: MutBorrow.t t_Self) (steps: Seq.seq t_Item) (next: t_Self) : ()
+
+goal vc_fused_Self: completed_Self self
+  -> produces_Self self.final steps next
+  -> ([@stop_split] [@expl:is_fused_true ensures] is_fused_Self)
+  -> ([@stop_split] [@expl:fusable requires] ([@stop_split] [@expl:fusable requires #0] is_fused_Self)
+    /\ ([@stop_split] [@expl:fusable requires #1] completed_Self self)
+    /\ ([@stop_split] [@expl:fusable requires #2] produces_Self self.final steps next))
+  /\ (([@stop_split] [@expl:fusable ensures] is_empty_log_Item steps)
+  -> ([@stop_split] [@expl:fused ensures] is_empty_log_Item steps))

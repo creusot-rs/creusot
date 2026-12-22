@@ -45,6 +45,8 @@ impl<T> Iterator for Iter<T> {
     }
 }
 
+impl<T> core::iter::FusedIterator for Iter<T> {}
+
 impl<T> IteratorSpec for Iter<T> {
     #[logic(prophetic, inline, open)]
     fn produces(self, visited: Seq<T>, o: Self) -> bool {
@@ -57,7 +59,7 @@ impl<T> IteratorSpec for Iter<T> {
 
     #[logic(prophetic, inline, open)]
     fn completed(&mut self) -> bool {
-        pearlite! { self@.is_empty() }
+        pearlite! { resolve(self) && self@.is_empty() }
     }
 
     #[logic(law)]

@@ -94,6 +94,11 @@ impl<I: IteratorSpec, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> Iterato
     }
 }
 
+impl<I: IteratorSpec + core::iter::FusedIterator, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B>
+    core::iter::FusedIterator for MapInv<I, F>
+{
+}
+
 impl<I: IteratorSpec, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> MapInv<I, F> {
     /// The body of `produces`, for given witnesses.
     #[logic(open, prophetic, inline)]

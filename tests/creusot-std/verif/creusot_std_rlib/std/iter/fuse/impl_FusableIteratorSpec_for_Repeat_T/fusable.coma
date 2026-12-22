@@ -1,0 +1,61 @@
+(* <std::iter::Repeat<T> as std::iter::fuse::FusableIteratorSpec> *)
+
+use creusot.prelude.MutBorrow
+use seq.Seq
+use int.Int
+
+type t_Repeat_T
+
+type t_T
+
+predicate is_fused_Repeat_T
+
+predicate inv_T (_1: t_T)
+
+predicate postcondition_clone (self: ()) (args: t_T) (result: t_T)
+
+axiom postcondition_fndef:
+  forall args: t_T, result: t_T [postcondition_clone () args result]. postcondition_clone () args result
+    -> (let self = args in inv_T result)
+
+function view_Repeat_T (self: t_Repeat_T) : t_T
+
+predicate produces_Repeat_T (self: t_Repeat_T) (visited: Seq.seq t_T) (o: t_Repeat_T) =
+  self = o
+  /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+    -> postcondition_clone () (view_Repeat_T self) (Seq.get visited i))
+
+function produces_trans_Repeat_T (a: t_Repeat_T) (ab: Seq.seq t_T) (b: t_Repeat_T) (bc: Seq.seq t_T) (c: t_Repeat_T) : ()
+
+axiom produces_trans_Repeat_T_spec:
+  forall a: t_Repeat_T, ab: Seq.seq t_T, b: t_Repeat_T, bc: Seq.seq t_T, c: t_Repeat_T. produces_Repeat_T a ab b
+    -> produces_Repeat_T b bc c -> produces_Repeat_T a (Seq.(++) ab bc) c
+
+function produces_refl_Repeat_T (self: t_Repeat_T) : ()
+
+axiom produces_refl_Repeat_T_spec: forall self: t_Repeat_T. produces_Repeat_T self (Seq.empty: Seq.seq t_T) self
+
+predicate completed_Repeat_T (self: MutBorrow.t t_Repeat_T) = false
+
+predicate is_empty_log_T (self: Seq.seq t_T)
+
+axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+
+axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+    = (self = (Seq.empty: Seq.seq t_T))
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : MutBorrow.t t_Repeat_T
+
+constant steps : Seq.seq t_T
+
+constant next : t_Repeat_T
+
+function fusable_Repeat_T (self: MutBorrow.t t_Repeat_T) (steps: Seq.seq t_T) (next: t_Repeat_T) : ()
+
+goal vc_fusable_Repeat_T: is_fused_Repeat_T
+  -> completed_Repeat_T self
+  -> produces_Repeat_T self.final steps next -> ([@stop_split] [@expl:fusable ensures] is_empty_log_T steps)

@@ -1,0 +1,157 @@
+(* <std::iter::Zip<A, B> as std::iter::fuse::FusableIteratorSpec> *)
+
+use creusot.prelude.MutBorrow
+use seq.Seq
+use int.Int
+
+type t_Zip_A_B
+
+type t_Item
+
+type t_Item'0
+
+type tup2_Item_Item = { f0: t_Item; f1: t_Item'0 }
+
+predicate is_fused_Zip_A_B
+
+type t_A
+
+predicate produces_A (self: t_A) (visited: Seq.seq t_Item) (o: t_A)
+
+function produces_trans_A (a: t_A) (ab: Seq.seq t_Item) (b: t_A) (bc: Seq.seq t_Item) (c: t_A) : ()
+
+axiom produces_trans_A_spec: forall a: t_A, ab: Seq.seq t_Item, b: t_A, bc: Seq.seq t_Item, c: t_A. produces_A a ab b
+    -> produces_A b bc c -> produces_A a (Seq.(++) ab bc) c
+
+function produces_refl_A (self: t_A) : ()
+
+axiom produces_refl_A_spec: forall self: t_A. produces_A self (Seq.empty: Seq.seq t_Item) self
+
+function iter_a_Zip_A_B (self: t_Zip_A_B) : t_A
+
+type t_B
+
+predicate produces_B (self: t_B) (visited: Seq.seq t_Item'0) (o: t_B)
+
+function produces_trans_B (a: t_B) (ab: Seq.seq t_Item'0) (b: t_B) (bc: Seq.seq t_Item'0) (c: t_B) : ()
+
+axiom produces_trans_B_spec:
+  forall a: t_B, ab: Seq.seq t_Item'0, b: t_B, bc: Seq.seq t_Item'0, c: t_B. produces_B a ab b
+    -> produces_B b bc c -> produces_B a (Seq.(++) ab bc) c
+
+function produces_refl_B (self: t_B) : ()
+
+axiom produces_refl_B_spec: forall self: t_B. produces_B self (Seq.empty: Seq.seq t_Item'0) self
+
+function iter_b_Zip_A_B (self: t_Zip_A_B) : t_B
+
+predicate produces_Zip_A_B (self: t_Zip_A_B) (visited: Seq.seq tup2_Item_Item) (o: t_Zip_A_B) =
+  exists p1: Seq.seq t_Item, p2: Seq.seq t_Item'0. Seq.length p1 = Seq.length p2
+    /\ Seq.length p2 = Seq.length visited
+    /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = { f0 = Seq.get p1 i; f1 = Seq.get p2 i })
+    /\ produces_A (iter_a_Zip_A_B self) p1 (iter_a_Zip_A_B o) /\ produces_B (iter_b_Zip_A_B self) p2 (iter_b_Zip_A_B o)
+
+function produces_trans_Zip_A_B (a: t_Zip_A_B) (ab: Seq.seq tup2_Item_Item) (b: t_Zip_A_B) (bc: Seq.seq tup2_Item_Item) (c: t_Zip_A_B) : ()
+
+axiom produces_trans_Zip_A_B_spec:
+  forall a: t_Zip_A_B, ab: Seq.seq tup2_Item_Item, b: t_Zip_A_B, bc: Seq.seq tup2_Item_Item, c: t_Zip_A_B. produces_Zip_A_B a ab b
+    -> produces_Zip_A_B b bc c -> produces_Zip_A_B a (Seq.(++) ab bc) c
+
+function produces_refl_Zip_A_B (self: t_Zip_A_B) : ()
+
+axiom produces_refl_Zip_A_B_spec: forall self: t_Zip_A_B. produces_Zip_A_B self (Seq.empty: Seq.seq tup2_Item_Item) self
+
+predicate completed_A (self: MutBorrow.t t_A)
+
+predicate resolve_refmut_B [@inline:trivial] (_1: MutBorrow.t t_B) = _1.final = _1.current
+
+meta "rewrite_def" predicate resolve_refmut_B
+
+predicate inv_Item (_1: t_Item)
+
+predicate resolve_Item (_1: t_Item)
+
+predicate completed_B (self: MutBorrow.t t_B)
+
+predicate completed_Zip_A_B (self: MutBorrow.t t_Zip_A_B) =
+  exists a: MutBorrow.t t_A, b: MutBorrow.t t_B. a.current = iter_a_Zip_A_B self.current
+    /\ b.current = iter_b_Zip_A_B self.current
+    /\ a.final = iter_a_Zip_A_B self.final
+    /\ b.final = iter_b_Zip_A_B self.final
+    /\ (completed_A a /\ resolve_refmut_B b
+    \/ (exists x: t_Item. inv_Item x
+      /\ produces_A a.current (Seq.singleton x) a.final /\ resolve_Item x /\ completed_B b))
+
+predicate is_empty_log_tup2_Item_Item (self: Seq.seq tup2_Item_Item)
+
+axiom is_empty_log_tup2_Item_Item_def:
+  forall self: Seq.seq tup2_Item_Item [is_empty_log_tup2_Item_Item self]. is_empty_log_tup2_Item_Item self
+    = (Seq.length self = 0)
+
+axiom is_empty_log_tup2_Item_Item_spec:
+  forall self: Seq.seq tup2_Item_Item [is_empty_log_tup2_Item_Item self]. is_empty_log_tup2_Item_Item self
+    = (self = (Seq.empty: Seq.seq tup2_Item_Item))
+
+predicate is_empty_log_Item (self: Seq.seq t_Item)
+
+axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+    = (Seq.length self = 0)
+
+axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+    = (self = (Seq.empty: Seq.seq t_Item))
+
+predicate is_fused_A
+
+constant is_fused_true_A: () = ()
+
+axiom is_fused_true_A_spec: is_fused_A
+
+function fusable_A (self: MutBorrow.t t_A) (steps: Seq.seq t_Item) (next: t_A) : ()
+
+axiom fusable_A_spec: forall self: MutBorrow.t t_A, steps: Seq.seq t_Item, next: t_A. is_fused_A
+    -> completed_A self -> produces_A self.final steps next -> is_empty_log_Item steps
+
+function fused_A (self: MutBorrow.t t_A) (steps: Seq.seq t_Item) (next: t_A) : () = ()
+
+axiom fused_A_spec: forall self: MutBorrow.t t_A, steps: Seq.seq t_Item, next: t_A. completed_A self
+    -> produces_A self.final steps next -> is_empty_log_Item steps
+
+predicate is_empty_log_Item'0 (self: Seq.seq t_Item'0)
+
+axiom is_empty_log_Item_def'0: forall self: Seq.seq t_Item'0 [is_empty_log_Item'0 self]. is_empty_log_Item'0 self
+    = (Seq.length self = 0)
+
+axiom is_empty_log_Item_spec'0: forall self: Seq.seq t_Item'0 [is_empty_log_Item'0 self]. is_empty_log_Item'0 self
+    = (self = (Seq.empty: Seq.seq t_Item'0))
+
+predicate is_fused_B
+
+constant is_fused_true_B: () = ()
+
+axiom is_fused_true_B_spec: is_fused_B
+
+function fusable_B (self: MutBorrow.t t_B) (steps: Seq.seq t_Item'0) (next: t_B) : ()
+
+axiom fusable_B_spec: forall self: MutBorrow.t t_B, steps: Seq.seq t_Item'0, next: t_B. is_fused_B
+    -> completed_B self -> produces_B self.final steps next -> is_empty_log_Item'0 steps
+
+function fused_B (self: MutBorrow.t t_B) (steps: Seq.seq t_Item'0) (next: t_B) : () = ()
+
+axiom fused_B_spec: forall self: MutBorrow.t t_B, steps: Seq.seq t_Item'0, next: t_B. completed_B self
+    -> produces_B self.final steps next -> is_empty_log_Item'0 steps
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : MutBorrow.t t_Zip_A_B
+
+constant steps : Seq.seq tup2_Item_Item
+
+constant next : t_Zip_A_B
+
+function fusable_Zip_A_B (self: MutBorrow.t t_Zip_A_B) (steps: Seq.seq tup2_Item_Item) (next: t_Zip_A_B) : ()
+
+goal vc_fusable_Zip_A_B: is_fused_Zip_A_B
+  -> completed_Zip_A_B self
+  -> produces_Zip_A_B self.final steps next -> ([@stop_split] [@expl:fusable ensures] is_empty_log_tup2_Item_Item steps)

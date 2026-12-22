@@ -112,6 +112,10 @@ module M_reverse_ghost
   
   axiom produces_refl_Iter_T_spec: forall self: t_Iter_T. produces_Iter_T self (Seq.empty: Seq.seq t_T) self
   
+  predicate resolve_refmut_Iter_T [@inline:trivial] (_1: MutBorrow.t t_Iter_T) = _1.final = _1.current
+  
+  meta "rewrite_def" predicate resolve_refmut_Iter_T
+  
   predicate is_empty_log_T (self: Seq.seq t_T)
   
   axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
@@ -119,7 +123,8 @@ module M_reverse_ghost
   axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
       = (self = (Seq.empty: Seq.seq t_T))
   
-  predicate completed_Iter_T [@inline:trivial] (self: MutBorrow.t t_Iter_T) = is_empty_log_T (view_Iter_T self.current)
+  predicate completed_Iter_T [@inline:trivial] (self: MutBorrow.t t_Iter_T) =
+    resolve_refmut_Iter_T self /\ is_empty_log_T (view_Iter_T self.current)
   
   meta "rewrite_def" predicate completed_Iter_T
   
@@ -133,10 +138,6 @@ module M_reverse_ghost
         | Some v -> produces_Iter_T self.current (Seq.singleton v) self.final
         end)}
       (! return {result}) ]
-  
-  predicate resolve_refmut_Iter_T [@inline:trivial] (_1: MutBorrow.t t_Iter_T) = _1.final = _1.current
-  
-  meta "rewrite_def" predicate resolve_refmut_Iter_T
   
   let elim_Some (_x: t_Option_T) (return (f0: t_T)) = any
     [ _k (f0: t_T) -> {Some f0 = _x} (! return {f0})
@@ -435,6 +436,10 @@ module M_reverse_ghost_ref
   
   axiom produces_refl_Iter_ref_T_spec: forall self: t_Iter_ref_T. produces_Iter_ref_T self (Seq.empty: Seq.seq t_T) self
   
+  predicate resolve_refmut_Iter_ref_T [@inline:trivial] (_1: MutBorrow.t t_Iter_ref_T) = _1.final = _1.current
+  
+  meta "rewrite_def" predicate resolve_refmut_Iter_ref_T
+  
   predicate is_empty_log_ref_T (self: Seq.seq t_T)
   
   axiom is_empty_log_ref_T_def: forall self: Seq.seq t_T [is_empty_log_ref_T self]. is_empty_log_ref_T self
@@ -444,7 +449,7 @@ module M_reverse_ghost_ref
       = (self = (Seq.empty: Seq.seq t_T))
   
   predicate completed_Iter_ref_T [@inline:trivial] (self: MutBorrow.t t_Iter_ref_T) =
-    is_empty_log_ref_T (view_Iter_ref_T self.current)
+    resolve_refmut_Iter_ref_T self /\ is_empty_log_ref_T (view_Iter_ref_T self.current)
   
   meta "rewrite_def" predicate completed_Iter_ref_T
   
@@ -458,10 +463,6 @@ module M_reverse_ghost_ref
         | Some v -> produces_Iter_ref_T self.current (Seq.singleton v) self.final
         end)}
       (! return {result}) ]
-  
-  predicate resolve_refmut_Iter_ref_T [@inline:trivial] (_1: MutBorrow.t t_Iter_ref_T) = _1.final = _1.current
-  
-  meta "rewrite_def" predicate resolve_refmut_Iter_ref_T
   
   let elim_Some (_x: t_Option_ref_T) (return (f0: t_T)) = any
     [ _k (f0: t_T) -> {Some f0 = _x} (! return {f0})

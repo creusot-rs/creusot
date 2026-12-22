@@ -65,9 +65,7 @@ predicate immutable_ref_Item (_1: t_F) = forall f: t_F, g: t_F. hist_inv_F f g -
 predicate precise_ref_Item (_1: t_F) =
   forall f1: t_F, f2: t_F, i: t_Item. not (postcondition_mut_F f1 i f2 true /\ postcondition_mut_F f1 i f2 false)
 
-predicate private_invariant_I (f: t_Filter_I_F) =
-  no_precondition_ref_Item (func_Filter_I_F f)
-  /\ immutable_ref_Item (func_Filter_I_F f) /\ precise_ref_Item (func_Filter_I_F f)
+predicate private_invariant_ref_Item (f: t_F) = no_precondition_ref_Item f /\ immutable_ref_Item f /\ precise_ref_Item f
 
 meta "compute_max_steps" 1000000
 
@@ -78,5 +76,5 @@ constant self : t_Filter_I_F
 predicate invariant_Filter_I_F (self: t_Filter_I_F)
 
 goal vc_invariant_Filter_I_F: [@stop_split] [@expl:invariant ensures] inv_I (iter_Filter_I_F self)
-    /\ inv_F (func_Filter_I_F self) /\ private_invariant_I self
+    /\ inv_F (func_Filter_I_F self) /\ private_invariant_ref_Item (func_Filter_I_F self)
   -> inv_I (iter_Filter_I_F self) /\ inv_F (func_Filter_I_F self)

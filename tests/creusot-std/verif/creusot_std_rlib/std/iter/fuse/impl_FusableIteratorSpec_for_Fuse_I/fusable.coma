@@ -1,4 +1,4 @@
-(* <std::iter::Fuse<I> as std::iter::fuse::FusedIteratorSpec> *)
+(* <std::iter::Fuse<I> as std::iter::fuse::FusableIteratorSpec> *)
 
 use creusot.prelude.MutBorrow
 use seq.Seq
@@ -6,6 +6,8 @@ use seq.Seq
 type t_Fuse_I
 
 type t_Item
+
+predicate is_fused_Fuse_I
 
 type t_I
 
@@ -54,10 +56,18 @@ axiom produces_refl_Fuse_I_spec: forall self: t_Fuse_I. produces_Fuse_I self (Se
 
 predicate completed_I (self: MutBorrow.t t_I)
 
+predicate is_fused_I
+
 predicate completed_Fuse_I (self: MutBorrow.t t_Fuse_I) =
-  (view_Fuse_I self.current = None
-    \/ (exists it: MutBorrow.t t_I. completed_I it /\ view_Fuse_I self.current = Some (it.current)))
-  /\ view_Fuse_I self.final = None
+  view_Fuse_I self.current = None /\ view_Fuse_I self.final = None
+  \/ (exists it: MutBorrow.t t_I. completed_I it
+    /\ view_Fuse_I self.current = Some (it.current)
+    /\ (view_Fuse_I self.final = None \/ view_Fuse_I self.final = Some (it.final) /\ is_fused_I))
+
+function fusable_I (self: MutBorrow.t t_I) (steps: Seq.seq t_Item) (next: t_I) : ()
+
+axiom fusable_I_spec: forall self: MutBorrow.t t_I, steps: Seq.seq t_Item, next: t_I. is_fused_I
+    -> completed_I self -> produces_I self.final steps next -> is_empty_log_Item steps
 
 meta "compute_max_steps" 1000000
 
@@ -69,7 +79,8 @@ constant steps : Seq.seq t_Item
 
 constant next : t_Fuse_I
 
-function is_fused_Fuse_I (self: MutBorrow.t t_Fuse_I) (steps: Seq.seq t_Item) (next: t_Fuse_I) : ()
+function fusable_Fuse_I (self: MutBorrow.t t_Fuse_I) (steps: Seq.seq t_Item) (next: t_Fuse_I) : ()
 
-goal vc_is_fused_Fuse_I: completed_Fuse_I self
-  -> produces_Fuse_I self.final steps next -> ([@stop_split] [@expl:is_fused ensures] is_empty_log_Item steps)
+goal vc_fusable_Fuse_I: is_fused_Fuse_I
+  -> completed_Fuse_I self
+  -> produces_Fuse_I self.final steps next -> ([@stop_split] [@expl:fusable ensures] is_empty_log_Item steps)

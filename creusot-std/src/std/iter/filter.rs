@@ -27,13 +27,14 @@ impl<I: Iterator, F: FnMut(&I::Item) -> bool> Invariant for Filter<I, F> {
     #[logic(prophetic, open, inline)]
     #[ensures(result ==> inv(self.iter()) && inv(self.func()))]
     fn invariant(self) -> bool {
-        inv(self.iter()) && inv(self.func()) && private_invariant(self)
+        inv(self.iter()) && inv(self.func()) && private_invariant(self.func())
     }
 }
 
+/// Restrictions on the closure of a `Filter`.
 #[logic(prophetic)]
-pub fn private_invariant<I: Iterator, F: FnMut(&I::Item) -> bool>(f: Filter<I, F>) -> bool {
-    no_precondition(f.func()) && immutable(f.func()) && precise(f.func())
+pub fn private_invariant<A, F: FnMut(A) -> bool>(f: F) -> bool {
+    no_precondition(f) && immutable(f) && precise(f)
 }
 
 /// Asserts that `f` has no precondition: any closure state can be called with any input value
@@ -66,7 +67,8 @@ impl<I: IteratorSpec, F: FnMut(&I::Item) -> bool> IteratorSpec for Filter<I, F> 
     #[logic(open, prophetic)]
     fn completed(&mut self) -> bool {
         pearlite! {
-            (exists<s: Seq<_>, e: &mut I > self.iter().produces(s, *e) && e.completed() &&
+            private_invariant((*self).func()) &&
+            (exists<s: Seq<_>, e: &mut I > self.iter().produces(s, *e) && e.completed() && ^e == (^self).iter() &&
                 forall<i> 0 <= i && i < s.len() ==> (*self).func().postcondition_mut((&s[i],), (^self).func(), false))
             && (*self).func() == (^self).func()
         }
@@ -75,7 +77,7 @@ impl<I: IteratorSpec, F: FnMut(&I::Item) -> bool> IteratorSpec for Filter<I, F> 
     #[logic(open, prophetic)]
     fn produces(self, visited: Seq<Self::Item>, succ: Self) -> bool {
         pearlite! {
-            private_invariant(self) ==>
+            private_invariant(self.func()) ==>
             self.func().hist_inv(succ.func()) &&
             // f here is a mapping from indices of `visited` to those of `s`, where `s` is the whole sequence produced by the underlying iterator
             // Interestingly, Z3 guesses `f` quite readily but gives up *totally* on `s`. However, the addition of the final assertions on the correctness of the values
@@ -90,7 +92,7 @@ impl<I: IteratorSpec, F: FnMut(&I::Item) -> bool> IteratorSpec for Filter<I, F> 
     #[logic(law)]
     fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self) {
         proof_assert! {
-            private_invariant(a) ==> {
+            private_invariant(a.func()) ==> {
                 let s1 = produces_elim_seq(a, ab, b);
                 let f1 = produces_elim_mapping(a, ab, b, s1);
                 let s2 = produces_elim_seq(b, bc, c);
@@ -152,7 +154,7 @@ fn produces_elim_mapping<I: IteratorSpec, F: FnMut(&I::Item) -> bool>(
 
 /// Proves `produces` from explicit witnesses.
 #[logic(prophetic)]
-#[requires(private_invariant(this) ==> this.func().hist_inv(succ.func()) && produces_inner(this, visited, succ, s, f))]
+#[requires(private_invariant(this.func()) ==> this.func().hist_inv(succ.func()) && produces_inner(this, visited, succ, s, f))]
 #[ensures(this.produces(visited, succ))]
 fn produces_intro<I: IteratorSpec, F: FnMut(&I::Item) -> bool>(
     this: Filter<I, F>,

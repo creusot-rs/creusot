@@ -53,7 +53,7 @@ impl<A: IteratorSpec, B: IteratorSpec<Item = A::Item>> IteratorSpec for Chain<A,
             }) &&
             (^self).iter_a() == None &&
             (match self.iter_b() {
-                None => true,
+                None => (^self).iter_b() == None,
                 Some(sb) => exists<b: &mut B> sb == *b && b.completed() && (^self).iter_b() == Some(^b)
             })
         }

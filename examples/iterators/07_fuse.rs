@@ -75,10 +75,10 @@ pub trait FusedIterator: Iterator {
     #[requires(self.completed())]
     #[requires((^self).produces(steps, next))]
     #[ensures(steps.is_empty())]
-    fn is_fused(&mut self, steps: Seq<Self::Item>, next: Self);
+    fn fused(&mut self, steps: Seq<Self::Item>, next: Self);
 }
 
 impl<I: Iterator> FusedIterator for Fuse<I> {
     #[logic(open, law)]
-    fn is_fused(&mut self, steps: Seq<Self::Item>, next: Self) {}
+    fn fused(&mut self, steps: Seq<Self::Item>, next: Self) {}
 }

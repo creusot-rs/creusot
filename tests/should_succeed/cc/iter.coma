@@ -68,11 +68,12 @@ module M_test_filter
   
   function func_Filter_Iter_bool_closure0 (self: t_Filter_Iter_bool_closure0) : ()
   
-  predicate private_invariant_Iter_bool (f: t_Filter_Iter_bool_closure0)
+  predicate private_invariant_ref_ref_bool (f: ())
   
   predicate invariant_Filter_Iter_bool_closure0 [@inline:trivial] (self: t_Filter_Iter_bool_closure0) =
     inv_Iter_bool (iter_Filter_Iter_bool_closure0 self)
-    /\ inv_closure0 (func_Filter_Iter_bool_closure0 self) /\ private_invariant_Iter_bool self
+    /\ inv_closure0 (func_Filter_Iter_bool_closure0 self)
+    /\ private_invariant_ref_ref_bool (func_Filter_Iter_bool_closure0 self)
   
   meta "rewrite_def" predicate invariant_Filter_Iter_bool_closure0
   
@@ -142,7 +143,7 @@ module M_test_filter
   meta "rewrite_def" predicate produces_inner_Iter_bool
   
   predicate produces_Filter_Iter_bool_closure0 (self: t_Filter_Iter_bool_closure0) (visited: Seq.seq bool) (succ: t_Filter_Iter_bool_closure0) =
-    private_invariant_Iter_bool self
+    private_invariant_ref_ref_bool (func_Filter_Iter_bool_closure0 self)
     -> hist_inv_closure0 (func_Filter_Iter_bool_closure0 self) (func_Filter_Iter_bool_closure0 succ)
     /\ (exists s: Seq.seq bool, f: Map.map int int. produces_inner_Iter_bool self visited succ s f)
   
@@ -173,8 +174,10 @@ module M_test_filter
     resolve_refmut_Iter_bool self /\ is_empty_log_bool (Slice64.view (view_Iter_bool self.current))
   
   predicate completed_Filter_Iter_bool_closure0 (self: MutBorrow.t t_Filter_Iter_bool_closure0) =
-    (exists s: Seq.seq bool, e: MutBorrow.t t_Iter_bool. produces_Iter_bool (iter_Filter_Iter_bool_closure0 self.current) s e.current
+    private_invariant_ref_ref_bool (func_Filter_Iter_bool_closure0 self.current)
+    /\ (exists s: Seq.seq bool, e: MutBorrow.t t_Iter_bool. produces_Iter_bool (iter_Filter_Iter_bool_closure0 self.current) s e.current
         /\ completed_Iter_bool e
+        /\ e.final = iter_Filter_Iter_bool_closure0 self.final
         /\ (forall i: int. 0 <= i /\ i < Seq.length s
           -> postcondition_mut_closure0 (func_Filter_Iter_bool_closure0 self.current) (Seq.get s i) (func_Filter_Iter_bool_closure0 self.final) false))
     /\ func_Filter_Iter_bool_closure0 self.current = func_Filter_Iter_bool_closure0 self.final
@@ -464,11 +467,12 @@ module M_test_filter_map
   
   function func_FilterMap_Iter_bool_closure0 (self: t_FilterMap_Iter_bool_closure0) : ()
   
-  predicate private_invariant_bool (f: t_FilterMap_Iter_bool_closure0)
+  predicate private_invariant_ref_bool (f: ())
   
   predicate invariant_FilterMap_Iter_bool_closure0 [@inline:trivial] (self: t_FilterMap_Iter_bool_closure0) =
     inv_Iter_bool (iter_FilterMap_Iter_bool_closure0 self)
-    /\ inv_closure0 (func_FilterMap_Iter_bool_closure0 self) /\ private_invariant_bool self
+    /\ inv_closure0 (func_FilterMap_Iter_bool_closure0 self)
+    /\ private_invariant_ref_bool (func_FilterMap_Iter_bool_closure0 self)
   
   meta "rewrite_def" predicate invariant_FilterMap_Iter_bool_closure0
   
@@ -533,7 +537,7 @@ module M_test_filter_map
   meta "rewrite_def" predicate produces_inner_Iter_bool
   
   predicate produces_FilterMap_Iter_bool_closure0 (self: t_FilterMap_Iter_bool_closure0) (visited: Seq.seq bool) (succ: t_FilterMap_Iter_bool_closure0) =
-    private_invariant_bool self
+    private_invariant_ref_bool (func_FilterMap_Iter_bool_closure0 self)
     -> hist_inv_closure0 (func_FilterMap_Iter_bool_closure0 self) (func_FilterMap_Iter_bool_closure0 succ)
     /\ (exists s: Seq.seq bool, f: Map.map int int. produces_inner_Iter_bool self visited succ s f)
   
@@ -564,8 +568,10 @@ module M_test_filter_map
     resolve_refmut_Iter_bool self /\ is_empty_log_bool (Slice64.view (view_Iter_bool self.current))
   
   predicate completed_FilterMap_Iter_bool_closure0 (self: MutBorrow.t t_FilterMap_Iter_bool_closure0) =
-    (exists s: Seq.seq bool, e: MutBorrow.t t_Iter_bool. produces_Iter_bool (iter_FilterMap_Iter_bool_closure0 self.current) s e.current
+    private_invariant_ref_bool (func_FilterMap_Iter_bool_closure0 self.current)
+    /\ (exists s: Seq.seq bool, e: MutBorrow.t t_Iter_bool. produces_Iter_bool (iter_FilterMap_Iter_bool_closure0 self.current) s e.current
         /\ completed_Iter_bool e
+        /\ e.final = iter_FilterMap_Iter_bool_closure0 self.final
         /\ (forall i: int. 0 <= i /\ i < Seq.length s
           -> postcondition_mut_closure0 (func_FilterMap_Iter_bool_closure0 self.current) (Seq.get s i) (func_FilterMap_Iter_bool_closure0 self.final) (None)))
     /\ func_FilterMap_Iter_bool_closure0 self.current = func_FilterMap_Iter_bool_closure0 self.final

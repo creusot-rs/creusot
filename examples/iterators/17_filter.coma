@@ -1220,11 +1220,12 @@ module M_less_than
   
   function func_Filter_IntoIter_u32_Global_closure2 (self: t_Filter_IntoIter_u32_Global_closure2) : closure2
   
-  predicate private_invariant_IntoIter_u32_Global (f: t_Filter_IntoIter_u32_Global_closure2)
+  predicate private_invariant_ref_u32 (f: closure2)
   
   predicate invariant_Filter_IntoIter_u32_Global_closure2 [@inline:trivial] (self: t_Filter_IntoIter_u32_Global_closure2) =
     inv_IntoIter_u32_Global (iter_Filter_IntoIter_u32_Global_closure2 self)
-    /\ inv_closure2 (func_Filter_IntoIter_u32_Global_closure2 self) /\ private_invariant_IntoIter_u32_Global self
+    /\ inv_closure2 (func_Filter_IntoIter_u32_Global_closure2 self)
+    /\ private_invariant_ref_u32 (func_Filter_IntoIter_u32_Global_closure2 self)
   
   meta "rewrite_def" predicate invariant_Filter_IntoIter_u32_Global_closure2
   
@@ -1306,7 +1307,7 @@ module M_less_than
   meta "rewrite_def" predicate produces_inner_IntoIter_u32_Global
   
   predicate produces_Filter_IntoIter_u32_Global_closure2 (self: t_Filter_IntoIter_u32_Global_closure2) (visited: Seq.seq UInt32.t) (succ: t_Filter_IntoIter_u32_Global_closure2) =
-    private_invariant_IntoIter_u32_Global self
+    private_invariant_ref_u32 (func_Filter_IntoIter_u32_Global_closure2 self)
     -> hist_inv_closure2 (func_Filter_IntoIter_u32_Global_closure2 self) (func_Filter_IntoIter_u32_Global_closure2 succ)
     /\ (exists s: Seq.seq UInt32.t, f: Map.map int int. produces_inner_IntoIter_u32_Global self visited succ s f)
   
@@ -1339,8 +1340,10 @@ module M_less_than
     resolve_refmut_IntoIter_u32_Global self /\ is_empty_log_u32 (view_IntoIter_u32_Global self.current)
   
   predicate completed_Filter_IntoIter_u32_Global_closure2 (self: MutBorrow.t t_Filter_IntoIter_u32_Global_closure2) =
-    (exists s: Seq.seq UInt32.t, e: MutBorrow.t t_IntoIter_u32_Global. produces_IntoIter_u32_Global (iter_Filter_IntoIter_u32_Global_closure2 self.current) s e.current
+    private_invariant_ref_u32 (func_Filter_IntoIter_u32_Global_closure2 self.current)
+    /\ (exists s: Seq.seq UInt32.t, e: MutBorrow.t t_IntoIter_u32_Global. produces_IntoIter_u32_Global (iter_Filter_IntoIter_u32_Global_closure2 self.current) s e.current
         /\ completed_IntoIter_u32_Global e
+        /\ e.final = iter_Filter_IntoIter_u32_Global_closure2 self.final
         /\ (forall i: int. 0 <= i /\ i < Seq.length s
           -> postcondition_mut_closure2 (func_Filter_IntoIter_u32_Global_closure2 self.current) (Seq.get s i) (func_Filter_IntoIter_u32_Global_closure2 self.final) false))
     /\ func_Filter_IntoIter_u32_Global_closure2 self.current = func_Filter_IntoIter_u32_Global_closure2 self.final

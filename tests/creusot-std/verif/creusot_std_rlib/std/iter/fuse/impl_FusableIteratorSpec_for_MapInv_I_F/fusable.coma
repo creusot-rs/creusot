@@ -1,0 +1,151 @@
+(* <std::iter::map_inv::MapInv<I, F> as std::iter::fuse::FusableIteratorSpec> *)
+
+use creusot.prelude.MutBorrow
+use seq.Seq
+use int.Int
+
+type t_I
+
+type t_F
+
+type t_Item
+
+type t_MapInv_I_F = { iter: t_I; func: t_F; produced: Seq.seq t_Item }
+
+type t_B
+
+predicate is_fused_MapInv_I_F
+
+type tup2_Item_Snapshot_Seq_Item = { f0: t_Item; f1: Seq.seq t_Item }
+
+predicate postcondition_once_F (self: t_F) (args: tup2_Item_Snapshot_Seq_Item) (result: t_B)
+
+predicate resolve_F (_1: t_F)
+
+predicate postcondition_mut_F (self: t_F) (args: tup2_Item_Snapshot_Seq_Item) (result_state: t_F) (result: t_B)
+
+function fn_mut_once_F (self: t_F) (args: tup2_Item_Snapshot_Seq_Item) (res: t_B) : ()
+
+axiom fn_mut_once_F_spec:
+  forall self: t_F, args: tup2_Item_Snapshot_Seq_Item, res: t_B [postcondition_once_F self args res]. postcondition_once_F self args res
+    = (exists res_state: t_F. postcondition_mut_F self args res_state res /\ resolve_F res_state)
+
+predicate hist_inv_F (self: t_F) (result_state: t_F)
+
+function hist_inv_trans_F (self: t_F) (b: t_F) (c: t_F) : ()
+
+axiom hist_inv_trans_F_spec:
+  forall self: t_F, b: t_F, c: t_F [hist_inv_F self b, hist_inv_F b c | hist_inv_F self b, hist_inv_F self c | hist_inv_F b c, hist_inv_F self c]. hist_inv_F self b
+    -> hist_inv_F b c -> hist_inv_F self c
+
+function hist_inv_refl_F (self: t_F) : ()
+
+axiom hist_inv_refl_F_spec: forall self: t_F [hist_inv_F self self]. hist_inv_F self self
+
+function postcondition_mut_hist_inv_F (self: t_F) (args: tup2_Item_Snapshot_Seq_Item) (res_state: t_F) (res: t_B) : ()
+
+axiom postcondition_mut_hist_inv_F_spec:
+  forall self: t_F, args: tup2_Item_Snapshot_Seq_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
+    -> hist_inv_F self res_state
+
+predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
+
+function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
+
+axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
+    -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
+
+function produces_refl_I (self: t_I) : ()
+
+axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
+
+predicate is_empty_log_B (self: Seq.seq t_B)
+
+axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
+
+axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
+    = (self = (Seq.empty: Seq.seq t_B))
+
+predicate produces_inner_I [@inline:trivial] (self: t_MapInv_I_F) (visited: Seq.seq t_B) (succ: t_MapInv_I_F) (fs: Seq.seq (MutBorrow.t t_F)) (s: Seq.seq t_Item) =
+  Seq.length s = Seq.length visited
+  /\ produces_I self.iter s succ.iter
+  /\ Seq.length succ.produced = Seq.length self.produced + Seq.length s
+  /\ (forall i: int. 0 <= i /\ i < Seq.length self.produced -> Seq.get succ.produced i = Seq.get self.produced i)
+  /\ (forall i: int. 0 <= i /\ i < Seq.length s -> Seq.get succ.produced (Seq.length self.produced + i) = Seq.get s i)
+  /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
+  /\ (if is_empty_log_B visited then
+      self.func = succ.func
+    else
+      (Seq.get fs 0).current = self.func /\ (Seq.get fs (Seq.length visited - 1)).final = succ.func
+    )
+  /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+    -> hist_inv_F self.func (Seq.get fs i).current
+    /\ postcondition_mut_F (Seq.get fs i).current { f0 = Seq.get s i;
+                                                    f1 = Seq.([..]) succ.produced 0 (Seq.length self.produced
+                                                    + i) } (Seq.get fs i).final (Seq.get visited i))
+
+meta "rewrite_def" predicate produces_inner_I
+
+predicate produces_MapInv_I_F [@inline:trivial] (self: t_MapInv_I_F) (visited: Seq.seq t_B) (succ: t_MapInv_I_F) =
+  hist_inv_F self.func succ.func
+  /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
+    /\ (exists s: Seq.seq t_Item [produces_I self.iter s succ.iter]. produces_inner_I self visited succ fs s))
+
+meta "rewrite_def" predicate produces_MapInv_I_F
+
+function produces_trans_MapInv_I_F (a: t_MapInv_I_F) (ab: Seq.seq t_B) (b: t_MapInv_I_F) (bc: Seq.seq t_B) (c: t_MapInv_I_F) : ()
+
+axiom produces_trans_MapInv_I_F_spec:
+  forall a: t_MapInv_I_F, ab: Seq.seq t_B, b: t_MapInv_I_F, bc: Seq.seq t_B, c: t_MapInv_I_F. produces_MapInv_I_F a ab b
+    -> produces_MapInv_I_F b bc c -> produces_MapInv_I_F a (Seq.(++) ab bc) c
+
+function produces_refl_MapInv_I_F (self: t_MapInv_I_F) : ()
+
+axiom produces_refl_MapInv_I_F_spec: forall self: t_MapInv_I_F. produces_MapInv_I_F self (Seq.empty: Seq.seq t_B) self
+
+predicate is_empty_log_Item (self: Seq.seq t_Item)
+
+axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+    = (Seq.length self = 0)
+
+axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+    = (self = (Seq.empty: Seq.seq t_Item))
+
+predicate completed_I (self: MutBorrow.t t_I)
+
+predicate completed_MapInv_I_F (self: MutBorrow.t t_MapInv_I_F) =
+  is_empty_log_Item self.final.produced
+  /\ completed_I (MutBorrow.borrow_logic self.current.iter self.final.iter (MutBorrow.inherit_id (MutBorrow.get_id self) 0))
+  /\ self.current.func = self.final.func
+
+predicate is_fused_I
+
+constant is_fused_true_I: () = ()
+
+axiom is_fused_true_I_spec: is_fused_I
+
+function fusable_I (self: MutBorrow.t t_I) (steps: Seq.seq t_Item) (next: t_I) : ()
+
+axiom fusable_I_spec: forall self: MutBorrow.t t_I, steps: Seq.seq t_Item, next: t_I. is_fused_I
+    -> completed_I self -> produces_I self.final steps next -> is_empty_log_Item steps
+
+function fused_I (self: MutBorrow.t t_I) (steps: Seq.seq t_Item) (next: t_I) : () = ()
+
+axiom fused_I_spec: forall self: MutBorrow.t t_I, steps: Seq.seq t_Item, next: t_I. completed_I self
+    -> produces_I self.final steps next -> is_empty_log_Item steps
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : MutBorrow.t t_MapInv_I_F
+
+constant steps : Seq.seq t_B
+
+constant next : t_MapInv_I_F
+
+function fusable_MapInv_I_F (self: MutBorrow.t t_MapInv_I_F) (steps: Seq.seq t_B) (next: t_MapInv_I_F) : ()
+
+goal vc_fusable_MapInv_I_F: is_fused_MapInv_I_F
+  -> completed_MapInv_I_F self
+  -> produces_MapInv_I_F self.final steps next -> ([@stop_split] [@expl:fusable ensures] is_empty_log_B steps)
