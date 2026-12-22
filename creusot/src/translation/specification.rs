@@ -787,6 +787,12 @@ pub fn inputs_and_output<'tcx>(
                 .collect();
             (inputs, sig.output())
         }
-        _ => ([].into(), tcx.type_of(def_id).instantiate_identity().skip_normalization()),
+        _ => (
+            [].into(),
+            tcx.normalize_erasing_regions(
+                TypingEnv::non_body_analysis(tcx.tcx, def_id),
+                tcx.type_of(def_id).instantiate_identity(),
+            ),
+        ),
     }
 }

@@ -15,3 +15,12 @@ impl P for B {
 pub fn q(x: B) {
     let _ = x.0;
 }
+
+// Test normalization of const type
+pub const C: <() as C>::D = &0;
+pub trait C {
+    type D;
+}
+impl C for () {
+    type D = &'static u8;
+}

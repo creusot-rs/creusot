@@ -31,6 +31,7 @@ use crate::{
             Statement, StatementKind, Terminator,
         },
         pearlite::Term,
+        specification::PreSignature,
     },
 };
 use indexmap::IndexMap;
@@ -60,12 +61,13 @@ pub(crate) fn translate_function<'tcx>(
     }
 
     let names = Dependencies::new(ctx, def_id);
+    // Normalize RPITs.
+    let sig = names.normalize(ty::set_aliases_to_non_rigid(ctx.tcx, ctx.sig(def_id).clone()));
 
     use DefKind::*;
     let const_name = match ctx.tcx().def_kind(def_id) {
         AssocConst { .. } | Const { .. } => {
             // Translate const only if there is a non-trivial invariant or postcondition
-            let sig = ctx.sig(def_id);
             let span = ctx.tcx().def_span(def_id);
             if is_tyinv_trivial(&ctx.ctx, def_id, names.typing_env(), sig.output, span)
                 && !sig.contract.has_user_contract()
@@ -82,7 +84,7 @@ pub(crate) fn translate_function<'tcx>(
         None => names.source_item().fresh_name(&ctx.ctx).ident(),
         Some(const_name) => Ident::fresh_local(format!("{}_def", const_name.name().as_str())),
     };
-    let (body, sig) = to_why_body(ctx, &names, name, def_id);
+    let (body, sig) = to_why_body(ctx, &names, name, def_id, sig);
 
     let (mut decls, setters) = names.translate_deps(ctx);
     let body = setters.call_setters(body);
@@ -135,8 +137,9 @@ pub(crate) fn to_why<'tcx>(
     names: &impl Namer<'tcx>,
     name: Ident,
     def_id: DefId,
+    sig: PreSignature<'tcx>,
 ) -> Defn {
-    let (body, sig) = to_why_body(ctx, names, name, def_id);
+    let (body, sig) = to_why_body(ctx, names, name, def_id, sig);
     to_why_defn(ctx, def_id, body, sig, None)
 }
 
@@ -145,6 +148,7 @@ pub(crate) fn to_why_body<'tcx>(
     names: &impl Namer<'tcx>,
     name: Ident,
     def_id: DefId,
+    mut sig: PreSignature<'tcx>,
 ) -> (Expr, ProgramSignature) {
     // The function receives name::return_ as an argument handler and
     // redefines it in an handler that wraps it with the postcondition:
@@ -152,19 +156,12 @@ pub(crate) fn to_why_body<'tcx>(
     // let rec f ... return =
     //   ... return result ...
     //   [ return x -> {postcondition} (! return x ) ]
-    let sig = ctx.sig(def_id);
     let args = sig.inputs.iter().map(|(name, _, _)| name.0).collect::<Box<[_]>>();
     let body_id = BodyId::local(def_id.expect_local());
     let mut recursive_calls = RecursiveCalls::new();
     let mut body =
         why_body(ctx, names, body_id, None, &args, name::return_(), &mut recursive_calls);
     let (mut sig, variant) = {
-        let mut sig = sig.clone();
-        sig.inputs =
-            names.normalize(ty::EarlyBinder::bind(ctx.tcx, sig.inputs).instantiate_identity());
-        // normalize any RPITs away
-        sig.output =
-            names.normalize(ty::EarlyBinder::bind(ctx.tcx, sig.output).instantiate_identity());
         let variant = sig.contract.variant.clone();
         sig_add_type_invariant_spec(ctx, names.typing_env(), names.source_id(), &mut sig, def_id);
         (lower_program_sig(ctx, names, name, &sig, def_id), variant)
