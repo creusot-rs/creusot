@@ -1,0 +1,71 @@
+module M_add
+  use creusot.int.Int32BW
+  use creusot.prelude.Any
+  use int.Int
+  
+  type tup2_i32_bool = { f0: Int32BW.t; f1: bool }
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let add (a: Int32BW.t) (b: Int32BW.t) (return (x: Int32BW.t)) = {[@stop_split] [@expl:add requires] Int32BW.to_int a
+      = - 1
+    /\ Int32BW.to_int b = 1}
+    (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_9 <- let (_fst, _snd) = Int32BW.add_with_overflow a b in { f0 = _fst; f1 = _snd } ] s1
+      | s1 = {[@expl:Add overflow] not _9.f1} s2
+      | s2 = [ &_ret <- _9.f0 ] s3
+      | s3 = return {_ret} ] ]
+    [ & _ret: Int32BW.t = Any.any_l () | & a: Int32BW.t = a | & b: Int32BW.t = b | & _9: tup2_i32_bool = Any.any_l () ])
+    [ return (result: Int32BW.t) -> {[@stop_split] [@expl:add ensures] Int32BW.to_int result = 0} (! return {result}) ]
+end
+module M_mul
+  use creusot.int.Int32BW
+  use creusot.prelude.Any
+  use int.Int
+  
+  type tup2_i32_bool = { f0: Int32BW.t; f1: bool }
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let mul (a: Int32BW.t) (b: Int32BW.t) (return (x: Int32BW.t)) = {[@stop_split] [@expl:mul requires] Int32BW.to_int a
+      = - 2
+    /\ Int32BW.to_int b = 3}
+    (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_9 <- let (_fst, _snd) = Int32BW.mul_with_overflow a b in { f0 = _fst; f1 = _snd } ] s1
+      | s1 = {[@expl:Mul overflow] not _9.f1} s2
+      | s2 = [ &_ret <- _9.f0 ] s3
+      | s3 = return {_ret} ] ]
+    [ & _ret: Int32BW.t = Any.any_l () | & a: Int32BW.t = a | & b: Int32BW.t = b | & _9: tup2_i32_bool = Any.any_l () ])
+    [ return (result: Int32BW.t) -> {[@stop_split] [@expl:mul ensures] Int32BW.to_int result = - 6}
+      (! return {result}) ]
+end
+module M_sub
+  use creusot.int.Int32BW
+  use creusot.prelude.Any
+  use int.Int
+  
+  type tup2_i32_bool = { f0: Int32BW.t; f1: bool }
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let sub (a: Int32BW.t) (b: Int32BW.t) (return (x: Int32BW.t)) = {[@stop_split] [@expl:sub requires] Int32BW.to_int a
+      = - 1
+    /\ Int32BW.to_int b = 1}
+    (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_9 <- let (_fst, _snd) = Int32BW.sub_with_overflow a b in { f0 = _fst; f1 = _snd } ] s1
+      | s1 = {[@expl:Sub overflow] not _9.f1} s2
+      | s2 = [ &_ret <- _9.f0 ] s3
+      | s3 = return {_ret} ] ]
+    [ & _ret: Int32BW.t = Any.any_l () | & a: Int32BW.t = a | & b: Int32BW.t = b | & _9: tup2_i32_bool = Any.any_l () ])
+    [ return (result: Int32BW.t) -> {[@stop_split] [@expl:sub ensures] Int32BW.to_int result = - 2}
+      (! return {result}) ]
+end
