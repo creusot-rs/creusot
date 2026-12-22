@@ -1,0 +1,24 @@
+use creusot.float.Float32
+use creusot.prelude.Any
+use creusot.prelude.MutBorrow
+use creusot.float.Float32Logic
+
+predicate resolve_refmut_f32 [@inline:trivial] (_1: MutBorrow.t Float32.t) = _1.final = _1.current
+
+meta "rewrite_def" predicate resolve_refmut_f32
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+let extern_spec_MulAssign_f32_f32_mul_assign_body (self_: MutBorrow.t Float32.t) (rhs: Float32.t) (return (x: ())) =
+(! bb0
+  [ bb0 = s0
+    [ s0 = Float32.mul {self_.current} {rhs} (fun (_x: Float32.t) -> [ &self_ <- { self_ with current = _x } ] s1)
+    | s1 = -{resolve_refmut_f32 self_}- s2
+    | s2 = return {_ret} ] ]
+  [ & _ret: () = Any.any_l () | & self_: MutBorrow.t Float32.t = self_ | & rhs: Float32.t = rhs ])
+  [ return (result: ()) ->
+  {[@stop_split] [@expl:extern_spec_MulAssign_f32_f32_mul_assign_body ensures] Float32.to_logic self_.final
+    = Float32Logic.mul (Float32Logic.RNE) (Float32.to_logic self_.current) (Float32.to_logic rhs)}
+    (! return {result}) ]

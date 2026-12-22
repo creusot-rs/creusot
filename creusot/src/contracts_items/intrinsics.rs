@@ -128,6 +128,8 @@ contracts_items! {
     "dead"                      Dead
     "equal"                     Equal
     "exists"                    Exists
+    "f32_from_bits_logic"       F32FromBitsLogic
+    "f64_from_bits_logic"       F64FromBitsLogic
     "fn_ghost"                  FnGhost
     "fn_ghost_wrapper"          FnGhostWrapper
     "fn_ext"                    FnExt

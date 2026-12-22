@@ -1,4 +1,5 @@
 use crate::{
+    contracts_items::Intrinsic,
     ctx::{HasTyCtxt as _, TranslationCtx},
     translation::{fmir::Operand, pearlite::Literal},
 };
@@ -48,7 +49,7 @@ fn value_to_term<'tcx>(
     use ConstValue::*;
     use mir::interpret::Scalar;
     let kind = match value {
-        Scalar(Scalar::Int(scalar)) => TermKind::Lit(scalar_to_literal(scalar, ty, ctx, span)),
+        Scalar(Scalar::Int(scalar)) => scalar_to_term(scalar, ty, ctx, span),
         Scalar(Scalar::Ptr(ptr, _)) if let Some(size) = get_u8_slice_len(ctx.tcx, ty) => {
             let (prov, start) = ptr.prov_and_relative_offset();
             let alloc_id = prov.alloc_id();
@@ -67,6 +68,62 @@ fn value_to_term<'tcx>(
             .crash_and_error(span, format!("Unsupported constant value: {value:?} of type {ty:?}")),
     };
     Term { kind, ty, span }
+}
+
+fn scalar_to_term<'tcx>(
+    scalar: ty::ScalarInt,
+    ty: Ty<'tcx>,
+    ctx: &TranslationCtx<'tcx>,
+    span: Span,
+) -> TermKind<'tcx> {
+    use rustc_middle::ty::{FloatTy, UintTy};
+    use rustc_type_ir::TyKind::*;
+    let nan = match ty.kind() {
+        Float(FloatTy::F32) if f32::from_bits(scalar.to_u32()).is_nan() => {
+            Some((Intrinsic::F32FromBitsLogic, UintTy::U32))
+        }
+        Float(FloatTy::F64) if f64::from_bits(scalar.to_u64()).is_nan() => {
+            Some((Intrinsic::F64FromBitsLogic, UintTy::U64))
+        }
+        _ => None,
+    };
+    if let Some((from_bits, uint_ty)) = nan {
+        let bits = Term {
+            kind: TermKind::Lit(Literal::MachUnsigned(scalar.to_bits(scalar.size()), uint_ty)),
+            ty: Ty::new_uint(ctx.tcx, uint_ty),
+            span,
+        };
+        return TermKind::Call {
+            id: from_bits.get(ctx),
+            subst: ty::GenericArgs::empty(),
+            args: [bits].into(),
+        };
+    }
+    let target_width = ctx.tcx.sess.target.pointer_width;
+    TermKind::Lit(match ty.kind() {
+        Char => Literal::Char(char::try_from(scalar).unwrap_or_else(|_| {
+            ctx.crash_and_error(span, format!("can't convert {scalar:?} to char"))
+        })),
+        Int(ity) => {
+            let size = Size::from_bits(ity.normalize(target_width).bit_width().unwrap());
+            let bits = size.sign_extend(scalar.to_bits(size));
+            Literal::MachSigned(bits, *ity)
+        }
+        Uint(uty) => {
+            let size = Size::from_bits(uty.normalize(target_width).bit_width().unwrap());
+            let bits = scalar.to_bits(size);
+            Literal::MachUnsigned(bits, *uty)
+        }
+        Bool => Literal::Bool(scalar.try_to_bool().unwrap_or_else(|_| {
+            ctx.crash_and_error(span, format!("can't convert {scalar:?} to bool"))
+        })),
+        Float(FloatTy::F32) => {
+            Literal::Float((f32::from_bits(scalar.to_u32()) as f64).into(), FloatTy::F32)
+        }
+        Float(FloatTy::F64) => Literal::Float(f64::from_bits(scalar.to_u64()).into(), FloatTy::F64),
+        FnDef(..) => Literal::ZST,
+        kind => ctx.crash_and_error(span, format!("unsupported constant expression {kind:?}")),
+    })
 }
 
 fn get_bytes<'tcx>(
@@ -91,62 +148,6 @@ fn get_u8_slice_len<'tcx>(tcx: ty::TyCtxt<'tcx>, ty: Ty<'tcx>) -> Option<Size> {
         return None;
     }
     n.try_to_value()?.try_to_target_usize(tcx).map(|n| Size::from_bytes(n))
-}
-
-fn scalar_to_literal<'tcx>(
-    scalar: ty::ScalarInt,
-    ty: Ty<'tcx>,
-    ctx: &TranslationCtx<'tcx>,
-    span: Span,
-) -> Literal {
-    try_scalar_to_literal(scalar, ty, ctx, span).unwrap_or_else(|| {
-        ctx.crash_and_error(span, format!("Could not convert scalar to literal for type: {:?}", ty))
-    })
-}
-
-fn try_scalar_to_literal<'tcx>(
-    scalar: ty::ScalarInt,
-    ty: Ty<'tcx>,
-    ctx: &TranslationCtx<'tcx>,
-    span: Span,
-) -> Option<Literal> {
-    use rustc_middle::ty::FloatTy;
-    use rustc_type_ir::TyKind::*;
-    let target_width = ctx.tcx.sess.target.pointer_width;
-    Some(match ty.kind() {
-        Char => Literal::Char(char::try_from(scalar).ok()?),
-        Int(ity) => {
-            let size = Size::from_bits(ity.normalize(target_width).bit_width().unwrap());
-            let bits = size.sign_extend(scalar.to_bits(size));
-            Literal::MachSigned(bits, *ity)
-        }
-        Uint(uty) => {
-            let size = Size::from_bits(uty.normalize(target_width).bit_width().unwrap());
-            let bits = scalar.to_bits(size);
-            Literal::MachUnsigned(bits, *uty)
-        }
-        Bool => Literal::Bool(scalar.try_to_bool().unwrap_or_else(|_| {
-            ctx.crash_and_error(span, format!("can't convert {scalar:?} to bool"))
-        })),
-        Float(FloatTy::F32) => {
-            let float = f32::from_bits(scalar.to_bits(Size::from_bits(32)) as u32);
-            if float.is_nan() {
-                ctx.crash_and_error(span, "NaN is not yet supported")
-            } else {
-                Literal::Float((float as f64).into(), FloatTy::F32)
-            }
-        }
-        Float(FloatTy::F64) => {
-            let float = f64::from_bits(scalar.to_bits(Size::from_bits(64)) as u64);
-            if float.is_nan() {
-                ctx.crash_and_error(span, "NaN is not yet supported")
-            } else {
-                Literal::Float(float.into(), FloatTy::F64)
-            }
-        }
-        FnDef(..) => Literal::ZST,
-        kind => ctx.crash_and_error(span, format!("unsupported constant expression {kind:?}")),
-    })
 }
 
 /// Translate constant with a simple body: it can be reduced to a value expressible in
@@ -236,9 +237,7 @@ pub(crate) fn valtree_to_term<'tcx>(
 ) -> Option<Term<'tcx>> {
     let kind = match (*valtree, ty.kind()) {
         (ty::ValTreeKind::Leaf(_), ty::Ref(..)) => return None,
-        (ty::ValTreeKind::Leaf(scalar), _) => {
-            TermKind::Lit(scalar_to_literal(*scalar, ty, ctx, span))
-        }
+        (ty::ValTreeKind::Leaf(scalar), _) => scalar_to_term(*scalar, ty, ctx, span),
         (ty::ValTreeKind::Branch(fields), ty::Tuple(..)) => {
             let fields = fields
                 .into_iter()

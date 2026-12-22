@@ -3,13 +3,17 @@ use crate::{
     ctx::TranslationCtx,
     naming::{lowercase_prefix, name},
     translation::pearlite::{
-        BinOp, Ident, Literal, PIdent, Pattern, PatternKind, QuantKind, Substable, Term, TermKind,
-        TermSort, TermWithTriggers, Trigger, UnOp, visit::TermVisitor,
+        BinOp, Float, Ident, Literal, PIdent, Pattern, PatternKind, QuantKind, Substable, Term,
+        TermKind, TermSort, TermWithTriggers, Trigger, UnOp, visit::TermVisitor,
     },
 };
 use rustc_abi::{FieldIdx, VariantIdx};
 use rustc_ast::{ByRef, LitIntType, LitKind, Mutability, Pinnedness};
-use rustc_hir::{HirId, OwnerId, def::DefKind, def_id::LocalDefId};
+use rustc_hir::{
+    self as hir, Expr, HirId, Node, OwnerId,
+    def::{CtorKind, CtorOf, DefKind, Res},
+    def_id::LocalDefId,
+};
 use rustc_hir_typeck::expr_use_visitor::PlaceBase;
 use rustc_middle::{
     hir::place::ProjectionKind,
@@ -18,7 +22,9 @@ use rustc_middle::{
         self, AdtExpr, ArmId, Block, ClosureExpr, ExprId, ExprKind, LocalVarId, Pat, PatKind,
         StmtId, StmtKind, Thir,
     },
-    ty::{CapturedPlace, Ty, TyKind, TypingEnv, adjustment::PointerCoercion},
+    ty::{
+        CapturedPlace, FloatTy, Ty, TyKind, TypingEnv, Unnormalized, adjustment::PointerCoercion,
+    },
 };
 use rustc_span::{ErrorGuaranteed, Span, Spanned, Symbol, sym};
 use std::{
@@ -341,6 +347,41 @@ impl<'tcx> ThirTerm<'_, 'tcx> {
         }
     }
 
+    /// When encountering direct casts of a unit enum variant (e.g., `E::A as i32`), rustc
+    /// lowers the expression to THIR as an arithmetic operation, computed from the initializers
+    /// of the discriminants (this is apparently to avoid query cycles when a discriminant is
+    /// defined by such a cast).
+    ///
+    /// If `cast` is such a cast, this function recovers the variant from the HIR, so that the
+    /// cast is translated like other casts of enums.
+    fn unit_variant_cast_source(&self, cast: &thir::Expr<'tcx>) -> Option<Term<'tcx>> {
+        let tcx = self.ctx.tcx;
+        let owner = tcx.local_def_id_to_hir_id(self.item_id).owner;
+        let hir_id = HirId { owner, local_id: cast.temp_scope_id };
+        let Node::Expr(Expr { kind: hir::ExprKind::Cast(source, _), .. }) = tcx.hir_node(hir_id)
+        else {
+            unreachable!()
+        };
+        // Checking this is a path...
+        let hir::ExprKind::Path(qpath) = &source.kind else { return None };
+        let typeck = tcx.typeck(self.item_id);
+        // ...and that this path is a variant constructor.
+        let Res::Def(DefKind::Ctor(CtorOf::Variant, CtorKind::Const), ctor_id) =
+            typeck.qpath_res(qpath, source.hir_id)
+        else {
+            return None;
+        };
+        let ty = typeck.node_type(source.hir_id);
+        let ty = self.ctx.normalize_erasing_regions(self.typing_env, Unnormalized::new(ty));
+        let TyKind::Adt(adt, _) = ty.kind() else { unreachable!() };
+        let variant = adt.variant_index_with_ctor_id(ctor_id);
+        Some(Term {
+            ty,
+            span: source.span,
+            kind: TermKind::Constructor { variant, fields: [].into() },
+        })
+    }
+
     /// Translate a THIR expression into a term.
     fn expr_term(&mut self, expr: ExprId) -> Result<Term<'tcx>, ErrorGuaranteed> {
         let &thir::Expr { span, ty, ref kind, .. } = head(self.thir, expr);
@@ -426,6 +467,18 @@ impl<'tcx> ThirTerm<'_, 'tcx> {
                         }
                     }
                     LitKind::Char(c) => Literal::Char(c),
+                    LitKind::Float(sym, _) => {
+                        let s = sym.as_str().replace('_', "");
+                        let (f, fty) = match ty.kind() {
+                            TyKind::Float(fty @ FloatTy::F32) => {
+                                (s.parse::<f32>().map(f64::from), *fty)
+                            }
+                            TyKind::Float(fty @ FloatTy::F64) => (s.parse::<f64>(), *fty),
+                            _ => self.ctx.dcx().span_fatal(span, "Unsupported literal"),
+                        };
+                        let f = f.unwrap();
+                        Literal::Float(Float(if neg { -f } else { f }), fty)
+                    }
                     _ => self.ctx.dcx().span_fatal(span, "Unsupported literal"),
                 };
                 Ok(Term { ty, span, kind: TermKind::Lit(lit) })
@@ -727,7 +780,10 @@ impl<'tcx> ThirTerm<'_, 'tcx> {
                 }
             }
             ExprKind::Cast { source } => {
-                let source = self.expr_term(source)?;
+                let source = match self.unit_variant_cast_source(head(self.thir, expr)) {
+                    Some(source) => source,
+                    None => self.expr_term(source)?,
+                };
                 Ok(Term { ty, span, kind: TermKind::Cast { arg: Box::new(source) } })
             }
             ExprKind::NeverToAny { source } => {

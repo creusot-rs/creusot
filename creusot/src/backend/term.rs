@@ -12,7 +12,7 @@ use crate::{
     translation::{
         constant::valtree_to_term,
         pearlite::{
-            BinOp, Literal, Pattern, PatternKind, QuantKind, Term, TermKind, Trigger, UnOp,
+            BinOp, Float, Literal, Pattern, PatternKind, QuantKind, Term, TermKind, Trigger, UnOp,
         },
         specification::Condition,
     },
@@ -554,9 +554,17 @@ impl<'tcx, N: Namer<'tcx>> Lower<'_, 'tcx, N> {
             Literal::Bool(false) => Constant::const_false().into(),
             Literal::Char(c) => Exp::qvar(self.names.in_pre(PreMod::Char, "of_int"))
                 .app([Exp::uint(c as u32 as u128).into()]),
-            Literal::Float(ref f, fty) => {
-                let why_ty = Type::qconstructor(self.names.in_pre(PreMod::F(fty), "t"));
-                Constant::Float(f.0, Some(why_ty)).into()
+            Literal::Float(Float(f), fty) => {
+                assert!(!f.is_nan());
+                let logic = if f.is_finite() {
+                    let logic_ty = Type::qconstructor(self.names.in_pre(PreMod::FLogic(fty), "t"));
+                    Constant::Float(f, Some(logic_ty)).into()
+                } else {
+                    assert!(f.is_infinite());
+                    let inf = if f > 0.0 { "plus_infinity" } else { "minus_infinity" };
+                    Exp::qvar(self.names.in_pre(PreMod::FLogic(fty), inf))
+                };
+                Exp::qvar(self.names.in_pre(PreMod::F(fty), "from_logic")).app([logic])
             }
             Literal::ZST => {
                 if let &TyKind::FnDef(id, subst) = ty.kind() {

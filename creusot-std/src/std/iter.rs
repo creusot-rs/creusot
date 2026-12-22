@@ -443,7 +443,11 @@ extern_spec! {
                 })]
                 fn forward_checked(start: Self, count: usize) -> Option<Self>;
 
-                #[ensures(result.1 == start.steps(count@, result.0))]
+                #[ensures(if result.1 {
+                    forall<end> !start.steps(count@, end)
+                } else {
+                    start.steps(count@, result.0)
+                })]
                 fn forward_overflowing(start: Self, count: usize) -> (Self, bool);
 
                 #[ensures(match result {
@@ -452,7 +456,11 @@ extern_spec! {
                 })]
                 fn backward_checked(start: Self, count: usize) -> Option<Self>;
 
-                #[ensures(result.1 == start.steps(-count@, result.0))]
+                #[ensures(if result.1 {
+                    forall<end> !start.steps(-count@, end)
+                } else {
+                    start.steps(-count@, result.0)
+                })]
                 fn backward_overflowing(start: Self, count: usize) -> (Self, bool);
 
                 #[requires(exists<r> start.steps(count@, r))]

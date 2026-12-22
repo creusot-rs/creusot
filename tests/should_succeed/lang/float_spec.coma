@@ -1,0 +1,609 @@
+module M_add
+  use creusot.float.Float64
+  use creusot.prelude.Any
+  use creusot.float.Float64Logic
+  
+  function add_f64 (self: Float64.t) (other: Float64.t) : Float64.t
+  
+  axiom add_f64_spec:
+    forall self: Float64.t, other: Float64.t [add_f64 self other]. Float64.to_logic (add_f64 self other)
+      = Float64Logic.add (Float64Logic.RNE) (Float64.to_logic self) (Float64.to_logic other)
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let add (a: Float64.t) (b: Float64.t) (return (x: Float64.t)) =
+  {[@stop_split] [@expl:add requires] not Float64Logic.is_nan (Float64.to_logic (add_f64 a b))}
+    (! bb0
+    [ bb0 = s0 [ s0 = Float64.add {a} {b} (fun (_x: Float64.t) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
+    [ & _ret: Float64.t = Any.any_l () | & a: Float64.t = a | & b: Float64.t = b ])
+    [ return (result: Float64.t) -> {[@stop_split] [@expl:add ensures] result = add_f64 a b} (! return {result}) ]
+end
+module M_constants
+  use creusot.prelude.Any
+  use creusot.float.Float64Logic
+  use creusot.float.Float64
+  use creusot.float.Float32Logic
+  use creusot.float.Float32
+  use creusot.int.UInt64BW
+  use creusot.int.UInt32BW
+  
+  function to_bits_f64 (self: Float64.t) : UInt64BW.t
+  
+  function neg_bits_f64 (x: Float64.t) : ()
+  
+  axiom neg_bits_f64_spec: forall x: Float64.t. to_bits_f64 (Float64.neg x)
+      = UInt64BW.bw_xor (to_bits_f64 x) (9223372036854775808: UInt64BW.t)
+  
+  function nan_bits_f64 (x: Float64.t) : ()
+  
+  axiom nan_bits_f64_spec: forall x: Float64.t. Float64Logic.is_nan (Float64.to_logic x)
+      = (UInt64BW.bw_and (to_bits_f64 x) (9218868437227405312: UInt64BW.t) = (9218868437227405312: UInt64BW.t)
+      /\ UInt64BW.bw_and (to_bits_f64 x) (4503599627370495: UInt64BW.t) <> (0: UInt64BW.t))
+  
+  function from_bits_f64 (_1: UInt64BW.t) : Float64.t
+  
+  function to_from_bits_f64 (bits: UInt64BW.t) : ()
+  
+  axiom to_from_bits_f64_spec: forall bits: UInt64BW.t. to_bits_f64 (from_bits_f64 bits) = bits
+  
+  function from_to_bits_f64 (x: Float64.t) : ()
+  
+  axiom from_to_bits_f64_spec: forall x: Float64.t. from_bits_f64 (to_bits_f64 x) = x
+  
+  constant const_NAN: Float64.t = from_bits_f64 (9221120237041090560: UInt64BW.t)
+  
+  function to_bits_f32 (self: Float32.t) : UInt32BW.t
+  
+  function neg_bits_f32 (x: Float32.t) : ()
+  
+  axiom neg_bits_f32_spec: forall x: Float32.t. to_bits_f32 (Float32.neg x)
+      = UInt32BW.bw_xor (to_bits_f32 x) (2147483648: UInt32BW.t)
+  
+  function nan_bits_f32 (x: Float32.t) : ()
+  
+  axiom nan_bits_f32_spec: forall x: Float32.t. Float32Logic.is_nan (Float32.to_logic x)
+      = (UInt32BW.bw_and (to_bits_f32 x) (2139095040: UInt32BW.t) = (2139095040: UInt32BW.t)
+      /\ UInt32BW.bw_and (to_bits_f32 x) (8388607: UInt32BW.t) <> (0: UInt32BW.t))
+  
+  function from_bits_f32 (_1: UInt32BW.t) : Float32.t
+  
+  function to_from_bits_f32 (bits: UInt32BW.t) : ()
+  
+  axiom to_from_bits_f32_spec: forall bits: UInt32BW.t. to_bits_f32 (from_bits_f32 bits) = bits
+  
+  function from_to_bits_f32 (x: Float32.t) : ()
+  
+  axiom from_to_bits_f32_spec: forall x: Float32.t. from_bits_f32 (to_bits_f32 x) = x
+  
+  constant const_NAN'0: Float32.t = from_bits_f32 (2143289344: UInt32BW.t)
+  
+  constant const_INFINITY: Float64.t = Float64.from_logic Float64Logic.plus_infinity
+  
+  constant const_NEG_INFINITY: Float32.t = Float32.from_logic Float32Logic.minus_infinity
+  
+  predicate lt_log_f64 [@inline:trivial] (self: Float64.t) (other: Float64.t) =
+    Float64Logic.lt (Float64.to_logic self) (Float64.to_logic other)
+  
+  meta "rewrite_def" predicate lt_log_f64
+  
+  constant const_NEG_INFINITY'0: Float64.t = Float64.from_logic Float64Logic.minus_infinity
+  
+  constant const_MIN: Float64.t = Float64.from_logic (-0x1.fffffffffffffp1023: Float64Logic.t)
+  
+  constant const_MAX: Float64.t = Float64.from_logic (0x1.fffffffffffffp1023: Float64Logic.t)
+  
+  constant const_MIN_POSITIVE: Float64.t = Float64.from_logic (0x1.0p-1022: Float64Logic.t)
+  
+  predicate lt_log_f32 [@inline:trivial] (self: Float32.t) (other: Float32.t) =
+    Float32Logic.lt (Float32.to_logic self) (Float32.to_logic other)
+  
+  meta "rewrite_def" predicate lt_log_f32
+  
+  constant const_EPSILON: Float32.t = Float32.from_logic (0x1.0p-23: Float32Logic.t)
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let constants (return (x: ())) = (! bb0
+    [ bb0 = return {_ret} ] [ & _ret: () = Any.any_l () ])
+    [ return (result: ()) ->
+    {[@stop_split] [@expl:constants ensures] ([@stop_split] [@expl:constants ensures #0] Float64Logic.is_nan (Float64.to_logic const_NAN))
+      /\ ([@stop_split] [@expl:constants ensures #1] Float32Logic.is_nan (Float32.to_logic const_NAN'0))
+      /\ ([@stop_split] [@expl:constants ensures #2] Float64Logic.is_infinite (Float64.to_logic const_INFINITY))
+      /\ ([@stop_split] [@expl:constants ensures #3] Float32Logic.is_infinite (Float32.to_logic const_NEG_INFINITY))
+      /\ ([@stop_split] [@expl:constants ensures #4] lt_log_f64 const_NEG_INFINITY'0 const_MIN
+        /\ lt_log_f64 const_MAX const_INFINITY)
+      /\ ([@stop_split] [@expl:constants ensures #5] lt_log_f64 (Float64.from_logic (0.0: Float64Logic.t)) const_MIN_POSITIVE
+      /\ lt_log_f32 (Float32.from_logic (0.0: Float32Logic.t)) const_EPSILON)}
+      (! return {result}) ]
+end
+module M_div_assign
+  use creusot.prelude.MutBorrow
+  use creusot.float.Float64
+  use creusot.prelude.Any
+  use creusot.float.Float64Logic
+  
+  let div_assign_f64 (self: MutBorrow.t Float64.t) (other: Float64.t) (return (x: ())) = any
+    [ return (result: ()) -> {[@stop_split] [@expl:div_assign ensures] Float64.to_logic self.final
+      = Float64Logic.div (Float64Logic.RNE) (Float64.to_logic self.current) (Float64.to_logic other)}
+      (! return {result}) ]
+  
+  predicate resolve_refmut_f64 [@inline:trivial] (_1: MutBorrow.t Float64.t) = _1.final = _1.current
+  
+  meta "rewrite_def" predicate resolve_refmut_f64
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let div_assign (x: MutBorrow.t Float64.t) (y: Float64.t) (return (x'0: ())) = (! bb0
+    [ bb0 = s0
+      [ s0 = MutBorrow.borrow_final <Float64.t> {x.current} {MutBorrow.get_id x}
+          (fun (_bor: MutBorrow.t Float64.t) -> [ &_6 <- _bor ] [ &x <- { x with current = _bor.final } ] s1)
+      | s1 = div_assign_f64 {_6} {y} (fun (_x: ()) -> [ &_ret <- _x ] s2)
+      | s2 = -{resolve_refmut_f64 x}- s3
+      | s3 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l ()
+    | & x: MutBorrow.t Float64.t = x
+    | & y: Float64.t = y
+    | & _6: MutBorrow.t Float64.t = Any.any_l () ])
+    [ return (result: ()) -> {[@stop_split] [@expl:div_assign ensures] Float64.to_logic x.final
+      = Float64Logic.div (Float64Logic.RNE) (Float64.to_logic x.current) (Float64.to_logic y)}
+      (! return {result}) ]
+end
+module M_eq
+  use creusot.float.Float64
+  use creusot.prelude.Any
+  use creusot.float.Float64Logic
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let eq (a: Float64.t) (b: Float64.t) (return (x: bool)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- Float64.eq a b ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l () | & a: Float64.t = a | & b: Float64.t = b ])
+    [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result
+      = Float64Logic.eq (Float64.to_logic a) (Float64.to_logic b)}
+      (! return {result}) ]
+end
+module M_le_f32
+  use creusot.float.Float32
+  use creusot.prelude.Any
+  use creusot.float.Float32Logic
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let le_f32 (a: Float32.t) (b: Float32.t) (return (x: bool)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- Float32.le a b ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l () | & a: Float32.t = a | & b: Float32.t = b ])
+    [ return (result: bool) -> {[@stop_split] [@expl:le_f32 ensures] result
+      = Float32Logic.le (Float32.to_logic a) (Float32.to_logic b)}
+      (! return {result}) ]
+end
+module M_logic_ops
+  use creusot.prelude.Any
+  use creusot.float.Float64Logic
+  use creusot.float.Float64
+  
+  function add_f64 (self: Float64.t) (other: Float64.t) : Float64.t
+  
+  axiom add_f64_spec:
+    forall self: Float64.t, other: Float64.t [add_f64 self other]. Float64.to_logic (add_f64 self other)
+      = Float64Logic.add (Float64Logic.RNE) (Float64.to_logic self) (Float64.to_logic other)
+  
+  function sub_f64 (self: Float64.t) (other: Float64.t) : Float64.t
+  
+  axiom sub_f64_spec:
+    forall self: Float64.t, other: Float64.t [sub_f64 self other]. Float64.to_logic (sub_f64 self other)
+      = Float64Logic.sub (Float64Logic.RNE) (Float64.to_logic self) (Float64.to_logic other)
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let logic_ops (return (x: ())) = (! bb0
+    [ bb0 = return {_ret} ] [ & _ret: () = Any.any_l () ])
+    [ return (result: ()) ->
+    {[@stop_split] [@expl:logic_ops ensures] ([@stop_split] [@expl:logic_ops ensures #0] add_f64 (Float64.from_logic (0x1.8p0: Float64Logic.t)) (Float64.from_logic (0x1.4p1: Float64Logic.t))
+        = Float64.from_logic (4.0: Float64Logic.t))
+      /\ ([@stop_split] [@expl:logic_ops ensures #1] Float64.neg (Float64.from_logic (0x1.8p0: Float64Logic.t))
+      = sub_f64 (Float64.from_logic (0x1.0p-1: Float64Logic.t)) (Float64.from_logic (2.0: Float64Logic.t)))}
+      (! return {result}) ]
+end
+module M_lt
+  use creusot.float.Float64
+  use creusot.prelude.Any
+  use creusot.float.Float64Logic
+  
+  predicate lt_log_f64 [@inline:trivial] (self: Float64.t) (other: Float64.t) =
+    Float64Logic.lt (Float64.to_logic self) (Float64.to_logic other)
+  
+  meta "rewrite_def" predicate lt_log_f64
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let lt (a: Float64.t) (b: Float64.t) (return (x: bool)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- Float64.lt a b ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l () | & a: Float64.t = a | & b: Float64.t = b ])
+    [ return (result: bool) -> {[@stop_split] [@expl:lt ensures] result = lt_log_f64 a b} (! return {result}) ]
+end
+module M_mul_f32
+  use creusot.float.Float32
+  use creusot.prelude.Any
+  use creusot.float.Float32Logic
+  
+  function mul_f32 (self: Float32.t) (other: Float32.t) : Float32.t
+  
+  axiom mul_f32_spec:
+    forall self: Float32.t, other: Float32.t [mul_f32 self other]. Float32.to_logic (mul_f32 self other)
+      = Float32Logic.mul (Float32Logic.RNE) (Float32.to_logic self) (Float32.to_logic other)
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let mul_f32'0 (a: Float32.t) (b: Float32.t) (return (x: Float32.t)) = (! bb0
+    [ bb0 = s0 [ s0 = Float32.mul {a} {b} (fun (_x: Float32.t) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
+    [ & _ret: Float32.t = Any.any_l () | & a: Float32.t = a | & b: Float32.t = b ])
+    [ return (result: Float32.t) ->
+    {[@stop_split] [@expl:mul_f32 ensures] not Float32Logic.is_nan (Float32.to_logic (mul_f32 a b))
+      -> result = mul_f32 a b}
+      (! return {result}) ]
+end
+module M_nan_div
+  use creusot.float.Float64Logic
+  use creusot.float.Float64
+  use creusot.prelude.Any
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let nan_div (return (x: Float64.t)) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &z <- Float64.from_logic (0.0: Float64Logic.t) ] s1
+      | s1 = Float64.div {z} {z} (fun (_x: Float64.t) -> [ &_ret <- _x ] s2)
+      | s2 = return {_ret} ] ] [ & _ret: Float64.t = Any.any_l () | & z: Float64.t = Any.any_l () ])
+    [ return (result: Float64.t) ->
+    {[@stop_split] [@expl:nan_div ensures] Float64Logic.is_nan (Float64.to_logic result)}
+      (! return {result}) ]
+end
+module M_nan_eq
+  use creusot.float.Float64
+  use creusot.prelude.Any
+  use creusot.int.UInt64BW
+  use creusot.float.Float64Logic
+  
+  function to_bits_f64 (self: Float64.t) : UInt64BW.t
+  
+  function neg_bits_f64 (x: Float64.t) : ()
+  
+  axiom neg_bits_f64_spec: forall x: Float64.t. to_bits_f64 (Float64.neg x)
+      = UInt64BW.bw_xor (to_bits_f64 x) (9223372036854775808: UInt64BW.t)
+  
+  function nan_bits_f64 (x: Float64.t) : ()
+  
+  axiom nan_bits_f64_spec: forall x: Float64.t. Float64Logic.is_nan (Float64.to_logic x)
+      = (UInt64BW.bw_and (to_bits_f64 x) (9218868437227405312: UInt64BW.t) = (9218868437227405312: UInt64BW.t)
+      /\ UInt64BW.bw_and (to_bits_f64 x) (4503599627370495: UInt64BW.t) <> (0: UInt64BW.t))
+  
+  function from_bits_f64 (_1: UInt64BW.t) : Float64.t
+  
+  function to_from_bits_f64 (bits: UInt64BW.t) : ()
+  
+  axiom to_from_bits_f64_spec: forall bits: UInt64BW.t. to_bits_f64 (from_bits_f64 bits) = bits
+  
+  function from_to_bits_f64 (x: Float64.t) : ()
+  
+  axiom from_to_bits_f64_spec: forall x: Float64.t. from_bits_f64 (to_bits_f64 x) = x
+  
+  constant const_NAN: Float64.t = from_bits_f64 (9221120237041090560: UInt64BW.t)
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let nan_eq (return (x: bool)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- Float64.eq const_NAN const_NAN ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l () ])
+    [ return (result: bool) -> {[@stop_split] [@expl:nan_eq ensures] result = false} (! return {result}) ]
+end
+module M_nan_ne
+  use creusot.float.Float64
+  use creusot.prelude.Any
+  use creusot.int.UInt64BW
+  use creusot.float.Float64Logic
+  
+  function to_bits_f64 (self: Float64.t) : UInt64BW.t
+  
+  function neg_bits_f64 (x: Float64.t) : ()
+  
+  axiom neg_bits_f64_spec: forall x: Float64.t. to_bits_f64 (Float64.neg x)
+      = UInt64BW.bw_xor (to_bits_f64 x) (9223372036854775808: UInt64BW.t)
+  
+  function nan_bits_f64 (x: Float64.t) : ()
+  
+  axiom nan_bits_f64_spec: forall x: Float64.t. Float64Logic.is_nan (Float64.to_logic x)
+      = (UInt64BW.bw_and (to_bits_f64 x) (9218868437227405312: UInt64BW.t) = (9218868437227405312: UInt64BW.t)
+      /\ UInt64BW.bw_and (to_bits_f64 x) (4503599627370495: UInt64BW.t) <> (0: UInt64BW.t))
+  
+  function from_bits_f64 (_1: UInt64BW.t) : Float64.t
+  
+  function to_from_bits_f64 (bits: UInt64BW.t) : ()
+  
+  axiom to_from_bits_f64_spec: forall bits: UInt64BW.t. to_bits_f64 (from_bits_f64 bits) = bits
+  
+  function from_to_bits_f64 (x: Float64.t) : ()
+  
+  axiom from_to_bits_f64_spec: forall x: Float64.t. from_bits_f64 (to_bits_f64 x) = x
+  
+  constant const_NAN: Float64.t = from_bits_f64 (9221120237041090560: UInt64BW.t)
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let nan_ne (return (x: bool)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- Float64.ne const_NAN const_NAN ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l () ])
+    [ return (result: bool) -> {[@stop_split] [@expl:nan_ne ensures] result = true} (! return {result}) ]
+end
+module M_neg
+  use creusot.float.Float64
+  use creusot.prelude.Any
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let neg (a: Float64.t) (return (x: Float64.t)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- Float64.neg a ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: Float64.t = Any.any_l () | & a: Float64.t = a ])
+    [ return (result: Float64.t) -> {[@stop_split] [@expl:neg ensures] result = Float64.neg a} (! return {result}) ]
+end
+module M_neg_nan_bits
+  use creusot.float.Float64
+  use creusot.int.UInt64BW
+  use creusot.prelude.Any
+  use creusot.float.Float64Logic
+  
+  function to_bits_f64 (self: Float64.t) : UInt64BW.t
+  
+  function neg_bits_f64 (x: Float64.t) : ()
+  
+  axiom neg_bits_f64_spec: forall x: Float64.t. to_bits_f64 (Float64.neg x)
+      = UInt64BW.bw_xor (to_bits_f64 x) (9223372036854775808: UInt64BW.t)
+  
+  function nan_bits_f64 (x: Float64.t) : ()
+  
+  axiom nan_bits_f64_spec: forall x: Float64.t. Float64Logic.is_nan (Float64.to_logic x)
+      = (UInt64BW.bw_and (to_bits_f64 x) (9218868437227405312: UInt64BW.t) = (9218868437227405312: UInt64BW.t)
+      /\ UInt64BW.bw_and (to_bits_f64 x) (4503599627370495: UInt64BW.t) <> (0: UInt64BW.t))
+  
+  function from_bits_f64 (_1: UInt64BW.t) : Float64.t
+  
+  function to_from_bits_f64 (bits: UInt64BW.t) : ()
+  
+  axiom to_from_bits_f64_spec: forall bits: UInt64BW.t. to_bits_f64 (from_bits_f64 bits) = bits
+  
+  function from_to_bits_f64 (x: Float64.t) : ()
+  
+  axiom from_to_bits_f64_spec: forall x: Float64.t. from_bits_f64 (to_bits_f64 x) = x
+  
+  constant const_NAN: Float64.t = from_bits_f64 (9221120237041090560: UInt64BW.t)
+  
+  let to_bits (self: Float64.t) (return (x: UInt64BW.t)) = any
+    [ return (result: UInt64BW.t) -> {[@stop_split] [@expl:to_bits ensures] result = to_bits_f64 self}
+      (! return {result}) ]
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let neg_nan_bits (return (x: bool)) = (! bb0
+    [ bb0 = s0
+      [ s0 = to_bits {const_NAN} (fun (_x: UInt64BW.t) -> [ &_2 <- _x ] s1)
+      | s1 = [ &_4 <- Float64.neg const_NAN ] s2
+      | s2 = to_bits {_4} (fun (_x: UInt64BW.t) -> [ &_3 <- _x ] s3)
+      | s3 = [ &_ret <- _2 = _3 ] s4
+      | s4 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l ()
+    | & _2: UInt64BW.t = Any.any_l ()
+    | & _3: UInt64BW.t = Any.any_l ()
+    | & _4: Float64.t = Any.any_l () ])
+    [ return (result: bool) -> {[@stop_split] [@expl:neg_nan_bits ensures] result = false} (! return {result}) ]
+end
+module M_neg_nan_bits_f32
+  use creusot.float.Float32
+  use creusot.int.UInt32BW
+  use creusot.prelude.Any
+  use creusot.float.Float32Logic
+  
+  function to_bits_f32 (self: Float32.t) : UInt32BW.t
+  
+  function neg_bits_f32 (x: Float32.t) : ()
+  
+  axiom neg_bits_f32_spec: forall x: Float32.t. to_bits_f32 (Float32.neg x)
+      = UInt32BW.bw_xor (to_bits_f32 x) (2147483648: UInt32BW.t)
+  
+  function nan_bits_f32 (x: Float32.t) : ()
+  
+  axiom nan_bits_f32_spec: forall x: Float32.t. Float32Logic.is_nan (Float32.to_logic x)
+      = (UInt32BW.bw_and (to_bits_f32 x) (2139095040: UInt32BW.t) = (2139095040: UInt32BW.t)
+      /\ UInt32BW.bw_and (to_bits_f32 x) (8388607: UInt32BW.t) <> (0: UInt32BW.t))
+  
+  function from_bits_f32 (_1: UInt32BW.t) : Float32.t
+  
+  function to_from_bits_f32 (bits: UInt32BW.t) : ()
+  
+  axiom to_from_bits_f32_spec: forall bits: UInt32BW.t. to_bits_f32 (from_bits_f32 bits) = bits
+  
+  function from_to_bits_f32 (x: Float32.t) : ()
+  
+  axiom from_to_bits_f32_spec: forall x: Float32.t. from_bits_f32 (to_bits_f32 x) = x
+  
+  constant const_NAN: Float32.t = from_bits_f32 (2143289344: UInt32BW.t)
+  
+  let to_bits (self: Float32.t) (return (x: UInt32BW.t)) = any
+    [ return (result: UInt32BW.t) -> {[@stop_split] [@expl:to_bits ensures] result = to_bits_f32 self}
+      (! return {result}) ]
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let neg_nan_bits_f32 (return (x: UInt32BW.t)) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_2 <- Float32.neg const_NAN ] s1
+      | s1 = to_bits {_2} (fun (_x: UInt32BW.t) -> [ &_ret <- _x ] s2)
+      | s2 = return {_ret} ] ] [ & _ret: UInt32BW.t = Any.any_l () | & _2: Float32.t = Any.any_l () ])
+    [ return (result: UInt32BW.t) -> {[@stop_split] [@expl:neg_nan_bits_f32 ensures] result = (4290772992: UInt32BW.t)}
+      (! return {result}) ]
+end
+module M_neg_zero
+  use creusot.float.Float64Logic
+  use creusot.float.Float64
+  use creusot.prelude.Any
+  
+  predicate lt_log_f64 [@inline:trivial] (self: Float64.t) (other: Float64.t) =
+    Float64Logic.lt (Float64.to_logic self) (Float64.to_logic other)
+  
+  meta "rewrite_def" predicate lt_log_f64
+  
+  function div_f64 (self: Float64.t) (other: Float64.t) : Float64.t
+  
+  axiom div_f64_spec:
+    forall self: Float64.t, other: Float64.t [div_f64 self other]. Float64.to_logic (div_f64 self other)
+      = Float64Logic.div (Float64Logic.RNE) (Float64.to_logic self) (Float64.to_logic other)
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let neg_zero (return (x: Float64.t)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- Float64.from_logic (-0.0: Float64Logic.t) ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: Float64.t = Any.any_l () ])
+    [ return (result: Float64.t) ->
+    {[@stop_split] [@expl:neg_zero ensures] lt_log_f64 (div_f64 (Float64.from_logic (1.0: Float64Logic.t)) result) (Float64.from_logic (0.0: Float64Logic.t))}
+      (! return {result}) ]
+end
+module M_pos_zero_f32
+  use creusot.float.Float32Logic
+  use creusot.float.Float32
+  use creusot.prelude.Any
+  
+  predicate lt_log_f32 [@inline:trivial] (self: Float32.t) (other: Float32.t) =
+    Float32Logic.lt (Float32.to_logic self) (Float32.to_logic other)
+  
+  meta "rewrite_def" predicate lt_log_f32
+  
+  predicate gt_log_f32 [@inline:trivial] (self: Float32.t) (other: Float32.t) = lt_log_f32 other self
+  
+  meta "rewrite_def" predicate gt_log_f32
+  
+  function div_f32 (self: Float32.t) (other: Float32.t) : Float32.t
+  
+  axiom div_f32_spec:
+    forall self: Float32.t, other: Float32.t [div_f32 self other]. Float32.to_logic (div_f32 self other)
+      = Float32Logic.div (Float32Logic.RNE) (Float32.to_logic self) (Float32.to_logic other)
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let pos_zero_f32 (return (x: Float32.t)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- Float32.from_logic (0.0: Float32Logic.t) ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: Float32.t = Any.any_l () ])
+    [ return (result: Float32.t) ->
+    {[@stop_split] [@expl:pos_zero_f32 ensures] gt_log_f32 (div_f32 (Float32.from_logic (1.0: Float32Logic.t)) result) (Float32.from_logic (0.0: Float32Logic.t))}
+      (! return {result}) ]
+end
+module M_sum_f32
+  use creusot.float.Float32Logic
+  use creusot.float.Float32
+  use creusot.prelude.Any
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let sum_f32 (return (x: Float32.t)) = (! bb0
+    [ bb0 = s0
+      [ s0 = Float32.add {Float32.from_logic (1.0: Float32Logic.t)} {Float32.from_logic (2.0: Float32Logic.t)}
+          (fun (_x: Float32.t) -> [ &_ret <- _x ] s1)
+      | s1 = return {_ret} ] ] [ & _ret: Float32.t = Any.any_l () ])
+    [ return (result: Float32.t) -> {[@stop_split] [@expl:sum_f32 ensures] result
+      = Float32.from_logic (3.0: Float32Logic.t)}
+      (! return {result}) ]
+end
+module M_zero_eq
+  use creusot.float.Float64Logic
+  use creusot.float.Float64
+  use creusot.prelude.Any
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let zero_eq (return (x: bool)) = (! bb0
+    [ bb0 = s0
+      [ s0 =
+        [ &_ret <- Float64.eq (Float64.from_logic (0.0: Float64Logic.t)) (Float64.from_logic (-0.0: Float64Logic.t)) ]
+        s1
+      | s1 = return {_ret} ] ] [ & _ret: bool = Any.any_l () ])
+    [ return (result: bool) -> {[@stop_split] [@expl:zero_eq ensures] result = true} (! return {result}) ]
+end
+module M_zeros_logic
+  use creusot.prelude.Any
+  use creusot.float.Float64Logic
+  use creusot.float.Float64
+  use creusot.float.Float32Logic
+  use creusot.float.Float32
+  
+  predicate lt_log_f64 [@inline:trivial] (self: Float64.t) (other: Float64.t) =
+    Float64Logic.lt (Float64.to_logic self) (Float64.to_logic other)
+  
+  meta "rewrite_def" predicate lt_log_f64
+  
+  function div_f64 (self: Float64.t) (other: Float64.t) : Float64.t
+  
+  axiom div_f64_spec:
+    forall self: Float64.t, other: Float64.t [div_f64 self other]. Float64.to_logic (div_f64 self other)
+      = Float64Logic.div (Float64Logic.RNE) (Float64.to_logic self) (Float64.to_logic other)
+  
+  predicate lt_log_f32 [@inline:trivial] (self: Float32.t) (other: Float32.t) =
+    Float32Logic.lt (Float32.to_logic self) (Float32.to_logic other)
+  
+  meta "rewrite_def" predicate lt_log_f32
+  
+  predicate gt_log_f32 [@inline:trivial] (self: Float32.t) (other: Float32.t) = lt_log_f32 other self
+  
+  meta "rewrite_def" predicate gt_log_f32
+  
+  function div_f32 (self: Float32.t) (other: Float32.t) : Float32.t
+  
+  axiom div_f32_spec:
+    forall self: Float32.t, other: Float32.t [div_f32 self other]. Float32.to_logic (div_f32 self other)
+      = Float32Logic.div (Float32Logic.RNE) (Float32.to_logic self) (Float32.to_logic other)
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let zeros (return (x: ())) = (! bb0
+    [ bb0 = return {_ret} ] [ & _ret: () = Any.any_l () ])
+    [ return (result: ()) ->
+    {[@stop_split] [@expl:zeros ensures] ([@stop_split] [@expl:zeros_logic ensures #0] lt_log_f64 (div_f64 (Float64.from_logic (1.0: Float64Logic.t)) (Float64.neg (Float64.from_logic (0.0: Float64Logic.t)))) (Float64.from_logic (0.0: Float64Logic.t)))
+      /\ ([@stop_split] [@expl:zeros_logic ensures #1] gt_log_f32 (div_f32 (Float32.from_logic (1.0: Float32Logic.t)) (Float32.from_logic (0.0: Float32Logic.t))) (Float32.from_logic (0.0: Float32Logic.t)))
+      /\ ([@stop_split] [@expl:zeros_logic ensures #2] Float64.from_logic (0.0: Float64Logic.t)
+      <> Float64.neg (Float64.from_logic (0.0: Float64Logic.t)))}
+      (! return {result}) ]
+end

@@ -292,11 +292,11 @@ macro_rules! impl_atomic_int {
             #[doc = concat!("Wrapper for [`std::sync::atomic::", stringify!($atomic_type), "::fetch_sub`].")]
             #[requires(order == Ord::ORDERING)]
             #[requires(forall<c: &mut Committer<Self, $int_type, Ord::Load, Ord::Store>>
-                !c.shot_store() ==> c.ward() == *self ==> c.val_store() == val - c.val_load() ==>
+                !c.shot_store() ==> c.ward() == *self ==> c.val_store() == c.val_load() - val ==>
                 f.precondition((c,)) && (f.postcondition_once((c,), ()) ==> (^c).shot_store())
             )]
             #[ensures(exists<c: &mut Committer<Self, $int_type, Ord::Load, Ord::Store>>
-                !c.shot_store() && c.ward() == *self && c.val_store() == val - c.val_load() &&
+                !c.shot_store() && c.ward() == *self && c.val_store() == c.val_load() - val &&
                 c.val_load() == result && f.postcondition_once((c,), ())
             )]
             #[inline(always)]

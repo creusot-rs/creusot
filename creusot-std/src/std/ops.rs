@@ -325,7 +325,15 @@ extern_spec! {
                 fn contains<U: ?Sized + PartialOrd<T> + DeepModel<DeepModelTy = T::DeepModelTy>>(&self, item: &U) -> bool
                     where T: PartialOrd<U>;
 
-                #[ensures(result == !exists<item: T::DeepModelTy> between(self.start_bound_logic().deep_model(), item, self.end_bound_logic().deep_model()))]
+                // NOTE: (Excluded(0u32), Excluded(1u32)) is not considered empty, but it does not contain any integer.
+                // This is the way it is defined in the standard library, even though it is counter-intuitive.
+                #[ensures(result == match (self.start_bound_logic().deep_model(), self.end_bound_logic().deep_model()) {
+                    (Bound::Unbounded, _) | (_, Bound::Unbounded) => false,
+                    (Bound::Included(start), Bound::Included(end)) => !(start <= end),
+                    (Bound::Included(start), Bound::Excluded(end))
+                    | (Bound::Excluded(start), Bound::Included(end))
+                    | (Bound::Excluded(start), Bound::Excluded(end)) => !(start < end),
+                })]
                 fn is_empty(&self) -> bool where T: PartialOrd;
             }
         }
