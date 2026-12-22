@@ -12,7 +12,7 @@ use crate::{
 };
 use rustc_abi::{FieldIdx, VariantIdx};
 use rustc_hir::{def::DefKind, def_id::DefId};
-use rustc_middle::ty::{EarlyBinder, GenericArg, Ty, TyKind, TypingEnv};
+use rustc_middle::ty::{self, GenericArg, Ty, TyKind, TypingEnv};
 use rustc_span::{DUMMY_SP, Span};
 use std::collections::HashSet;
 
@@ -266,10 +266,8 @@ pub(crate) fn inv_call<'tcx>(
     scope_id: DefId,
     term: Term<'tcx>,
 ) -> Option<Term<'tcx>> {
-    let ty = ctx.normalize_erasing_regions(
-        typing_env,
-        EarlyBinder::bind(ctx.tcx, term.ty).instantiate_identity(),
-    );
+    let ty =
+        ctx.normalize_erasing_regions(typing_env, ty::set_aliases_to_non_rigid(ctx.tcx, term.ty));
     if is_tyinv_trivial(ctx, scope_id, typing_env, ty, term.span) {
         return None;
     }

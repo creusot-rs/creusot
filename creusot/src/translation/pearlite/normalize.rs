@@ -10,7 +10,7 @@ use crate::{
 };
 use rustc_hir::def_id::DefId;
 use rustc_middle::ty::{
-    EarlyBinder, GenericArgs, TypingEnv, normalize_erasing_regions::NormalizationError,
+    self, GenericArgs, TypingEnv, normalize_erasing_regions::NormalizationError,
 };
 use rustc_span::{DUMMY_SP, Span};
 
@@ -42,11 +42,8 @@ pub(crate) fn try_normalize<'tcx>(
     mut term: Term<'tcx>,
 ) -> Result<Term<'tcx>, NormalizeError<'tcx>> {
     NormalizeTerm { typing_env, ctx }.visit_mut_term(&mut term)?;
-    ctx.try_normalize_erasing_regions(
-        typing_env,
-        EarlyBinder::bind(ctx.tcx, term).instantiate_identity(),
-    )
-    .map_err(NormalizeError::Normalize)
+    ctx.try_normalize_erasing_regions(typing_env, ty::set_aliases_to_non_rigid(ctx.tcx, term))
+        .map_err(NormalizeError::Normalize)
 }
 
 pub(crate) fn normalize<'tcx>(

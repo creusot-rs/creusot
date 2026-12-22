@@ -12,7 +12,7 @@ use rustc_infer::{
     infer::TyCtxtInferExt,
     traits::{Obligation, ObligationCause, TraitEngine},
 };
-use rustc_middle::ty::{EarlyBinder, GenericArgs, ParamEnv, Ty, TypingEnv, TypingMode};
+use rustc_middle::ty::{GenericArgs, ParamEnv, Ty, TypingEnv, TypingMode};
 use rustc_span::{ErrorGuaranteed, Span};
 use rustc_trait_selection::{
     error_reporting::InferCtxtErrorExt, solve::FulfillmentCtxt, traits::TraitErrors,
@@ -134,10 +134,8 @@ fn logic_refinement_term<'tcx>(
     let typing_env = TypingEnv::non_body_analysis(ctx.tcx, impl_item_id);
 
     // Get the contract of the trait version
-    let mut trait_sig = EarlyBinder::bind(ctx.tcx, ctx.sig(trait_item_id).clone())
-        .instantiate(ctx.tcx, refn_subst)
-        .skip_normalization()
-        .normalize_contract(ctx, typing_env);
+    let mut trait_sig =
+        ctx.sig(trait_item_id).clone().instantiate_and_normalize(ctx, refn_subst, typing_env);
 
     let impl_sig = ctx.sig(impl_item_id);
     if trait_sig.contract.unspecified() || impl_sig.contract.inherited() {

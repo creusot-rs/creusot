@@ -20,7 +20,7 @@ use crate::{
 use rustc_hir::def_id::DefId;
 use rustc_middle::{
     mir::{PlaceTy, ProjectionElem},
-    ty::{self, EarlyBinder, GenericArg, Ty, TyCtxt, TyKind},
+    ty::{self, GenericArg, Ty, TyCtxt, TyKind},
 };
 use rustc_span::Span;
 use std::{cell::Cell, collections::HashMap, iter::repeat_n, ops::Deref};
@@ -195,9 +195,11 @@ impl<'tcx, N: Namer<'tcx>> VCGenCtx<'_, 'tcx, N> {
             //  pre(f)(a0..an) /\ variant(f)(a0..an) /\ (post(f)(a0..an, F(a0..an)) -> Q(F a0..an))
             // ))
             &TermKind::Call { id, subst, ref args } => self.build_wp_slice(args, &|args| {
-                let pre_sig = EarlyBinder::bind(self.ctx.tcx, self.ctx.sig(id).clone())
-                    .instantiate(self.ctx.tcx, subst)
-                    .skip_normalization().normalize_contract(self.ctx, self.names.typing_env());
+                let pre_sig = self.ctx.sig(id).clone().instantiate_and_normalize(
+                    self.ctx,
+                    subst,
+                    self.names.typing_env(),
+                );
 
                 let mut variant = Exp::mk_true();
 

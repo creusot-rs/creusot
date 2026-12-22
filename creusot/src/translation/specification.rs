@@ -581,15 +581,6 @@ pub(crate) struct PreSignature<'tcx> {
 }
 
 impl<'tcx> PreSignature<'tcx> {
-    pub(crate) fn normalize_contract(
-        mut self,
-        ctx: &TranslationCtx<'tcx>,
-        typing_env: TypingEnv<'tcx>,
-    ) -> Self {
-        self.contract = self.contract.normalize(ctx, typing_env);
-        self
-    }
-
     pub(crate) fn instantiate_and_normalize(
         self,
         ctx: &TranslationCtx<'tcx>,

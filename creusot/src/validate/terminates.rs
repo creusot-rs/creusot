@@ -922,7 +922,7 @@ pub(crate) fn proof_tree_nodes<'tcx>(
     while let Some(trait_ref) = predicates.pop() {
         let Ok(trait_ref) = tcx.try_normalize_erasing_regions(
             typing_env,
-            EarlyBinder::bind(tcx, trait_ref).instantiate_identity(),
+            ty::set_aliases_to_non_rigid(tcx, trait_ref),
         ) else {
             tcx.dcx().delayed_bug("failed to normalize trait ref");
             continue;
