@@ -24,7 +24,7 @@ pub mod vcgen;
 pub(crate) fn translate_logic(ctx: &Why3Generator, def_id: DefId) -> Option<FileModule> {
     let names = Dependencies::new(ctx, def_id);
     names.visit_source();
-    let pre_sig = ctx.sig(def_id).clone().normalize_contract(ctx, ctx.typing_env(def_id));
+    let pre_sig = ctx.sig(def_id).clone();
 
     // FIXME: this corresponds to not checking the contract in logic functions
     // that are not recursive and that do not have any contract.
