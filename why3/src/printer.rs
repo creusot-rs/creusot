@@ -8,7 +8,7 @@ use crate::{
     exp::{AssocDir, BinOp, Binder, Constant, Pattern, Precedence, Quant, Trigger, UnOp},
     ty::Type,
 };
-use num::{Float, Zero};
+use num::Float;
 use pretty::*;
 use std::{
     collections::{HashMap, HashSet},
@@ -1149,20 +1149,23 @@ impl Print for Constant {
 }
 
 fn print_float(f: f64) -> String {
-    if f.fract() != 0.0 {
-        let (mantissa, exp, _) = f.integer_decode();
-        let leading = if f.is_subnormal() { "0" } else { "1" };
-
-        format!(
-            "{}0x{}.{:012x}p{}",
-            if f.is_sign_negative() { "-" } else { "" },
-            leading,
-            mantissa & !(1 << 52),
-            exp + 52
-        )
-    } else {
-        format!("{}{f}.0", if f.is_sign_negative() && f.is_zero() { "-" } else { "" })
+    assert!(f.is_finite());
+    if f.fract() == 0.0 && f.abs() < (1u64 << 53) as f64 {
+        return format!("{f}.0");
     }
+    let (mantissa, exp, sign) = f.integer_decode();
+    let sign = if sign < 0 { "-" } else { "" };
+    let (leading, fraction, exp) = if f.is_subnormal() {
+        // `mantissa == fraction << 1`, so `f == sign * 0x0.<fraction> * 2^(exp + 53)`
+        (0, mantissa >> 1, exp + 53)
+    } else {
+        // `mantissa == 2^52 + fraction`, so `f == sign * 0x1.<fraction> * 2^(exp + 52)`
+        (1, mantissa & ((1 << 52) - 1), exp + 52)
+    };
+    let fraction = format!("{fraction:013x}");
+    let fraction = fraction.trim_end_matches('0');
+    let fraction = if fraction.is_empty() { "0" } else { fraction };
+    format!("{sign}0x{leading}.{fraction}p{exp}")
 }
 
 impl Print for TyDecl {

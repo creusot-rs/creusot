@@ -1,0 +1,78 @@
+module M_big
+  use creusot.float.Float64
+  use creusot.prelude.Any
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let big (return (x: Float64.t)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- (0x1.52d02c7e14af6p76: Float64.t) ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: Float64.t = Any.any_l () ]) [ return (result: Float64.t) -> (! return {result}) ]
+end
+module M_neg_zero
+  use creusot.float.Float64
+  use creusot.prelude.Any
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let neg_zero (return (x: Float64.t)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- (-0.0: Float64.t) ] s1 | s1 = return {_ret} ] ] [ & _ret: Float64.t = Any.any_l () ])
+    [ return (result: Float64.t) -> (! return {result}) ]
+end
+module M_small_fraction
+  use creusot.float.Float64
+  use creusot.prelude.Any
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let small_fraction (return (x: bool)) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &x <- (0x1.08p0: Float64.t) ] s1
+      | s1 = [ &_ret <- Float64.eq x (0x1.8p0: Float64.t) ] s2
+      | s2 = return {_ret} ] ] [ & _ret: bool = Any.any_l () | & x: Float64.t = Any.any_l () ])
+    [ return (result: bool) -> {[@stop_split] [@expl:small_fraction ensures] not result} (! return {result}) ]
+end
+module M_small_fraction_f32
+  use creusot.float.Float32
+  use creusot.prelude.Any
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let small_fraction_f32 (return (x: Float32.t)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- (0x1.08p0: Float32.t) ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: Float32.t = Any.any_l () ]) [ return (result: Float32.t) -> (! return {result}) ]
+end
+module M_subnormal
+  use creusot.float.Float64
+  use creusot.prelude.Any
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let subnormal (return (x: bool)) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &x <- (0x0.cp-1022: Float64.t) ] s1
+      | s1 = [ &_ret <- Float64.eq x (0x0.4p-1022: Float64.t) ] s2
+      | s2 = return {_ret} ] ] [ & _ret: bool = Any.any_l () | & x: Float64.t = Any.any_l () ])
+    [ return (result: bool) -> {[@stop_split] [@expl:subnormal ensures] not result} (! return {result}) ]
+end
+module M_subnormal_f32
+  use creusot.float.Float32
+  use creusot.prelude.Any
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let subnormal_f32 (return (x: Float32.t)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- (0x1.16c2p-133: Float32.t) ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: Float32.t = Any.any_l () ]) [ return (result: Float32.t) -> (! return {result}) ]
+end
