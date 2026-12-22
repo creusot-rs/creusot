@@ -559,6 +559,8 @@ impl<K, V> Iterator for Iter<K, V> {
     }
 }
 
+impl<K, V> core::iter::FusedIterator for Iter<K, V> {}
+
 impl<K, V> IteratorSpec for Iter<K, V> {
     #[logic(prophetic, open)]
     fn produces(self, visited: Seq<(K, V)>, o: Self) -> bool {

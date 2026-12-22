@@ -1,0 +1,51 @@
+(* <std::iter::Empty<T> as std::iter::fuse::FusableIteratorSpec> *)
+
+use creusot.prelude.MutBorrow
+use seq.Seq
+
+type t_Empty_T
+
+type t_T
+
+predicate is_fused_Empty_T
+
+predicate is_empty_log_T (self: Seq.seq t_T)
+
+axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+
+axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+    = (self = (Seq.empty: Seq.seq t_T))
+
+predicate produces_Empty_T (self: t_Empty_T) (visited: Seq.seq t_T) (o: t_Empty_T) = is_empty_log_T visited /\ self = o
+
+function produces_trans_Empty_T (a: t_Empty_T) (ab: Seq.seq t_T) (b: t_Empty_T) (bc: Seq.seq t_T) (c: t_Empty_T) : ()
+
+axiom produces_trans_Empty_T_spec:
+  forall a: t_Empty_T, ab: Seq.seq t_T, b: t_Empty_T, bc: Seq.seq t_T, c: t_Empty_T. produces_Empty_T a ab b
+    -> produces_Empty_T b bc c -> produces_Empty_T a (Seq.(++) ab bc) c
+
+function produces_refl_Empty_T (self: t_Empty_T) : ()
+
+axiom produces_refl_Empty_T_spec: forall self: t_Empty_T. produces_Empty_T self (Seq.empty: Seq.seq t_T) self
+
+predicate resolve_refmut_Empty_T [@inline:trivial] (_1: MutBorrow.t t_Empty_T) = _1.final = _1.current
+
+meta "rewrite_def" predicate resolve_refmut_Empty_T
+
+predicate completed_Empty_T (self: MutBorrow.t t_Empty_T) = resolve_refmut_Empty_T self
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : MutBorrow.t t_Empty_T
+
+constant steps : Seq.seq t_T
+
+constant next : t_Empty_T
+
+function fusable_Empty_T (self: MutBorrow.t t_Empty_T) (steps: Seq.seq t_T) (next: t_Empty_T) : ()
+
+goal vc_fusable_Empty_T: is_fused_Empty_T
+  -> completed_Empty_T self
+  -> produces_Empty_T self.final steps next -> ([@stop_split] [@expl:fusable ensures] is_empty_log_T steps)

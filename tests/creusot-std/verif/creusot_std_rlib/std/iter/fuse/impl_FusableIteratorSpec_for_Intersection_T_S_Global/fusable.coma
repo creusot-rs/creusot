@@ -1,0 +1,93 @@
+(* <std::collections::hash_set::Intersection<'a, T, S> as std::iter::fuse::FusableIteratorSpec> *)
+
+use creusot.prelude.MutBorrow
+use seq.Seq
+use set.Fset
+use int.Int
+
+type t_Intersection_T_S_Global
+
+type t_T
+
+predicate is_fused_Intersection_T_S_Global
+
+type t_DeepModelTy
+
+function view_Intersection_T_S_Global (self: t_Intersection_T_S_Global) : Fset.fset t_DeepModelTy
+
+predicate contains_DeepModelTy [@inline:trivial] (self: Fset.fset t_DeepModelTy) (e: t_DeepModelTy) = Fset.mem e self
+
+meta "rewrite_def" predicate contains_DeepModelTy
+
+function deep_model_T (self: t_T) : t_DeepModelTy
+
+function deep_model_ref_T [@inline:trivial] (self: t_T) : t_DeepModelTy = deep_model_T self
+
+meta "rewrite_def" function deep_model_ref_T
+
+predicate contains_ref_T (self: Seq.seq t_T) (x: t_T) =
+  exists i: int. 0 <= i /\ i < Seq.length self /\ Seq.get self i = x
+
+predicate set_produces_ref_T (start: t_Intersection_T_S_Global) (visited: Seq.seq t_T) (end': t_Intersection_T_S_Global) =
+  Fset.cardinal (view_Intersection_T_S_Global start)
+    = Seq.length visited + Fset.cardinal (view_Intersection_T_S_Global end')
+  /\ (forall x: t_DeepModelTy. contains_DeepModelTy (view_Intersection_T_S_Global start) x
+      -> (exists x1: t_T. deep_model_ref_T x1 = x /\ contains_ref_T visited x1)
+      \/ contains_DeepModelTy (view_Intersection_T_S_Global end') x)
+  /\ (forall x: t_T. contains_ref_T visited x
+      -> contains_DeepModelTy (view_Intersection_T_S_Global start) (deep_model_ref_T x)
+      /\ not contains_DeepModelTy (view_Intersection_T_S_Global end') (deep_model_ref_T x))
+  /\ (forall x: t_DeepModelTy. contains_DeepModelTy (view_Intersection_T_S_Global end') x
+      -> contains_DeepModelTy (view_Intersection_T_S_Global start) x
+      /\ not (exists x1: t_T. deep_model_ref_T x1 = x /\ contains_ref_T visited x1))
+  /\ (forall i: int, j: int. 0 <= i
+      /\ i < Seq.length visited
+      /\ 0 <= j /\ j < Seq.length visited /\ deep_model_ref_T (Seq.get visited i) = deep_model_ref_T (Seq.get visited j)
+    -> i = j)
+
+predicate produces_Intersection_T_S_Global (self: t_Intersection_T_S_Global) (visited: Seq.seq t_T) (o: t_Intersection_T_S_Global) =
+  set_produces_ref_T self visited o
+
+function produces_trans_Intersection_T_S_Global (a: t_Intersection_T_S_Global) (ab: Seq.seq t_T) (b: t_Intersection_T_S_Global) (bc: Seq.seq t_T) (c: t_Intersection_T_S_Global) : ()
+
+axiom produces_trans_Intersection_T_S_Global_spec:
+  forall a: t_Intersection_T_S_Global, ab: Seq.seq t_T, b: t_Intersection_T_S_Global, bc: Seq.seq t_T, c: t_Intersection_T_S_Global. produces_Intersection_T_S_Global a ab b
+    -> produces_Intersection_T_S_Global b bc c -> produces_Intersection_T_S_Global a (Seq.(++) ab bc) c
+
+function produces_refl_Intersection_T_S_Global (self: t_Intersection_T_S_Global) : ()
+
+axiom produces_refl_Intersection_T_S_Global_spec:
+  forall self: t_Intersection_T_S_Global. produces_Intersection_T_S_Global self (Seq.empty: Seq.seq t_T) self
+
+predicate resolve_refmut_Intersection_T_S_Global [@inline:trivial] (_1: MutBorrow.t t_Intersection_T_S_Global) =
+  _1.final = _1.current
+
+meta "rewrite_def" predicate resolve_refmut_Intersection_T_S_Global
+
+predicate completed_Intersection_T_S_Global (self: MutBorrow.t t_Intersection_T_S_Global) =
+  resolve_refmut_Intersection_T_S_Global self /\ Fset.is_empty (view_Intersection_T_S_Global self.current)
+
+predicate is_empty_log_ref_T (self: Seq.seq t_T)
+
+axiom is_empty_log_ref_T_def: forall self: Seq.seq t_T [is_empty_log_ref_T self]. is_empty_log_ref_T self
+    = (Seq.length self = 0)
+
+axiom is_empty_log_ref_T_spec: forall self: Seq.seq t_T [is_empty_log_ref_T self]. is_empty_log_ref_T self
+    = (self = (Seq.empty: Seq.seq t_T))
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : MutBorrow.t t_Intersection_T_S_Global
+
+constant steps : Seq.seq t_T
+
+constant next : t_Intersection_T_S_Global
+
+function fusable_Intersection_T_S_Global (self: MutBorrow.t t_Intersection_T_S_Global) (steps: Seq.seq t_T) (next: t_Intersection_T_S_Global) : ()
+
+goal vc_fusable_Intersection_T_S_Global: is_fused_Intersection_T_S_Global
+  -> completed_Intersection_T_S_Global self
+  -> produces_Intersection_T_S_Global self.final steps next
+  -> ([@stop_split] [@expl:fusable ensures] is_empty_log_ref_T steps)

@@ -1,0 +1,60 @@
+(* <std::collections::vec_deque::Iter<'a, T> as std::iter::fuse::FusableIteratorSpec> *)
+
+use creusot.prelude.MutBorrow
+use seq.Seq
+use int.Int
+
+type t_Iter_T
+
+type t_T
+
+predicate is_fused_Iter_T
+
+function view_Iter_T (self: t_Iter_T) : Seq.seq t_T
+
+predicate produces_Iter_T (self: t_Iter_T) (visited: Seq.seq t_T) (tl: t_Iter_T) =
+  Seq.length (view_Iter_T self) = Seq.length visited + Seq.length (view_Iter_T tl)
+  /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = Seq.get (view_Iter_T self) i)
+  /\ (forall i: int. 0 <= i /\ i < Seq.length (view_Iter_T tl)
+    -> Seq.get (view_Iter_T tl) i = Seq.get (view_Iter_T self) (Seq.length visited + i))
+
+function produces_trans_Iter_T (a: t_Iter_T) (ab: Seq.seq t_T) (b: t_Iter_T) (bc: Seq.seq t_T) (c: t_Iter_T) : ()
+
+axiom produces_trans_Iter_T_spec:
+  forall a: t_Iter_T, ab: Seq.seq t_T, b: t_Iter_T, bc: Seq.seq t_T, c: t_Iter_T. produces_Iter_T a ab b
+    -> produces_Iter_T b bc c -> produces_Iter_T a (Seq.(++) ab bc) c
+
+function produces_refl_Iter_T (self: t_Iter_T) : ()
+
+axiom produces_refl_Iter_T_spec: forall self: t_Iter_T. produces_Iter_T self (Seq.empty: Seq.seq t_T) self
+
+predicate resolve_refmut_Iter_T [@inline:trivial] (_1: MutBorrow.t t_Iter_T) = _1.final = _1.current
+
+meta "rewrite_def" predicate resolve_refmut_Iter_T
+
+predicate is_empty_log_ref_T (self: Seq.seq t_T)
+
+axiom is_empty_log_ref_T_def: forall self: Seq.seq t_T [is_empty_log_ref_T self]. is_empty_log_ref_T self
+    = (Seq.length self = 0)
+
+axiom is_empty_log_ref_T_spec: forall self: Seq.seq t_T [is_empty_log_ref_T self]. is_empty_log_ref_T self
+    = (self = (Seq.empty: Seq.seq t_T))
+
+predicate completed_Iter_T (self: MutBorrow.t t_Iter_T) =
+  resolve_refmut_Iter_T self /\ is_empty_log_ref_T (view_Iter_T self.current)
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : MutBorrow.t t_Iter_T
+
+constant steps : Seq.seq t_T
+
+constant next : t_Iter_T
+
+function fusable_Iter_T (self: MutBorrow.t t_Iter_T) (steps: Seq.seq t_T) (next: t_Iter_T) : ()
+
+goal vc_fusable_Iter_T: is_fused_Iter_T
+  -> completed_Iter_T self
+  -> produces_Iter_T self.final steps next -> ([@stop_split] [@expl:fusable ensures] is_empty_log_ref_T steps)

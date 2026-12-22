@@ -1,0 +1,129 @@
+(* <std::ops::RangeInclusive<Idx> as std::iter::fuse::FusableIteratorSpec> *)
+
+use creusot.prelude.MutBorrow
+use seq.Seq
+use int.Int
+
+type t_RangeInclusive_Idx
+
+type t_Idx
+
+predicate is_fused_RangeInclusive_Idx
+
+type t_DeepModelTy
+
+predicate lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
+
+predicate le_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
+
+function le_lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy) : ()
+
+axiom le_lt_log_DeepModelTy_spec: forall self: t_DeepModelTy, other: t_DeepModelTy. le_log_DeepModelTy self other
+    = (lt_log_DeepModelTy self other \/ self = other)
+
+function transitive_DeepModelTy (x: t_DeepModelTy) (y: t_DeepModelTy) (z: t_DeepModelTy) : ()
+
+axiom transitive_DeepModelTy_spec: forall x: t_DeepModelTy, y: t_DeepModelTy, z: t_DeepModelTy. lt_log_DeepModelTy x y
+    -> lt_log_DeepModelTy y z -> lt_log_DeepModelTy x z
+
+function irreflexive_DeepModelTy (self: t_DeepModelTy) : ()
+
+axiom irreflexive_DeepModelTy_spec: forall self: t_DeepModelTy. not lt_log_DeepModelTy self self
+
+function deep_model_Idx (self: t_Idx) : t_DeepModelTy
+
+function start_log_RangeInclusive_Idx (self: t_RangeInclusive_Idx) : t_Idx
+
+function end_log_RangeInclusive_Idx (self: t_RangeInclusive_Idx) : t_Idx
+
+predicate is_empty_log_RangeInclusive_Idx (self: t_RangeInclusive_Idx)
+
+axiom is_empty_log_RangeInclusive_Idx_spec:
+  forall self: t_RangeInclusive_Idx [is_empty_log_RangeInclusive_Idx self]. not is_empty_log_RangeInclusive_Idx self
+    -> le_log_DeepModelTy (deep_model_Idx (start_log_RangeInclusive_Idx self)) (deep_model_Idx (end_log_RangeInclusive_Idx self))
+
+predicate is_empty_log_Idx (self: Seq.seq t_Idx)
+
+axiom is_empty_log_Idx_def: forall self: Seq.seq t_Idx [is_empty_log_Idx self]. is_empty_log_Idx self
+    = (Seq.length self = 0)
+
+axiom is_empty_log_Idx_spec: forall self: Seq.seq t_Idx [is_empty_log_Idx self]. is_empty_log_Idx self
+    = (self = (Seq.empty: Seq.seq t_Idx))
+
+predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
+
+meta "rewrite_def" predicate gt_log_Int
+
+predicate steps_Idx (self: t_Idx) (count: int) (other: t_Idx)
+
+function steps_up_Idx (self: t_Idx) (count: int) (other: t_Idx) : ()
+
+axiom steps_up_Idx_spec: forall self: t_Idx, count: int, other: t_Idx. steps_Idx self count other
+    -> lt_log_DeepModelTy (deep_model_Idx self) (deep_model_Idx other) = (0 < count)
+
+function steps_trans_Idx (a: t_Idx) (ab: int) (b: t_Idx) (bc: int) (c: t_Idx) : ()
+
+axiom steps_trans_Idx_spec: forall a: t_Idx, ab: int, b: t_Idx, bc: int, c: t_Idx. steps_Idx a ab b
+    -> steps_Idx b bc c -> steps_Idx a (ab + bc) c
+
+function steps_sym_Idx (a: t_Idx) (ab: int) (b: t_Idx) : ()
+
+axiom steps_sym_Idx_spec: forall a: t_Idx, ab: int, b: t_Idx. steps_Idx a ab b -> steps_Idx b (- ab) a
+
+function steps_refl_Idx (self: t_Idx) : ()
+
+axiom steps_refl_Idx_spec: forall self: t_Idx. steps_Idx self 0 self
+
+function steps_unique_Idx (self: t_Idx) (count1: int) (count2: int) (other: t_Idx) : ()
+
+axiom steps_unique_Idx_spec: forall self: t_Idx, count1: int, count2: int, other: t_Idx. steps_Idx self count1 other
+    -> steps_Idx self count2 other -> count1 = count2
+
+function injective_deep_model_Idx (a: t_Idx) (b: t_Idx) : ()
+
+axiom injective_deep_model_Idx_spec: forall a: t_Idx, b: t_Idx. deep_model_Idx a = deep_model_Idx b -> a = b
+
+predicate produces_RangeInclusive_Idx (self: t_RangeInclusive_Idx) (visited: Seq.seq t_Idx) (o: t_RangeInclusive_Idx) =
+  (if is_empty_log_RangeInclusive_Idx self then
+      is_empty_log_Idx visited /\ is_empty_log_RangeInclusive_Idx o
+    else
+      if is_empty_log_RangeInclusive_Idx o then
+        gt_log_Int (Seq.length visited) 0
+        /\ steps_Idx (start_log_RangeInclusive_Idx self) (Seq.length visited - 1) (end_log_RangeInclusive_Idx self)
+      else
+        steps_Idx (start_log_RangeInclusive_Idx self) (Seq.length visited) (start_log_RangeInclusive_Idx o)
+        /\ end_log_RangeInclusive_Idx self = end_log_RangeInclusive_Idx o
+    
+    )
+  /\ (forall i: int. 0 <= i /\ i < Seq.length visited
+    -> steps_Idx (start_log_RangeInclusive_Idx self) i (Seq.get visited i))
+
+function produces_trans_RangeInclusive_Idx (a: t_RangeInclusive_Idx) (ab: Seq.seq t_Idx) (b: t_RangeInclusive_Idx) (bc: Seq.seq t_Idx) (c: t_RangeInclusive_Idx) : ()
+
+axiom produces_trans_RangeInclusive_Idx_spec:
+  forall a: t_RangeInclusive_Idx, ab: Seq.seq t_Idx, b: t_RangeInclusive_Idx, bc: Seq.seq t_Idx, c: t_RangeInclusive_Idx. produces_RangeInclusive_Idx a ab b
+    -> produces_RangeInclusive_Idx b bc c -> produces_RangeInclusive_Idx a (Seq.(++) ab bc) c
+
+function produces_refl_RangeInclusive_Idx (self: t_RangeInclusive_Idx) : ()
+
+axiom produces_refl_RangeInclusive_Idx_spec:
+  forall self: t_RangeInclusive_Idx. produces_RangeInclusive_Idx self (Seq.empty: Seq.seq t_Idx) self
+
+predicate completed_RangeInclusive_Idx (self: MutBorrow.t t_RangeInclusive_Idx) =
+  is_empty_log_RangeInclusive_Idx self.current /\ is_empty_log_RangeInclusive_Idx self.final
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : MutBorrow.t t_RangeInclusive_Idx
+
+constant steps : Seq.seq t_Idx
+
+constant next : t_RangeInclusive_Idx
+
+function fusable_RangeInclusive_Idx (self: MutBorrow.t t_RangeInclusive_Idx) (steps: Seq.seq t_Idx) (next: t_RangeInclusive_Idx) : ()
+
+goal vc_fusable_RangeInclusive_Idx: is_fused_RangeInclusive_Idx
+  -> completed_RangeInclusive_Idx self
+  -> produces_RangeInclusive_Idx self.final steps next -> ([@stop_split] [@expl:fusable ensures] is_empty_log_Idx steps)

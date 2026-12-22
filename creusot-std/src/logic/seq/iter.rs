@@ -45,6 +45,8 @@ impl<T> Iterator for Iter<T> {
     }
 }
 
+impl<T> core::iter::FusedIterator for Iter<T> {}
+
 impl<T> IteratorSpec for Iter<T> {
     #[logic(prophetic, inline, open)]
     fn produces(self, visited: Seq<T>, o: Self) -> bool {

@@ -1,0 +1,104 @@
+(* <std::iter::Take<I> as std::iter::fuse::FusableIteratorSpec> *)
+
+use creusot.prelude.MutBorrow
+use seq.Seq
+use creusot.int.UInt64
+use int.Int
+
+type t_Take_I
+
+type t_Item
+
+predicate is_fused_Take_I
+
+function n_Take_I (self: t_Take_I) : UInt64.t
+
+type t_I
+
+predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
+
+function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
+
+axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
+    -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
+
+function produces_refl_I (self: t_I) : ()
+
+axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
+
+function iter_Take_I (self: t_Take_I) : t_I
+
+predicate produces_Take_I (self: t_Take_I) (visited: Seq.seq t_Item) (o: t_Take_I) =
+  UInt64.t'int (n_Take_I self) = UInt64.t'int (n_Take_I o) + Seq.length visited
+  /\ produces_I (iter_Take_I self) visited (iter_Take_I o)
+
+function produces_trans_Take_I (a: t_Take_I) (ab: Seq.seq t_Item) (b: t_Take_I) (bc: Seq.seq t_Item) (c: t_Take_I) : ()
+
+axiom produces_trans_Take_I_spec:
+  forall a: t_Take_I, ab: Seq.seq t_Item, b: t_Take_I, bc: Seq.seq t_Item, c: t_Take_I. produces_Take_I a ab b
+    -> produces_Take_I b bc c -> produces_Take_I a (Seq.(++) ab bc) c
+
+function produces_refl_Take_I (self: t_Take_I) : ()
+
+axiom produces_refl_Take_I_spec: forall self: t_Take_I. produces_Take_I self (Seq.empty: Seq.seq t_Item) self
+
+predicate resolve_refmut_Take_I [@inline:trivial] (_1: MutBorrow.t t_Take_I) = _1.final = _1.current
+
+meta "rewrite_def" predicate resolve_refmut_Take_I
+
+predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
+
+meta "rewrite_def" predicate gt_log_Int
+
+predicate completed_I (self: MutBorrow.t t_I)
+
+function iter_mut_Take_I (self: MutBorrow.t t_Take_I) : MutBorrow.t t_I
+
+axiom iter_mut_Take_I_spec: forall self: MutBorrow.t t_Take_I [iter_mut_Take_I self]. iter_Take_I self.current
+      = (iter_mut_Take_I self).current
+    /\ iter_Take_I self.final = (iter_mut_Take_I self).final
+
+predicate completed_Take_I (self: MutBorrow.t t_Take_I) =
+  UInt64.t'int (n_Take_I self.current) = 0 /\ resolve_refmut_Take_I self
+  \/ gt_log_Int (UInt64.t'int (n_Take_I self.current)) 0
+  /\ UInt64.t'int (n_Take_I self.current) = UInt64.t'int (n_Take_I self.final) + 1 /\ completed_I (iter_mut_Take_I self)
+
+predicate is_empty_log_Item (self: Seq.seq t_Item)
+
+axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+    = (Seq.length self = 0)
+
+axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+    = (self = (Seq.empty: Seq.seq t_Item))
+
+predicate is_fused_I
+
+constant is_fused_true_I: () = ()
+
+axiom is_fused_true_I_spec: is_fused_I
+
+function fusable_I (self: MutBorrow.t t_I) (steps: Seq.seq t_Item) (next: t_I) : ()
+
+axiom fusable_I_spec: forall self: MutBorrow.t t_I, steps: Seq.seq t_Item, next: t_I. is_fused_I
+    -> completed_I self -> produces_I self.final steps next -> is_empty_log_Item steps
+
+function fused_I (self: MutBorrow.t t_I) (steps: Seq.seq t_Item) (next: t_I) : () = ()
+
+axiom fused_I_spec: forall self: MutBorrow.t t_I, steps: Seq.seq t_Item, next: t_I. completed_I self
+    -> produces_I self.final steps next -> is_empty_log_Item steps
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : MutBorrow.t t_Take_I
+
+constant steps : Seq.seq t_Item
+
+constant next : t_Take_I
+
+function fusable_Take_I (self: MutBorrow.t t_Take_I) (steps: Seq.seq t_Item) (next: t_Take_I) : ()
+
+goal vc_fusable_Take_I: is_fused_Take_I
+  -> completed_Take_I self
+  -> produces_Take_I self.final steps next -> ([@stop_split] [@expl:fusable ensures] is_empty_log_Item steps)

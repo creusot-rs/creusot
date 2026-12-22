@@ -1,0 +1,108 @@
+(* <std::iter::Enumerate<I> as std::iter::fuse::FusableIteratorSpec> *)
+
+use creusot.prelude.MutBorrow
+use seq.Seq
+use creusot.int.UInt64
+use int.Int
+
+type t_Enumerate_I
+
+type t_Item
+
+type tup2_usize_Item = { f0: UInt64.t; f1: t_Item }
+
+predicate is_fused_Enumerate_I
+
+function n_Enumerate_I (self: t_Enumerate_I) : UInt64.t
+
+type t_I
+
+predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
+
+function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
+
+axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
+    -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
+
+function produces_refl_I (self: t_I) : ()
+
+axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
+
+function iter_Enumerate_I (self: t_Enumerate_I) : t_I
+
+predicate produces_Enumerate_I (self: t_Enumerate_I) (visited: Seq.seq tup2_usize_Item) (o: t_Enumerate_I) =
+  Seq.length visited = UInt64.t'int (n_Enumerate_I o) - UInt64.t'int (n_Enumerate_I self)
+  /\ (exists s: Seq.seq t_Item. produces_I (iter_Enumerate_I self) s (iter_Enumerate_I o)
+    /\ Seq.length visited = Seq.length s
+    /\ (forall i: int. 0 <= i /\ i < Seq.length s
+      -> UInt64.t'int (Seq.get visited i).f0 = UInt64.t'int (n_Enumerate_I self) + i
+      /\ (Seq.get visited i).f1 = Seq.get s i))
+
+function produces_trans_Enumerate_I (a: t_Enumerate_I) (ab: Seq.seq tup2_usize_Item) (b: t_Enumerate_I) (bc: Seq.seq tup2_usize_Item) (c: t_Enumerate_I) : ()
+
+axiom produces_trans_Enumerate_I_spec:
+  forall a: t_Enumerate_I, ab: Seq.seq tup2_usize_Item, b: t_Enumerate_I, bc: Seq.seq tup2_usize_Item, c: t_Enumerate_I. produces_Enumerate_I a ab b
+    -> produces_Enumerate_I b bc c -> produces_Enumerate_I a (Seq.(++) ab bc) c
+
+function produces_refl_Enumerate_I (self: t_Enumerate_I) : ()
+
+axiom produces_refl_Enumerate_I_spec:
+  forall self: t_Enumerate_I. produces_Enumerate_I self (Seq.empty: Seq.seq tup2_usize_Item) self
+
+predicate completed_I (self: MutBorrow.t t_I)
+
+predicate completed_Enumerate_I (self: MutBorrow.t t_Enumerate_I) =
+  exists inner: MutBorrow.t t_I. inner.current = iter_Enumerate_I self.current
+    /\ inner.final = iter_Enumerate_I self.final
+    /\ completed_I inner /\ UInt64.t'int (n_Enumerate_I self.current) = UInt64.t'int (n_Enumerate_I self.final)
+
+predicate is_empty_log_tup2_usize_Item (self: Seq.seq tup2_usize_Item)
+
+axiom is_empty_log_tup2_usize_Item_def:
+  forall self: Seq.seq tup2_usize_Item [is_empty_log_tup2_usize_Item self]. is_empty_log_tup2_usize_Item self
+    = (Seq.length self = 0)
+
+axiom is_empty_log_tup2_usize_Item_spec:
+  forall self: Seq.seq tup2_usize_Item [is_empty_log_tup2_usize_Item self]. is_empty_log_tup2_usize_Item self
+    = (self = (Seq.empty: Seq.seq tup2_usize_Item))
+
+predicate is_empty_log_Item (self: Seq.seq t_Item)
+
+axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+    = (Seq.length self = 0)
+
+axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
+    = (self = (Seq.empty: Seq.seq t_Item))
+
+predicate is_fused_I
+
+constant is_fused_true_I: () = ()
+
+axiom is_fused_true_I_spec: is_fused_I
+
+function fusable_I (self: MutBorrow.t t_I) (steps: Seq.seq t_Item) (next: t_I) : ()
+
+axiom fusable_I_spec: forall self: MutBorrow.t t_I, steps: Seq.seq t_Item, next: t_I. is_fused_I
+    -> completed_I self -> produces_I self.final steps next -> is_empty_log_Item steps
+
+function fused_I (self: MutBorrow.t t_I) (steps: Seq.seq t_Item) (next: t_I) : () = ()
+
+axiom fused_I_spec: forall self: MutBorrow.t t_I, steps: Seq.seq t_Item, next: t_I. completed_I self
+    -> produces_I self.final steps next -> is_empty_log_Item steps
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : MutBorrow.t t_Enumerate_I
+
+constant steps : Seq.seq tup2_usize_Item
+
+constant next : t_Enumerate_I
+
+function fusable_Enumerate_I (self: MutBorrow.t t_Enumerate_I) (steps: Seq.seq tup2_usize_Item) (next: t_Enumerate_I) : ()
+
+goal vc_fusable_Enumerate_I: is_fused_Enumerate_I
+  -> completed_Enumerate_I self
+  -> produces_Enumerate_I self.final steps next
+  -> ([@stop_split] [@expl:fusable ensures] is_empty_log_tup2_usize_Item steps)

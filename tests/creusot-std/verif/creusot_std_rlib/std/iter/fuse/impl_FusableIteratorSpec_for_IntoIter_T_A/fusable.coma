@@ -1,0 +1,60 @@
+(* <std::vec::IntoIter<T, A> as std::iter::fuse::FusableIteratorSpec> *)
+
+use creusot.prelude.MutBorrow
+use seq.Seq
+use int.Int
+
+type t_IntoIter_T_A
+
+type t_T
+
+predicate is_fused_IntoIter_T_A
+
+function view_IntoIter_T_A (self: t_IntoIter_T_A) : Seq.seq t_T
+
+predicate produces_IntoIter_T_A (self: t_IntoIter_T_A) (visited: Seq.seq t_T) (rhs: t_IntoIter_T_A) =
+  Seq.length (view_IntoIter_T_A self) = Seq.length visited + Seq.length (view_IntoIter_T_A rhs)
+  /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = Seq.get (view_IntoIter_T_A self) i)
+  /\ (forall i: int. 0 <= i /\ i < Seq.length (view_IntoIter_T_A rhs)
+    -> Seq.get (view_IntoIter_T_A rhs) i = Seq.get (view_IntoIter_T_A self) (Seq.length visited + i))
+
+function produces_trans_IntoIter_T_A (a: t_IntoIter_T_A) (ab: Seq.seq t_T) (b: t_IntoIter_T_A) (bc: Seq.seq t_T) (c: t_IntoIter_T_A) : ()
+
+axiom produces_trans_IntoIter_T_A_spec:
+  forall a: t_IntoIter_T_A, ab: Seq.seq t_T, b: t_IntoIter_T_A, bc: Seq.seq t_T, c: t_IntoIter_T_A. produces_IntoIter_T_A a ab b
+    -> produces_IntoIter_T_A b bc c -> produces_IntoIter_T_A a (Seq.(++) ab bc) c
+
+function produces_refl_IntoIter_T_A (self: t_IntoIter_T_A) : ()
+
+axiom produces_refl_IntoIter_T_A_spec:
+  forall self: t_IntoIter_T_A. produces_IntoIter_T_A self (Seq.empty: Seq.seq t_T) self
+
+predicate resolve_refmut_IntoIter_T_A [@inline:trivial] (_1: MutBorrow.t t_IntoIter_T_A) = _1.final = _1.current
+
+meta "rewrite_def" predicate resolve_refmut_IntoIter_T_A
+
+predicate is_empty_log_T (self: Seq.seq t_T)
+
+axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
+
+axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
+    = (self = (Seq.empty: Seq.seq t_T))
+
+predicate completed_IntoIter_T_A (self: MutBorrow.t t_IntoIter_T_A) =
+  resolve_refmut_IntoIter_T_A self /\ is_empty_log_T (view_IntoIter_T_A self.current)
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+constant self : MutBorrow.t t_IntoIter_T_A
+
+constant steps : Seq.seq t_T
+
+constant next : t_IntoIter_T_A
+
+function fusable_IntoIter_T_A (self: MutBorrow.t t_IntoIter_T_A) (steps: Seq.seq t_T) (next: t_IntoIter_T_A) : ()
+
+goal vc_fusable_IntoIter_T_A: is_fused_IntoIter_T_A
+  -> completed_IntoIter_T_A self
+  -> produces_IntoIter_T_A self.final steps next -> ([@stop_split] [@expl:fusable ensures] is_empty_log_T steps)
