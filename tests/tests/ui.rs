@@ -440,7 +440,11 @@ fn run_creusot(file: &Path, paths: &CreusotPaths, args: &Args) -> Option<std::pr
         .collect();
 
     cmd.args(["--diagnostic-width=100", "-Zwrite-long-types-to-disk=no"]);
-    cmd.args(["--edition=2024", "-Zno-codegen", "--crate-type=lib"]);
+    cmd.args(["--edition=2024", "-Zno-codegen"]);
+    // `CRATE_TYPE=bin` in the header compiles the test as a binary (e.g., to have a `main`).
+    let crate_type =
+        header_line.split(" ").find_map(|chunk| chunk.strip_prefix("CRATE_TYPE=")).unwrap_or("lib");
+    cmd.arg(format!("--crate-type={crate_type}"));
     cmd.args(["--extern", &format!("creusot_std={}", paths.rmeta.display())]);
     cmd.arg(format!("-Zthreads={}", args.threads));
     cmd.arg(file.file_name().unwrap());

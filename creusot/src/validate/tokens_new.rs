@@ -77,9 +77,9 @@ impl<'a, 'tcx> Visitor<'a, 'tcx> for TokensNewVisitor<'a, 'tcx> {
                 return;
             }
             ExprKind::Loop { .. } => {
-                self.in_loop = true;
+                let in_loop = std::mem::replace(&mut self.in_loop, true);
                 thir::visit::walk_expr(self, expr);
-                self.in_loop = false;
+                self.in_loop = in_loop;
                 return;
             }
             _ => {}
