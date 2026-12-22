@@ -1,0 +1,20 @@
+use creusot.float.Float64
+use creusot.prelude.Any
+use creusot.float.Float64Logic
+
+let mul_f64 (self: Float64.t) (other: Float64.t) (return (x: Float64.t)) = any
+  [ return (result: Float64.t) -> {[@stop_split] [@expl:mul ensures] Float64.to_logic result
+    = Float64Logic.mul (Float64Logic.RNE) (Float64.to_logic self) (Float64.to_logic other)}
+    (! return {result}) ]
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+let extern_spec_Mul__ref_f64_f64_mul_body (self_: Float64.t) (rhs: Float64.t) (return (x: Float64.t)) = (! bb0
+  [ bb0 = s0 [ s0 = mul_f64 {self_} {rhs} (fun (_x: Float64.t) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
+  [ & _ret: Float64.t = Any.any_l () | & self_: Float64.t = self_ | & rhs: Float64.t = rhs ])
+  [ return (result: Float64.t) ->
+  {[@stop_split] [@expl:extern_spec_Mul__ref_f64_f64_mul_body ensures] Float64.to_logic result
+    = Float64Logic.mul (Float64Logic.RNE) (Float64.to_logic self_) (Float64.to_logic rhs)}
+    (! return {result}) ]

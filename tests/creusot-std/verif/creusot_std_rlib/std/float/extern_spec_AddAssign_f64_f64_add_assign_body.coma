@@ -1,0 +1,24 @@
+use creusot.float.Float64
+use creusot.prelude.Any
+use creusot.prelude.MutBorrow
+use creusot.float.Float64Logic
+
+predicate resolve_refmut_f64 [@inline:trivial] (_1: MutBorrow.t Float64.t) = _1.final = _1.current
+
+meta "rewrite_def" predicate resolve_refmut_f64
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+let extern_spec_AddAssign_f64_f64_add_assign_body (self_: MutBorrow.t Float64.t) (rhs: Float64.t) (return (x: ())) =
+(! bb0
+  [ bb0 = s0
+    [ s0 = Float64.add {self_.current} {rhs} (fun (_x: Float64.t) -> [ &self_ <- { self_ with current = _x } ] s1)
+    | s1 = -{resolve_refmut_f64 self_}- s2
+    | s2 = return {_ret} ] ]
+  [ & _ret: () = Any.any_l () | & self_: MutBorrow.t Float64.t = self_ | & rhs: Float64.t = rhs ])
+  [ return (result: ()) ->
+  {[@stop_split] [@expl:extern_spec_AddAssign_f64_f64_add_assign_body ensures] Float64.to_logic self_.final
+    = Float64Logic.add (Float64Logic.RNE) (Float64.to_logic self_.current) (Float64.to_logic rhs)}
+    (! return {result}) ]

@@ -3,8 +3,8 @@ use crate::{
     ctx::TranslationCtx,
     naming::{lowercase_prefix, name},
     translation::pearlite::{
-        BinOp, Ident, Literal, PIdent, Pattern, PatternKind, QuantKind, Substable, Term, TermKind,
-        TermSort, TermWithTriggers, Trigger, UnOp, visit::TermVisitor,
+        BinOp, Float, Ident, Literal, PIdent, Pattern, PatternKind, QuantKind, Substable, Term,
+        TermKind, TermSort, TermWithTriggers, Trigger, UnOp, visit::TermVisitor,
     },
 };
 use rustc_abi::{FieldIdx, VariantIdx};
@@ -22,7 +22,9 @@ use rustc_middle::{
         self, AdtExpr, ArmId, Block, ClosureExpr, ExprId, ExprKind, LocalVarId, Pat, PatKind,
         StmtId, StmtKind, Thir,
     },
-    ty::{CapturedPlace, Ty, TyKind, TypingEnv, Unnormalized, adjustment::PointerCoercion},
+    ty::{
+        CapturedPlace, FloatTy, Ty, TyKind, TypingEnv, Unnormalized, adjustment::PointerCoercion,
+    },
 };
 use rustc_span::{ErrorGuaranteed, Span, Spanned, Symbol, sym};
 use std::{
@@ -465,6 +467,18 @@ impl<'tcx> ThirTerm<'_, 'tcx> {
                         }
                     }
                     LitKind::Char(c) => Literal::Char(c),
+                    LitKind::Float(sym, _) => {
+                        let s = sym.as_str().replace('_', "");
+                        let (f, fty) = match ty.kind() {
+                            TyKind::Float(fty @ FloatTy::F32) => {
+                                (s.parse::<f32>().map(f64::from), *fty)
+                            }
+                            TyKind::Float(fty @ FloatTy::F64) => (s.parse::<f64>(), *fty),
+                            _ => self.ctx.dcx().span_fatal(span, "Unsupported literal"),
+                        };
+                        let f = f.unwrap();
+                        Literal::Float(Float(if neg { -f } else { f }), fty)
+                    }
                     _ => self.ctx.dcx().span_fatal(span, "Unsupported literal"),
                 };
                 Ok(Term { ty, span, kind: TermKind::Lit(lit) })

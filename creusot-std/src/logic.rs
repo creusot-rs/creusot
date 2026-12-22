@@ -5,6 +5,7 @@
 #![cfg_attr(not(creusot), allow(unused_imports))]
 use crate::prelude::*;
 
+mod float;
 pub mod fmap;
 mod fset;
 mod id;
@@ -19,6 +20,7 @@ mod set;
 mod well_founded;
 
 pub use self::{
+    float::{F32Logic, F64Logic},
     fmap::FMap,
     fset::FSet,
     id::Id,

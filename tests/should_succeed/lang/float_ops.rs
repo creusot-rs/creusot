@@ -1,6 +1,3 @@
-// NO_REPLAY
-// FIXME: all this should work...
-
 extern crate creusot_std;
 use creusot_std::prelude::*;
 
