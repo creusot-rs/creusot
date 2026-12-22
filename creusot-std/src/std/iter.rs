@@ -282,7 +282,8 @@ impl<I: IteratorSpec + ?Sized> IteratorSpec for &mut I {
 
     #[logic(open, prophetic)]
     fn completed(&mut self) -> bool {
-        pearlite! { (*self).completed() && ^*self == ^^self }
+        pearlite! { exists<i: &mut I> i.completed()
+        && *i == **self && ^i == *^self && ^*self == ^^self }
     }
 
     #[logic(law)]

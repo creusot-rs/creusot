@@ -113,7 +113,7 @@ impl<T: DeepModel, A: Allocator> IteratorSpec for IntoIter<T, A> {
 
     #[logic(open, prophetic)]
     fn completed(&mut self) -> bool {
-        pearlite! { (self@).is_empty() }
+        pearlite! { resolve(self) && (self@).is_empty() }
     }
 
     #[logic(law)]
@@ -156,7 +156,7 @@ impl<'a, T: DeepModel> IteratorSpec for Iter<'a, T> {
 
     #[logic(open, prophetic)]
     fn completed(&mut self) -> bool {
-        pearlite! { (self@).is_empty() }
+        pearlite! { resolve(self) && (self@).is_empty() }
     }
 
     #[logic(law)]

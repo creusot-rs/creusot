@@ -163,7 +163,12 @@ module M_complicated_identity
   
   axiom produces_refl_Iter_K_V_spec: forall self: t_Iter_K_V. produces_Iter_K_V self (Seq.empty: Seq.seq tup2_K_V) self
   
-  predicate completed_Iter_K_V (self: MutBorrow.t t_Iter_K_V) = is_empty_K (view_Iter_K_V self.current)
+  predicate resolve_refmut_Iter_K_V [@inline:trivial] (_1: MutBorrow.t t_Iter_K_V) = _1.final = _1.current
+  
+  meta "rewrite_def" predicate resolve_refmut_Iter_K_V
+  
+  predicate completed_Iter_K_V (self: MutBorrow.t t_Iter_K_V) =
+    resolve_refmut_Iter_K_V self /\ is_empty_K (view_Iter_K_V self.current)
   
   function add_K (self: t_FMap_K_V) (k: t_K) (v: t_V) : t_FMap_K_V
   
@@ -184,10 +189,6 @@ module M_complicated_identity
         /\ view_Iter_K_V self.current = add_K (view_Iter_K_V self.final) k v
         end)}
       (! return {result}) ]
-  
-  predicate resolve_refmut_Iter_K_V [@inline:trivial] (_1: MutBorrow.t t_Iter_K_V) = _1.final = _1.current
-  
-  meta "rewrite_def" predicate resolve_refmut_Iter_K_V
   
   predicate invariant_ref_tup2_K_V [@inline:trivial] (self: tup2_K_V) = inv_tup2_K_V self
   
@@ -539,6 +540,10 @@ module M_merge_fmaps
   
   axiom produces_refl_Iter_K_V_spec: forall self: t_Iter_K_V. produces_Iter_K_V self (Seq.empty: Seq.seq tup2_K_V) self
   
+  predicate resolve_refmut_Iter_K_V [@inline:trivial] (_1: MutBorrow.t t_Iter_K_V) = _1.final = _1.current
+  
+  meta "rewrite_def" predicate resolve_refmut_Iter_K_V
+  
   predicate ext_eq_K (self: t_FMap_K_V) (other: t_FMap_K_V) = forall k: t_K. lookup_K self k = lookup_K other k
   
   axiom ext_eq_K_spec: forall self: t_FMap_K_V, other: t_FMap_K_V [self = other]. ext_eq_K self other = (self = other)
@@ -553,7 +558,8 @@ module M_merge_fmaps
   
   axiom is_empty_K_spec: forall self: t_FMap_K_V [is_empty_K self]. is_empty_K self = (len_K self = 0)
   
-  predicate completed_Iter_K_V (self: MutBorrow.t t_Iter_K_V) = is_empty_K (view_Iter_K_V self.current)
+  predicate completed_Iter_K_V (self: MutBorrow.t t_Iter_K_V) =
+    resolve_refmut_Iter_K_V self /\ is_empty_K (view_Iter_K_V self.current)
   
   function add_K (self: t_FMap_K_V) (k: t_K) (v: t_V) : t_FMap_K_V
   
@@ -575,10 +581,6 @@ module M_merge_fmaps
         /\ view_Iter_K_V self.current = add_K (view_Iter_K_V self.final) k v
         end)}
       (! return {result}) ]
-  
-  predicate resolve_refmut_Iter_K_V [@inline:trivial] (_1: MutBorrow.t t_Iter_K_V) = _1.final = _1.current
-  
-  meta "rewrite_def" predicate resolve_refmut_Iter_K_V
   
   predicate invariant_ref_tup2_K_V [@inline:trivial] (self: tup2_K_V) = inv_tup2_K_V self
   

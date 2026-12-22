@@ -116,6 +116,10 @@ function produces_refl_Iter_K_V (self: t_Iter_K_V) : () = ()
 
 axiom produces_refl_Iter_K_V_spec: forall self: t_Iter_K_V. produces_Iter_K_V self (Seq.empty: Seq.seq tup2_K_V) self
 
+predicate resolve_refmut_Iter_K_V [@inline:trivial] (_1: MutBorrow.t t_Iter_K_V) = _1.final = _1.current
+
+meta "rewrite_def" predicate resolve_refmut_Iter_K_V
+
 predicate ext_eq_K (self: t_FMap_K_V) (other: t_FMap_K_V) = forall k: t_K. lookup_K self k = lookup_K other k
 
 axiom ext_eq_K_spec: forall self: t_FMap_K_V, other: t_FMap_K_V [self = other]. ext_eq_K self other = (self = other)
@@ -130,7 +134,8 @@ predicate is_empty_K (self: t_FMap_K_V) = ext_eq_K self empty_K
 
 axiom is_empty_K_spec: forall self: t_FMap_K_V [is_empty_K self]. is_empty_K self = (len_K self = 0)
 
-predicate completed_Iter_K_V (self: MutBorrow.t t_Iter_K_V) = is_empty_K (view_Iter_K_V self.current)
+predicate completed_Iter_K_V (self: MutBorrow.t t_Iter_K_V) =
+  resolve_refmut_Iter_K_V self /\ is_empty_K (view_Iter_K_V self.current)
 
 function add_K (self: t_FMap_K_V) (k: t_K) (v: t_V) : t_FMap_K_V
 

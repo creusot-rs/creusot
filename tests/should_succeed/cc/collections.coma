@@ -1399,8 +1399,13 @@ module M_roundtrip_hashset_into_iter
   axiom produces_refl_IntoIter_T_Global_spec:
     forall self: t_IntoIter_T_Global. produces_IntoIter_T_Global self (Seq.empty: Seq.seq t_T) self
   
+  predicate resolve_refmut_IntoIter_T_Global [@inline:trivial] (_1: MutBorrow.t t_IntoIter_T_Global) =
+    _1.final = _1.current
+  
+  meta "rewrite_def" predicate resolve_refmut_IntoIter_T_Global
+  
   predicate completed_IntoIter_T_Global (self: MutBorrow.t t_IntoIter_T_Global) =
-    Fset.is_empty (view_IntoIter_T_Global self.current)
+    resolve_refmut_IntoIter_T_Global self /\ Fset.is_empty (view_IntoIter_T_Global self.current)
   
   predicate resolve_IntoIter_T_Global (_1: t_IntoIter_T_Global)
   
@@ -1567,7 +1572,12 @@ module M_roundtrip_hashset_iter
   
   axiom produces_refl_Iter_T_spec: forall self: t_Iter_T. produces_Iter_T self (Seq.empty: Seq.seq t_T) self
   
-  predicate completed_Iter_T (self: MutBorrow.t t_Iter_T) = Fset.is_empty (view_Iter_T self.current)
+  predicate resolve_refmut_Iter_T [@inline:trivial] (_1: MutBorrow.t t_Iter_T) = _1.final = _1.current
+  
+  meta "rewrite_def" predicate resolve_refmut_Iter_T
+  
+  predicate completed_Iter_T (self: MutBorrow.t t_Iter_T) =
+    resolve_refmut_Iter_T self /\ Fset.is_empty (view_Iter_T self.current)
   
   predicate resolve_Iter_T (_1: t_Iter_T)
   

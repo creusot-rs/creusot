@@ -576,7 +576,7 @@ impl<K, V> IteratorSpec for Iter<K, V> {
 
     #[logic(prophetic, open)]
     fn completed(&mut self) -> bool {
-        pearlite! { self@.is_empty() }
+        pearlite! { resolve(self) && self@.is_empty() }
     }
 
     #[logic(law)]
