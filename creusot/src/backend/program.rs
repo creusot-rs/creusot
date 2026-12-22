@@ -653,12 +653,14 @@ impl<'tcx> RValue<'tcx> {
                 }
                 use BinOp::*;
                 use OpKind::*;
-                let arithkind = if l_ty.is_floating_point() { Logic } else { Program };
                 let (opname, opkind) = match op {
-                    Add | AddUnchecked => ("add", arithkind),
-                    Sub | SubUnchecked => ("sub", arithkind),
-                    Mul | MulUnchecked => ("mul", arithkind),
-                    Div => ("div", arithkind),
+                    Add | AddUnchecked => ("add", Program),
+                    Sub | SubUnchecked => ("sub", Program),
+                    Mul | MulUnchecked => ("mul", Program),
+                    Div => ("div", Program),
+                    Rem if l_ty.is_floating_point() => lower
+                        .ctx
+                        .crash_and_error(span, "the remainder of floats (`%`) is not supported"),
                     Rem => ("rem", Program),
                     Shl | ShlUnchecked => ("shl", Program),
                     Shr | ShrUnchecked => ("shr", Program),

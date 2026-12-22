@@ -263,11 +263,11 @@ macro_rules! impl_atomic_int {
             #[doc = "The ordering is always sequentially consistent."]
             #[requires(order == Ordering::SeqCst)]
             #[requires(forall<c: &mut Committer<Self, $int_type, SeqCst, SeqCst>>
-                !c.shot_store() ==> c.ward() == *self ==> c.val_store() == val - c.val_load() ==>
+                !c.shot_store() ==> c.ward() == *self ==> c.val_store() == c.val_load() - val ==>
                 f.precondition((c,)) && (f.postcondition_once((c,), ()) ==> (^c).shot_store())
             )]
             #[ensures(exists<c: &mut Committer<Self, $int_type, SeqCst, SeqCst>>
-                !c.shot_store() && c.ward() == *self && c.val_store() == val - c.val_load() &&
+                !c.shot_store() && c.ward() == *self && c.val_store() == c.val_load() - val &&
                 c.val_load() == result && f.postcondition_once((c,), ())
             )]
             #[inline(always)]

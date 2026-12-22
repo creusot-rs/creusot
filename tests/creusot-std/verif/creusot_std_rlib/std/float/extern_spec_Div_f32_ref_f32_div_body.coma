@@ -1,0 +1,20 @@
+use creusot.float.Float32
+use creusot.prelude.Any
+use creusot.float.Float32Logic
+
+let div_ref_f32 (self: Float32.t) (other: Float32.t) (return (x: Float32.t)) = any
+  [ return (result: Float32.t) -> {[@stop_split] [@expl:div ensures] Float32.to_logic result
+    = Float32Logic.div (Float32Logic.RNE) (Float32.to_logic self) (Float32.to_logic other)}
+    (! return {result}) ]
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+let extern_spec_Div_f32__ref_f32_div_body (self_: Float32.t) (rhs: Float32.t) (return (x: Float32.t)) = (! bb0
+  [ bb0 = s0 [ s0 = div_ref_f32 {self_} {rhs} (fun (_x: Float32.t) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
+  [ & _ret: Float32.t = Any.any_l () | & self_: Float32.t = self_ | & rhs: Float32.t = rhs ])
+  [ return (result: Float32.t) ->
+  {[@stop_split] [@expl:extern_spec_Div_f32__ref_f32_div_body ensures] Float32.to_logic result
+    = Float32Logic.div (Float32Logic.RNE) (Float32.to_logic self_) (Float32.to_logic rhs)}
+    (! return {result}) ]

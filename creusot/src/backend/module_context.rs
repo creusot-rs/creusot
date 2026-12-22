@@ -43,7 +43,8 @@ use dependency::{DepName, Dependency};
 // Prelude modules
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, TypeVisitable, TypeFoldable)]
 pub enum PreMod {
-    F(FloatTy),
+    F(FloatTy),      // Machine floats
+    FLogic(FloatTy), // Logic floats (all NaNs are merged)
     I(IntTy),
     U(UintTy),
     Int,
@@ -169,7 +170,11 @@ pub(crate) trait Namer<'tcx> {
                 let width = f.bit_width();
                 &["creusot", "float", &format!("Float{width}")]
             }
-            (PreMod::F(f), _) => {
+            (PreMod::FLogic(f @ (FloatTy::F32 | FloatTy::F64)), _) => {
+                let width = f.bit_width();
+                &["creusot", "float", &format!("Float{width}Logic")]
+            }
+            (PreMod::F(f) | PreMod::FLogic(f), _) => {
                 self.tcx().crash_and_error(DUMMY_SP, format!("Unsupported {}", f.name_str()))
             }
             (PreMod::Int, _) => &["int", "Int"],

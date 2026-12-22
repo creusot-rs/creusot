@@ -191,11 +191,11 @@ impl Int {
     cast_int_log!(i32:to_i32:Int32);
     cast_int_log!(i64:to_i64:Int64);
     #[cfg(target_pointer_width = "16")]
-    cast_int_log!(isize:to_isize:UInt16);
+    cast_int_log!(isize:to_isize:Int16);
     #[cfg(target_pointer_width = "32")]
-    cast_int_log!(isize:to_isize:UInt32);
+    cast_int_log!(isize:to_isize:Int32);
     #[cfg(target_pointer_width = "64")]
-    cast_int_log!(isize:to_isize:UInt64);
+    cast_int_log!(isize:to_isize:Int64);
 }
 
 impl AddLogic for Int {

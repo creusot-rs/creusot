@@ -1,0 +1,15 @@
+use creusot.float.Float64
+use creusot.prelude.Any
+use creusot.float.Float64Logic
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+let extern_spec_Div_f64_f64_div_body (self_: Float64.t) (rhs: Float64.t) (return (x: Float64.t)) = (! bb0
+  [ bb0 = s0 [ s0 = Float64.div {self_} {rhs} (fun (_x: Float64.t) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
+  [ & _ret: Float64.t = Any.any_l () | & self_: Float64.t = self_ | & rhs: Float64.t = rhs ])
+  [ return (result: Float64.t) ->
+  {[@stop_split] [@expl:extern_spec_Div_f64_f64_div_body ensures] Float64.to_logic result
+    = Float64Logic.div (Float64Logic.RNE) (Float64.to_logic self_) (Float64.to_logic rhs)}
+    (! return {result}) ]

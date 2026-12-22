@@ -1,0 +1,52 @@
+module M_nan_bits_f64
+  use creusot.float.Float64
+  use creusot.int.UInt64BW
+  use creusot.prelude.Any
+  use creusot.float.Float64Logic
+  
+  function to_bits_f64 (self: Float64.t) : UInt64BW.t
+  
+  function neg_bits_f64 (x: Float64.t) : ()
+  
+  axiom neg_bits_f64_spec: forall x: Float64.t. to_bits_f64 (Float64.neg x)
+      = UInt64BW.bw_xor (to_bits_f64 x) (9223372036854775808: UInt64BW.t)
+  
+  function nan_bits_f64 (x: Float64.t) : ()
+  
+  axiom nan_bits_f64_spec: forall x: Float64.t. Float64Logic.is_nan (Float64.to_logic x)
+      = (UInt64BW.bw_and (to_bits_f64 x) (9218868437227405312: UInt64BW.t) = (9218868437227405312: UInt64BW.t)
+      /\ UInt64BW.bw_and (to_bits_f64 x) (4503599627370495: UInt64BW.t) <> (0: UInt64BW.t))
+  
+  function from_bits_f64 (_1: UInt64BW.t) : Float64.t
+  
+  function to_from_bits_f64 (bits: UInt64BW.t) : ()
+  
+  axiom to_from_bits_f64_spec: forall bits: UInt64BW.t. to_bits_f64 (from_bits_f64 bits) = bits
+  
+  function from_to_bits_f64 (x: Float64.t) : ()
+  
+  axiom from_to_bits_f64_spec: forall x: Float64.t. from_bits_f64 (to_bits_f64 x) = x
+  
+  constant const_NAN: Float64.t = from_bits_f64 (9221120237041090560: UInt64BW.t)
+  
+  let to_bits (self: Float64.t) (return (x: UInt64BW.t)) = any
+    [ return (result: UInt64BW.t) -> {[@stop_split] [@expl:to_bits ensures] result = to_bits_f64 self}
+      (! return {result}) ]
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let nan_bits_f64'0 (return (x: bool)) = (! bb0
+    [ bb0 = s0
+      [ s0 = to_bits {const_NAN} (fun (_x: UInt64BW.t) -> [ &_2 <- _x ] s1)
+      | s1 = [ &_4 <- Float64.neg const_NAN ] s2
+      | s2 = to_bits {_4} (fun (_x: UInt64BW.t) -> [ &_3 <- _x ] s3)
+      | s3 = [ &_ret <- _2 = _3 ] s4
+      | s4 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l ()
+    | & _2: UInt64BW.t = Any.any_l ()
+    | & _3: UInt64BW.t = Any.any_l ()
+    | & _4: Float64.t = Any.any_l () ])
+    [ return (result: bool) -> {[@stop_split] [@expl:nan_bits_f64 ensures] result} (! return {result}) ]
+end

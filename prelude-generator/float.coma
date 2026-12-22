@@ -1,36 +1,60 @@
+module Float32Logic
+  use export ieee_float.Float32
+end
 module Float32
-  use ieee_float.Float32
+  use Float32Logic
 
-  type t = Float32.t
+  type t
 
-  function add (a:t) (b:t) : t = Float32.add RNE a b
-  function sub (a:t) (b:t) : t = Float32.sub RNE a b
-  function mul (a:t) (b:t) : t = Float32.mul RNE a b
-  function div (a:t) (b:t) : t = Float32.div RNE a b
-  function neg (a:t) : t = Float32.neg a
+  function from_logic (x: Float32Logic.t) : t
+  function to_logic (x: t) : Float32Logic.t
 
-  predicate le (a:t) (b:t) = Float32.le a b
-  predicate lt (a:t) (b:t) = Float32.lt a b
-  predicate ge (a:t) (b:t) = Float32.ge a b
-  predicate gt (a:t) (b:t) = Float32.gt a b
-  predicate eq (a:t) (b:t) = Float32.eq a b
-  predicate ne (a:t) (b:t) = not (Float32.eq a b)
+  axiom to_from_logic: forall x: Float32Logic.t [from_logic x]. to_logic (from_logic x) = x
+  axiom from_to_logic: forall x: t [to_logic x].
+    not Float32Logic.is_nan (to_logic x) -> from_logic (to_logic x) = x
+
+  function neg (x: t) : t
+  axiom neg_logic: forall x: t [neg x]. to_logic (neg x) = Float32Logic.neg (to_logic x)
+
+  let add (a: t) (b: t) (ret (result: t) { to_logic result = Float32Logic.add RNE (to_logic a) (to_logic b) }) = any
+  let sub (a: t) (b: t) (ret (result: t) { to_logic result = Float32Logic.sub RNE (to_logic a) (to_logic b) }) = any
+  let mul (a: t) (b: t) (ret (result: t) { to_logic result = Float32Logic.mul RNE (to_logic a) (to_logic b) }) = any
+  let div (a: t) (b: t) (ret (result: t) { to_logic result = Float32Logic.div RNE (to_logic a) (to_logic b) }) = any
+
+  predicate eq [@inline:trivial] (a: t) (b: t) = Float32Logic.eq (to_logic a) (to_logic b)
+  predicate ne [@inline:trivial] (a: t) (b: t) = not Float32Logic.eq (to_logic a) (to_logic b)
+  predicate lt [@inline:trivial] (a: t) (b: t) = Float32Logic.lt (to_logic a) (to_logic b)
+  predicate le [@inline:trivial] (a: t) (b: t) = Float32Logic.le (to_logic a) (to_logic b)
+  predicate gt [@inline:trivial] (a: t) (b: t) = Float32Logic.gt (to_logic a) (to_logic b)
+  predicate ge [@inline:trivial] (a: t) (b: t) = Float32Logic.ge (to_logic a) (to_logic b)
+end
+module Float64Logic
+  use export ieee_float.Float64
 end
 module Float64
-  use ieee_float.Float64
+  use Float64Logic
 
-  type t = Float64.t
+  type t
 
-  function add (a:t) (b:t) : t = Float64.add RNE a b
-  function sub (a:t) (b:t) : t = Float64.sub RNE a b
-  function mul (a:t) (b:t) : t = Float64.mul RNE a b
-  function div (a:t) (b:t) : t = Float64.div RNE a b
-  function neg (a:t) : t = Float64.neg a
+  function from_logic (x: Float64Logic.t) : t
+  function to_logic (x: t) : Float64Logic.t
 
-  predicate le (a:t) (b:t) = Float64.le a b
-  predicate lt (a:t) (b:t) = Float64.lt a b
-  predicate ge (a:t) (b:t) = Float64.ge a b
-  predicate gt (a:t) (b:t) = Float64.gt a b
-  predicate eq (a:t) (b:t) = Float64.eq a b
-  predicate ne (a:t) (b:t) = not (Float64.eq a b)
+  axiom to_from_logic: forall x: Float64Logic.t [from_logic x]. to_logic (from_logic x) = x
+  axiom from_to_logic: forall x: t [to_logic x].
+    not Float64Logic.is_nan (to_logic x) -> from_logic (to_logic x) = x
+
+  function neg (x: t) : t
+  axiom neg_logic: forall x: t [neg x]. to_logic (neg x) = Float64Logic.neg (to_logic x)
+
+  let add (a: t) (b: t) (ret (result: t) { to_logic result = Float64Logic.add RNE (to_logic a) (to_logic b) }) = any
+  let sub (a: t) (b: t) (ret (result: t) { to_logic result = Float64Logic.sub RNE (to_logic a) (to_logic b) }) = any
+  let mul (a: t) (b: t) (ret (result: t) { to_logic result = Float64Logic.mul RNE (to_logic a) (to_logic b) }) = any
+  let div (a: t) (b: t) (ret (result: t) { to_logic result = Float64Logic.div RNE (to_logic a) (to_logic b) }) = any
+
+  predicate eq [@inline:trivial] (a: t) (b: t) = Float64Logic.eq (to_logic a) (to_logic b)
+  predicate ne [@inline:trivial] (a: t) (b: t) = not Float64Logic.eq (to_logic a) (to_logic b)
+  predicate lt [@inline:trivial] (a: t) (b: t) = Float64Logic.lt (to_logic a) (to_logic b)
+  predicate le [@inline:trivial] (a: t) (b: t) = Float64Logic.le (to_logic a) (to_logic b)
+  predicate gt [@inline:trivial] (a: t) (b: t) = Float64Logic.gt (to_logic a) (to_logic b)
+  predicate ge [@inline:trivial] (a: t) (b: t) = Float64Logic.ge (to_logic a) (to_logic b)
 end

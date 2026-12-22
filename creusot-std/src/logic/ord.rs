@@ -277,44 +277,6 @@ macro_rules! ord_logic_impl {
     };
 }
 
-impl PartialOrdLogic for f32 {
-    /// Note: the implementation of `f32::le_log` is not the `<=` operator in Rust,
-    /// because it is reflexive.
-    #[logic]
-    #[builtin("creusot.float.Float32.lt")]
-    fn lt_log(self, _: Self) -> bool {
-        dead
-    }
-
-    #[logic]
-    fn irreflexive(self) {}
-
-    #[logic]
-    fn transitive(x: Self, y: Self, z: Self) {}
-
-    #[logic]
-    fn le_lt_log(self, other: Self) {}
-}
-
-impl PartialOrdLogic for f64 {
-    /// Note: the implementation of `f64::le_log` is not the `<=` operator in Rust,
-    /// because it is reflexive.
-    #[logic]
-    #[builtin("creusot.float.Float64.lt")]
-    fn lt_log(self, _: Self) -> bool {
-        dead
-    }
-
-    #[logic]
-    fn irreflexive(self) {}
-
-    #[logic]
-    fn transitive(x: Self, y: Self, z: Self) {}
-
-    #[logic]
-    fn le_lt_log(self, other: Self) {}
-}
-
 ord_logic_impl!(u8, "creusot.int.UInt8$BW$");
 ord_logic_impl!(u16, "creusot.int.UInt16$BW$");
 ord_logic_impl!(u32, "creusot.int.UInt32$BW$");

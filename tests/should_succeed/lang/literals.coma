@@ -1,4 +1,5 @@
 module M_float_operation
+  use creusot.float.Float32Logic
   use creusot.float.Float32
   use creusot.prelude.Any
   
@@ -8,12 +9,16 @@ module M_float_operation
   
   let float_operation (return (x: Float32.t)) = (! bb0
     [ bb0 = s0
-      [ s0 = [ &x <- (0.0: Float32.t) ] s1
-      | s1 = [ &_3 <- Float32.add x (0x1.020c40000000p0: Float32.t) ] s2
-      | s2 = [ &_2 <- Float32.eq _3 (2.0: Float32.t) ] s3
+      [ s0 = [ &x <- Float32.from_logic (0.0: Float32Logic.t) ] s1
+      | s1 = Float32.add {x} {Float32.from_logic (0x1.0020c4p0: Float32Logic.t)}
+          (fun (_x: Float32.t) -> [ &_3 <- _x ] s2)
+      | s2 = [ &_2 <- Float32.eq _3 (Float32.from_logic (2.0: Float32Logic.t)) ] s3
       | s3 = any [ br0 -> {_2 = false} (! bb2) | br1 -> {_2} (! bb1) ] ]
-    | bb1 = s0 [ s0 = [ &_ret <- Float32.sub (3.0: Float32.t) (1.0: Float32.t) ] s1 | s1 = return {_ret} ]
-    | bb2 = s0 [ s0 = [ &_ret <- (0.0: Float32.t) ] s1 | s1 = return {_ret} ] ]
+    | bb1 = s0
+      [ s0 = Float32.sub {Float32.from_logic (3.0: Float32Logic.t)} {Float32.from_logic (1.0: Float32Logic.t)}
+          (fun (_x: Float32.t) -> [ &_ret <- _x ] s1)
+      | s1 = return {_ret} ]
+    | bb2 = s0 [ s0 = [ &_ret <- Float32.from_logic (0.0: Float32Logic.t) ] s1 | s1 = return {_ret} ] ]
     [ & _ret: Float32.t = Any.any_l ()
     | & x: Float32.t = Any.any_l ()
     | & _2: bool = Any.any_l ()
