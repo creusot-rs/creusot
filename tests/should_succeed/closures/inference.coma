@@ -1,81 +1,81 @@
 module M_call_with_one
   use creusot.int.Int32
   use creusot.prelude.Any
-  
+
   type t_F
-  
+
   predicate inv_F (_1: t_F)
-  
+
   predicate resolve_F (_1: t_F)
-  
+
   predicate invariant_ref_F [@inline:trivial] (self: t_F) = inv_F self
-  
+
   meta "rewrite_def" predicate invariant_ref_F
-  
+
   predicate inv_ref_F [@inline:trivial] (_1: t_F) = invariant_ref_F _1
-  
+
   meta "rewrite_def" predicate inv_ref_F
-  
+
   predicate precondition_F (self: t_F) (args: Int32.t)
-  
+
   predicate postcondition_once_F (self: t_F) (args: Int32.t) (result: Int32.t)
-  
+
   predicate postcondition_mut_F (self: t_F) (args: Int32.t) (result_state: t_F) (result: Int32.t)
-  
+
   function fn_mut_once_F (self: t_F) (args: Int32.t) (res: Int32.t) : ()
-  
+
   axiom fn_mut_once_F_spec:
     forall self: t_F, args: Int32.t, res: Int32.t [postcondition_once_F self args res]. postcondition_once_F self args res
       = (exists res_state: t_F. postcondition_mut_F self args res_state res /\ resolve_F res_state)
-  
+
   predicate hist_inv_F (self: t_F) (result_state: t_F)
-  
+
   function hist_inv_trans_F (self: t_F) (b: t_F) (c: t_F) : ()
-  
+
   axiom hist_inv_trans_F_spec:
     forall self: t_F, b: t_F, c: t_F [hist_inv_F self b, hist_inv_F b c | hist_inv_F self b, hist_inv_F self c | hist_inv_F b c, hist_inv_F self c]. hist_inv_F self b
       -> hist_inv_F b c -> hist_inv_F self c
-  
+
   function hist_inv_refl_F (self: t_F) : ()
-  
+
   axiom hist_inv_refl_F_spec: forall self: t_F [hist_inv_F self self]. hist_inv_F self self
-  
+
   function postcondition_mut_hist_inv_F (self: t_F) (args: Int32.t) (res_state: t_F) (res: Int32.t) : ()
-  
+
   axiom postcondition_mut_hist_inv_F_spec:
     forall self: t_F, args: Int32.t, res_state: t_F, res: Int32.t [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
-  
+
   function fn_hist_inv_F (self: t_F) (res_state: t_F) : ()
-  
+
   axiom fn_hist_inv_F_spec: forall self: t_F, res_state: t_F [hist_inv_F self res_state]. hist_inv_F self res_state
       = (self = res_state)
-  
+
   predicate postcondition_F (self: t_F) (args: Int32.t) (result: Int32.t)
-  
+
   function fn_once_F (self: t_F) (args: Int32.t) (res: Int32.t) : ()
-  
+
   axiom fn_once_F_spec:
     forall self: t_F, args: Int32.t, res: Int32.t [postcondition_once_F self args res]. postcondition_once_F self args res
       = (postcondition_F self args res /\ resolve_F self)
-  
+
   function fn_mut_F (self: t_F) (args: Int32.t) (res_state: t_F) (res: Int32.t) : ()
-  
+
   axiom fn_mut_F_spec:
     forall self: t_F, args: Int32.t, res_state: t_F, res: Int32.t [postcondition_mut_F self args res_state res]. postcondition_mut_F self args res_state res
       = (postcondition_F self args res /\ self = res_state)
-  
+
   let call_F (self: t_F) (args: Int32.t) (return (x: Int32.t)) =
   {[@stop_split] [@expl:call_F requires] ([@stop_split] [@expl:call 'self' type invariant] inv_ref_F self)
     /\ ([@stop_split] [@expl:call requires] precondition_F self args)}
     any
     [ return (result: Int32.t) -> {[@stop_split] [@expl:call ensures] postcondition_F self args result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let call_with_one_F (f: t_F) (return (x: Int32.t)) =
   {[@stop_split] [@expl:call_with_one_F requires] ([@stop_split] [@expl:call_with_one 'f' type invariant] inv_F f)
     /\ ([@stop_split] [@expl:call_with_one requires] precondition_F f (1: Int32.t))}
@@ -83,7 +83,7 @@ module M_call_with_one
     [ bb0 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_F f} any) ]
       | s1 = -{resolve_F f}- s2
-      | s2 = [ &_7 <- (1: Int32.t) ] s3
+      | s2 = [ &_7 <- 1: Int32.t ] s3
       | s3 = call_F {f} {_7} (fun (_x: Int32.t) -> [ &_ret <- _x ] s4)
       | s4 = return {_ret} ] ] [ & _ret: Int32.t = Any.any_l () | & f: t_F = f | & _7: Int32.t = Any.any_l () ])
     [ return (result: Int32.t) -> {[@stop_split] [@expl:call_with_one ensures] postcondition_F f (1: Int32.t) result}
@@ -93,51 +93,51 @@ module M_call_with_one_mut
   use creusot.prelude.MutBorrow
   use creusot.int.Int32
   use creusot.prelude.Any
-  
+
   type t_F
-  
+
   predicate inv_F (_1: t_F)
-  
+
   predicate invariant_refmut_F [@inline:trivial] (self: MutBorrow.t t_F) = inv_F self.current /\ inv_F self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_F
-  
+
   predicate inv_refmut_F [@inline:trivial] (_1: MutBorrow.t t_F) = invariant_refmut_F _1
-  
+
   meta "rewrite_def" predicate inv_refmut_F
-  
+
   predicate precondition_F (self: t_F) (args: Int32.t)
-  
+
   predicate postcondition_once_F (self: t_F) (args: Int32.t) (result: Int32.t)
-  
+
   predicate resolve_F (_1: t_F)
-  
+
   predicate postcondition_mut_F (self: t_F) (args: Int32.t) (result_state: t_F) (result: Int32.t)
-  
+
   function fn_mut_once_F (self: t_F) (args: Int32.t) (res: Int32.t) : ()
-  
+
   axiom fn_mut_once_F_spec:
     forall self: t_F, args: Int32.t, res: Int32.t [postcondition_once_F self args res]. postcondition_once_F self args res
       = (exists res_state: t_F. postcondition_mut_F self args res_state res /\ resolve_F res_state)
-  
+
   predicate hist_inv_F (self: t_F) (result_state: t_F)
-  
+
   function hist_inv_trans_F (self: t_F) (b: t_F) (c: t_F) : ()
-  
+
   axiom hist_inv_trans_F_spec:
     forall self: t_F, b: t_F, c: t_F [hist_inv_F self b, hist_inv_F b c | hist_inv_F self b, hist_inv_F self c | hist_inv_F b c, hist_inv_F self c]. hist_inv_F self b
       -> hist_inv_F b c -> hist_inv_F self c
-  
+
   function hist_inv_refl_F (self: t_F) : ()
-  
+
   axiom hist_inv_refl_F_spec: forall self: t_F [hist_inv_F self self]. hist_inv_F self self
-  
+
   function postcondition_mut_hist_inv_F (self: t_F) (args: Int32.t) (res_state: t_F) (res: Int32.t) : ()
-  
+
   axiom postcondition_mut_hist_inv_F_spec:
     forall self: t_F, args: Int32.t, res_state: t_F, res: Int32.t [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
-  
+
   let call_mut_F (self: MutBorrow.t t_F) (args: Int32.t) (return (x: Int32.t)) =
   {[@stop_split] [@expl:call_mut_F requires] ([@stop_split] [@expl:call_mut 'self' type invariant] inv_refmut_F self)
     /\ ([@stop_split] [@expl:call_mut requires] precondition_F self.current args)}
@@ -145,15 +145,15 @@ module M_call_with_one_mut
     [ return (result: Int32.t) ->
     {[@stop_split] [@expl:call_mut ensures] postcondition_mut_F self.current args self.final result}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_F [@inline:trivial] (_1: MutBorrow.t t_F) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_F
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let call_with_one_mut_F (f: MutBorrow.t t_F) (return (x: Int32.t)) =
   {[@stop_split] [@expl:call_with_one_mut_F requires] ([@stop_split] [@expl:call_with_one_mut 'f' type invariant] inv_refmut_F f)
     /\ ([@stop_split] [@expl:call_with_one_mut requires] precondition_F f.current (1: Int32.t))}
@@ -163,7 +163,7 @@ module M_call_with_one_mut
           (fun (_bor: MutBorrow.t t_F) ->
             [ &_6 <- _bor ] -{inv_F _bor.final}-
             [ &f <- { f with current = _bor.final } ] s1) [ _ck -> (! {[@expl:type invariant] inv_F f.current} any) ]
-      | s1 = [ &_7 <- (1: Int32.t) ] s2
+      | s1 = [ &_7 <- 1: Int32.t ] s2
       | s2 = call_mut_F {_6} {_7} (fun (_x: Int32.t) -> [ &_ret <- _x ] s3)
       | s3 = s4 [ _ck -> (! {[@expl:type invariant] inv_refmut_F f} any) ]
       | s4 = -{resolve_refmut_F f}- s5
@@ -179,32 +179,32 @@ end
 module M_call_with_one_once
   use creusot.int.Int32
   use creusot.prelude.Any
-  
+
   type t_F
-  
+
   predicate inv_F (_1: t_F)
-  
+
   predicate precondition_F (self: t_F) (args: Int32.t)
-  
+
   predicate postcondition_once_F (self: t_F) (args: Int32.t) (result: Int32.t)
-  
+
   let call_once_F (self: t_F) (args: Int32.t) (return (x: Int32.t)) =
   {[@stop_split] [@expl:call_once_F requires] ([@stop_split] [@expl:call_once 'self' type invariant] inv_F self)
     /\ ([@stop_split] [@expl:call_once requires] precondition_F self args)}
     any
     [ return (result: Int32.t) -> {[@stop_split] [@expl:call_once ensures] postcondition_once_F self args result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let call_with_one_once_F (f: t_F) (return (x: Int32.t)) =
   {[@stop_split] [@expl:call_with_one_once_F requires] ([@stop_split] [@expl:call_with_one_once 'f' type invariant] inv_F f)
     /\ ([@stop_split] [@expl:call_with_one_once requires] precondition_F f (1: Int32.t))}
     (! bb0
     [ bb0 = s0
-      [ s0 = [ &_7 <- (1: Int32.t) ] s1
+      [ s0 = [ &_7 <- 1: Int32.t ] s1
       | s1 = call_once_F {f} {_7} (fun (_x: Int32.t) -> [ &_ret <- _x ] s2)
       | s2 = return {_ret} ] ] [ & _ret: Int32.t = Any.any_l () | & f: t_F = f | & _7: Int32.t = Any.any_l () ])
     [ return (result: Int32.t) ->
@@ -215,63 +215,63 @@ module M_closure_fn
   use creusot.int.Int32
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
-  
+
   let closure0 [@coma:extspec] (self: ()) (x: Int32.t) (return (x'0: Int32.t)) = bb0
-    [ bb0 = s0 [ s0 = Int32.add {x} {(1: Int32.t)} (fun (_x: Int32.t) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
+    [ bb0 = s0 [ s0 = Int32.add {x} {1: Int32.t} (fun (_x: Int32.t) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
     [ & _ret: Int32.t = Any.any_l () | & x: Int32.t = x ] [ return (result: Int32.t) -> return {result} ]
-  
+
   meta "rewrite_def" predicate closure0'pre
-  
+
   meta "rewrite_def" predicate closure0'post'return
-  
+
   predicate precondition_closure0 (self: ()) (args: Int32.t) = let x = args in closure0'pre self x
-  
+
   meta "rewrite_def" predicate precondition_closure0
-  
+
   predicate postcondition_closure0 (self: ()) (args: Int32.t) (result: Int32.t) =
     let x = args in closure0'post'return self x result
-  
+
   meta "rewrite_def" predicate postcondition_closure0
-  
+
   let call_with_one_closure0 (f: ()) (return (x: Int32.t)) =
   {[@stop_split] [@expl:call_with_one requires] precondition_closure0 f (1: Int32.t)}
     any
     [ return (result: Int32.t) ->
     {[@stop_split] [@expl:call_with_one ensures] postcondition_closure0 f (1: Int32.t) result}
       (! return {result}) ]
-  
+
   predicate postcondition_mut_closure0 (self: ()) (args: Int32.t) (result_state: ()) (result: Int32.t) =
     let x = args in closure0'post'return self x result /\ self = result_state
-  
+
   meta "rewrite_def" predicate postcondition_mut_closure0
-  
+
   let call_with_one_mut_closure0 (f: MutBorrow.t ()) (return (x: Int32.t)) =
   {[@stop_split] [@expl:call_with_one_mut requires] precondition_closure0 f.current (1: Int32.t)}
     any
     [ return (result: Int32.t) ->
     {[@stop_split] [@expl:call_with_one_mut ensures] postcondition_mut_closure0 f.current (1: Int32.t) f.final result}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_closure0 [@inline:trivial] (_1: MutBorrow.t ()) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_closure0
-  
+
   predicate postcondition_once_closure0 (self: ()) (args: Int32.t) (result: Int32.t) =
     let x = args in closure0'post'return self x result
-  
+
   meta "rewrite_def" predicate postcondition_once_closure0
-  
+
   let call_with_one_once_closure0 (f: ()) (return (x: Int32.t)) =
   {[@stop_split] [@expl:call_with_one_once requires] precondition_closure0 f (1: Int32.t)}
     any
     [ return (result: Int32.t) ->
     {[@stop_split] [@expl:call_with_one_once ensures] postcondition_once_closure0 f (1: Int32.t) result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let closure_fn (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = [ &f <- () ] s1
@@ -309,15 +309,15 @@ module M_closure_fn_mut
   use creusot.int.Int32
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
-  
+
   type closure0 = { c0: MutBorrow.t Int32.t }
-  
+
   predicate resolve_refmut_closure0 [@inline:trivial] (_1: MutBorrow.t closure0) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_closure0
-  
+
   predicate hist_inv_closure0 (self: closure0) (result_state: closure0) = result_state.c0.final = self.c0.final
-  
+
   let closure0 [@coma:extspec] (self: MutBorrow.t closure0) (x: Int32.t) (return (x'0: Int32.t)) = bb0
     [ bb0 = s0
       [ s0 = Int32.add {self.current.c0.current} {x}
@@ -329,58 +329,58 @@ module M_closure_fn_mut
     [ return (result: Int32.t) ->
     {[@stop_split] [@expl:closure hist_inv post] hist_inv_closure0 self.current self.final}
       return {result} ]
-  
+
   meta "rewrite_def" predicate closure0'pre
-  
+
   meta "rewrite_def" predicate closure0'post'return
-  
+
   predicate precondition_closure0 (self: closure0) (args: Int32.t) =
     let x = args in forall bor_self: MutBorrow.t closure0. bor_self.current = self -> closure0'pre bor_self x
-  
+
   meta "rewrite_def" predicate precondition_closure0
-  
+
   predicate postcondition_mut_closure0 (self: closure0) (args: Int32.t) (result_state: closure0) (result: Int32.t) =
     let x = args in exists bor_self: MutBorrow.t closure0. bor_self.current = self
       /\ bor_self.final = result_state /\ closure0'post'return bor_self x result /\ hist_inv_closure0 self result_state
-  
+
   meta "rewrite_def" predicate postcondition_mut_closure0
-  
+
   let call_with_one_mut_closure0 (f: MutBorrow.t closure0) (return (x: Int32.t)) =
   {[@stop_split] [@expl:call_with_one_mut requires] precondition_closure0 f.current (1: Int32.t)}
     any
     [ return (result: Int32.t) ->
     {[@stop_split] [@expl:call_with_one_mut ensures] postcondition_mut_closure0 f.current (1: Int32.t) f.final result}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   predicate resolve_closure0 [@inline:trivial] (_1: closure0) = resolve_refmut_i32 _1.c0
-  
+
   meta "rewrite_def" predicate resolve_closure0
-  
+
   predicate postcondition_once_closure0 (self: closure0) (args: Int32.t) (result: Int32.t) =
     let x = args in exists e: closure0. (exists bor_self: MutBorrow.t closure0. bor_self.current = self
           /\ bor_self.final = e /\ closure0'post'return bor_self x result /\ hist_inv_closure0 self e)
       /\ resolve_closure0 e
-  
+
   meta "rewrite_def" predicate postcondition_once_closure0
-  
+
   let call_with_one_once_closure0 (f: closure0) (return (x: Int32.t)) =
   {[@stop_split] [@expl:call_with_one_once requires] precondition_closure0 f (1: Int32.t)}
     any
     [ return (result: Int32.t) ->
     {[@stop_split] [@expl:call_with_one_once ensures] postcondition_once_closure0 f (1: Int32.t) result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let closure_fn_mut (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = [ &y <- (0: Int32.t) ] s1
+      [ s0 = [ &y <- 0: Int32.t ] s1
       | s1 = MutBorrow.borrow_mut <Int32.t> {y}
           (fun (_bor: MutBorrow.t Int32.t) -> [ &_3 <- _bor ] [ &y <- _bor.final ] s2)
       | s2 = [ &f <- { c0 = _3 } ] s3
@@ -417,9 +417,9 @@ end
 module M_closure_fn_once
   use creusot.int.Int32
   use creusot.prelude.Any
-  
+
   type closure0 = { c0: Int32.t; c1: Int32.t }
-  
+
   let closure0 [@coma:extspec] (self: closure0) (x: Int32.t) (return (x'0: Int32.t)) = bb0
     [ bb0 = s0
       [ s0 = [ &move_y <- self.c0 ] s1
@@ -432,35 +432,35 @@ module M_closure_fn_once
     | & x: Int32.t = x
     | & move_y: Int32.t = Any.any_l ()
     | & _4: Int32.t = Any.any_l () ] [ return (result: Int32.t) -> return {result} ]
-  
+
   meta "rewrite_def" predicate closure0'pre
-  
+
   meta "rewrite_def" predicate closure0'post'return
-  
+
   predicate precondition_closure0 (self: closure0) (args: Int32.t) = let x = args in closure0'pre self x
-  
+
   meta "rewrite_def" predicate precondition_closure0
-  
+
   predicate postcondition_once_closure0 (self: closure0) (args: Int32.t) (result: Int32.t) =
     let x = args in closure0'post'return self x result
-  
+
   meta "rewrite_def" predicate postcondition_once_closure0
-  
+
   let call_with_one_once_closure0 (f: closure0) (return (x: Int32.t)) =
   {[@stop_split] [@expl:call_with_one_once requires] precondition_closure0 f (1: Int32.t)}
     any
     [ return (result: Int32.t) ->
     {[@stop_split] [@expl:call_with_one_once ensures] postcondition_once_closure0 f (1: Int32.t) result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let closure_fn_once (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = [ &y <- (2: Int32.t) ] s1
-      | s1 = [ &z <- (0: Int32.t) ] s2
+      [ s0 = [ &y <- 2: Int32.t ] s1
+      | s1 = [ &z <- 0: Int32.t ] s2
       | s2 = [ &f <- { c0 = y; c1 = z } ] s3
       | s3 = call_with_one_once_closure0 {f} (fun (_x: Int32.t) -> [ &_6 <- _x ] s4)
       | s4 = [ &_5 <- _6 = (3: Int32.t) ] s5

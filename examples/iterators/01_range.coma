@@ -4,46 +4,46 @@ module M_common__trait_ExactSizeIterator__is_empty
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_Self
-  
+
   predicate inv_Self (_1: t_Self)
-  
+
   predicate invariant_ref_Self [@inline:trivial] (self: t_Self) = inv_Self self
-  
+
   meta "rewrite_def" predicate invariant_ref_Self
-  
+
   predicate inv_ref_Self [@inline:trivial] (_1: t_Self) = invariant_ref_Self _1
-  
+
   meta "rewrite_def" predicate inv_ref_Self
-  
+
   predicate precondition_len (self: ()) (args: t_Self)
-  
+
   axiom precondition_fndef: forall args: t_Self [precondition_len () args]. (let self = args in inv_ref_Self self)
       -> precondition_len () args
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   type t_Item
-  
+
   predicate produces_Self (self: t_Self) (visited: Seq.seq t_Item) (o: t_Self)
-  
+
   function produces_trans_Self (a: t_Self) (ab: Seq.seq t_Item) (b: t_Self) (bc: Seq.seq t_Item) (c: t_Self) : ()
-  
+
   axiom produces_trans_Self_spec:
     forall a: t_Self, ab: Seq.seq t_Item, b: t_Self, bc: Seq.seq t_Item, c: t_Self. produces_Self a ab b
       -> produces_Self b bc c -> produces_Self a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Self (self: t_Self) : ()
-  
+
   axiom produces_refl_Self_spec: forall self: t_Self. produces_Self self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate completed_Self (self: MutBorrow.t t_Self)
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_Self) (result: tup2_usize_Option_usize)
-  
+
   axiom postcondition_fndef:
     forall args: t_Self, result: tup2_usize_Option_usize [postcondition_size_hint () args result]. postcondition_size_hint () args result
       -> (let self = args in (forall s: Seq.seq t_Item, i: MutBorrow.t t_Self. produces_Self self s i.current
@@ -52,44 +52,44 @@ module M_common__trait_ExactSizeIterator__is_empty
         | Some r -> forall s: Seq.seq t_Item, i: t_Self. produces_Self self s i -> Seq.length s <= UInt64.t'int r
         | None -> true
         end)
-  
+
   predicate precondition_size_hint (self: ()) (args: t_Self)
-  
+
   axiom precondition_fndef'0:
     forall args: t_Self [precondition_size_hint () args]. (let self = args in inv_ref_Self self)
       -> precondition_size_hint () args
-  
+
   predicate postcondition_once_size_hint (self: ()) (args: t_Self) (result: tup2_usize_Option_usize) =
     postcondition_size_hint self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_size_hint
-  
+
   let size_hint_Self (self: t_Self) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint requires] precondition_size_hint () self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_once_size_hint () self result}
       (! return {result}) ]
-  
+
   predicate postcondition_len (self: ()) (args: t_Self) (result: UInt64.t)
-  
+
   axiom postcondition_fndef'0:
     forall args: t_Self, result: UInt64.t [postcondition_len () args result]. postcondition_len () args result
       -> (let self = args in postcondition_size_hint () self { f0 = result; f1 = Some result })
-  
+
   predicate postcondition_once_len (self: ()) (args: t_Self) (result: UInt64.t) = postcondition_len self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_len
-  
+
   let len_Self (self: t_Self) (return (x: UInt64.t)) = {[@stop_split] [@expl:len requires] precondition_len () self}
     any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] postcondition_once_len () self result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let is_empty_Self (self: t_Self) (return (x: bool)) =
   {[@stop_split] [@expl:is_empty 'self' type invariant] inv_ref_Self self}
     (! bb0
@@ -108,31 +108,31 @@ module M_common__trait_ExactSizeIterator__len
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_Self
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   type t_Item
-  
+
   predicate produces_Self (self: t_Self) (visited: Seq.seq t_Item) (o: t_Self)
-  
+
   function produces_trans_Self (a: t_Self) (ab: Seq.seq t_Item) (b: t_Self) (bc: Seq.seq t_Item) (c: t_Self) : ()
-  
+
   axiom produces_trans_Self_spec:
     forall a: t_Self, ab: Seq.seq t_Item, b: t_Self, bc: Seq.seq t_Item, c: t_Self. produces_Self a ab b
       -> produces_Self b bc c -> produces_Self a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Self (self: t_Self) : ()
-  
+
   axiom produces_refl_Self_spec: forall self: t_Self. produces_Self self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate completed_Self (self: MutBorrow.t t_Self)
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_Self) (result: tup2_usize_Option_usize)
-  
+
   axiom postcondition_fndef:
     forall args: t_Self, result: tup2_usize_Option_usize [postcondition_size_hint () args result]. postcondition_size_hint () args result
       -> (let self = args in (forall s: Seq.seq t_Item, i: MutBorrow.t t_Self. produces_Self self s i.current
@@ -141,70 +141,70 @@ module M_common__trait_ExactSizeIterator__len
         | Some r -> forall s: Seq.seq t_Item, i: t_Self. produces_Self self s i -> Seq.length s <= UInt64.t'int r
         | None -> true
         end)
-  
+
   predicate inv_Self (_1: t_Self)
-  
+
   predicate invariant_ref_Self [@inline:trivial] (self: t_Self) = inv_Self self
-  
+
   meta "rewrite_def" predicate invariant_ref_Self
-  
+
   predicate inv_ref_Self [@inline:trivial] (_1: t_Self) = invariant_ref_Self _1
-  
+
   meta "rewrite_def" predicate inv_ref_Self
-  
+
   predicate precondition_size_hint (self: ()) (args: t_Self)
-  
+
   axiom precondition_fndef: forall args: t_Self [precondition_size_hint () args]. (let self = args in inv_ref_Self self)
       -> precondition_size_hint () args
-  
+
   predicate postcondition_once_size_hint (self: ()) (args: t_Self) (result: tup2_usize_Option_usize) =
     postcondition_size_hint self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_size_hint
-  
+
   let size_hint_Self (self: t_Self) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint requires] precondition_size_hint () self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_once_size_hint () self result}
       (! return {result}) ]
-  
+
   function size_hint_exact_Self (self: t_Self) (r: tup2_usize_Option_usize) : ()
-  
+
   axiom size_hint_exact_Self_spec: forall self: t_Self, r: tup2_usize_Option_usize. postcondition_size_hint () self r
       -> r.f1 = Some (r.f0)
-  
+
   type tup2_ref_Option_usize_ref_Option_usize = { f0'0: t_Option_usize; f1'0: t_Option_usize }
-  
+
   type t_Option_Int = None'0 | Some'0 int
-  
+
   function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
-  
+
   meta "rewrite_def" function deep_model_usize
-  
+
   function deep_model_Option_usize [@inline:trivial] (self: t_Option_usize) : t_Option_Int = match self with
       | Some t -> Some'0 (deep_model_usize t)
       | None -> None'0
       end
-  
+
   meta "rewrite_def" function deep_model_Option_usize
-  
+
   function deep_model_ref_Option_usize [@inline:trivial] (self: t_Option_usize) : t_Option_Int =
     deep_model_Option_usize self
-  
+
   meta "rewrite_def" function deep_model_ref_Option_usize
-  
+
   let eq_Option_usize (self: t_Option_usize) (other: t_Option_usize) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result
       = (deep_model_ref_Option_usize self = deep_model_ref_Option_usize other)}
       (! return {result}) ]
-  
+
   type t_AssertKind = Eq | Ne | Match
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let len_Self (self: t_Self) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:len 'self' type invariant] inv_ref_Self self}
     (! bb0
@@ -249,19 +249,19 @@ module M_impl_DoubleEndedIterator_for_Range__next_back (* <Range as common::Doub
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_Range = { start: Int64.t; end': Int64.t }
-  
+
   predicate resolve_refmut_Range [@inline:trivial] (_1: MutBorrow.t t_Range) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Range
-  
+
   type t_Option_isize = None | Some Int64.t
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate produces_Range (self: t_Range) (visited: Seq.seq Int64.t) (o: t_Range) =
     self.end' = o.end'
     /\ Int64.le self.start o.start
@@ -269,27 +269,27 @@ module M_impl_DoubleEndedIterator_for_Range__next_back (* <Range as common::Doub
     /\ Seq.length visited = Int64.to_int o.start - Int64.to_int self.start
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int64.to_int (Seq.get visited i) = Int64.to_int self.start + i)
-  
+
   function produces_trans_Range (_1: t_Range) (_2: Seq.seq Int64.t) (_3: t_Range) (_4: Seq.seq Int64.t) (_5: t_Range) : ()
    = ()
-  
+
   axiom produces_trans_Range_spec:
     forall _1: t_Range, _2: Seq.seq Int64.t, _3: t_Range, _4: Seq.seq Int64.t, _5: t_Range. produces_Range _1 _2 _3
       -> produces_Range _3 _4 _5 -> produces_Range _1 (Seq.(++) _2 _4) _5
-  
+
   function produces_refl_Range (self: t_Range) : () = ()
-  
+
   axiom produces_refl_Range_spec: forall self: t_Range. produces_Range self (Seq.empty: Seq.seq Int64.t) self
-  
+
   predicate ge_log_isize [@inline:trivial] (self: Int64.t) (other: Int64.t) = Int64.le other self
-  
+
   meta "rewrite_def" predicate ge_log_isize
-  
+
   predicate completed_Range (self: MutBorrow.t t_Range) =
     resolve_refmut_Range self /\ ge_log_isize self.current.start self.current.end'
-  
+
   predicate completed_back_Range (self: MutBorrow.t t_Range) = completed_Range self
-  
+
   predicate produces_back_Range (self: t_Range) (visited: Seq.seq Int64.t) (o: t_Range) =
     self.start = o.start
     /\ ge_log_isize self.end' o.end'
@@ -297,18 +297,18 @@ module M_impl_DoubleEndedIterator_for_Range__next_back (* <Range as common::Doub
     /\ Seq.length visited = Int64.to_int self.end' - Int64.to_int o.end'
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int64.to_int (Seq.get visited i) = Int64.to_int self.end' - i - 1)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let next_back_Range (self: MutBorrow.t t_Range) (return (x: t_Option_isize)) = (! bb0
     [ bb0 = s0
       [ s0 = [ &_2 <- Int64.ge self.current.start self.current.end' ] s1
       | s1 = any [ br0 -> {_2 = false} (! bb2) | br1 -> {_2} (! bb1) ] ]
     | bb1 = s0 [ s0 = -{resolve_refmut_Range self}- s1 | s1 = [ &_ret <- None ] s2 | s2 = return {_ret} ]
     | bb2 = s0
-      [ s0 = Int64.sub {self.current.end'} {(1: Int64.t)}
+      [ s0 = Int64.sub {self.current.end'} {1: Int64.t}
           (fun (_x: Int64.t) -> [ &self <- { self with current = { self.current with end' = _x } } ] s1)
       | s1 = -{resolve_refmut_Range self}- s2
       | s2 = [ &_ret <- Some (self.current.end') ] s3
@@ -324,17 +324,17 @@ module M_impl_DoubleEndedIterator_for_Range__produces_back_refl (* <Range as com
   use creusot.int.Int64
   use seq.Seq
   use int.Int
-  
+
   type t_Range = { start: Int64.t; end': Int64.t }
-  
+
   predicate ge_log_isize [@inline:trivial] (self: Int64.t) (other: Int64.t) = Int64.le other self
-  
+
   meta "rewrite_def" predicate ge_log_isize
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate produces_back_Range (self: t_Range) (visited: Seq.seq Int64.t) (o: t_Range) =
     self.start = o.start
     /\ ge_log_isize self.end' o.end'
@@ -342,15 +342,15 @@ module M_impl_DoubleEndedIterator_for_Range__produces_back_refl (* <Range as com
     /\ Seq.length visited = Int64.to_int self.end' - Int64.to_int o.end'
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int64.to_int (Seq.get visited i) = Int64.to_int self.end' - i - 1)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant self : t_Range
-  
+
   function produces_back_refl_Range (self: t_Range) : ()
-  
+
   goal vc_produces_back_refl_Range:
     [@stop_split] [@expl:produces_back_refl ensures] produces_back_Range self (Seq.empty: Seq.seq Int64.t) self
 end
@@ -358,17 +358,17 @@ module M_impl_DoubleEndedIterator_for_Range__produces_back_trans (* <Range as co
   use creusot.int.Int64
   use seq.Seq
   use int.Int
-  
+
   type t_Range = { start: Int64.t; end': Int64.t }
-  
+
   predicate ge_log_isize [@inline:trivial] (self: Int64.t) (other: Int64.t) = Int64.le other self
-  
+
   meta "rewrite_def" predicate ge_log_isize
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate produces_back_Range (self: t_Range) (visited: Seq.seq Int64.t) (o: t_Range) =
     self.start = o.start
     /\ ge_log_isize self.end' o.end'
@@ -376,23 +376,23 @@ module M_impl_DoubleEndedIterator_for_Range__produces_back_trans (* <Range as co
     /\ Seq.length visited = Int64.to_int self.end' - Int64.to_int o.end'
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int64.to_int (Seq.get visited i) = Int64.to_int self.end' - i - 1)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant a : t_Range
-  
+
   constant ab : Seq.seq Int64.t
-  
+
   constant b : t_Range
-  
+
   constant bc : Seq.seq Int64.t
-  
+
   constant c : t_Range
-  
+
   function produces_back_trans_Range (a: t_Range) (ab: Seq.seq Int64.t) (b: t_Range) (bc: Seq.seq Int64.t) (c: t_Range) : ()
-  
+
   goal vc_produces_back_trans_Range: produces_back_Range a ab b
     -> produces_back_Range b bc c
     -> ([@stop_split] [@expl:produces_back_trans ensures] produces_back_Range a (Seq.(++) ab bc) c)
@@ -403,37 +403,37 @@ module M_impl_DoubleEndedIterator_for_Range__size_hint_back_spec (* <Range as co
   use creusot.int.UInt64
   use seq.Seq
   use int.Int
-  
+
   type t_Range = { start: Int64.t; end': Int64.t }
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function deep_model_isize [@inline:trivial] (self: Int64.t) : int = Int64.to_int self
-  
+
   meta "rewrite_def" function deep_model_isize
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_Range) (result: tup2_usize_Option_usize) =
     let self'0 = args in (ge_log_Int (deep_model_isize self'0.start) (deep_model_isize self'0.end')
-      -> result = { f0 = (0: UInt64.t); f1 = Some (0: UInt64.t) })
+      -> result = { f0 = 0: UInt64.t; f1 = Some (0: UInt64.t) })
     /\ (let s = deep_model_isize self'0.end' - deep_model_isize self'0.start in ge_log_Int s 0
         /\ s <= UInt64.t'int const_MAX -> UInt64.t'int result.f0 = s /\ result.f1 = Some (result.f0))
     /\ (gt_log_Int (deep_model_isize self'0.end' - deep_model_isize self'0.start) (UInt64.t'int const_MAX)
     -> result = { f0 = const_MAX; f1 = None })
-  
+
   meta "rewrite_def" predicate postcondition_size_hint
-  
+
   predicate produces_Range (self: t_Range) (visited: Seq.seq Int64.t) (o: t_Range) =
     self.end' = o.end'
     /\ Int64.le self.start o.start
@@ -441,33 +441,33 @@ module M_impl_DoubleEndedIterator_for_Range__size_hint_back_spec (* <Range as co
     /\ Seq.length visited = Int64.to_int o.start - Int64.to_int self.start
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int64.to_int (Seq.get visited i) = Int64.to_int self.start + i)
-  
+
   function produces_trans_Range (_1: t_Range) (_2: Seq.seq Int64.t) (_3: t_Range) (_4: Seq.seq Int64.t) (_5: t_Range) : ()
    = ()
-  
+
   axiom produces_trans_Range_spec:
     forall _1: t_Range, _2: Seq.seq Int64.t, _3: t_Range, _4: Seq.seq Int64.t, _5: t_Range. produces_Range _1 _2 _3
       -> produces_Range _3 _4 _5 -> produces_Range _1 (Seq.(++) _2 _4) _5
-  
+
   function produces_refl_Range (self: t_Range) : () = ()
-  
+
   axiom produces_refl_Range_spec: forall self: t_Range. produces_Range self (Seq.empty: Seq.seq Int64.t) self
-  
+
   let size_hint_Range (self: t_Range) (return (x: tup2_usize_Option_usize)) = any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint_Range ensures] ([@stop_split] [@expl:size_hint ensures #0] ge_log_Int (deep_model_isize self.start) (deep_model_isize self.end')
-        -> result = { f0 = (0: UInt64.t); f1 = Some (0: UInt64.t) })
+        -> result = { f0 = 0: UInt64.t; f1 = Some (0: UInt64.t) })
       /\ ([@stop_split] [@expl:size_hint ensures #1] let s = deep_model_isize self.end'
         - deep_model_isize self.start in ge_log_Int s 0 /\ s <= UInt64.t'int const_MAX
         -> UInt64.t'int result.f0 = s /\ result.f1 = Some (result.f0))
       /\ ([@stop_split] [@expl:size_hint ensures #2] gt_log_Int (deep_model_isize self.end'
         - deep_model_isize self.start) (UInt64.t'int const_MAX) -> result = { f0 = const_MAX; f1 = None })}
       (! return {result}) ]
-  
+
   predicate ge_log_isize [@inline:trivial] (self: Int64.t) (other: Int64.t) = Int64.le other self
-  
+
   meta "rewrite_def" predicate ge_log_isize
-  
+
   predicate produces_back_Range (self: t_Range) (visited: Seq.seq Int64.t) (o: t_Range) =
     self.start = o.start
     /\ ge_log_isize self.end' o.end'
@@ -475,26 +475,26 @@ module M_impl_DoubleEndedIterator_for_Range__size_hint_back_spec (* <Range as co
     /\ Seq.length visited = Int64.to_int self.end' - Int64.to_int o.end'
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int64.to_int (Seq.get visited i) = Int64.to_int self.end' - i - 1)
-  
+
   predicate resolve_refmut_Range [@inline:trivial] (_1: MutBorrow.t t_Range) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Range
-  
+
   predicate completed_Range (self: MutBorrow.t t_Range) =
     resolve_refmut_Range self /\ ge_log_isize self.current.start self.current.end'
-  
+
   predicate completed_back_Range (self: MutBorrow.t t_Range) = completed_Range self
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant self : t_Range
-  
+
   constant r : tup2_usize_Option_usize
-  
+
   function size_hint_back_spec_Range (self: t_Range) (r: tup2_usize_Option_usize) : ()
-  
+
   goal vc_size_hint_back_spec_Range: postcondition_size_hint () self r
     -> ([@stop_split] [@expl:size_hint_back_spec_Range ensures] ([@stop_split] [@expl:size_hint_back_spec ensures #0] forall s: Seq.seq Int64.t, i: MutBorrow.t t_Range. produces_back_Range self s i.current
           /\ completed_back_Range i -> UInt64.t'int r.f0 <= Seq.length s)
@@ -510,65 +510,65 @@ module M_impl_DoubleEndedIterator_for_RangeInclusive__next_back (* <RangeInclusi
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_RangeInclusive = { start: Int32.t; end': Int32.t; exhausted: bool }
-  
+
   predicate gt_log_i32 [@inline:trivial] (self: Int32.t) (other: Int32.t) = Int32.lt other self
-  
+
   meta "rewrite_def" predicate gt_log_i32
-  
+
   predicate is_empty_log (self: t_RangeInclusive) = gt_log_i32 self.start self.end' \/ self.exhausted
-  
+
   let is_empty (self: t_RangeInclusive) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:is_empty ensures] result = is_empty_log self} (! return {result}) ]
-  
+
   predicate resolve_refmut_RangeInclusive [@inline:trivial] (_1: MutBorrow.t t_RangeInclusive) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_RangeInclusive
-  
+
   type t_Option_i32 = None | Some Int32.t
-  
+
   function len_log (self: t_RangeInclusive) : int = if is_empty_log self then
       0
     else
       Int32.to_int self.end' - Int32.to_int self.start + 1
-  
-  
+
+
   predicate produces_RangeInclusive (self: t_RangeInclusive) (visited: Seq.seq Int32.t) (o: t_RangeInclusive) =
     Seq.length visited = len_log self - len_log o
     /\ (is_empty_log self -> is_empty_log o)
     /\ (is_empty_log o \/ self.end' = o.end')
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int32.to_int (Seq.get visited i) = Int32.to_int self.start + i)
-  
+
   function produces_trans_RangeInclusive (a: t_RangeInclusive) (ab: Seq.seq Int32.t) (b: t_RangeInclusive) (bc: Seq.seq Int32.t) (c: t_RangeInclusive) : ()
    = ()
-  
+
   axiom produces_trans_RangeInclusive_spec:
     forall a: t_RangeInclusive, ab: Seq.seq Int32.t, b: t_RangeInclusive, bc: Seq.seq Int32.t, c: t_RangeInclusive. produces_RangeInclusive a ab b
       -> produces_RangeInclusive b bc c -> produces_RangeInclusive a (Seq.(++) ab bc) c
-  
+
   function produces_refl_RangeInclusive (self: t_RangeInclusive) : () = ()
-  
+
   axiom produces_refl_RangeInclusive_spec:
     forall self: t_RangeInclusive. produces_RangeInclusive self (Seq.empty: Seq.seq Int32.t) self
-  
+
   predicate completed_RangeInclusive (self: MutBorrow.t t_RangeInclusive) =
     is_empty_log self.current /\ is_empty_log self.final
-  
+
   predicate completed_back_RangeInclusive (self: MutBorrow.t t_RangeInclusive) = completed_RangeInclusive self
-  
+
   predicate produces_back_RangeInclusive (self: t_RangeInclusive) (visited: Seq.seq Int32.t) (o: t_RangeInclusive) =
     Seq.length visited = len_log self - len_log o
     /\ (is_empty_log self -> is_empty_log o)
     /\ (is_empty_log o \/ self.start = o.start)
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int32.to_int (Seq.get visited i) = Int32.to_int self.end' - i)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let next_back_RangeInclusive (self: MutBorrow.t t_RangeInclusive) (return (x: t_Option_i32)) = (! bb0
     [ bb0 = s0
       [ s0 = is_empty {self.current} (fun (_x: bool) -> [ &_3 <- _x ] s1)
@@ -579,7 +579,7 @@ module M_impl_DoubleEndedIterator_for_RangeInclusive__next_back (* <RangeInclusi
       | s1 = any [ br0 -> {is_iterating = false} (! bb5) | br1 -> {is_iterating} (! bb4) ] ]
     | bb4 = s0
       [ s0 = [ &r <- self.current.end' ] s1
-      | s1 = Int32.sub {self.current.end'} {(1: Int32.t)}
+      | s1 = Int32.sub {self.current.end'} {1: Int32.t}
           (fun (_x: Int32.t) -> [ &self <- { self with current = { self.current with end' = _x } } ] s2)
       | s2 = -{resolve_refmut_RangeInclusive self}- s3
       | s3 = [ &_9 <- r ] s4
@@ -606,36 +606,36 @@ module M_impl_DoubleEndedIterator_for_RangeInclusive__produces_back_refl (* <Ran
   use creusot.int.Int32
   use seq.Seq
   use int.Int
-  
+
   type t_RangeInclusive = { start: Int32.t; end': Int32.t; exhausted: bool }
-  
+
   predicate gt_log_i32 [@inline:trivial] (self: Int32.t) (other: Int32.t) = Int32.lt other self
-  
+
   meta "rewrite_def" predicate gt_log_i32
-  
+
   predicate is_empty_log (self: t_RangeInclusive) = gt_log_i32 self.start self.end' \/ self.exhausted
-  
+
   function len_log (self: t_RangeInclusive) : int = if is_empty_log self then
       0
     else
       Int32.to_int self.end' - Int32.to_int self.start + 1
-  
-  
+
+
   predicate produces_back_RangeInclusive (self: t_RangeInclusive) (visited: Seq.seq Int32.t) (o: t_RangeInclusive) =
     Seq.length visited = len_log self - len_log o
     /\ (is_empty_log self -> is_empty_log o)
     /\ (is_empty_log o \/ self.start = o.start)
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int32.to_int (Seq.get visited i) = Int32.to_int self.end' - i)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant self : t_RangeInclusive
-  
+
   function produces_back_refl_RangeInclusive (self: t_RangeInclusive) : ()
-  
+
   goal vc_produces_back_refl_RangeInclusive:
     [@stop_split] [@expl:produces_back_refl ensures] produces_back_RangeInclusive self (Seq.empty: Seq.seq Int32.t) self
 end
@@ -643,44 +643,44 @@ module M_impl_DoubleEndedIterator_for_RangeInclusive__produces_back_trans (* <Ra
   use creusot.int.Int32
   use seq.Seq
   use int.Int
-  
+
   type t_RangeInclusive = { start: Int32.t; end': Int32.t; exhausted: bool }
-  
+
   predicate gt_log_i32 [@inline:trivial] (self: Int32.t) (other: Int32.t) = Int32.lt other self
-  
+
   meta "rewrite_def" predicate gt_log_i32
-  
+
   predicate is_empty_log (self: t_RangeInclusive) = gt_log_i32 self.start self.end' \/ self.exhausted
-  
+
   function len_log (self: t_RangeInclusive) : int = if is_empty_log self then
       0
     else
       Int32.to_int self.end' - Int32.to_int self.start + 1
-  
-  
+
+
   predicate produces_back_RangeInclusive (self: t_RangeInclusive) (visited: Seq.seq Int32.t) (o: t_RangeInclusive) =
     Seq.length visited = len_log self - len_log o
     /\ (is_empty_log self -> is_empty_log o)
     /\ (is_empty_log o \/ self.start = o.start)
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int32.to_int (Seq.get visited i) = Int32.to_int self.end' - i)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant a : t_RangeInclusive
-  
+
   constant ab : Seq.seq Int32.t
-  
+
   constant b : t_RangeInclusive
-  
+
   constant bc : Seq.seq Int32.t
-  
+
   constant c : t_RangeInclusive
-  
+
   function produces_back_trans_RangeInclusive (a: t_RangeInclusive) (ab: Seq.seq Int32.t) (b: t_RangeInclusive) (bc: Seq.seq Int32.t) (c: t_RangeInclusive) : ()
-  
+
   goal vc_produces_back_trans_RangeInclusive: produces_back_RangeInclusive a ab b
     -> produces_back_RangeInclusive b bc c
     -> ([@stop_split] [@expl:produces_back_trans ensures] produces_back_RangeInclusive a (Seq.(++) ab bc) c)
@@ -691,57 +691,57 @@ module M_impl_DoubleEndedIterator_for_RangeInclusive__size_hint_back_spec (* <Ra
   use creusot.int.UInt64
   use seq.Seq
   use int.Int
-  
+
   type t_RangeInclusive = { start: Int32.t; end': Int32.t; exhausted: bool }
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   predicate gt_log_i32 [@inline:trivial] (self: Int32.t) (other: Int32.t) = Int32.lt other self
-  
+
   meta "rewrite_def" predicate gt_log_i32
-  
+
   predicate is_empty_log (self: t_RangeInclusive) = gt_log_i32 self.start self.end' \/ self.exhausted
-  
+
   function len_log (self: t_RangeInclusive) : int = if is_empty_log self then
       0
     else
       Int32.to_int self.end' - Int32.to_int self.start + 1
-  
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_RangeInclusive) (result: tup2_usize_Option_usize) =
     let self'0 = args in (len_log self'0 <= UInt64.t'int const_MAX
       -> UInt64.t'int result.f0 = len_log self'0 /\ result.f1 = Some (result.f0))
     /\ (gt_log_Int (len_log self'0) (UInt64.t'int const_MAX) -> result = { f0 = const_MAX; f1 = None })
-  
+
   meta "rewrite_def" predicate postcondition_size_hint
-  
+
   predicate produces_RangeInclusive (self: t_RangeInclusive) (visited: Seq.seq Int32.t) (o: t_RangeInclusive) =
     Seq.length visited = len_log self - len_log o
     /\ (is_empty_log self -> is_empty_log o)
     /\ (is_empty_log o \/ self.end' = o.end')
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int32.to_int (Seq.get visited i) = Int32.to_int self.start + i)
-  
+
   function produces_trans_RangeInclusive (a: t_RangeInclusive) (ab: Seq.seq Int32.t) (b: t_RangeInclusive) (bc: Seq.seq Int32.t) (c: t_RangeInclusive) : ()
    = ()
-  
+
   axiom produces_trans_RangeInclusive_spec:
     forall a: t_RangeInclusive, ab: Seq.seq Int32.t, b: t_RangeInclusive, bc: Seq.seq Int32.t, c: t_RangeInclusive. produces_RangeInclusive a ab b
       -> produces_RangeInclusive b bc c -> produces_RangeInclusive a (Seq.(++) ab bc) c
-  
+
   function produces_refl_RangeInclusive (self: t_RangeInclusive) : () = ()
-  
+
   axiom produces_refl_RangeInclusive_spec:
     forall self: t_RangeInclusive. produces_RangeInclusive self (Seq.empty: Seq.seq Int32.t) self
-  
+
   let size_hint_RangeInclusive (self: t_RangeInclusive) (return (x: tup2_usize_Option_usize)) = any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint_RangeInclusive ensures] ([@stop_split] [@expl:size_hint ensures #0] len_log self
@@ -749,29 +749,29 @@ module M_impl_DoubleEndedIterator_for_RangeInclusive__size_hint_back_spec (* <Ra
       /\ ([@stop_split] [@expl:size_hint ensures #1] gt_log_Int (len_log self) (UInt64.t'int const_MAX)
       -> result = { f0 = const_MAX; f1 = None })}
       (! return {result}) ]
-  
+
   predicate produces_back_RangeInclusive (self: t_RangeInclusive) (visited: Seq.seq Int32.t) (o: t_RangeInclusive) =
     Seq.length visited = len_log self - len_log o
     /\ (is_empty_log self -> is_empty_log o)
     /\ (is_empty_log o \/ self.start = o.start)
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int32.to_int (Seq.get visited i) = Int32.to_int self.end' - i)
-  
+
   predicate completed_RangeInclusive (self: MutBorrow.t t_RangeInclusive) =
     is_empty_log self.current /\ is_empty_log self.final
-  
+
   predicate completed_back_RangeInclusive (self: MutBorrow.t t_RangeInclusive) = completed_RangeInclusive self
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant self : t_RangeInclusive
-  
+
   constant r : tup2_usize_Option_usize
-  
+
   function size_hint_back_spec_RangeInclusive (self: t_RangeInclusive) (r: tup2_usize_Option_usize) : ()
-  
+
   goal vc_size_hint_back_spec_RangeInclusive: postcondition_size_hint () self r
     -> ([@stop_split] [@expl:size_hint_back_spec_RangeInclusive ensures] ([@stop_split] [@expl:size_hint_back_spec ensures #0] forall s: Seq.seq Int32.t, i: MutBorrow.t t_RangeInclusive. produces_back_RangeInclusive self s i.current
           /\ completed_back_RangeInclusive i -> UInt64.t'int r.f0 <= Seq.length s)
@@ -786,37 +786,37 @@ module M_impl_ExactSizeIterator_for_Range__size_hint_exact (* <Range as common::
   use creusot.int.UInt64
   use seq.Seq
   use int.Int
-  
+
   type t_Range = { start: Int64.t; end': Int64.t }
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function deep_model_isize [@inline:trivial] (self: Int64.t) : int = Int64.to_int self
-  
+
   meta "rewrite_def" function deep_model_isize
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_Range) (result: tup2_usize_Option_usize) =
     let self'0 = args in (ge_log_Int (deep_model_isize self'0.start) (deep_model_isize self'0.end')
-      -> result = { f0 = (0: UInt64.t); f1 = Some (0: UInt64.t) })
+      -> result = { f0 = 0: UInt64.t; f1 = Some (0: UInt64.t) })
     /\ (let s = deep_model_isize self'0.end' - deep_model_isize self'0.start in ge_log_Int s 0
         /\ s <= UInt64.t'int const_MAX -> UInt64.t'int result.f0 = s /\ result.f1 = Some (result.f0))
     /\ (gt_log_Int (deep_model_isize self'0.end' - deep_model_isize self'0.start) (UInt64.t'int const_MAX)
     -> result = { f0 = const_MAX; f1 = None })
-  
+
   meta "rewrite_def" predicate postcondition_size_hint
-  
+
   predicate produces_Range (self: t_Range) (visited: Seq.seq Int64.t) (o: t_Range) =
     self.end' = o.end'
     /\ Int64.le self.start o.start
@@ -824,39 +824,39 @@ module M_impl_ExactSizeIterator_for_Range__size_hint_exact (* <Range as common::
     /\ Seq.length visited = Int64.to_int o.start - Int64.to_int self.start
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int64.to_int (Seq.get visited i) = Int64.to_int self.start + i)
-  
+
   function produces_trans_Range (_1: t_Range) (_2: Seq.seq Int64.t) (_3: t_Range) (_4: Seq.seq Int64.t) (_5: t_Range) : ()
    = ()
-  
+
   axiom produces_trans_Range_spec:
     forall _1: t_Range, _2: Seq.seq Int64.t, _3: t_Range, _4: Seq.seq Int64.t, _5: t_Range. produces_Range _1 _2 _3
       -> produces_Range _3 _4 _5 -> produces_Range _1 (Seq.(++) _2 _4) _5
-  
+
   function produces_refl_Range (self: t_Range) : () = ()
-  
+
   axiom produces_refl_Range_spec: forall self: t_Range. produces_Range self (Seq.empty: Seq.seq Int64.t) self
-  
+
   let size_hint_Range (self: t_Range) (return (x: tup2_usize_Option_usize)) = any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint_Range ensures] ([@stop_split] [@expl:size_hint ensures #0] ge_log_Int (deep_model_isize self.start) (deep_model_isize self.end')
-        -> result = { f0 = (0: UInt64.t); f1 = Some (0: UInt64.t) })
+        -> result = { f0 = 0: UInt64.t; f1 = Some (0: UInt64.t) })
       /\ ([@stop_split] [@expl:size_hint ensures #1] let s = deep_model_isize self.end'
         - deep_model_isize self.start in ge_log_Int s 0 /\ s <= UInt64.t'int const_MAX
         -> UInt64.t'int result.f0 = s /\ result.f1 = Some (result.f0))
       /\ ([@stop_split] [@expl:size_hint ensures #2] gt_log_Int (deep_model_isize self.end'
         - deep_model_isize self.start) (UInt64.t'int const_MAX) -> result = { f0 = const_MAX; f1 = None })}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant self : t_Range
-  
+
   constant r : tup2_usize_Option_usize
-  
+
   function size_hint_exact_Range (self: t_Range) (r: tup2_usize_Option_usize) : ()
-  
+
   goal vc_size_hint_exact_Range: postcondition_size_hint () self r
     -> ([@stop_split] [@expl:size_hint_exact ensures] r.f1 = Some (r.f0))
 end
@@ -865,57 +865,57 @@ module M_impl_ExactSizeIterator_for_RangeInclusive__size_hint_exact (* <RangeInc
   use creusot.int.UInt64
   use seq.Seq
   use int.Int
-  
+
   type t_RangeInclusive = { start: Int32.t; end': Int32.t; exhausted: bool }
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   predicate gt_log_i32 [@inline:trivial] (self: Int32.t) (other: Int32.t) = Int32.lt other self
-  
+
   meta "rewrite_def" predicate gt_log_i32
-  
+
   predicate is_empty_log (self: t_RangeInclusive) = gt_log_i32 self.start self.end' \/ self.exhausted
-  
+
   function len_log (self: t_RangeInclusive) : int = if is_empty_log self then
       0
     else
       Int32.to_int self.end' - Int32.to_int self.start + 1
-  
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_RangeInclusive) (result: tup2_usize_Option_usize) =
     let self'0 = args in (len_log self'0 <= UInt64.t'int const_MAX
       -> UInt64.t'int result.f0 = len_log self'0 /\ result.f1 = Some (result.f0))
     /\ (gt_log_Int (len_log self'0) (UInt64.t'int const_MAX) -> result = { f0 = const_MAX; f1 = None })
-  
+
   meta "rewrite_def" predicate postcondition_size_hint
-  
+
   predicate produces_RangeInclusive (self: t_RangeInclusive) (visited: Seq.seq Int32.t) (o: t_RangeInclusive) =
     Seq.length visited = len_log self - len_log o
     /\ (is_empty_log self -> is_empty_log o)
     /\ (is_empty_log o \/ self.end' = o.end')
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int32.to_int (Seq.get visited i) = Int32.to_int self.start + i)
-  
+
   function produces_trans_RangeInclusive (a: t_RangeInclusive) (ab: Seq.seq Int32.t) (b: t_RangeInclusive) (bc: Seq.seq Int32.t) (c: t_RangeInclusive) : ()
    = ()
-  
+
   axiom produces_trans_RangeInclusive_spec:
     forall a: t_RangeInclusive, ab: Seq.seq Int32.t, b: t_RangeInclusive, bc: Seq.seq Int32.t, c: t_RangeInclusive. produces_RangeInclusive a ab b
       -> produces_RangeInclusive b bc c -> produces_RangeInclusive a (Seq.(++) ab bc) c
-  
+
   function produces_refl_RangeInclusive (self: t_RangeInclusive) : () = ()
-  
+
   axiom produces_refl_RangeInclusive_spec:
     forall self: t_RangeInclusive. produces_RangeInclusive self (Seq.empty: Seq.seq Int32.t) self
-  
+
   let size_hint_RangeInclusive (self: t_RangeInclusive) (return (x: tup2_usize_Option_usize)) = any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint_RangeInclusive ensures] ([@stop_split] [@expl:size_hint ensures #0] len_log self
@@ -923,17 +923,17 @@ module M_impl_ExactSizeIterator_for_RangeInclusive__size_hint_exact (* <RangeInc
       /\ ([@stop_split] [@expl:size_hint ensures #1] gt_log_Int (len_log self) (UInt64.t'int const_MAX)
       -> result = { f0 = const_MAX; f1 = None })}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant self : t_RangeInclusive
-  
+
   constant r : tup2_usize_Option_usize
-  
+
   function size_hint_exact_RangeInclusive (self: t_RangeInclusive) (r: tup2_usize_Option_usize) : ()
-  
+
   goal vc_size_hint_exact_RangeInclusive: postcondition_size_hint () self r
     -> ([@stop_split] [@expl:size_hint_exact ensures] r.f1 = Some (r.f0))
 end
@@ -943,26 +943,26 @@ module M_impl_Iterator_for_Range__next (* <Range as common::Iterator> *)
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_Range = { start: Int64.t; end': Int64.t }
-  
+
   predicate resolve_refmut_Range [@inline:trivial] (_1: MutBorrow.t t_Range) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Range
-  
+
   type t_Option_isize = None | Some Int64.t
-  
+
   predicate ge_log_isize [@inline:trivial] (self: Int64.t) (other: Int64.t) = Int64.le other self
-  
+
   meta "rewrite_def" predicate ge_log_isize
-  
+
   predicate completed_Range (self: MutBorrow.t t_Range) =
     resolve_refmut_Range self /\ ge_log_isize self.current.start self.current.end'
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate produces_Range (self: t_Range) (visited: Seq.seq Int64.t) (o: t_Range) =
     self.end' = o.end'
     /\ Int64.le self.start o.start
@@ -970,11 +970,11 @@ module M_impl_Iterator_for_Range__next (* <Range as common::Iterator> *)
     /\ Seq.length visited = Int64.to_int o.start - Int64.to_int self.start
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int64.to_int (Seq.get visited i) = Int64.to_int self.start + i)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let next_Range (self: MutBorrow.t t_Range) (return (x: t_Option_isize)) = (! bb0
     [ bb0 = s0
       [ s0 = [ &_2 <- Int64.ge self.current.start self.current.end' ] s1
@@ -982,7 +982,7 @@ module M_impl_Iterator_for_Range__next (* <Range as common::Iterator> *)
     | bb1 = s0 [ s0 = -{resolve_refmut_Range self}- s1 | s1 = [ &_ret <- None ] s2 | s2 = return {_ret} ]
     | bb2 = s0
       [ s0 = [ &r <- self.current.start ] s1
-      | s1 = Int64.add {self.current.start} {(1: Int64.t)}
+      | s1 = Int64.add {self.current.start} {1: Int64.t}
           (fun (_x: Int64.t) -> [ &self <- { self with current = { self.current with start = _x } } ] s2)
       | s2 = -{resolve_refmut_Range self}- s3
       | s3 = [ &_ret <- Some r ] s4
@@ -1001,13 +1001,13 @@ module M_impl_Iterator_for_Range__produces_refl (* <Range as common::Iterator> *
   use creusot.int.Int64
   use seq.Seq
   use int.Int
-  
+
   type t_Range = { start: Int64.t; end': Int64.t }
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate produces_Range (self: t_Range) (visited: Seq.seq Int64.t) (o: t_Range) =
     self.end' = o.end'
     /\ Int64.le self.start o.start
@@ -1015,15 +1015,15 @@ module M_impl_Iterator_for_Range__produces_refl (* <Range as common::Iterator> *
     /\ Seq.length visited = Int64.to_int o.start - Int64.to_int self.start
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int64.to_int (Seq.get visited i) = Int64.to_int self.start + i)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant self : t_Range
-  
+
   function produces_refl_Range (self: t_Range) : ()
-  
+
   goal vc_produces_refl_Range:
     [@stop_split] [@expl:produces_refl ensures] produces_Range self (Seq.empty: Seq.seq Int64.t) self
 end
@@ -1031,13 +1031,13 @@ module M_impl_Iterator_for_Range__produces_trans (* <Range as common::Iterator> 
   use creusot.int.Int64
   use seq.Seq
   use int.Int
-  
+
   type t_Range = { start: Int64.t; end': Int64.t }
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate produces_Range (self: t_Range) (visited: Seq.seq Int64.t) (o: t_Range) =
     self.end' = o.end'
     /\ Int64.le self.start o.start
@@ -1045,23 +1045,23 @@ module M_impl_Iterator_for_Range__produces_trans (* <Range as common::Iterator> 
     /\ Seq.length visited = Int64.to_int o.start - Int64.to_int self.start
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int64.to_int (Seq.get visited i) = Int64.to_int self.start + i)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant _1 : t_Range
-  
+
   constant _2 : Seq.seq Int64.t
-  
+
   constant _3 : t_Range
-  
+
   constant _4 : Seq.seq Int64.t
-  
+
   constant _5 : t_Range
-  
+
   function produces_trans_Range (_1: t_Range) (_2: Seq.seq Int64.t) (_3: t_Range) (_4: Seq.seq Int64.t) (_5: t_Range) : ()
-  
+
   goal vc_produces_trans_Range: produces_Range _1 _2 _3
     -> produces_Range _3 _4 _5 -> ([@stop_split] [@expl:produces_trans ensures] produces_Range _1 (Seq.(++) _2 _4) _5)
 end
@@ -1070,35 +1070,35 @@ module M_impl_Iterator_for_Range__size_hint (* <Range as common::Iterator> *)
   use creusot.int.UInt64BW
   use creusot.prelude.Any
   use int.Int
-  
+
   type t_Range = { start: Int64BW.t; end': Int64BW.t }
-  
+
   let wrapping_sub (self: Int64BW.t) (rhs: Int64BW.t) (return (x: Int64BW.t)) = any
     [ return (result: Int64BW.t) -> {[@stop_split] [@expl:wrapping_sub ensures] result = Int64BW.sub self rhs}
       (! return {result}) ]
-  
+
   type t_Option_usize = None | Some UInt64BW.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64BW.t; f1: t_Option_usize }
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function deep_model_isize [@inline:trivial] (self: Int64BW.t) : int = Int64BW.to_int self
-  
+
   meta "rewrite_def" function deep_model_isize
-  
-  constant const_MAX: UInt64BW.t = (18446744073709551615: UInt64BW.t)
-  
+
+  constant const_MAX: UInt64BW.t = 18446744073709551615: UInt64BW.t
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let size_hint_Range (self: t_Range) (return (x: tup2_usize_Option_usize)) = (! bb0
     [ bb0 = s0
       [ s0 = [ &_8 <- Int64BW.lt self.start self.end' ] s1
@@ -1111,7 +1111,7 @@ module M_impl_Iterator_for_Range__size_hint (* <Range as common::Iterator> *)
       | s4 = return {_ret} ]
     | bb3 = s0
       [ s0 = [ &_18 <- Some (0: UInt64BW.t) ] s1
-      | s1 = [ &_ret <- { f0 = (0: UInt64BW.t); f1 = _18 } ] s2
+      | s1 = [ &_ret <- { f0 = 0: UInt64BW.t; f1 = _18 } ] s2
       | s2 = return {_ret} ] ]
     [ & _ret: tup2_usize_Option_usize = Any.any_l ()
     | & self: t_Range = self
@@ -1122,7 +1122,7 @@ module M_impl_Iterator_for_Range__size_hint (* <Range as common::Iterator> *)
     | & _18: t_Option_usize = Any.any_l () ])
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint_Range ensures] ([@stop_split] [@expl:size_hint ensures #0] ge_log_Int (deep_model_isize self.start) (deep_model_isize self.end')
-        -> result = { f0 = (0: UInt64BW.t); f1 = Some (0: UInt64BW.t) })
+        -> result = { f0 = 0: UInt64BW.t; f1 = Some (0: UInt64BW.t) })
       /\ ([@stop_split] [@expl:size_hint ensures #1] let s = deep_model_isize self.end'
         - deep_model_isize self.start in ge_log_Int s 0 /\ s <= UInt64BW.t'int const_MAX
         -> UInt64BW.t'int result.f0 = s /\ result.f1 = Some (result.f0))
@@ -1136,27 +1136,27 @@ module M_impl_Iterator_for_Range__size_hint__refines (* <Range as common::Iterat
   use creusot.int.Int64BW
   use seq.Seq
   use int.Int
-  
+
   type t_Range = { start: Int64BW.t; end': Int64BW.t }
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function deep_model_isize [@inline:trivial] (self: Int64BW.t) : int = Int64BW.to_int self
-  
+
   meta "rewrite_def" function deep_model_isize
-  
+
   type t_Option_usize = None | Some UInt64BW.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64BW.t; f1: t_Option_usize }
-  
-  constant const_MAX: UInt64BW.t = (18446744073709551615: UInt64BW.t)
-  
+
+  constant const_MAX: UInt64BW.t = 18446744073709551615: UInt64BW.t
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate produces_Range (self: t_Range) (visited: Seq.seq Int64BW.t) (o: t_Range) =
     self.end' = o.end'
     /\ Int64BW.le self.start o.start
@@ -1164,25 +1164,25 @@ module M_impl_Iterator_for_Range__size_hint__refines (* <Range as common::Iterat
     /\ Seq.length visited = Int64BW.to_int o.start - Int64BW.to_int self.start
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int64BW.to_int (Seq.get visited i) = Int64BW.to_int self.start + i)
-  
+
   predicate resolve_refmut_Range [@inline:trivial] (_1: MutBorrow.t t_Range) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Range
-  
+
   predicate ge_log_isize [@inline:trivial] (self: Int64BW.t) (other: Int64BW.t) = Int64BW.le other self
-  
+
   meta "rewrite_def" predicate ge_log_isize
-  
+
   predicate completed_Range (self: MutBorrow.t t_Range) =
     resolve_refmut_Range self /\ ge_log_isize self.current.start self.current.end'
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   goal refines:
     forall self: t_Range. forall result: tup2_usize_Option_usize. (ge_log_Int (deep_model_isize self.start) (deep_model_isize self.end')
-            -> result = { f0 = (0: UInt64BW.t); f1 = Some (0: UInt64BW.t) })
+            -> result = { f0 = 0: UInt64BW.t; f1 = Some (0: UInt64BW.t) })
           /\ (let s = deep_model_isize self.end' - deep_model_isize self.start in ge_log_Int s 0
               /\ s <= UInt64BW.t'int const_MAX -> UInt64BW.t'int result.f0 = s /\ result.f1 = Some (result.f0))
           /\ (gt_log_Int (deep_model_isize self.end' - deep_model_isize self.start) (UInt64BW.t'int const_MAX)
@@ -1201,44 +1201,44 @@ module M_impl_Iterator_for_RangeInclusive__next (* <RangeInclusive as common::It
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_RangeInclusive = { start: Int32.t; end': Int32.t; exhausted: bool }
-  
+
   predicate gt_log_i32 [@inline:trivial] (self: Int32.t) (other: Int32.t) = Int32.lt other self
-  
+
   meta "rewrite_def" predicate gt_log_i32
-  
+
   predicate is_empty_log (self: t_RangeInclusive) = gt_log_i32 self.start self.end' \/ self.exhausted
-  
+
   let is_empty (self: t_RangeInclusive) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:is_empty ensures] result = is_empty_log self} (! return {result}) ]
-  
+
   predicate resolve_refmut_RangeInclusive [@inline:trivial] (_1: MutBorrow.t t_RangeInclusive) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_RangeInclusive
-  
+
   type t_Option_i32 = None | Some Int32.t
-  
+
   predicate completed_RangeInclusive (self: MutBorrow.t t_RangeInclusive) =
     is_empty_log self.current /\ is_empty_log self.final
-  
+
   function len_log (self: t_RangeInclusive) : int = if is_empty_log self then
       0
     else
       Int32.to_int self.end' - Int32.to_int self.start + 1
-  
-  
+
+
   predicate produces_RangeInclusive (self: t_RangeInclusive) (visited: Seq.seq Int32.t) (o: t_RangeInclusive) =
     Seq.length visited = len_log self - len_log o
     /\ (is_empty_log self -> is_empty_log o)
     /\ (is_empty_log o \/ self.end' = o.end')
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int32.to_int (Seq.get visited i) = Int32.to_int self.start + i)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let next_RangeInclusive (self: MutBorrow.t t_RangeInclusive) (return (x: t_Option_i32)) = (! bb0
     [ bb0 = s0
       [ s0 = is_empty {self.current} (fun (_x: bool) -> [ &_3 <- _x ] s1)
@@ -1249,7 +1249,7 @@ module M_impl_Iterator_for_RangeInclusive__next (* <RangeInclusive as common::It
       | s1 = any [ br0 -> {is_iterating = false} (! bb5) | br1 -> {is_iterating} (! bb4) ] ]
     | bb4 = s0
       [ s0 = [ &r <- self.current.start ] s1
-      | s1 = Int32.add {self.current.start} {(1: Int32.t)}
+      | s1 = Int32.add {self.current.start} {1: Int32.t}
           (fun (_x: Int32.t) -> [ &self <- { self with current = { self.current with start = _x } } ] s2)
       | s2 = -{resolve_refmut_RangeInclusive self}- s3
       | s3 = [ &_9 <- r ] s4
@@ -1276,36 +1276,36 @@ module M_impl_Iterator_for_RangeInclusive__produces_refl (* <RangeInclusive as c
   use creusot.int.Int32
   use seq.Seq
   use int.Int
-  
+
   type t_RangeInclusive = { start: Int32.t; end': Int32.t; exhausted: bool }
-  
+
   predicate gt_log_i32 [@inline:trivial] (self: Int32.t) (other: Int32.t) = Int32.lt other self
-  
+
   meta "rewrite_def" predicate gt_log_i32
-  
+
   predicate is_empty_log (self: t_RangeInclusive) = gt_log_i32 self.start self.end' \/ self.exhausted
-  
+
   function len_log (self: t_RangeInclusive) : int = if is_empty_log self then
       0
     else
       Int32.to_int self.end' - Int32.to_int self.start + 1
-  
-  
+
+
   predicate produces_RangeInclusive (self: t_RangeInclusive) (visited: Seq.seq Int32.t) (o: t_RangeInclusive) =
     Seq.length visited = len_log self - len_log o
     /\ (is_empty_log self -> is_empty_log o)
     /\ (is_empty_log o \/ self.end' = o.end')
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int32.to_int (Seq.get visited i) = Int32.to_int self.start + i)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant self : t_RangeInclusive
-  
+
   function produces_refl_RangeInclusive (self: t_RangeInclusive) : ()
-  
+
   goal vc_produces_refl_RangeInclusive:
     [@stop_split] [@expl:produces_refl ensures] produces_RangeInclusive self (Seq.empty: Seq.seq Int32.t) self
 end
@@ -1313,44 +1313,44 @@ module M_impl_Iterator_for_RangeInclusive__produces_trans (* <RangeInclusive as 
   use creusot.int.Int32
   use seq.Seq
   use int.Int
-  
+
   type t_RangeInclusive = { start: Int32.t; end': Int32.t; exhausted: bool }
-  
+
   predicate gt_log_i32 [@inline:trivial] (self: Int32.t) (other: Int32.t) = Int32.lt other self
-  
+
   meta "rewrite_def" predicate gt_log_i32
-  
+
   predicate is_empty_log (self: t_RangeInclusive) = gt_log_i32 self.start self.end' \/ self.exhausted
-  
+
   function len_log (self: t_RangeInclusive) : int = if is_empty_log self then
       0
     else
       Int32.to_int self.end' - Int32.to_int self.start + 1
-  
-  
+
+
   predicate produces_RangeInclusive (self: t_RangeInclusive) (visited: Seq.seq Int32.t) (o: t_RangeInclusive) =
     Seq.length visited = len_log self - len_log o
     /\ (is_empty_log self -> is_empty_log o)
     /\ (is_empty_log o \/ self.end' = o.end')
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int32.to_int (Seq.get visited i) = Int32.to_int self.start + i)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant a : t_RangeInclusive
-  
+
   constant ab : Seq.seq Int32.t
-  
+
   constant b : t_RangeInclusive
-  
+
   constant bc : Seq.seq Int32.t
-  
+
   constant c : t_RangeInclusive
-  
+
   function produces_trans_RangeInclusive (a: t_RangeInclusive) (ab: Seq.seq Int32.t) (b: t_RangeInclusive) (bc: Seq.seq Int32.t) (c: t_RangeInclusive) : ()
-  
+
   goal vc_produces_trans_RangeInclusive: produces_RangeInclusive a ab b
     -> produces_RangeInclusive b bc c
     -> ([@stop_split] [@expl:produces_trans ensures] produces_RangeInclusive a (Seq.(++) ab bc) c)
@@ -1362,56 +1362,56 @@ module M_impl_Iterator_for_RangeInclusive__size_hint (* <RangeInclusive as commo
   use creusot.int.UInt32BW
   use creusot.prelude.Any
   use int.Int
-  
+
   type t_RangeInclusive = { start: Int32BW.t; end': Int32BW.t; exhausted: bool }
-  
+
   predicate gt_log_i32 [@inline:trivial] (self: Int32BW.t) (other: Int32BW.t) = Int32BW.lt other self
-  
+
   meta "rewrite_def" predicate gt_log_i32
-  
+
   predicate is_empty_log (self: t_RangeInclusive) = gt_log_i32 self.start self.end' \/ self.exhausted
-  
+
   let is_empty (self: t_RangeInclusive) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:is_empty ensures] result = is_empty_log self} (! return {result}) ]
-  
+
   type t_Option_usize = None | Some UInt64BW.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64BW.t; f1: t_Option_usize }
-  
+
   let wrapping_sub (self: Int64BW.t) (rhs: Int64BW.t) (return (x: Int64BW.t)) = any
     [ return (result: Int64BW.t) -> {[@stop_split] [@expl:wrapping_sub ensures] result = Int64BW.sub self rhs}
       (! return {result}) ]
-  
+
   function len_log (self: t_RangeInclusive) : int = if is_empty_log self then
       0
     else
       Int32BW.to_int self.end' - Int32BW.to_int self.start + 1
-  
-  
-  constant const_MAX: UInt64BW.t = (18446744073709551615: UInt64BW.t)
-  
+
+
+  constant const_MAX: UInt64BW.t = 18446744073709551615: UInt64BW.t
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let size_hint_RangeInclusive (self: t_RangeInclusive) (return (x: tup2_usize_Option_usize)) = (! bb0
     [ bb0 = s0
       [ s0 = is_empty {self} (fun (_x: bool) -> [ &_7 <- _x ] s1)
       | s1 = any [ br0 -> {_7 = false} (! bb3) | br1 -> {_7} (! bb2) ] ]
     | bb2 = s0
       [ s0 = [ &_10 <- Some (0: UInt64BW.t) ] s1
-      | s1 = [ &_ret <- { f0 = (0: UInt64BW.t); f1 = _10 } ] s2
+      | s1 = [ &_ret <- { f0 = 0: UInt64BW.t; f1 = _10 } ] s2
       | s2 = return {_ret} ]
     | bb3 = s0
       [ s0 = [ &_14 <- Int64BW.of_BV256 (Int32BW.to_BV256 self.end') ] s1
       | s1 = [ &_16 <- Int64BW.of_BV256 (Int32BW.to_BV256 self.start) ] s2
       | s2 = wrapping_sub {_14} {_16} (fun (_x: Int64BW.t) -> [ &_13 <- _x ] s3)
       | s3 = [ &_12 <- _13 ] s4
-      | s4 = UInt64BW.add {_12} {(1: UInt64BW.t)} (fun (_x: UInt64BW.t) -> [ &steps <- _x ] s5)
+      | s4 = UInt64BW.add {_12} {1: UInt64BW.t} (fun (_x: UInt64BW.t) -> [ &steps <- _x ] s5)
       | s5 = {[@expl:assertion] Int64BW.of_BV256 (UInt32BW.to_BV256 (Int32BW.sub self.end' self.start))
         = Int64BW.sub (Int64BW.of_BV256 (Int32BW.to_BV256 self.end')) (Int64BW.of_BV256 (Int32BW.to_BV256 self.start))}
         s6
@@ -1441,45 +1441,45 @@ module M_impl_Iterator_for_RangeInclusive__size_hint__refines (* <RangeInclusive
   use creusot.int.UInt64BW
   use seq.Seq
   use int.Int
-  
+
   type t_RangeInclusive = { start: Int32BW.t; end': Int32BW.t; exhausted: bool }
-  
+
   predicate gt_log_i32 [@inline:trivial] (self: Int32BW.t) (other: Int32BW.t) = Int32BW.lt other self
-  
+
   meta "rewrite_def" predicate gt_log_i32
-  
+
   predicate is_empty_log (self: t_RangeInclusive) = gt_log_i32 self.start self.end' \/ self.exhausted
-  
+
   function len_log (self: t_RangeInclusive) : int = if is_empty_log self then
       0
     else
       Int32BW.to_int self.end' - Int32BW.to_int self.start + 1
-  
-  
-  constant const_MAX: UInt64BW.t = (18446744073709551615: UInt64BW.t)
-  
+
+
+  constant const_MAX: UInt64BW.t = 18446744073709551615: UInt64BW.t
+
   type t_Option_usize = None | Some UInt64BW.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64BW.t; f1: t_Option_usize }
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate produces_RangeInclusive (self: t_RangeInclusive) (visited: Seq.seq Int32BW.t) (o: t_RangeInclusive) =
     Seq.length visited = len_log self - len_log o
     /\ (is_empty_log self -> is_empty_log o)
     /\ (is_empty_log o \/ self.end' = o.end')
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int32BW.to_int (Seq.get visited i) = Int32BW.to_int self.start + i)
-  
+
   predicate completed_RangeInclusive (self: MutBorrow.t t_RangeInclusive) =
     is_empty_log self.current /\ is_empty_log self.final
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   goal refines: forall self: t_RangeInclusive. forall result: tup2_usize_Option_usize. (len_log self
               <= UInt64BW.t'int const_MAX -> UInt64BW.t'int result.f0 = len_log self /\ result.f1 = Some (result.f0))
           /\ (gt_log_Int (len_log self) (UInt64BW.t'int const_MAX) -> result = { f0 = const_MAX; f1 = None })
@@ -1494,13 +1494,13 @@ end
 module M_impl_Range__into_iter (* Range *)
   use creusot.prelude.Any
   use creusot.int.Int64
-  
+
   type t_Range = { start: Int64.t; end': Int64.t }
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let into_iter (self: t_Range) (return (x: t_Range)) = (! bb0
     [ bb0 = s0 [ s0 = [ &_ret <- self ] s1 | s1 = return {_ret} ] ]
     [ & _ret: t_Range = Any.any_l () | & self: t_Range = self ])
@@ -1509,19 +1509,19 @@ end
 module M_impl_RangeInclusive__is_empty (* RangeInclusive *)
   use creusot.int.Int32
   use creusot.prelude.Any
-  
+
   type t_RangeInclusive = { start: Int32.t; end': Int32.t; exhausted: bool }
-  
+
   predicate gt_log_i32 [@inline:trivial] (self: Int32.t) (other: Int32.t) = Int32.lt other self
-  
+
   meta "rewrite_def" predicate gt_log_i32
-  
+
   predicate is_empty_log (self: t_RangeInclusive) = gt_log_i32 self.start self.end' \/ self.exhausted
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let is_empty (self: t_RangeInclusive) (return (x: bool)) = (! bb0
     [ bb0 = any [ br0 -> {self.exhausted = false} (! bb2) | br1 -> {self.exhausted} (! bb1) ]
     | bb1 = s0 [ s0 = [ &_ret <- true ] s1 | s1 = return {_ret} ]
@@ -1532,32 +1532,32 @@ end
 module M_impl_RangeInclusive__new (* RangeInclusive *)
   use creusot.prelude.Any
   use creusot.int.Int32
-  
+
   type t_RangeInclusive = { start: Int32.t; end': Int32.t; exhausted: bool }
-  
+
   predicate gt_log_i32 [@inline:trivial] (self: Int32.t) (other: Int32.t) = Int32.lt other self
-  
+
   meta "rewrite_def" predicate gt_log_i32
-  
+
   predicate is_empty_log (self: t_RangeInclusive) = gt_log_i32 self.start self.end' \/ self.exhausted
-  
+
   function new_log (start'0: Int32.t) (end''0: Int32.t) : t_RangeInclusive = { start = start'0;
                                                                                end' = end''0;
                                                                                exhausted = false }
-  
+
   axiom new_log_spec: forall start'0: Int32.t, end''0: Int32.t [new_log start'0 end''0]. start'0
       = (new_log start'0 end''0).start
-  
+
   axiom new_log_spec'0: forall start'0: Int32.t, end''0: Int32.t [new_log start'0 end''0]. end''0
       = (new_log start'0 end''0).end'
-  
+
   axiom new_log_spec'1: forall start'0: Int32.t, end''0: Int32.t [new_log start'0 end''0]. Int32.le start'0 end''0
       -> not is_empty_log (new_log start'0 end''0)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let new (start'0: Int32.t) (end''0: Int32.t) (return (x: t_RangeInclusive)) = (! bb0
     [ bb0 = s0 [ s0 = [ &_ret <- { start = start'0; end' = end''0; exhausted = false } ] s1 | s1 = return {_ret} ] ]
     [ & _ret: t_RangeInclusive = Any.any_l () | & start'0: Int32.t = start'0 | & end''0: Int32.t = end''0 ])
@@ -1566,25 +1566,25 @@ module M_impl_RangeInclusive__new (* RangeInclusive *)
 end
 module M_impl_RangeInclusive__new_log (* RangeInclusive *)
   use creusot.int.Int32
-  
+
   type t_RangeInclusive = { start: Int32.t; end': Int32.t; exhausted: bool }
-  
+
   predicate gt_log_i32 [@inline:trivial] (self: Int32.t) (other: Int32.t) = Int32.lt other self
-  
+
   meta "rewrite_def" predicate gt_log_i32
-  
+
   predicate is_empty_log (self: t_RangeInclusive) = gt_log_i32 self.start self.end' \/ self.exhausted
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant start'0 : Int32.t
-  
+
   constant end''0 : Int32.t
-  
+
   function new_log (start'0: Int32.t) (end''0: Int32.t) : t_RangeInclusive
-  
+
   goal vc_new_log: let result = { start = start'0;
                                   end' = end''0;
                                   exhausted = false } in [@stop_split] [@expl:new_log ensures] ([@stop_split] [@expl:new_log ensures #0] start'0
@@ -1595,13 +1595,13 @@ end
 module M_impl_RangeInclusive_0__into_iter (* RangeInclusive *)
   use creusot.prelude.Any
   use creusot.int.Int32
-  
+
   type t_RangeInclusive = { start: Int32.t; end': Int32.t; exhausted: bool }
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let into_iter (self: t_RangeInclusive) (return (x: t_RangeInclusive)) = (! bb0
     [ bb0 = s0 [ s0 = [ &_ret <- self ] s1 | s1 = return {_ret} ] ]
     [ & _ret: t_RangeInclusive = Any.any_l () | & self: t_RangeInclusive = self ])
@@ -1613,16 +1613,16 @@ module M_sum_range
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_Range = { start: Int64.t; end': Int64.t }
-  
+
   let into_iter (self: t_Range) (return (x: t_Range)) = any
     [ return (result: t_Range) -> {[@stop_split] [@expl:into_iter ensures] result = self} (! return {result}) ]
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate produces_Range (self: t_Range) (visited: Seq.seq Int64.t) (o: t_Range) =
     self.end' = o.end'
     /\ Int64.le self.start o.start
@@ -1630,38 +1630,38 @@ module M_sum_range
     /\ Seq.length visited = Int64.to_int o.start - Int64.to_int self.start
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> Int64.to_int (Seq.get visited i) = Int64.to_int self.start + i)
-  
+
   function produces_trans_Range (_1: t_Range) (_2: Seq.seq Int64.t) (_3: t_Range) (_4: Seq.seq Int64.t) (_5: t_Range) : ()
    = ()
-  
+
   axiom produces_trans_Range_spec:
     forall _1: t_Range, _2: Seq.seq Int64.t, _3: t_Range, _4: Seq.seq Int64.t, _5: t_Range. produces_Range _1 _2 _3
       -> produces_Range _3 _4 _5 -> produces_Range _1 (Seq.(++) _2 _4) _5
-  
+
   function produces_refl_Range (self: t_Range) : () = ()
-  
+
   axiom produces_refl_Range_spec: forall self: t_Range. produces_Range self (Seq.empty: Seq.seq Int64.t) self
-  
+
   type t_Option_isize = None | Some Int64.t
-  
+
   predicate resolve_refmut_Range [@inline:trivial] (_1: MutBorrow.t t_Range) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Range
-  
+
   predicate ge_log_isize [@inline:trivial] (self: Int64.t) (other: Int64.t) = Int64.le other self
-  
+
   meta "rewrite_def" predicate ge_log_isize
-  
+
   predicate completed_Range (self: MutBorrow.t t_Range) =
     resolve_refmut_Range self /\ ge_log_isize self.current.start self.current.end'
-  
+
   let next_Range (self: MutBorrow.t t_Range) (return (x: t_Option_isize)) = any
     [ return (result: t_Option_isize) -> {[@stop_split] [@expl:next ensures] match result with
         | None -> completed_Range self
         | Some v -> produces_Range self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   let elim_Some (_x: t_Option_isize) (return (f0: Int64.t)) = any
     [ _k (f0: Int64.t) -> {Some f0 = _x} (! return {f0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -1669,21 +1669,21 @@ module M_sum_range
         | _ -> false
         end}
       any) ]
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let sum_range (n: Int64.t) (return (x: Int64.t)) =
   {[@stop_split] [@expl:sum_range requires] ge_log_Int (Int64.to_int n) 0}
     (! bb0
     [ bb0 = s0
-      [ s0 = [ &i <- (0: Int64.t) ] s1
-      | s1 = [ &_8 <- { start = (0: Int64.t); end' = n } ] s2
+      [ s0 = [ &i <- 0: Int64.t ] s1
+      | s1 = [ &_8 <- { start = 0: Int64.t; end' = n } ] s2
       | s2 = into_iter {_8} (fun (_x: t_Range) -> [ &it <- _x ] s3)
       | s3 = [ &iter_old <- it ] s4
       | s4 = [ &produced <- Seq.empty: Seq.seq Int64.t ] s5
@@ -1700,7 +1700,7 @@ module M_sum_range
           [ s0 = elim_Some {_26} (fun (r0: Int64.t) -> [ &x <- r0 ] s1)
           | s1 = [ &_30 <- Seq.(++) produced (Seq.singleton x) ] s2
           | s2 = [ &produced <- _30 ] s3
-          | s3 = Int64.add {i} {(1: Int64.t)} (fun (_x: Int64.t) -> [ &i <- _x ] s4)
+          | s3 = Int64.add {i} {1: Int64.t} (fun (_x: Int64.t) -> [ &i <- _x ] s4)
           | s4 = bb4 ] ] ]
     | bb9 = s0 [ s0 = [ &_ret <- i ] s1 | s1 = return {_ret} ] ]
     [ & _ret: Int64.t = Any.any_l ()

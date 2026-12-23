@@ -3,11 +3,11 @@ module M_impl_Tree__height (* Tree *)
   use creusot.prelude.Any
   use creusot.int.UInt32
   use int.Int
-  
+
   type t_Tree = { f0: t_Option_Box_Node_Global }
   with t_Node = { left: t_Tree; val': UInt32.t; right: t_Tree }
   with t_Option_Box_Node_Global = None | Some t_Node
-  
+
   let elim_Some (_x: t_Option_Box_Node_Global) (return (f0'0: t_Node)) = any
     [ _k (f0'0: t_Node) -> {Some f0'0 = _x} (! return {f0'0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -15,17 +15,17 @@ module M_impl_Tree__height (* Tree *)
         | _ -> false
         end}
       any) ]
-  
+
   let height (self: t_Tree) (return (x: UInt64.t)) = any [ return (result: UInt64.t) -> (! return {result}) ]
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function deep_model_u64 [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
-  
+
   meta "rewrite_def" function deep_model_u64
-  
+
   let max_u64 (self: UInt64.t) (other: UInt64.t) (return (x: UInt64.t)) = any
     [ return (result: UInt64.t) ->
     {[@stop_split] [@expl:max_u64 ensures] ([@stop_split] [@expl:max ensures #0] ge_log_Int (deep_model_u64 result) (deep_model_u64 self))
@@ -34,11 +34,11 @@ module M_impl_Tree__height (* Tree *)
       /\ ([@stop_split] [@expl:max ensures #3] deep_model_u64 self <= deep_model_u64 other -> result = other)
       /\ ([@stop_split] [@expl:max ensures #4] deep_model_u64 other < deep_model_u64 self -> result = self)}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let height'0 (self: t_Tree) (return (x: UInt64.t)) = (! bb0
     [ bb0 = any [ br0 -> {self.f0 = None} (! bb4) | br1 (x0: t_Node) -> {self.f0 = Some x0} (! bb3) ]
     | bb3 = s0
@@ -46,9 +46,9 @@ module M_impl_Tree__height (* Tree *)
       | s1 = height {n.left} (fun (_x: UInt64.t) -> [ &_5 <- _x ] s2)
       | s2 = height {n.right} (fun (_x: UInt64.t) -> [ &_7 <- _x ] s3)
       | s3 = max_u64 {_5} {_7} (fun (_x: UInt64.t) -> [ &_4 <- _x ] s4)
-      | s4 = UInt64.add {_4} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &_ret <- _x ] s5)
+      | s4 = UInt64.add {_4} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &_ret <- _x ] s5)
       | s5 = return {_ret} ]
-    | bb4 = s0 [ s0 = [ &_ret <- (0: UInt64.t) ] s1 | s1 = return {_ret} ] ]
+    | bb4 = s0 [ s0 = [ &_ret <- 0: UInt64.t ] s1 | s1 = return {_ret} ] ]
     [ & _ret: UInt64.t = Any.any_l ()
     | & self: t_Tree = self
     | & n: t_Node = Any.any_l ()
@@ -59,15 +59,15 @@ end
 module M_use_tree
   use creusot.prelude.Any
   use creusot.int.UInt32
-  
+
   type t_Node = { left: t_Tree; val': UInt32.t; right: t_Tree }
   with t_Option_Box_Node_Global = None | Some t_Node
   with t_Tree = { f0: t_Option_Box_Node_Global }
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let use_tree (_1: t_Tree) (return (x: ())) = (! bb0
     [ bb0 = return {_ret} ] [ & _ret: () = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end

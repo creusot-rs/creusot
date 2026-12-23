@@ -2,65 +2,65 @@ module M_fetch_add
   use creusot.int.Int32
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
-  
+
   type t_Ordering = Relaxed | Release | Acquire | AcqRel | SeqCst
-  
+
   type t_Committer_AtomicI32_i32_SeqCst_unit
-  
+
   let closure2 [@coma:extspec] (self: ()) (_0: t_Committer_AtomicI32_i32_SeqCst_unit) (return (x: ())) = bb0
     [ bb0 = return {_ret} ] [ & _ret: () = Any.any_l () ] [ return (result: ()) -> return {result} ]
-  
+
   meta "rewrite_def" predicate closure2'pre
-  
+
   meta "rewrite_def" predicate closure2'post'return
-  
+
   type t_FnGhostWrapper_closure2 = { f0: () }
-  
+
   let __new_closure2 (f: ()) (return (x: t_FnGhostWrapper_closure2)) = any
     [ return (result: t_FnGhostWrapper_closure2) -> {[@stop_split] [@expl:__new ensures] result.f0 = f}
       (! return {result}) ]
-  
+
   let new_FnGhostWrapper_closure2 (x: t_FnGhostWrapper_closure2) (return (x'0: t_FnGhostWrapper_closure2)) = any
     [ return (result: t_FnGhostWrapper_closure2) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
-  
+
   type t_AtomicI32
-  
+
   predicate inv_AtomicI32 (_1: t_AtomicI32)
-  
+
   predicate invariant_ref_AtomicI32 [@inline:trivial] (self: t_AtomicI32) = inv_AtomicI32 self
-  
+
   meta "rewrite_def" predicate invariant_ref_AtomicI32
-  
+
   predicate inv_ref_AtomicI32 [@inline:trivial] (_1: t_AtomicI32) = invariant_ref_AtomicI32 _1
-  
+
   meta "rewrite_def" predicate inv_ref_AtomicI32
-  
+
   predicate shot_store_AtomicI32 (self: t_Committer_AtomicI32_i32_SeqCst_unit)
-  
+
   function ward_AtomicI32 (self: t_Committer_AtomicI32_i32_SeqCst_unit) : t_AtomicI32
-  
+
   predicate precondition_closure2 (self: ()) (args: t_Committer_AtomicI32_i32_SeqCst_unit) =
     let _0 = args in closure2'pre self _0
-  
+
   meta "rewrite_def" predicate precondition_closure2
-  
+
   predicate precondition_FnGhostWrapper_closure2 (self: t_FnGhostWrapper_closure2) (args: t_Committer_AtomicI32_i32_SeqCst_unit) =
     precondition_closure2 self.f0 args
-  
+
   meta "rewrite_def" predicate precondition_FnGhostWrapper_closure2
-  
+
   function val_load_AtomicI32 (self: t_Committer_AtomicI32_i32_SeqCst_unit) : Int32.t
-  
+
   predicate postcondition_once_closure2 (self: ()) (args: t_Committer_AtomicI32_i32_SeqCst_unit) (result: ()) =
     let _0 = args in closure2'post'return self _0 result
-  
+
   meta "rewrite_def" predicate postcondition_once_closure2
-  
+
   predicate postcondition_once_FnGhostWrapper_closure2 (self: t_FnGhostWrapper_closure2) (args: t_Committer_AtomicI32_i32_SeqCst_unit) (result: ()) =
     postcondition_once_closure2 self.f0 args result
-  
+
   meta "rewrite_def" predicate postcondition_once_FnGhostWrapper_closure2
-  
+
   let load_FnGhostWrapper_closure2 (self: t_AtomicI32) (order: t_Ordering) (f: t_FnGhostWrapper_closure2)
     (return (x: Int32.t)) =
   {[@stop_split] [@expl:load_FnGhostWrapper_closure2 requires] ([@stop_split] [@expl:load 'self' type invariant] inv_ref_AtomicI32 self)
@@ -73,19 +73,19 @@ module M_fetch_add
         /\ ward_AtomicI32 c = self
         /\ val_load_AtomicI32 c = result /\ postcondition_once_FnGhostWrapper_closure2 f c ()}
       (! return {result}) ]
-  
+
   type t_F
-  
+
   predicate inv_F (_1: t_F)
-  
+
   predicate invariant_Ghost_F [@inline:trivial] (self: t_F) = inv_F self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_F
-  
+
   predicate inv_Ghost_F [@inline:trivial] (_1: t_F) = invariant_Ghost_F _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_F
-  
+
   let into_inner_F (self: t_F) (return (x: t_F)) =
   {[@stop_split] [@expl:into_inner 'self' type invariant] inv_Ghost_F self}
     any
@@ -93,25 +93,25 @@ module M_fetch_add
     {[@stop_split] [@expl:into_inner_F ensures] ([@stop_split] [@expl:into_inner result type invariant] inv_F result)
       /\ ([@stop_split] [@expl:into_inner ensures] result = self)}
       (! return {result}) ]
-  
+
   type t_Option_F = None | Some t_F
-  
+
   predicate inv_Option_F (_1: t_Option_F)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Option_F [inv_Option_F _1]. inv_Option_F _1
       = match _1 with
         | None -> true
         | Some f0'0 -> inv_F f0'0
         end
-  
+
   predicate invariant_Ghost_Option_F [@inline:trivial] (self: t_Option_F) = inv_Option_F self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_Option_F
-  
+
   predicate inv_Ghost_Option_F [@inline:trivial] (_1: t_Option_F) = invariant_Ghost_Option_F _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_Option_F
-  
+
   let new_Option_F (x: t_Option_F) (return (x'0: t_Option_F)) =
   {[@stop_split] [@expl:new 'x' type invariant] inv_Option_F x}
     any
@@ -119,51 +119,51 @@ module M_fetch_add
     {[@stop_split] [@expl:new_Option_F ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_Option_F result)
       /\ ([@stop_split] [@expl:new ensures] result = x)}
       (! return {result}) ]
-  
+
   let wrapping_add (self: Int32.t) (rhs: Int32.t) (return (x: Int32.t)) = any
     [ return (result: Int32.t) -> {[@stop_split] [@expl:wrapping_add ensures] result = Int32.add self rhs}
       (! return {result}) ]
-  
+
   type t_Committer_AtomicI32_i32_SeqCst_SeqCst
-  
+
   type t_Result_refmut_Committer_AtomicI32_i32_SeqCst_SeqCst_ref_Committer_AtomicI32_i32_SeqCst_unit =
     | Ok (MutBorrow.t t_Committer_AtomicI32_i32_SeqCst_SeqCst)
     | Err t_Committer_AtomicI32_i32_SeqCst_unit
-  
+
   predicate resolve_refmut_Committer_AtomicI32_i32_SeqCst_SeqCst [@inline:trivial] (_1: MutBorrow.t t_Committer_AtomicI32_i32_SeqCst_SeqCst) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Committer_AtomicI32_i32_SeqCst_SeqCst
-  
+
   type closure6 = { c0: MutBorrow.t t_Option_F }
-  
+
   predicate invariant_refmut_Ghost_Option_F [@inline:trivial] (self: MutBorrow.t t_Option_F) =
     inv_Ghost_Option_F self.current /\ inv_Ghost_Option_F self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Ghost_Option_F
-  
+
   predicate inv_refmut_Ghost_Option_F [@inline:trivial] (_1: MutBorrow.t t_Option_F) =
     invariant_refmut_Ghost_Option_F _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Ghost_Option_F
-  
+
   predicate inv_closure6 [@inline:trivial] (_1: closure6) = let {c0 = x0} = _1 in inv_refmut_Ghost_Option_F x0
-  
+
   meta "rewrite_def" predicate inv_closure6
-  
+
   predicate invariant_refmut_closure6 [@inline:trivial] (self: MutBorrow.t closure6) =
     inv_closure6 self.current /\ inv_closure6 self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_closure6
-  
+
   predicate inv_refmut_closure6 [@inline:trivial] (_1: MutBorrow.t closure6) = invariant_refmut_closure6 _1
-  
+
   meta "rewrite_def" predicate inv_refmut_closure6
-  
+
   predicate resolve_refmut_closure6 [@inline:trivial] (_1: MutBorrow.t closure6) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_closure6
-  
+
   let elim_Ok (_x: t_Result_refmut_Committer_AtomicI32_i32_SeqCst_SeqCst_ref_Committer_AtomicI32_i32_SeqCst_unit)
     (return (f0'0: MutBorrow.t t_Committer_AtomicI32_i32_SeqCst_SeqCst)) = any
     [ _k (f0'0: MutBorrow.t t_Committer_AtomicI32_i32_SeqCst_SeqCst) -> {Ok f0'0 = _x} (! return {f0'0})
@@ -172,16 +172,16 @@ module M_fetch_add
         | _ -> false
         end}
       any) ]
-  
+
   predicate invariant_refmut_Option_F [@inline:trivial] (self: MutBorrow.t t_Option_F) =
     inv_Option_F self.current /\ inv_Option_F self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Option_F
-  
+
   predicate inv_refmut_Option_F [@inline:trivial] (_1: MutBorrow.t t_Option_F) = invariant_refmut_Option_F _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Option_F
-  
+
   let deref_mut_Ghost_Option_F (self: MutBorrow.t t_Option_F) (return (x: MutBorrow.t t_Option_F)) =
   {[@stop_split] [@expl:deref_mut 'self' type invariant] inv_refmut_Ghost_Option_F self}
     any
@@ -189,7 +189,7 @@ module M_fetch_add
     {[@stop_split] [@expl:deref_mut_Ghost_Option_F ensures] ([@stop_split] [@expl:deref_mut result type invariant] inv_refmut_Option_F result)
       /\ ([@stop_split] [@expl:deref_mut ensures] result = self)}
       (! return {result}) ]
-  
+
   let take_F (self: MutBorrow.t t_Option_F) (return (x: t_Option_F)) =
   {[@stop_split] [@expl:take 'self' type invariant] inv_refmut_Option_F self}
     any
@@ -197,11 +197,11 @@ module M_fetch_add
     {[@stop_split] [@expl:take_F ensures] ([@stop_split] [@expl:take result type invariant] inv_Option_F result)
       /\ ([@stop_split] [@expl:take ensures] result = self.current /\ self.final = None)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_Option_F [@inline:trivial] (_1: MutBorrow.t t_Option_F) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Option_F
-  
+
   let unwrap_F (self: t_Option_F) (return (x: t_F)) =
   {[@stop_split] [@expl:unwrap_F requires] ([@stop_split] [@expl:unwrap 'self' type invariant] inv_Option_F self)
     /\ ([@stop_split] [@expl:unwrap requires] self <> None)}
@@ -210,20 +210,20 @@ module M_fetch_add
     {[@stop_split] [@expl:unwrap_F ensures] ([@stop_split] [@expl:unwrap result type invariant] inv_F result)
       /\ ([@stop_split] [@expl:unwrap ensures] Some result = self)}
       (! return {result}) ]
-  
+
   predicate precondition_F (self: t_F) (args: MutBorrow.t t_Committer_AtomicI32_i32_SeqCst_SeqCst)
-  
+
   predicate postcondition_once_F (self: t_F) (args: MutBorrow.t t_Committer_AtomicI32_i32_SeqCst_SeqCst) (result: ())
-  
+
   let call_once_F (self: t_F) (args: MutBorrow.t t_Committer_AtomicI32_i32_SeqCst_SeqCst) (return (x: ())) =
   {[@stop_split] [@expl:call_once_F requires] ([@stop_split] [@expl:call_once 'self' type invariant] inv_F self)
     /\ ([@stop_split] [@expl:call_once requires] precondition_F self args)}
     any
     [ return (result: ()) -> {[@stop_split] [@expl:call_once ensures] postcondition_once_F self args result}
       (! return {result}) ]
-  
+
   predicate hist_inv_closure6 (self: closure6) (result_state: closure6) = result_state.c0.final = self.c0.final
-  
+
   let closure6 [@coma:extspec] (self: MutBorrow.t closure6)
     (c: t_Result_refmut_Committer_AtomicI32_i32_SeqCst_SeqCst_ref_Committer_AtomicI32_i32_SeqCst_unit)
     (return (x: ())) = {[@stop_split] [@expl:closure 'self' type invariant] inv_refmut_closure6 self}
@@ -279,19 +279,19 @@ module M_fetch_add
     | & _11: MutBorrow.t t_Committer_AtomicI32_i32_SeqCst_SeqCst = Any.any_l () ]
     [ return (result: ()) -> {[@stop_split] [@expl:closure hist_inv post] hist_inv_closure6 self.current self.final}
       return {result} ]
-  
+
   meta "rewrite_def" predicate closure6'pre
-  
+
   meta "rewrite_def" predicate closure6'post'return
-  
+
   type t_FnGhostWrapper_closure6 = { f0'0: closure6 }
-  
+
   predicate inv_FnGhostWrapper_closure6 (_1: t_FnGhostWrapper_closure6)
-  
+
   axiom inv_axiom'0 [@rewrite]:
     forall _1: t_FnGhostWrapper_closure6 [inv_FnGhostWrapper_closure6 _1]. inv_FnGhostWrapper_closure6 _1
       = inv_closure6 _1.f0'0
-  
+
   let __new_closure6 (f: closure6) (return (x: t_FnGhostWrapper_closure6)) =
   {[@stop_split] [@expl:__new 'f' type invariant] inv_closure6 f}
     any
@@ -299,17 +299,17 @@ module M_fetch_add
     {[@stop_split] [@expl:__new_closure6 ensures] ([@stop_split] [@expl:__new result type invariant] inv_FnGhostWrapper_closure6 result)
       /\ ([@stop_split] [@expl:__new ensures] result.f0'0 = f)}
       (! return {result}) ]
-  
+
   predicate invariant_Ghost_FnGhostWrapper_closure6 [@inline:trivial] (self: t_FnGhostWrapper_closure6) =
     inv_FnGhostWrapper_closure6 self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_FnGhostWrapper_closure6
-  
+
   predicate inv_Ghost_FnGhostWrapper_closure6 [@inline:trivial] (_1: t_FnGhostWrapper_closure6) =
     invariant_Ghost_FnGhostWrapper_closure6 _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_FnGhostWrapper_closure6
-  
+
   let new_FnGhostWrapper_closure6 (x: t_FnGhostWrapper_closure6) (return (x'0: t_FnGhostWrapper_closure6)) =
   {[@stop_split] [@expl:new 'x' type invariant] inv_FnGhostWrapper_closure6 x}
     any
@@ -317,52 +317,52 @@ module M_fetch_add
     {[@stop_split] [@expl:new_FnGhostWrapper_closure6 ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_FnGhostWrapper_closure6 result)
       /\ ([@stop_split] [@expl:new ensures] result = x)}
       (! return {result}) ]
-  
+
   type t_Result_i32_i32 = Ok'0 Int32.t | Err'0 Int32.t
-  
+
   predicate shot_store_AtomicI32'0 (self: t_Committer_AtomicI32_i32_SeqCst_SeqCst)
-  
+
   function ward_AtomicI32'0 (self: t_Committer_AtomicI32_i32_SeqCst_SeqCst) : t_AtomicI32
-  
+
   function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
-  
+
   meta "rewrite_def" function deep_model_i32
-  
+
   function val_load_AtomicI32'0 (self: t_Committer_AtomicI32_i32_SeqCst_SeqCst) : Int32.t
-  
+
   function val_store_AtomicI32 (self: t_Committer_AtomicI32_i32_SeqCst_SeqCst) : Int32.t
-  
+
   predicate precondition_closure6 (self: closure6) (args: t_Result_refmut_Committer_AtomicI32_i32_SeqCst_SeqCst_ref_Committer_AtomicI32_i32_SeqCst_unit) =
     let c = args in forall bor_self: MutBorrow.t closure6. bor_self.current = self /\ inv_closure6 bor_self.final
       -> closure6'pre bor_self c
-  
+
   meta "rewrite_def" predicate precondition_closure6
-  
+
   predicate precondition_FnGhostWrapper_closure6 (self: t_FnGhostWrapper_closure6) (args: t_Result_refmut_Committer_AtomicI32_i32_SeqCst_SeqCst_ref_Committer_AtomicI32_i32_SeqCst_unit) =
     precondition_closure6 self.f0'0 args
-  
+
   meta "rewrite_def" predicate precondition_FnGhostWrapper_closure6
-  
+
   predicate resolve_refmut_Ghost_Option_F [@inline:trivial] (_1: MutBorrow.t t_Option_F) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Ghost_Option_F
-  
+
   predicate resolve_closure6 [@inline:trivial] (_1: closure6) = resolve_refmut_Ghost_Option_F _1.c0
-  
+
   meta "rewrite_def" predicate resolve_closure6
-  
+
   predicate postcondition_once_closure6 (self: closure6) (args: t_Result_refmut_Committer_AtomicI32_i32_SeqCst_SeqCst_ref_Committer_AtomicI32_i32_SeqCst_unit) (result: ()) =
     let c = args in exists e: closure6. (exists bor_self: MutBorrow.t closure6. bor_self.current = self
           /\ bor_self.final = e /\ closure6'post'return bor_self c result /\ hist_inv_closure6 self e)
       /\ resolve_closure6 e
-  
+
   meta "rewrite_def" predicate postcondition_once_closure6
-  
+
   predicate postcondition_once_FnGhostWrapper_closure6 (self: t_FnGhostWrapper_closure6) (args: t_Result_refmut_Committer_AtomicI32_i32_SeqCst_SeqCst_ref_Committer_AtomicI32_i32_SeqCst_unit) (result: ()) =
     postcondition_once_closure6 self.f0'0 args result
-  
+
   meta "rewrite_def" predicate postcondition_once_FnGhostWrapper_closure6
-  
+
   let compare_exchange_weak_FnGhostWrapper_closure6 (self: t_AtomicI32) (current': Int32.t) (new: Int32.t)
     (success: t_Ordering) (failure: t_Ordering) (f: t_FnGhostWrapper_closure6) (return (x: t_Result_i32_i32)) =
   {[@stop_split] [@expl:compare_exchange_weak_FnGhostWrapper_closure6 requires] ([@stop_split] [@expl:compare_exchange_weak 'self' type invariant] inv_ref_AtomicI32 self)
@@ -387,7 +387,7 @@ module M_fetch_add
         /\ ward_AtomicI32 c = self
         /\ result = Err'0 (val_load_AtomicI32 c) /\ postcondition_once_FnGhostWrapper_closure6 f (Err c) ())}
       (! return {result}) ]
-  
+
   let elim_Err (_x: t_Result_i32_i32) (return (f0'1: Int32.t)) = any
     [ _k (f0'1: Int32.t) -> {Err'0 f0'1 = _x} (! return {f0'1})
     | _chk -> (! {[@expl:elim Err] match _x with
@@ -395,29 +395,29 @@ module M_fetch_add
         | _ -> false
         end}
       any) ]
-  
+
   predicate resolve_F (_1: t_F)
-  
+
   predicate resolve_Option_F (_1: t_Option_F)
-  
+
   axiom resolve_axiom [@rewrite]: forall _1: t_Option_F [resolve_Option_F _1]. resolve_Option_F _1
       = match _1 with
         | None -> true
         | Some x0 -> resolve_F x0
         end
-  
+
   predicate resolve_Ghost_Option_F [@inline:trivial] (self: t_Option_F) = resolve_Option_F self
-  
+
   meta "rewrite_def" predicate resolve_Ghost_Option_F
-  
+
   predicate resolve_Ghost_Option_F'0 [@inline:trivial] (_1: t_Option_F) = resolve_Ghost_Option_F _1
-  
+
   meta "rewrite_def" predicate resolve_Ghost_Option_F'0
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let fetch_add_F (at': t_AtomicI32) (val': Int32.t) (f: t_F) (return (x: Int32.t)) =
   {[@stop_split] [@expl:fetch_add_F requires] ([@stop_split] [@expl:fetch_add 'at' type invariant] inv_ref_AtomicI32 at')
     /\ ([@stop_split] [@expl:fetch_add 'f' type invariant] inv_Ghost_F f)

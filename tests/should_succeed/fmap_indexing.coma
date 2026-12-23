@@ -3,59 +3,59 @@ module M_foo
   use map.Const
   use map.Map
   use int.Int
-  
+
   type t_FMap_Int_Int
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function len_Int (self: t_FMap_Int_Int) : int
-  
+
   axiom len_Int_spec: forall self: t_FMap_Int_Int [len_Int self]. ge_log_Int (len_Int self) 0
-  
+
   type t_Option_Int = None | Some int
-  
+
   function to_mapping_Int (self: t_FMap_Int_Int) : Map.map int t_Option_Int
-  
+
   constant empty_Int : t_FMap_Int_Int
-  
+
   axiom empty_Int_spec: len_Int empty_Int = 0
-  
+
   axiom empty_Int_spec'0: to_mapping_Int empty_Int = Const.const (None)
-  
+
   function lookup_Int [@inline:trivial] (self: t_FMap_Int_Int) (k: int) : t_Option_Int = (@) (to_mapping_Int self) k
-  
+
   meta "rewrite_def" function lookup_Int
-  
+
   predicate contains_Int [@inline:trivial] (self: t_FMap_Int_Int) (k: int) = lookup_Int self k <> None
-  
+
   meta "rewrite_def" predicate contains_Int
-  
+
   function add_Int (self: t_FMap_Int_Int) (k: int) (v: int) : t_FMap_Int_Int
-  
+
   axiom add_Int_spec: forall self: t_FMap_Int_Int, k: int, v: int [add_Int self k v]. to_mapping_Int (add_Int self k v)
       = Map.set (to_mapping_Int self) k (Some v)
-  
+
   axiom add_Int_spec'0: forall self: t_FMap_Int_Int, k: int, v: int [add_Int self k v]. len_Int (add_Int self k v)
       = (if contains_Int self k then len_Int self else len_Int self + 1)
-  
+
   constant any_Int : int
-  
+
   function unwrap_Option_Int (self: t_Option_Int) : int = match self with
       | Some x -> x
       | None -> any_Int
       end
-  
+
   function index_FMap_Int_Int [@inline:trivial] (self: t_FMap_Int_Int) (key: int) : int =
     unwrap_Option_Int (lookup_Int self key)
-  
+
   meta "rewrite_def" function index_FMap_Int_Int
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let foo (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = any

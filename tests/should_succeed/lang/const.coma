@@ -1,26 +1,26 @@
 module M_D
   use creusot.prelude.Any
-  
+
   type t_S
-  
+
   predicate inv_S (_1: t_S)
-  
+
   constant const_D : t_S
-  
+
   axiom const_D_spec: inv_S const_D
-  
+
   constant s : t_S
-  
+
   constant const_C : t_S
-  
+
   axiom const_C_spec: inv_S const_C
-  
+
   axiom const_C_spec'0: const_C = s
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let const_D_def (return (x: t_S)) = (! bb0
     [ bb0 = s0 [ s0 = [ &_ret <- const_C ] s1 | s1 = return {_ret} ] ] [ & _ret: t_S = Any.any_l () ])
     [ return (result: t_S) -> -{const_D = result}-
@@ -32,28 +32,28 @@ module M_PEANOS
   use creusot.slice.Slice64
   use creusot.int.UInt64
   use seq.Seq
-  
+
   type t_Peano = Z | S t_Peano
-  
+
   predicate inv_Seq_Peano [@inline:trivial] (_1: Seq.seq t_Peano) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_Peano
-  
+
   predicate invariant_array_Peano_2 (self: Slice64.array t_Peano) =
     inv_Seq_Peano (Slice64.view self) /\ Seq.length (Slice64.view self) = UInt64.t'int (2: UInt64.t)
-  
+
   predicate inv_array_Peano_2 [@inline:trivial] (_1: Slice64.array t_Peano) = invariant_array_Peano_2 _1
-  
+
   meta "rewrite_def" predicate inv_array_Peano_2
-  
+
   constant const_PEANOS : Slice64.array t_Peano
-  
+
   axiom const_PEANOS_spec: inv_array_Peano_2 const_PEANOS
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let const_PEANOS_def (return (x: Slice64.array t_Peano)) = (! bb0
     [ bb0 = s0
       [ s0 = [ &_1 <- Z ] s1
@@ -79,27 +79,27 @@ module M_PEANOS
 end
 module M_abstract_const
   use creusot.prelude.Any
-  
+
   type t_S
-  
+
   predicate inv_S (_1: t_S)
-  
+
   constant s : t_S
-  
+
   constant const_C : t_S
-  
+
   axiom const_C_spec: inv_S const_C
-  
+
   axiom const_C_spec'0: const_C = s
-  
+
   constant const_D: t_S = const_C
-  
+
   axiom const_D_spec: inv_S const_D
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let abstract_const (return (x: t_S)) = (! bb0
     [ bb0 = s0 [ s0 = [ &_ret <- const_D ] s1 | s1 = return {_ret} ] ] [ & _ret: t_S = Any.any_l () ])
     [ return (result: t_S) ->
@@ -111,17 +111,17 @@ module M_add_one
   use creusot.int.UInt64
   use creusot.prelude.Any
   use int.Int
-  
+
   constant const_N : UInt64.t
-  
+
   type tup2_usize_bool = { f0: UInt64.t; f1: bool }
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let add_one (return (x: UInt64.t)) = {[@stop_split] [@expl:add_one requires] UInt64.lt const_N const_MAX}
     (! bb0
     [ bb0 = s0
@@ -142,23 +142,23 @@ module M_add_one_2
   use creusot.int.UInt64
   use creusot.prelude.Any
   use int.Int
-  
+
   constant const_M : UInt64.t
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   let add_one (return (x: UInt64.t)) = {[@stop_split] [@expl:add_one requires] UInt64.lt const_M const_MAX}
     any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:add_one ensures] UInt64.t'int result
       = UInt64.t'int const_M + 1}
       (! return {result}) ]
-  
+
   constant add_one'0: int = UInt64.t'int const_M + 1
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let add_one_2 (return (x: UInt64.t)) = {[@stop_split] [@expl:add_one_2 requires] UInt64.lt const_M const_MAX}
     (! bb0
     [ bb0 = s0 [ s0 = add_one (fun (_x: UInt64.t) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
@@ -172,56 +172,56 @@ module M_array
   use creusot.prelude.Any
   use creusot.int.UInt64
   use seq.Seq
-  
+
   predicate inv_Seq_i32 [@inline:trivial] (_1: Seq.seq Int32.t) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_i32
-  
+
   predicate invariant_array_i32_9 (self: Slice64.array Int32.t) =
     inv_Seq_i32 (Slice64.view self) /\ Seq.length (Slice64.view self) = UInt64.t'int (9: UInt64.t)
-  
+
   predicate inv_array_i32_9 [@inline:trivial] (_1: Slice64.array Int32.t) = invariant_array_i32_9 _1
-  
+
   meta "rewrite_def" predicate inv_array_i32_9
-  
+
   constant const_X : Slice64.array Int32.t
-  
+
   axiom const_X_spec: inv_array_i32_9 const_X
-  
+
   let set_X (return) = bb0
     [ bb0 = s0
-      [ s0 = Slice64.create <Int32.t> {(9: UInt64.t)} {fun (_: int) -> (1: Int32.t)}
+      [ s0 = Slice64.create <Int32.t> {9: UInt64.t} {fun (_: int) -> 1: Int32.t}
           (fun (_res: Slice64.array Int32.t) -> [ &_ret <- _res ] s1)
       | s1 = return {_ret} ] ] [ & _ret: Slice64.array Int32.t = Any.any_l () ]
     [ return (_const: Slice64.array Int32.t) -> -{const_X = _const}- return ]
-  
+
   let len_i32 (self: Slice64.slice Int32.t) (return (x: UInt64.t)) = any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] Seq.length (Slice64.view self)
       = UInt64.t'int result}
       (! return {result}) ]
-  
+
   predicate invariant_array_i32_43 (self: Slice64.array Int32.t) =
     inv_Seq_i32 (Slice64.view self) /\ Seq.length (Slice64.view self) = UInt64.t'int (43: UInt64.t)
-  
+
   predicate inv_array_i32_43 [@inline:trivial] (_1: Slice64.array Int32.t) = invariant_array_i32_43 _1
-  
+
   meta "rewrite_def" predicate inv_array_i32_43
-  
+
   constant const_Y : Slice64.array Int32.t
-  
+
   axiom const_Y_spec: inv_array_i32_43 const_Y
-  
+
   let set_Y (return) = bb0
     [ bb0 = s0
-      [ s0 = Slice64.create <Int32.t> {(43: UInt64.t)} {fun (_: int) -> (1: Int32.t)}
+      [ s0 = Slice64.create <Int32.t> {43: UInt64.t} {fun (_: int) -> 1: Int32.t}
           (fun (_res: Slice64.array Int32.t) -> [ &_ret <- _res ] s1)
       | s1 = return {_ret} ] ] [ & _ret: Slice64.array Int32.t = Any.any_l () ]
     [ return (_const: Slice64.array Int32.t) -> -{const_Y = _const}- return ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let array (return (x: UInt64.t)) = (! set_Y
       (set_X
         (bb0
@@ -251,29 +251,29 @@ module M_array__X
   use creusot.slice.Slice64
   use creusot.prelude.Any
   use seq.Seq
-  
+
   predicate inv_Seq_i32 [@inline:trivial] (_1: Seq.seq Int32.t) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_i32
-  
+
   predicate invariant_array_i32_9 (self: Slice64.array Int32.t) =
     inv_Seq_i32 (Slice64.view self) /\ Seq.length (Slice64.view self) = UInt64.t'int (9: UInt64.t)
-  
+
   predicate inv_array_i32_9 [@inline:trivial] (_1: Slice64.array Int32.t) = invariant_array_i32_9 _1
-  
+
   meta "rewrite_def" predicate inv_array_i32_9
-  
+
   constant const_X : Slice64.array Int32.t
-  
+
   axiom const_X_spec: inv_array_i32_9 const_X
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let const_X_def (return (x: Slice64.array Int32.t)) = (! bb0
     [ bb0 = s0
-      [ s0 = Slice64.create <Int32.t> {(9: UInt64.t)} {fun (_: int) -> (1: Int32.t)}
+      [ s0 = Slice64.create <Int32.t> {9: UInt64.t} {fun (_: int) -> 1: Int32.t}
           (fun (_res: Slice64.array Int32.t) -> [ &_ret <- _res ] s1)
       | s1 = return {_ret} ] ] [ & _ret: Slice64.array Int32.t = Any.any_l () ])
     [ return (result: Slice64.array Int32.t) -> -{const_X = result}-
@@ -286,29 +286,29 @@ module M_array__Y
   use creusot.slice.Slice64
   use creusot.prelude.Any
   use seq.Seq
-  
+
   predicate inv_Seq_i32 [@inline:trivial] (_1: Seq.seq Int32.t) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_i32
-  
+
   predicate invariant_array_i32_43 (self: Slice64.array Int32.t) =
     inv_Seq_i32 (Slice64.view self) /\ Seq.length (Slice64.view self) = UInt64.t'int (43: UInt64.t)
-  
+
   predicate inv_array_i32_43 [@inline:trivial] (_1: Slice64.array Int32.t) = invariant_array_i32_43 _1
-  
+
   meta "rewrite_def" predicate inv_array_i32_43
-  
+
   constant const_Y : Slice64.array Int32.t
-  
+
   axiom const_Y_spec: inv_array_i32_43 const_Y
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let const_Y_def (return (x: Slice64.array Int32.t)) = (! bb0
     [ bb0 = s0
-      [ s0 = Slice64.create <Int32.t> {(43: UInt64.t)} {fun (_: int) -> (1: Int32.t)}
+      [ s0 = Slice64.create <Int32.t> {43: UInt64.t} {fun (_: int) -> 1: Int32.t}
           (fun (_res: Slice64.array Int32.t) -> [ &_ret <- _res ] s1)
       | s1 = return {_ret} ] ] [ & _ret: Slice64.array Int32.t = Any.any_l () ])
     [ return (result: Slice64.array Int32.t) -> -{const_Y = result}-
@@ -321,23 +321,23 @@ module M_array_param
   use creusot.prelude.Any
   use creusot.int.UInt64
   use seq.Seq
-  
+
   constant const_N : UInt64.t
-  
+
   let len_u32 (self: Slice64.slice UInt32.t) (return (x: UInt64.t)) = any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] Seq.length (Slice64.view self)
       = UInt64.t'int result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let array_param (return (x: UInt64.t)) = (! bb0
     [ bb0 = s0
       [ s0 = bb0'0
         [ bb0'0 = s0'0
-          [ s0'0 = Slice64.create <UInt32.t> {const_N} {fun (_: int) -> (1: UInt32.t)}
+          [ s0'0 = Slice64.create <UInt32.t> {const_N} {fun (_: int) -> 1: UInt32.t}
               (fun (_res: Slice64.array UInt32.t) -> [ &_ret'0 <- _res ] s1'0)
           | s1'0 = _const_ret {_ret'0} ] ] [ & _ret'0: Slice64.array UInt32.t = Any.any_l () ]
         [ _const_ret (_const: Slice64.array UInt32.t) -> [ &x <- _const ] s1 ]
@@ -348,15 +348,15 @@ end
 module M_fn_pointer_test
   use creusot.prelude.Any
   use creusot.int.Int32
-  
+
   let some_fn_pointer (return (x: Int32.t)) = any
     [ return (result: Int32.t) -> {[@stop_split] [@expl:some_fn_pointer ensures] Int32.to_int result = 2}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let fn_pointer_test (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = bb0'0
@@ -372,22 +372,22 @@ end
 module M_foo
   use creusot.int.UInt64
   use creusot.prelude.Any
-  
-  constant const_FOO: UInt64.t = (42: UInt64.t)
-  
+
+  constant const_FOO: UInt64.t = 42: UInt64.t
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let foo (return (x: UInt64.t)) = (! bb0
     [ bb0 = s0 [ s0 = [ &_ret <- const_FOO ] s1 | s1 = return {_ret} ] ] [ & _ret: UInt64.t = Any.any_l () ])
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:foo ensures] result = (42: UInt64.t)} (! return {result}) ]
 end
 module M_impl_Clone_for_Peano__clone (* <Peano as std::clone::Clone> *)
   use creusot.prelude.Any
-  
+
   type t_Peano = Z | S t_Peano
-  
+
   let elim_S (_x: t_Peano) (return (f0: t_Peano)) = any
     [ _k (f0: t_Peano) -> {S f0 = _x} (! return {f0})
     | _chk -> (! {[@expl:elim S] match _x with
@@ -395,20 +395,20 @@ module M_impl_Clone_for_Peano__clone (* <Peano as std::clone::Clone> *)
         | _ -> false
         end}
       any) ]
-  
+
   let clone_ref_Peano (self: t_Peano) (return (x: t_Peano)) = any
     [ return (result: t_Peano) -> {[@stop_split] [@expl:clone ensures] result = self} (! return {result}) ]
-  
+
   type tup2_Peano_Peano = { f0: t_Peano; f1: t_Peano }
-  
+
   predicate postcondition_clone (self: ()) (args: t_Peano) (result: t_Peano) = let self'0 = args in result = self'0
-  
+
   meta "rewrite_def" predicate postcondition_clone
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let clone_Peano (self: t_Peano) (return (x: t_Peano)) = (! bb0
     [ bb0 = any [ br0 -> {self = Z} (! bb4) | br1 (x0: t_Peano) -> {self = S x0} (! bb3) ]
     | bb3 = s0
@@ -434,17 +434,17 @@ module M_inline_tuple
   use creusot.prelude.Any
   use creusot.int.UInt64
   use creusot.int.Int32
-  
+
   type tup2_usize_i32 = { f0: UInt64.t; f1: Int32.t }
-  
-  constant const_ITUP: tup2_usize_i32 = { f0 = (42: UInt64.t); f1 = (24: Int32.t) }
-  
-  constant const_TUP: tup2_usize_i32 = { f0 = (42: UInt64.t); f1 = (24: Int32.t) }
-  
+
+  constant const_ITUP: tup2_usize_i32 = { f0 = 42: UInt64.t; f1 = 24: Int32.t }
+
+  constant const_TUP: tup2_usize_i32 = { f0 = 42: UInt64.t; f1 = 24: Int32.t }
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let inline_tuple (return (x: ())) = (! bb0
     [ bb0 = s0 [ s0 = {[@expl:assertion] const_ITUP = const_TUP} s1 | s1 = return {_ret} ] ]
     [ & _ret: () = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
@@ -453,31 +453,31 @@ module M_is_zst
   use creusot.prelude.Any
   use creusot.int.UInt64
   use int.Int
-  
+
   constant size_of_T : int
-  
+
   axiom size_of_T_spec: 0 <= size_of_T
-  
+
   let size_of_T'0 (return (x: UInt64.t)) = any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:size_of ensures] UInt64.t'int result = size_of_T}
       (! return {result}) ]
-  
+
   constant const_SIZE : UInt64.t
-  
+
   let set_SIZE (return) = bb0
     [ bb0 = s0 [ s0 = size_of_T'0 (fun (_x: UInt64.t) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
     [ & _ret: UInt64.t = Any.any_l () ] [ return (_const: UInt64.t) -> -{const_SIZE = _const}- return ]
-  
+
   constant const_IS_ZST : bool
-  
+
   let set_IS_ZST (return) = bb0
     [ bb0 = s0 [ s0 = [ &_ret <- const_SIZE = (0: UInt64.t) ] s1 | s1 = return {_ret} ] ]
     [ & _ret: bool = Any.any_l () ] [ return (_const: bool) -> -{const_IS_ZST = _const}- return ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let is_zst_T (return (x: bool)) = (! set_SIZE
       (set_IS_ZST
         (bb0
@@ -492,36 +492,36 @@ module M_is_zst_z
   use creusot.prelude.Any
   use creusot.int.UInt64
   use int.Int
-  
+
   constant size_of_Z: int = 0
-  
+
   meta "rewrite_def" constant size_of_Z
-  
+
   axiom size_of_Z_spec: 0 <= size_of_Z
-  
+
   let size_of_Z'0 (return (x: UInt64.t)) = any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:size_of ensures] UInt64.t'int result = size_of_Z}
       (! return {result}) ]
-  
+
   constant const_SIZE : UInt64.t
-  
+
   let set_SIZE (return) = bb0
     [ bb0 = s0 [ s0 = size_of_Z'0 (fun (_x: UInt64.t) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
     [ & _ret: UInt64.t = Any.any_l () ] [ return (_const: UInt64.t) -> -{const_SIZE = _const}- return ]
-  
+
   constant const_IS_ZST : bool
-  
+
   let set_IS_ZST (return) = bb0
     [ bb0 = s0 [ s0 = [ &_ret <- const_SIZE = (0: UInt64.t) ] s1 | s1 = return {_ret} ] ]
     [ & _ret: bool = Any.any_l () ] [ return (_const: bool) -> -{const_IS_ZST = _const}- return ]
-  
+
   let is_zst_Z (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:is_zst ensures] result = const_IS_ZST} (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let is_zst_z (return (x: bool)) = (! set_SIZE
       (set_IS_ZST
         (bb0
@@ -536,17 +536,17 @@ module M_max_entries_capacity
   use creusot.prelude.Any
   use creusot.int.UInt64
   use int.Int
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
-  constant const_MAX_ENTRIES_CAPACITY: UInt64.t = (1152921504606846975: UInt64.t)
-  
+
+  constant const_MAX_ENTRIES_CAPACITY: UInt64.t = 1152921504606846975: UInt64.t
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let max_entries_capacity (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = {[@expl:assertion] gt_log_Int (UInt64.t'int const_MAX_ENTRIES_CAPACITY) 0} s1 | s1 = return {_ret} ] ]
@@ -555,13 +555,13 @@ end
 module M_nat
   use creusot.int.UInt64
   use creusot.prelude.Any
-  
+
   constant const_VALUE : UInt64.t
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let nat_N (return (x: UInt64.t)) = (! bb0
     [ bb0 = s0
       [ s0 = bb0'0
@@ -573,22 +573,22 @@ end
 module M_nat_i
   use creusot.int.UInt64
   use creusot.prelude.Any
-  
+
   constant const_N : UInt64.t
-  
+
   constant const_VALUE : UInt64.t
-  
+
   let set_VALUE (return) = bb0
     [ bb0 = s0 [ s0 = [ &_ret <- const_N ] s1 | s1 = return {_ret} ] ] [ & _ret: UInt64.t = Any.any_l () ]
     [ return (_const: UInt64.t) -> -{const_VALUE = _const}- return ]
-  
+
   let nat_I_T_U (return (x: UInt64.t)) = any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:nat ensures] result = const_VALUE} (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let nat_i_T (return (x: UInt64.t)) = (! set_VALUE
       (bb0
       [ bb0 = s0
@@ -602,19 +602,19 @@ end
 module M_nat_i2
   use creusot.int.UInt64
   use creusot.prelude.Any
-  
+
   constant const_VALUE : UInt64.t
-  
+
   constant const_VALUE'0 : UInt64.t
-  
+
   let set_VALUE (return) = bb0
     [ bb0 = s0 [ s0 = [ &_ret <- const_VALUE ] s1 | s1 = return {_ret} ] ] [ & _ret: UInt64.t = Any.any_l () ]
     [ return (_const: UInt64.t) -> -{const_VALUE'0 = _const}- return ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let nat_i2_T (return (x: UInt64.t)) = (! set_VALUE
       (bb0
       [ bb0 = s0
@@ -628,13 +628,13 @@ module M_nat_i3
   use creusot.prelude.Any
   use creusot.int.UInt64
   use int.Int
-  
+
   constant const_VALUE : UInt64.t
-  
+
   type tup2_usize_bool = { f0: UInt64.t; f1: bool }
-  
+
   constant const_VALUE'0 : UInt64.t
-  
+
   let set_VALUE (return) = bb0
     [ bb0 = s0
       [ s0 = bb0'0
@@ -647,13 +647,13 @@ module M_nat_i3
         [ _const_ret (_const: UInt64.t) -> [ &_ret <- _const ] s1 ]
       | s1 = return {_ret} ] ] [ & _ret: UInt64.t = Any.any_l () ]
     [ return (_const: UInt64.t) -> -{const_VALUE'0 = _const}- return ]
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let nat_i3_T (return (x: ())) = {[@stop_split] [@expl:nat_i3 requires] UInt64.t'int const_VALUE
       + UInt64.t'int const_VALUE
     <= UInt64.t'int const_MAX}
@@ -667,15 +667,15 @@ module M_nat_i3_logic
   use creusot.int.UInt64
   use creusot.prelude.Any
   use int.Int
-  
+
   constant const_VALUE : UInt64.t
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   type tup2_usize_bool = { f0: UInt64.t; f1: bool }
-  
+
   constant const_VALUE'0 : UInt64.t
-  
+
   let set_VALUE (return) = bb0
     [ bb0 = s0
       [ s0 = bb0'0
@@ -688,13 +688,13 @@ module M_nat_i3_logic
         [ _const_ret (_const: UInt64.t) -> [ &_ret <- _const ] s1 ]
       | s1 = return {_ret} ] ] [ & _ret: UInt64.t = Any.any_l () ]
     [ return (_const: UInt64.t) -> -{const_VALUE'0 = _const}- return ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   function nat_i3_T : ()
-  
+
   let vc_nat_i3_T (return) = {UInt64.t'int const_VALUE + UInt64.t'int const_VALUE <= UInt64.t'int const_MAX}
     (! set_VALUE (ret))
     [ ret -> {[@stop_split] [@expl:nat_i3_logic ensures] UInt64.t'int const_VALUE'0
@@ -703,17 +703,17 @@ module M_nat_i3_logic
 end
 module M_s__C
   use creusot.prelude.Any
-  
+
   type t_S = { f0: () }
-  
+
   constant const_C : t_S
-  
+
   constant s: t_S = { f0 = () }
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let const_C_def (return (x: t_S)) = (! bb0
     [ bb0 = s0 [ s0 = [ &_ret <- { f0 = _2 } ] s1 | s1 = return {_ret} ] ]
     [ & _ret: t_S = Any.any_l () | & _2: () = Any.any_l () ])
@@ -722,29 +722,29 @@ end
 module M_some_fn_pointer
   use creusot.int.Int32
   use creusot.prelude.Any
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let some_fn_pointer (return (x: Int32.t)) = (! bb0
-    [ bb0 = s0 [ s0 = [ &_ret <- (2: Int32.t) ] s1 | s1 = return {_ret} ] ] [ & _ret: Int32.t = Any.any_l () ])
+    [ bb0 = s0 [ s0 = [ &_ret <- 2: Int32.t ] s1 | s1 = return {_ret} ] ] [ & _ret: Int32.t = Any.any_l () ])
     [ return (result: Int32.t) -> {[@stop_split] [@expl:some_fn_pointer ensures] Int32.to_int result = 2}
       (! return {result}) ]
 end
 module M_str
   use creusot.prelude.Any
-  
+
   constant const_STR : string
-  
+
   let set_STR (return) = bb0
     [ bb0 = s0 [ s0 = [ &_ret <- "Hello" ] s1 | s1 = return {_ret} ] ] [ & _ret: string = Any.any_l () ]
     [ return (_const: string) -> -{const_STR = _const}- return ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let str (return (x: string)) = (! set_STR
       (bb0
       [ bb0 = s0 [ s0 = [ &_ret <- const_STR ] s1 | s1 = return {_ret} ] ] [ & _ret: string = Any.any_l () ]))
@@ -754,17 +754,17 @@ module M_trait_Parent__child
   use creusot.int.UInt64
   use creusot.prelude.Any
   use int.Int
-  
+
   constant const_M : UInt64.t
-  
+
   constant const_N : UInt64.t
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let child_Self (return (x: UInt64.t)) = {[@stop_split] [@expl:child requires] UInt64.t'int const_N
       + UInt64.t'int const_M
     <= UInt64.t'int const_MAX}
@@ -776,15 +776,15 @@ module M_tuple
   use creusot.prelude.Any
   use creusot.int.UInt64
   use creusot.int.Int32
-  
+
   type tup2_usize_i32 = { f0: UInt64.t; f1: Int32.t }
-  
-  constant const_TUP: tup2_usize_i32 = { f0 = (42: UInt64.t); f1 = (24: Int32.t) }
-  
+
+  constant const_TUP: tup2_usize_i32 = { f0 = 42: UInt64.t; f1 = 24: Int32.t }
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let tuple (return (x: tup2_usize_i32)) = {[@stop_split] [@expl:tuple requires] const_TUP.f0 = (42: UInt64.t)}
     (! bb0
     [ bb0 = s0 [ s0 = [ &_ret <- const_TUP ] s1 | s1 = return {_ret} ] ] [ & _ret: tup2_usize_i32 = Any.any_l () ])
@@ -796,24 +796,24 @@ module M_zero
   use creusot.slice.Slice64
   use creusot.prelude.Any
   use seq.Seq
-  
+
   type t_Peano = Z | S t_Peano
-  
+
   predicate inv_Seq_Peano [@inline:trivial] (_1: Seq.seq t_Peano) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_Peano
-  
+
   predicate invariant_array_Peano_2 (self: Slice64.array t_Peano) =
     inv_Seq_Peano (Slice64.view self) /\ Seq.length (Slice64.view self) = UInt64.t'int (2: UInt64.t)
-  
+
   predicate inv_array_Peano_2 [@inline:trivial] (_1: Slice64.array t_Peano) = invariant_array_Peano_2 _1
-  
+
   meta "rewrite_def" predicate inv_array_Peano_2
-  
+
   constant const_PEANOS : Slice64.array t_Peano
-  
+
   axiom const_PEANOS_spec: inv_array_Peano_2 const_PEANOS
-  
+
   let set_PEANOS (return) = bb0
     [ bb0 = s0
       [ s0 = [ &_1 <- Z ] s1
@@ -833,16 +833,16 @@ module M_zero
     | & _2: t_Peano = Any.any_l ()
     | & _4: t_Peano = Any.any_l ()
     | & _6: t_Peano = Any.any_l () ] [ return (_const: Slice64.array t_Peano) -> -{const_PEANOS = _const}- return ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let zero (return (x: t_Peano)) = (! set_PEANOS
       (bb0
       [ bb0 = s0
         [ s0 = [ &_2 <- const_PEANOS ] s1
-        | s1 = [ &_3 <- (0: UInt64.t) ] s2
+        | s1 = [ &_3 <- 0: UInt64.t ] s2
         | s2 = [ &_4 <- UInt64.lt _3 (2: UInt64.t) ] s3
         | s3 = {[@expl:index in bounds] _4} s4
         | s4 = Slice64.get <t_Peano> {_2} {_3} (fun (r: t_Peano) -> [ &_ret <- r ] s5)

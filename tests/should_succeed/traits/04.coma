@@ -1,96 +1,96 @@
 module M_user
   use creusot.prelude.Any
-  
+
   type t_T
-  
+
   type tup2_ref_T_ref_T = { f0: t_T; f1: t_T }
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate invariant_ref_T [@inline:trivial] (self: t_T) = inv_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_T
-  
+
   predicate inv_ref_T [@inline:trivial] (_1: t_T) = invariant_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_T
-  
+
   predicate precondition_func1 (self: ()) (args: tup2_ref_T_ref_T)
-  
+
   axiom precondition_fndef:
     forall args: tup2_ref_T_ref_T [precondition_func1 () args]. (let {f0 = self; f1 = o} = args in inv_ref_T self
         /\ inv_ref_T o) -> precondition_func1 () args
-  
+
   predicate postcondition_func1 (self: ()) (args: tup2_ref_T_ref_T) (result: bool)
-  
+
   axiom postcondition_fndef:
     forall args: tup2_ref_T_ref_T, result: bool [postcondition_func1 () args result]. postcondition_func1 () args result
       -> (let {f0 = self; f1 = o} = args in true)
-  
+
   predicate postcondition_once_func1 (self: ()) (args: tup2_ref_T_ref_T) (result: bool) =
     postcondition_func1 self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_func1
-  
+
   let func1_T (self: t_T) (o: t_T) (return (x: bool)) =
   {[@stop_split] [@expl:func1 requires] precondition_func1 () { f0 = self; f1 = o }}
     any
     [ return (result: bool) -> {[@stop_split] [@expl:func1 ensures] postcondition_once_func1 () { f0 = self;
                                                                                                   f1 = o } result}
       (! return {result}) ]
-  
+
   predicate precondition_func2 (self: ()) (args: tup2_ref_T_ref_T)
-  
+
   axiom precondition_fndef'0:
     forall args: tup2_ref_T_ref_T [precondition_func2 () args]. (let {f0 = self; f1 = o} = args in inv_ref_T self
         /\ inv_ref_T o) -> precondition_func2 () args
-  
+
   predicate postcondition_func2 (self: ()) (args: tup2_ref_T_ref_T) (result: bool)
-  
+
   axiom postcondition_fndef'0:
     forall args: tup2_ref_T_ref_T, result: bool [postcondition_func2 () args result]. postcondition_func2 () args result
       -> (let {f0 = self; f1 = o} = args in true)
-  
+
   predicate postcondition_once_func2 (self: ()) (args: tup2_ref_T_ref_T) (result: bool) =
     postcondition_func2 self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_func2
-  
+
   let func2_T (self: t_T) (o: t_T) (return (x: bool)) =
   {[@stop_split] [@expl:func2 requires] precondition_func2 () { f0 = self; f1 = o }}
     any
     [ return (result: bool) -> {[@stop_split] [@expl:func2 ensures] postcondition_once_func2 () { f0 = self;
                                                                                                   f1 = o } result}
       (! return {result}) ]
-  
+
   predicate precondition_func3 (self: ()) (args: tup2_ref_T_ref_T)
-  
+
   axiom precondition_fndef'1:
     forall args: tup2_ref_T_ref_T [precondition_func3 () args]. (let {f0 = self; f1 = o} = args in inv_ref_T self
         /\ inv_ref_T o) -> precondition_func3 () args
-  
+
   predicate postcondition_func3 (self: ()) (args: tup2_ref_T_ref_T) (result: bool)
-  
+
   axiom postcondition_fndef'1:
     forall args: tup2_ref_T_ref_T, result: bool [postcondition_func3 () args result]. postcondition_func3 () args result
       -> (let {f0 = self; f1 = o} = args in true)
-  
+
   predicate postcondition_once_func3 (self: ()) (args: tup2_ref_T_ref_T) (result: bool) =
     postcondition_func3 self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_func3
-  
+
   let func3_T (self: t_T) (o: t_T) (return (x: bool)) =
   {[@stop_split] [@expl:func3 requires] precondition_func3 () { f0 = self; f1 = o }}
     any
     [ return (result: bool) -> {[@stop_split] [@expl:func3 ensures] postcondition_once_func3 () { f0 = self;
                                                                                                   f1 = o } result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let user_T (a: t_T) (b: t_T) (return (x: bool)) =
   {[@stop_split] [@expl:user_T requires] ([@stop_split] [@expl:user 'a' type invariant] inv_ref_T a)
     /\ ([@stop_split] [@expl:user 'b' type invariant] inv_ref_T b)}

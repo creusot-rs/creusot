@@ -1,44 +1,44 @@
 module M_omg
   use creusot.prelude.Any
-  
+
   type t_T
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate resolve_T (_1: t_T)
-  
+
   predicate invariant_ref_T [@inline:trivial] (self: t_T) = inv_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_T
-  
+
   predicate inv_ref_T [@inline:trivial] (_1: t_T) = invariant_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_T
-  
+
   predicate precondition_is_true (self: ()) (args: t_T)
-  
+
   axiom precondition_fndef: forall args: t_T [precondition_is_true () args]. (let self = args in inv_ref_T self)
       -> precondition_is_true () args
-  
+
   predicate postcondition_is_true (self: ()) (args: t_T) (result: bool)
-  
+
   axiom postcondition_fndef:
     forall args: t_T, result: bool [postcondition_is_true () args result]. postcondition_is_true () args result
       -> (let self = args in result = true)
-  
+
   predicate postcondition_once_is_true (self: ()) (args: t_T) (result: bool) = postcondition_is_true self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_is_true
-  
+
   let is_true_T (self: t_T) (return (x: bool)) = {[@stop_split] [@expl:is_true requires] precondition_is_true () self}
     any
     [ return (result: bool) -> {[@stop_split] [@expl:is_true ensures] postcondition_once_is_true () self result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let omg_T (a: t_T) (return (x: bool)) = {[@stop_split] [@expl:omg 'a' type invariant] inv_T a}
     (! bb0
     [ bb0 = s0

@@ -4,46 +4,46 @@ module M_common__trait_ExactSizeIterator__is_empty
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_Self
-  
+
   predicate inv_Self (_1: t_Self)
-  
+
   predicate invariant_ref_Self [@inline:trivial] (self: t_Self) = inv_Self self
-  
+
   meta "rewrite_def" predicate invariant_ref_Self
-  
+
   predicate inv_ref_Self [@inline:trivial] (_1: t_Self) = invariant_ref_Self _1
-  
+
   meta "rewrite_def" predicate inv_ref_Self
-  
+
   predicate precondition_len (self: ()) (args: t_Self)
-  
+
   axiom precondition_fndef: forall args: t_Self [precondition_len () args]. (let self = args in inv_ref_Self self)
       -> precondition_len () args
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   type t_Item
-  
+
   predicate produces_Self (self: t_Self) (visited: Seq.seq t_Item) (o: t_Self)
-  
+
   function produces_trans_Self (a: t_Self) (ab: Seq.seq t_Item) (b: t_Self) (bc: Seq.seq t_Item) (c: t_Self) : ()
-  
+
   axiom produces_trans_Self_spec:
     forall a: t_Self, ab: Seq.seq t_Item, b: t_Self, bc: Seq.seq t_Item, c: t_Self. produces_Self a ab b
       -> produces_Self b bc c -> produces_Self a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Self (self: t_Self) : ()
-  
+
   axiom produces_refl_Self_spec: forall self: t_Self. produces_Self self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate completed_Self (self: MutBorrow.t t_Self)
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_Self) (result: tup2_usize_Option_usize)
-  
+
   axiom postcondition_fndef:
     forall args: t_Self, result: tup2_usize_Option_usize [postcondition_size_hint () args result]. postcondition_size_hint () args result
       -> (let self = args in (forall s: Seq.seq t_Item, i: MutBorrow.t t_Self. produces_Self self s i.current
@@ -52,44 +52,44 @@ module M_common__trait_ExactSizeIterator__is_empty
         | Some r -> forall s: Seq.seq t_Item, i: t_Self. produces_Self self s i -> Seq.length s <= UInt64.t'int r
         | None -> true
         end)
-  
+
   predicate precondition_size_hint (self: ()) (args: t_Self)
-  
+
   axiom precondition_fndef'0:
     forall args: t_Self [precondition_size_hint () args]. (let self = args in inv_ref_Self self)
       -> precondition_size_hint () args
-  
+
   predicate postcondition_once_size_hint (self: ()) (args: t_Self) (result: tup2_usize_Option_usize) =
     postcondition_size_hint self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_size_hint
-  
+
   let size_hint_Self (self: t_Self) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint requires] precondition_size_hint () self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_once_size_hint () self result}
       (! return {result}) ]
-  
+
   predicate postcondition_len (self: ()) (args: t_Self) (result: UInt64.t)
-  
+
   axiom postcondition_fndef'0:
     forall args: t_Self, result: UInt64.t [postcondition_len () args result]. postcondition_len () args result
       -> (let self = args in postcondition_size_hint () self { f0 = result; f1 = Some result })
-  
+
   predicate postcondition_once_len (self: ()) (args: t_Self) (result: UInt64.t) = postcondition_len self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_len
-  
+
   let len_Self (self: t_Self) (return (x: UInt64.t)) = {[@stop_split] [@expl:len requires] precondition_len () self}
     any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] postcondition_once_len () self result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let is_empty_Self (self: t_Self) (return (x: bool)) =
   {[@stop_split] [@expl:is_empty 'self' type invariant] inv_ref_Self self}
     (! bb0
@@ -108,31 +108,31 @@ module M_common__trait_ExactSizeIterator__len
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_Self
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   type t_Item
-  
+
   predicate produces_Self (self: t_Self) (visited: Seq.seq t_Item) (o: t_Self)
-  
+
   function produces_trans_Self (a: t_Self) (ab: Seq.seq t_Item) (b: t_Self) (bc: Seq.seq t_Item) (c: t_Self) : ()
-  
+
   axiom produces_trans_Self_spec:
     forall a: t_Self, ab: Seq.seq t_Item, b: t_Self, bc: Seq.seq t_Item, c: t_Self. produces_Self a ab b
       -> produces_Self b bc c -> produces_Self a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Self (self: t_Self) : ()
-  
+
   axiom produces_refl_Self_spec: forall self: t_Self. produces_Self self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate completed_Self (self: MutBorrow.t t_Self)
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_Self) (result: tup2_usize_Option_usize)
-  
+
   axiom postcondition_fndef:
     forall args: t_Self, result: tup2_usize_Option_usize [postcondition_size_hint () args result]. postcondition_size_hint () args result
       -> (let self = args in (forall s: Seq.seq t_Item, i: MutBorrow.t t_Self. produces_Self self s i.current
@@ -141,70 +141,70 @@ module M_common__trait_ExactSizeIterator__len
         | Some r -> forall s: Seq.seq t_Item, i: t_Self. produces_Self self s i -> Seq.length s <= UInt64.t'int r
         | None -> true
         end)
-  
+
   predicate inv_Self (_1: t_Self)
-  
+
   predicate invariant_ref_Self [@inline:trivial] (self: t_Self) = inv_Self self
-  
+
   meta "rewrite_def" predicate invariant_ref_Self
-  
+
   predicate inv_ref_Self [@inline:trivial] (_1: t_Self) = invariant_ref_Self _1
-  
+
   meta "rewrite_def" predicate inv_ref_Self
-  
+
   predicate precondition_size_hint (self: ()) (args: t_Self)
-  
+
   axiom precondition_fndef: forall args: t_Self [precondition_size_hint () args]. (let self = args in inv_ref_Self self)
       -> precondition_size_hint () args
-  
+
   predicate postcondition_once_size_hint (self: ()) (args: t_Self) (result: tup2_usize_Option_usize) =
     postcondition_size_hint self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_size_hint
-  
+
   let size_hint_Self (self: t_Self) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint requires] precondition_size_hint () self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_once_size_hint () self result}
       (! return {result}) ]
-  
+
   function size_hint_exact_Self (self: t_Self) (r: tup2_usize_Option_usize) : ()
-  
+
   axiom size_hint_exact_Self_spec: forall self: t_Self, r: tup2_usize_Option_usize. postcondition_size_hint () self r
       -> r.f1 = Some (r.f0)
-  
+
   type tup2_ref_Option_usize_ref_Option_usize = { f0'0: t_Option_usize; f1'0: t_Option_usize }
-  
+
   type t_Option_Int = None'0 | Some'0 int
-  
+
   function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
-  
+
   meta "rewrite_def" function deep_model_usize
-  
+
   function deep_model_Option_usize [@inline:trivial] (self: t_Option_usize) : t_Option_Int = match self with
       | Some t -> Some'0 (deep_model_usize t)
       | None -> None'0
       end
-  
+
   meta "rewrite_def" function deep_model_Option_usize
-  
+
   function deep_model_ref_Option_usize [@inline:trivial] (self: t_Option_usize) : t_Option_Int =
     deep_model_Option_usize self
-  
+
   meta "rewrite_def" function deep_model_ref_Option_usize
-  
+
   let eq_Option_usize (self: t_Option_usize) (other: t_Option_usize) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result
       = (deep_model_ref_Option_usize self = deep_model_ref_Option_usize other)}
       (! return {result}) ]
-  
+
   type t_AssertKind = Eq | Ne | Match
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let len_Self (self: t_Self) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:len 'self' type invariant] inv_ref_Self self}
     (! bb0
@@ -249,34 +249,34 @@ module M_impl_ExactSizeIterator_for_Map_I_F__is_empty (* <Map<I, F> as common::E
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_I
-  
+
   type t_F
-  
+
   type t_Map_I_F = { iter: t_I; func: t_F }
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   type t_Item
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate completed_I (self: MutBorrow.t t_I)
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_I) (result: tup2_usize_Option_usize)
-  
+
   axiom postcondition_fndef:
     forall args: t_I, result: tup2_usize_Option_usize [postcondition_size_hint () args result]. postcondition_size_hint () args result
       -> (let self = args in (forall s: Seq.seq t_Item, i: MutBorrow.t t_I. produces_I self s i.current /\ completed_I i
@@ -285,166 +285,166 @@ module M_impl_ExactSizeIterator_for_Map_I_F__is_empty (* <Map<I, F> as common::E
         | Some r -> forall s: Seq.seq t_Item, i: t_I. produces_I self s i -> Seq.length s <= UInt64.t'int r
         | None -> true
         end)
-  
+
   predicate inv_I (_1: t_I)
-  
+
   predicate invariant_ref_I [@inline:trivial] (self: t_I) = inv_I self
-  
+
   meta "rewrite_def" predicate invariant_ref_I
-  
+
   predicate inv_ref_I [@inline:trivial] (_1: t_I) = invariant_ref_I _1
-  
+
   meta "rewrite_def" predicate inv_ref_I
-  
+
   predicate precondition_size_hint (self: ()) (args: t_I)
-  
+
   axiom precondition_fndef: forall args: t_I [precondition_size_hint () args]. (let self = args in inv_ref_I self)
       -> precondition_size_hint () args
-  
+
   predicate postcondition_once_size_hint (self: ()) (args: t_I) (result: tup2_usize_Option_usize) =
     postcondition_size_hint self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_size_hint
-  
+
   let size_hint_I (self: t_I) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint requires] precondition_size_hint () self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_once_size_hint () self result}
       (! return {result}) ]
-  
+
   function size_hint_exact_I (self: t_I) (r: tup2_usize_Option_usize) : ()
-  
+
   axiom size_hint_exact_I_spec: forall self: t_I, r: tup2_usize_Option_usize. postcondition_size_hint () self r
       -> r.f1 = Some (r.f0)
-  
+
   predicate precondition_is_empty (self: ()) (args: t_I)
-  
+
   axiom precondition_fndef'0: forall args: t_I [precondition_is_empty () args]. (let self = args in inv_ref_I self)
       -> precondition_is_empty () args
-  
+
   predicate postcondition_is_empty (self: ()) (args: t_I) (result: bool)
-  
+
   axiom postcondition_fndef'0:
     forall args: t_I, result: bool [postcondition_is_empty () args result]. postcondition_is_empty () args result
       -> (let self = args in exists l: UInt64.t. postcondition_size_hint () self { f0 = l; f1 = Some l }
         /\ result = (l = (0: UInt64.t)))
-  
+
   predicate postcondition_once_is_empty (self: ()) (args: t_I) (result: bool) = postcondition_is_empty self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_is_empty
-  
+
   let is_empty_I (self: t_I) (return (x: bool)) =
   {[@stop_split] [@expl:is_empty requires] precondition_is_empty () self}
     any
     [ return (result: bool) -> {[@stop_split] [@expl:is_empty ensures] postcondition_once_is_empty () self result}
       (! return {result}) ]
-  
+
   predicate inv_Item (_1: t_Item)
-  
+
   predicate precondition_F (self: t_F) (args: t_Item)
-  
+
   predicate next_precondition_I (iter'0: t_I) (func'0: t_F) =
     forall e: t_Item, i: t_I [produces_I iter'0 (Seq.singleton e) i]. inv_Item e
         /\ produces_I iter'0 (Seq.singleton e) i -> precondition_F func'0 e
-  
+
   type t_B
-  
+
   predicate postcondition_once_F (self: t_F) (args: t_Item) (result: t_B)
-  
+
   predicate resolve_F (_1: t_F)
-  
+
   predicate postcondition_mut_F (self: t_F) (args: t_Item) (result_state: t_F) (result: t_B)
-  
+
   function fn_mut_once_F (self: t_F) (args: t_Item) (res: t_B) : ()
-  
+
   axiom fn_mut_once_F_spec:
     forall self: t_F, args: t_Item, res: t_B [postcondition_once_F self args res]. postcondition_once_F self args res
       = (exists res_state: t_F. postcondition_mut_F self args res_state res /\ resolve_F res_state)
-  
+
   predicate hist_inv_F (self: t_F) (result_state: t_F)
-  
+
   function hist_inv_trans_F (self: t_F) (b: t_F) (c: t_F) : ()
-  
+
   axiom hist_inv_trans_F_spec:
     forall self: t_F, b: t_F, c: t_F [hist_inv_F self b, hist_inv_F b c | hist_inv_F self b, hist_inv_F self c | hist_inv_F b c, hist_inv_F self c]. hist_inv_F self b
       -> hist_inv_F b c -> hist_inv_F self c
-  
+
   function hist_inv_refl_F (self: t_F) : ()
-  
+
   axiom hist_inv_refl_F_spec: forall self: t_F [hist_inv_F self self]. hist_inv_F self self
-  
+
   function postcondition_mut_hist_inv_F (self: t_F) (args: t_Item) (res_state: t_F) (res: t_B) : ()
-  
+
   axiom postcondition_mut_hist_inv_F_spec:
     forall self: t_F, args: t_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
-  
+
   predicate invariant_ref_Item [@inline:trivial] (self: t_Item) = inv_Item self
-  
+
   meta "rewrite_def" predicate invariant_ref_Item
-  
+
   predicate inv_ref_Item [@inline:trivial] (_1: t_Item) = invariant_ref_Item _1
-  
+
   meta "rewrite_def" predicate inv_ref_Item
-  
+
   predicate invariant_Seq_Item [@inline:trivial] (self: Seq.seq t_Item) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_Item (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_Item
-  
+
   predicate inv_Seq_Item [@inline:trivial] (_1: Seq.seq t_Item) = invariant_Seq_Item _1
-  
+
   meta "rewrite_def" predicate inv_Seq_Item
-  
+
   predicate inv_F (_1: t_F)
-  
+
   predicate invariant_refmut_F [@inline:trivial] (self: MutBorrow.t t_F) = inv_F self.current /\ inv_F self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_F
-  
+
   predicate inv_refmut_F [@inline:trivial] (_1: MutBorrow.t t_F) = invariant_refmut_F _1
-  
+
   meta "rewrite_def" predicate inv_refmut_F
-  
+
   predicate preservation_I (iter'0: t_I) (func'0: t_F) =
     forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t t_F, b: t_B, i: t_I [produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i, postcondition_mut_F f.current e1 f.final b]. hist_inv_F func'0 f.current
       -> inv_Seq_Item s /\ inv_Item e1 /\ inv_Item e2 /\ inv_refmut_F f
       -> produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i
       -> postcondition_mut_F f.current e1 f.final b -> precondition_F f.final e2
-  
+
   predicate reinitialize_I =
     forall iter'0: MutBorrow.t t_I, func'0: t_F. completed_I iter'0
       -> next_precondition_I iter'0.final func'0 /\ preservation_I iter'0.final func'0
-  
+
   predicate invariant_Map_I_F (self: t_Map_I_F) =
     reinitialize_I /\ preservation_I self.iter self.func /\ next_precondition_I self.iter self.func
-  
+
   predicate inv_Map_I_F (_1: t_Map_I_F)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Map_I_F [inv_Map_I_F _1]. inv_Map_I_F _1
       = (invariant_Map_I_F _1 /\ inv_I _1.iter /\ inv_F _1.func)
-  
+
   predicate invariant_ref_Map_I_F [@inline:trivial] (self: t_Map_I_F) = inv_Map_I_F self
-  
+
   meta "rewrite_def" predicate invariant_ref_Map_I_F
-  
+
   predicate inv_ref_Map_I_F [@inline:trivial] (_1: t_Map_I_F) = invariant_ref_Map_I_F _1
-  
+
   meta "rewrite_def" predicate inv_ref_Map_I_F
-  
+
   predicate postcondition_size_hint'0 (self: ()) (args: t_Map_I_F) (result: tup2_usize_Option_usize) =
     let self'0 = args in postcondition_size_hint () self'0.iter result
-  
+
   meta "rewrite_def" predicate postcondition_size_hint'0
-  
+
   predicate is_empty_log_B (self: Seq.seq t_B)
-  
+
   axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
-  
+
   axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
       = (self = (Seq.empty: Seq.seq t_B))
-  
+
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
@@ -459,31 +459,31 @@ module M_impl_ExactSizeIterator_for_Map_I_F__is_empty (* <Map<I, F> as common::E
         /\ (forall i: int. 0 <= i /\ i < Seq.length visited
           -> hist_inv_F self.func (Seq.get fs i).current
           /\ postcondition_mut_F (Seq.get fs i).current (Seq.get s i) (Seq.get fs i).final (Seq.get visited i))))
-  
+
   meta "rewrite_def" predicate produces_Map_I_F
-  
+
   function produces_trans_Map_I_F (a: t_Map_I_F) (ab: Seq.seq t_B) (b: t_Map_I_F) (bc: Seq.seq t_B) (c: t_Map_I_F) : ()
    = ()
-  
+
   axiom produces_trans_Map_I_F_spec:
     forall a: t_Map_I_F, ab: Seq.seq t_B, b: t_Map_I_F, bc: Seq.seq t_B, c: t_Map_I_F. produces_Map_I_F a ab b
       -> produces_Map_I_F b bc c -> produces_Map_I_F a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Map_I_F (self: t_Map_I_F) : () = ()
-  
+
   axiom produces_refl_Map_I_F_spec: forall self: t_Map_I_F. produces_Map_I_F self (Seq.empty: Seq.seq t_B) self
-  
+
   let size_hint_Map_I_F (self: t_Map_I_F) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint 'self' type invariant] inv_ref_Map_I_F self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_size_hint () self.iter result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let is_empty_Map_I_F (self: t_Map_I_F) (return (x: bool)) =
   {[@stop_split] [@expl:is_empty 'self' type invariant] inv_ref_Map_I_F self}
     (! bb0
@@ -501,34 +501,34 @@ module M_impl_ExactSizeIterator_for_Map_I_F__len (* <Map<I, F> as common::ExactS
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_I
-  
+
   type t_F
-  
+
   type t_Map_I_F = { iter: t_I; func: t_F }
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   type t_Item
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate completed_I (self: MutBorrow.t t_I)
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_I) (result: tup2_usize_Option_usize)
-  
+
   axiom postcondition_fndef:
     forall args: t_I, result: tup2_usize_Option_usize [postcondition_size_hint () args result]. postcondition_size_hint () args result
       -> (let self = args in (forall s: Seq.seq t_Item, i: MutBorrow.t t_I. produces_I self s i.current /\ completed_I i
@@ -537,164 +537,164 @@ module M_impl_ExactSizeIterator_for_Map_I_F__len (* <Map<I, F> as common::ExactS
         | Some r -> forall s: Seq.seq t_Item, i: t_I. produces_I self s i -> Seq.length s <= UInt64.t'int r
         | None -> true
         end)
-  
+
   predicate inv_I (_1: t_I)
-  
+
   predicate invariant_ref_I [@inline:trivial] (self: t_I) = inv_I self
-  
+
   meta "rewrite_def" predicate invariant_ref_I
-  
+
   predicate inv_ref_I [@inline:trivial] (_1: t_I) = invariant_ref_I _1
-  
+
   meta "rewrite_def" predicate inv_ref_I
-  
+
   predicate precondition_size_hint (self: ()) (args: t_I)
-  
+
   axiom precondition_fndef: forall args: t_I [precondition_size_hint () args]. (let self = args in inv_ref_I self)
       -> precondition_size_hint () args
-  
+
   predicate postcondition_once_size_hint (self: ()) (args: t_I) (result: tup2_usize_Option_usize) =
     postcondition_size_hint self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_size_hint
-  
+
   let size_hint_I (self: t_I) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint requires] precondition_size_hint () self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_once_size_hint () self result}
       (! return {result}) ]
-  
+
   function size_hint_exact_I (self: t_I) (r: tup2_usize_Option_usize) : ()
-  
+
   axiom size_hint_exact_I_spec: forall self: t_I, r: tup2_usize_Option_usize. postcondition_size_hint () self r
       -> r.f1 = Some (r.f0)
-  
+
   predicate precondition_len (self: ()) (args: t_I)
-  
+
   axiom precondition_fndef'0: forall args: t_I [precondition_len () args]. (let self = args in inv_ref_I self)
       -> precondition_len () args
-  
+
   predicate postcondition_len (self: ()) (args: t_I) (result: UInt64.t)
-  
+
   axiom postcondition_fndef'0:
     forall args: t_I, result: UInt64.t [postcondition_len () args result]. postcondition_len () args result
       -> (let self = args in postcondition_size_hint () self { f0 = result; f1 = Some result })
-  
+
   predicate postcondition_once_len (self: ()) (args: t_I) (result: UInt64.t) = postcondition_len self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_len
-  
+
   let len_I (self: t_I) (return (x: UInt64.t)) = {[@stop_split] [@expl:len requires] precondition_len () self}
     any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] postcondition_once_len () self result}
       (! return {result}) ]
-  
+
   predicate inv_Item (_1: t_Item)
-  
+
   predicate precondition_F (self: t_F) (args: t_Item)
-  
+
   predicate next_precondition_I (iter'0: t_I) (func'0: t_F) =
     forall e: t_Item, i: t_I [produces_I iter'0 (Seq.singleton e) i]. inv_Item e
         /\ produces_I iter'0 (Seq.singleton e) i -> precondition_F func'0 e
-  
+
   type t_B
-  
+
   predicate postcondition_once_F (self: t_F) (args: t_Item) (result: t_B)
-  
+
   predicate resolve_F (_1: t_F)
-  
+
   predicate postcondition_mut_F (self: t_F) (args: t_Item) (result_state: t_F) (result: t_B)
-  
+
   function fn_mut_once_F (self: t_F) (args: t_Item) (res: t_B) : ()
-  
+
   axiom fn_mut_once_F_spec:
     forall self: t_F, args: t_Item, res: t_B [postcondition_once_F self args res]. postcondition_once_F self args res
       = (exists res_state: t_F. postcondition_mut_F self args res_state res /\ resolve_F res_state)
-  
+
   predicate hist_inv_F (self: t_F) (result_state: t_F)
-  
+
   function hist_inv_trans_F (self: t_F) (b: t_F) (c: t_F) : ()
-  
+
   axiom hist_inv_trans_F_spec:
     forall self: t_F, b: t_F, c: t_F [hist_inv_F self b, hist_inv_F b c | hist_inv_F self b, hist_inv_F self c | hist_inv_F b c, hist_inv_F self c]. hist_inv_F self b
       -> hist_inv_F b c -> hist_inv_F self c
-  
+
   function hist_inv_refl_F (self: t_F) : ()
-  
+
   axiom hist_inv_refl_F_spec: forall self: t_F [hist_inv_F self self]. hist_inv_F self self
-  
+
   function postcondition_mut_hist_inv_F (self: t_F) (args: t_Item) (res_state: t_F) (res: t_B) : ()
-  
+
   axiom postcondition_mut_hist_inv_F_spec:
     forall self: t_F, args: t_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
-  
+
   predicate invariant_ref_Item [@inline:trivial] (self: t_Item) = inv_Item self
-  
+
   meta "rewrite_def" predicate invariant_ref_Item
-  
+
   predicate inv_ref_Item [@inline:trivial] (_1: t_Item) = invariant_ref_Item _1
-  
+
   meta "rewrite_def" predicate inv_ref_Item
-  
+
   predicate invariant_Seq_Item [@inline:trivial] (self: Seq.seq t_Item) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_Item (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_Item
-  
+
   predicate inv_Seq_Item [@inline:trivial] (_1: Seq.seq t_Item) = invariant_Seq_Item _1
-  
+
   meta "rewrite_def" predicate inv_Seq_Item
-  
+
   predicate inv_F (_1: t_F)
-  
+
   predicate invariant_refmut_F [@inline:trivial] (self: MutBorrow.t t_F) = inv_F self.current /\ inv_F self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_F
-  
+
   predicate inv_refmut_F [@inline:trivial] (_1: MutBorrow.t t_F) = invariant_refmut_F _1
-  
+
   meta "rewrite_def" predicate inv_refmut_F
-  
+
   predicate preservation_I (iter'0: t_I) (func'0: t_F) =
     forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t t_F, b: t_B, i: t_I [produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i, postcondition_mut_F f.current e1 f.final b]. hist_inv_F func'0 f.current
       -> inv_Seq_Item s /\ inv_Item e1 /\ inv_Item e2 /\ inv_refmut_F f
       -> produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i
       -> postcondition_mut_F f.current e1 f.final b -> precondition_F f.final e2
-  
+
   predicate reinitialize_I =
     forall iter'0: MutBorrow.t t_I, func'0: t_F. completed_I iter'0
       -> next_precondition_I iter'0.final func'0 /\ preservation_I iter'0.final func'0
-  
+
   predicate invariant_Map_I_F (self: t_Map_I_F) =
     reinitialize_I /\ preservation_I self.iter self.func /\ next_precondition_I self.iter self.func
-  
+
   predicate inv_Map_I_F (_1: t_Map_I_F)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Map_I_F [inv_Map_I_F _1]. inv_Map_I_F _1
       = (invariant_Map_I_F _1 /\ inv_I _1.iter /\ inv_F _1.func)
-  
+
   predicate invariant_ref_Map_I_F [@inline:trivial] (self: t_Map_I_F) = inv_Map_I_F self
-  
+
   meta "rewrite_def" predicate invariant_ref_Map_I_F
-  
+
   predicate inv_ref_Map_I_F [@inline:trivial] (_1: t_Map_I_F) = invariant_ref_Map_I_F _1
-  
+
   meta "rewrite_def" predicate inv_ref_Map_I_F
-  
+
   predicate postcondition_size_hint'0 (self: ()) (args: t_Map_I_F) (result: tup2_usize_Option_usize) =
     let self'0 = args in postcondition_size_hint () self'0.iter result
-  
+
   meta "rewrite_def" predicate postcondition_size_hint'0
-  
+
   predicate is_empty_log_B (self: Seq.seq t_B)
-  
+
   axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
-  
+
   axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
       = (self = (Seq.empty: Seq.seq t_B))
-  
+
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
@@ -709,31 +709,31 @@ module M_impl_ExactSizeIterator_for_Map_I_F__len (* <Map<I, F> as common::ExactS
         /\ (forall i: int. 0 <= i /\ i < Seq.length visited
           -> hist_inv_F self.func (Seq.get fs i).current
           /\ postcondition_mut_F (Seq.get fs i).current (Seq.get s i) (Seq.get fs i).final (Seq.get visited i))))
-  
+
   meta "rewrite_def" predicate produces_Map_I_F
-  
+
   function produces_trans_Map_I_F (a: t_Map_I_F) (ab: Seq.seq t_B) (b: t_Map_I_F) (bc: Seq.seq t_B) (c: t_Map_I_F) : ()
    = ()
-  
+
   axiom produces_trans_Map_I_F_spec:
     forall a: t_Map_I_F, ab: Seq.seq t_B, b: t_Map_I_F, bc: Seq.seq t_B, c: t_Map_I_F. produces_Map_I_F a ab b
       -> produces_Map_I_F b bc c -> produces_Map_I_F a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Map_I_F (self: t_Map_I_F) : () = ()
-  
+
   axiom produces_refl_Map_I_F_spec: forall self: t_Map_I_F. produces_Map_I_F self (Seq.empty: Seq.seq t_B) self
-  
+
   let size_hint_Map_I_F (self: t_Map_I_F) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint 'self' type invariant] inv_ref_Map_I_F self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_size_hint () self.iter result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let len_Map_I_F (self: t_Map_I_F) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:len 'self' type invariant] inv_ref_Map_I_F self}
     (! bb0
@@ -748,34 +748,34 @@ module M_impl_ExactSizeIterator_for_Map_I_F__size_hint_exact (* <Map<I, F> as co
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_I
-  
+
   type t_F
-  
+
   type t_Map_I_F = { iter: t_I; func: t_F }
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   type t_Item
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate completed_I (self: MutBorrow.t t_I)
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_I) (result: tup2_usize_Option_usize)
-  
+
   axiom postcondition_fndef:
     forall args: t_I, result: tup2_usize_Option_usize [postcondition_size_hint () args result]. postcondition_size_hint () args result
       -> (let self = args in (forall s: Seq.seq t_Item, i: MutBorrow.t t_I. produces_I self s i.current /\ completed_I i
@@ -784,51 +784,51 @@ module M_impl_ExactSizeIterator_for_Map_I_F__size_hint_exact (* <Map<I, F> as co
         | Some r -> forall s: Seq.seq t_Item, i: t_I. produces_I self s i -> Seq.length s <= UInt64.t'int r
         | None -> true
         end)
-  
+
   predicate postcondition_size_hint'0 (self: ()) (args: t_Map_I_F) (result: tup2_usize_Option_usize) =
     let self'0 = args in postcondition_size_hint () self'0.iter result
-  
+
   meta "rewrite_def" predicate postcondition_size_hint'0
-  
+
   type t_B
-  
+
   predicate postcondition_once_F (self: t_F) (args: t_Item) (result: t_B)
-  
+
   predicate resolve_F (_1: t_F)
-  
+
   predicate postcondition_mut_F (self: t_F) (args: t_Item) (result_state: t_F) (result: t_B)
-  
+
   function fn_mut_once_F (self: t_F) (args: t_Item) (res: t_B) : ()
-  
+
   axiom fn_mut_once_F_spec:
     forall self: t_F, args: t_Item, res: t_B [postcondition_once_F self args res]. postcondition_once_F self args res
       = (exists res_state: t_F. postcondition_mut_F self args res_state res /\ resolve_F res_state)
-  
+
   predicate hist_inv_F (self: t_F) (result_state: t_F)
-  
+
   function hist_inv_trans_F (self: t_F) (b: t_F) (c: t_F) : ()
-  
+
   axiom hist_inv_trans_F_spec:
     forall self: t_F, b: t_F, c: t_F [hist_inv_F self b, hist_inv_F b c | hist_inv_F self b, hist_inv_F self c | hist_inv_F b c, hist_inv_F self c]. hist_inv_F self b
       -> hist_inv_F b c -> hist_inv_F self c
-  
+
   function hist_inv_refl_F (self: t_F) : ()
-  
+
   axiom hist_inv_refl_F_spec: forall self: t_F [hist_inv_F self self]. hist_inv_F self self
-  
+
   function postcondition_mut_hist_inv_F (self: t_F) (args: t_Item) (res_state: t_F) (res: t_B) : ()
-  
+
   axiom postcondition_mut_hist_inv_F_spec:
     forall self: t_F, args: t_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
-  
+
   predicate is_empty_log_B (self: Seq.seq t_B)
-  
+
   axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
-  
+
   axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
       = (self = (Seq.empty: Seq.seq t_B))
-  
+
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
@@ -843,130 +843,130 @@ module M_impl_ExactSizeIterator_for_Map_I_F__size_hint_exact (* <Map<I, F> as co
         /\ (forall i: int. 0 <= i /\ i < Seq.length visited
           -> hist_inv_F self.func (Seq.get fs i).current
           /\ postcondition_mut_F (Seq.get fs i).current (Seq.get s i) (Seq.get fs i).final (Seq.get visited i))))
-  
+
   meta "rewrite_def" predicate produces_Map_I_F
-  
+
   function produces_trans_Map_I_F (a: t_Map_I_F) (ab: Seq.seq t_B) (b: t_Map_I_F) (bc: Seq.seq t_B) (c: t_Map_I_F) : ()
    = ()
-  
+
   axiom produces_trans_Map_I_F_spec:
     forall a: t_Map_I_F, ab: Seq.seq t_B, b: t_Map_I_F, bc: Seq.seq t_B, c: t_Map_I_F. produces_Map_I_F a ab b
       -> produces_Map_I_F b bc c -> produces_Map_I_F a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Map_I_F (self: t_Map_I_F) : () = ()
-  
+
   axiom produces_refl_Map_I_F_spec: forall self: t_Map_I_F. produces_Map_I_F self (Seq.empty: Seq.seq t_B) self
-  
+
   predicate inv_Item (_1: t_Item)
-  
+
   predicate precondition_F (self: t_F) (args: t_Item)
-  
+
   predicate next_precondition_I (iter'0: t_I) (func'0: t_F) =
     forall e: t_Item, i: t_I [produces_I iter'0 (Seq.singleton e) i]. inv_Item e
         /\ produces_I iter'0 (Seq.singleton e) i -> precondition_F func'0 e
-  
+
   predicate invariant_ref_Item [@inline:trivial] (self: t_Item) = inv_Item self
-  
+
   meta "rewrite_def" predicate invariant_ref_Item
-  
+
   predicate inv_ref_Item [@inline:trivial] (_1: t_Item) = invariant_ref_Item _1
-  
+
   meta "rewrite_def" predicate inv_ref_Item
-  
+
   predicate invariant_Seq_Item [@inline:trivial] (self: Seq.seq t_Item) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_Item (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_Item
-  
+
   predicate inv_Seq_Item [@inline:trivial] (_1: Seq.seq t_Item) = invariant_Seq_Item _1
-  
+
   meta "rewrite_def" predicate inv_Seq_Item
-  
+
   predicate inv_F (_1: t_F)
-  
+
   predicate invariant_refmut_F [@inline:trivial] (self: MutBorrow.t t_F) = inv_F self.current /\ inv_F self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_F
-  
+
   predicate inv_refmut_F [@inline:trivial] (_1: MutBorrow.t t_F) = invariant_refmut_F _1
-  
+
   meta "rewrite_def" predicate inv_refmut_F
-  
+
   predicate preservation_I (iter'0: t_I) (func'0: t_F) =
     forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t t_F, b: t_B, i: t_I [produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i, postcondition_mut_F f.current e1 f.final b]. hist_inv_F func'0 f.current
       -> inv_Seq_Item s /\ inv_Item e1 /\ inv_Item e2 /\ inv_refmut_F f
       -> produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i
       -> postcondition_mut_F f.current e1 f.final b -> precondition_F f.final e2
-  
+
   predicate reinitialize_I =
     forall iter'0: MutBorrow.t t_I, func'0: t_F. completed_I iter'0
       -> next_precondition_I iter'0.final func'0 /\ preservation_I iter'0.final func'0
-  
+
   predicate invariant_Map_I_F (self: t_Map_I_F) =
     reinitialize_I /\ preservation_I self.iter self.func /\ next_precondition_I self.iter self.func
-  
+
   predicate inv_I (_1: t_I)
-  
+
   predicate inv_Map_I_F (_1: t_Map_I_F)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Map_I_F [inv_Map_I_F _1]. inv_Map_I_F _1
       = (invariant_Map_I_F _1 /\ inv_I _1.iter /\ inv_F _1.func)
-  
+
   predicate invariant_ref_Map_I_F [@inline:trivial] (self: t_Map_I_F) = inv_Map_I_F self
-  
+
   meta "rewrite_def" predicate invariant_ref_Map_I_F
-  
+
   predicate inv_ref_Map_I_F [@inline:trivial] (_1: t_Map_I_F) = invariant_ref_Map_I_F _1
-  
+
   meta "rewrite_def" predicate inv_ref_Map_I_F
-  
+
   predicate invariant_ref_I [@inline:trivial] (self: t_I) = inv_I self
-  
+
   meta "rewrite_def" predicate invariant_ref_I
-  
+
   predicate inv_ref_I [@inline:trivial] (_1: t_I) = invariant_ref_I _1
-  
+
   meta "rewrite_def" predicate inv_ref_I
-  
+
   predicate precondition_size_hint (self: ()) (args: t_I)
-  
+
   axiom precondition_fndef: forall args: t_I [precondition_size_hint () args]. (let self = args in inv_ref_I self)
       -> precondition_size_hint () args
-  
+
   predicate postcondition_once_size_hint (self: ()) (args: t_I) (result: tup2_usize_Option_usize) =
     postcondition_size_hint self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_size_hint
-  
+
   let size_hint_I (self: t_I) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint requires] precondition_size_hint () self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_once_size_hint () self result}
       (! return {result}) ]
-  
+
   let size_hint_Map_I_F (self: t_Map_I_F) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint 'self' type invariant] inv_ref_Map_I_F self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_size_hint () self.iter result}
       (! return {result}) ]
-  
+
   function size_hint_exact_I (self: t_I) (r: tup2_usize_Option_usize) : ()
-  
+
   axiom size_hint_exact_I_spec: forall self: t_I, r: tup2_usize_Option_usize. postcondition_size_hint () self r
       -> r.f1 = Some (r.f0)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant self : t_Map_I_F
-  
+
   constant r : tup2_usize_Option_usize
-  
+
   function size_hint_exact_Map_I_F (self: t_Map_I_F) (r: tup2_usize_Option_usize) : ()
-  
+
   goal vc_size_hint_exact_Map_I_F: postcondition_size_hint'0 () self r
     -> ([@stop_split] [@expl:size_hint_exact requires] postcondition_size_hint () self.iter r)
     /\ (([@stop_split] [@expl:size_hint_exact ensures] r.f1 = Some (r.f0))
@@ -977,58 +977,58 @@ module M_impl_Iterator_for_Map_I_F__next (* <Map<I, F> as common::Iterator> *)
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_I
-  
+
   type t_F
-  
+
   type t_Map_I_F = { iter: t_I; func: t_F }
-  
+
   predicate inv_I (_1: t_I)
-  
+
   type t_Item
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   type t_Option_Item = None | Some t_Item
-  
+
   predicate invariant_refmut_I [@inline:trivial] (self: MutBorrow.t t_I) = inv_I self.current /\ inv_I self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_I
-  
+
   predicate inv_refmut_I [@inline:trivial] (_1: MutBorrow.t t_I) = invariant_refmut_I _1
-  
+
   meta "rewrite_def" predicate inv_refmut_I
-  
+
   predicate precondition_next (self: ()) (args: MutBorrow.t t_I)
-  
+
   axiom precondition_fndef:
     forall args: MutBorrow.t t_I [precondition_next () args]. (let self = args in inv_refmut_I self)
       -> precondition_next () args
-  
+
   predicate inv_Item (_1: t_Item)
-  
+
   predicate inv_Option_Item (_1: t_Option_Item)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Option_Item [inv_Option_Item _1]. inv_Option_Item _1
       = match _1 with
         | None -> true
         | Some f0 -> inv_Item f0
         end
-  
+
   predicate completed_I (self: MutBorrow.t t_I)
-  
+
   predicate postcondition_next (self: ()) (args: MutBorrow.t t_I) (result: t_Option_Item)
-  
+
   axiom postcondition_fndef:
     forall args: MutBorrow.t t_I, result: t_Option_Item [postcondition_next () args result]. postcondition_next () args result
       -> (let self = args in inv_Option_Item result
@@ -1036,18 +1036,18 @@ module M_impl_Iterator_for_Map_I_F__next (* <Map<I, F> as common::Iterator> *)
         | None -> completed_I self
         | Some v -> produces_I self.current (Seq.singleton v) self.final
         end)
-  
+
   predicate postcondition_once_next (self: ()) (args: MutBorrow.t t_I) (result: t_Option_Item) =
     postcondition_next self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_next
-  
+
   let next_I (self: MutBorrow.t t_I) (return (x: t_Option_Item)) =
   {[@stop_split] [@expl:next requires] precondition_next () self}
     any
     [ return (result: t_Option_Item) -> {[@stop_split] [@expl:next ensures] postcondition_once_next () self result}
       (! return {result}) ]
-  
+
   let elim_Some (_x: t_Option_Item) (return (f0: t_Item)) = any
     [ _k (f0: t_Item) -> {Some f0 = _x} (! return {f0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -1055,105 +1055,105 @@ module M_impl_Iterator_for_Map_I_F__next (* <Map<I, F> as common::Iterator> *)
         | _ -> false
         end}
       any) ]
-  
+
   predicate precondition_F (self: t_F) (args: t_Item)
-  
+
   type t_B
-  
+
   predicate inv_F (_1: t_F)
-  
+
   predicate invariant_refmut_F [@inline:trivial] (self: MutBorrow.t t_F) = inv_F self.current /\ inv_F self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_F
-  
+
   predicate inv_refmut_F [@inline:trivial] (_1: MutBorrow.t t_F) = invariant_refmut_F _1
-  
+
   meta "rewrite_def" predicate inv_refmut_F
-  
+
   predicate next_precondition_I (iter'0: t_I) (func'0: t_F) =
     forall e: t_Item, i: t_I [produces_I iter'0 (Seq.singleton e) i]. inv_Item e
         /\ produces_I iter'0 (Seq.singleton e) i -> precondition_F func'0 e
-  
+
   predicate postcondition_once_F (self: t_F) (args: t_Item) (result: t_B)
-  
+
   predicate resolve_F (_1: t_F)
-  
+
   predicate postcondition_mut_F (self: t_F) (args: t_Item) (result_state: t_F) (result: t_B)
-  
+
   function fn_mut_once_F (self: t_F) (args: t_Item) (res: t_B) : ()
-  
+
   axiom fn_mut_once_F_spec:
     forall self: t_F, args: t_Item, res: t_B [postcondition_once_F self args res]. postcondition_once_F self args res
       = (exists res_state: t_F. postcondition_mut_F self args res_state res /\ resolve_F res_state)
-  
+
   predicate hist_inv_F (self: t_F) (result_state: t_F)
-  
+
   function hist_inv_trans_F (self: t_F) (b: t_F) (c: t_F) : ()
-  
+
   axiom hist_inv_trans_F_spec:
     forall self: t_F, b: t_F, c: t_F [hist_inv_F self b, hist_inv_F b c | hist_inv_F self b, hist_inv_F self c | hist_inv_F b c, hist_inv_F self c]. hist_inv_F self b
       -> hist_inv_F b c -> hist_inv_F self c
-  
+
   function hist_inv_refl_F (self: t_F) : ()
-  
+
   axiom hist_inv_refl_F_spec: forall self: t_F [hist_inv_F self self]. hist_inv_F self self
-  
+
   function postcondition_mut_hist_inv_F (self: t_F) (args: t_Item) (res_state: t_F) (res: t_B) : ()
-  
+
   axiom postcondition_mut_hist_inv_F_spec:
     forall self: t_F, args: t_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
-  
+
   predicate invariant_ref_Item [@inline:trivial] (self: t_Item) = inv_Item self
-  
+
   meta "rewrite_def" predicate invariant_ref_Item
-  
+
   predicate inv_ref_Item [@inline:trivial] (_1: t_Item) = invariant_ref_Item _1
-  
+
   meta "rewrite_def" predicate inv_ref_Item
-  
+
   predicate invariant_Seq_Item [@inline:trivial] (self: Seq.seq t_Item) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_Item (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_Item
-  
+
   predicate inv_Seq_Item [@inline:trivial] (_1: Seq.seq t_Item) = invariant_Seq_Item _1
-  
+
   meta "rewrite_def" predicate inv_Seq_Item
-  
+
   predicate preservation_I (iter'0: t_I) (func'0: t_F) =
     forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t t_F, b: t_B, i: t_I [produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i, postcondition_mut_F f.current e1 f.final b]. hist_inv_F func'0 f.current
       -> inv_Seq_Item s /\ inv_Item e1 /\ inv_Item e2 /\ inv_refmut_F f
       -> produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i
       -> postcondition_mut_F f.current e1 f.final b -> precondition_F f.final e2
-  
+
   predicate reinitialize_I =
     forall iter'0: MutBorrow.t t_I, func'0: t_F. completed_I iter'0
       -> next_precondition_I iter'0.final func'0 /\ preservation_I iter'0.final func'0
-  
+
   predicate invariant_Map_I_F (self: t_Map_I_F) =
     reinitialize_I /\ preservation_I self.iter self.func /\ next_precondition_I self.iter self.func
-  
+
   function produces_one_invariant_I (self: t_Map_I_F) (e: t_Item) (r: t_B) (f: MutBorrow.t t_F) (iter'0: t_I) : () = ()
-  
+
   axiom produces_one_invariant_I_spec:
     forall self: t_Map_I_F, e: t_Item, r: t_B, f: MutBorrow.t t_F, iter'0: t_I. inv_Item e /\ inv_refmut_F f
       -> invariant_Map_I_F self
       -> produces_I self.iter (Seq.singleton e) iter'0
       -> f.current = self.func -> postcondition_mut_F f.current e f.final r -> preservation_I iter'0 f.final
-  
+
   axiom produces_one_invariant_I_spec'0:
     forall self: t_Map_I_F, e: t_Item, r: t_B, f: MutBorrow.t t_F, iter'0: t_I. inv_Item e /\ inv_refmut_F f
       -> invariant_Map_I_F self
       -> produces_I self.iter (Seq.singleton e) iter'0
       -> f.current = self.func -> postcondition_mut_F f.current e f.final r -> next_precondition_I iter'0 f.final
-  
+
   predicate inv_tup1_Item [@inline:trivial] (_1: t_Item) = inv_Item _1
-  
+
   meta "rewrite_def" predicate inv_tup1_Item
-  
+
   predicate inv_B (_1: t_B)
-  
+
   let call_mut_F (self: MutBorrow.t t_F) (args: t_Item) (return (x: t_B)) =
   {[@stop_split] [@expl:call_mut_F requires] ([@stop_split] [@expl:call_mut 'self' type invariant] inv_refmut_F self)
     /\ ([@stop_split] [@expl:call_mut 'args' type invariant] inv_tup1_Item args)
@@ -1163,56 +1163,56 @@ module M_impl_Iterator_for_Map_I_F__next (* <Map<I, F> as common::Iterator> *)
     {[@stop_split] [@expl:call_mut_F ensures] ([@stop_split] [@expl:call_mut result type invariant] inv_B result)
       /\ ([@stop_split] [@expl:call_mut ensures] postcondition_mut_F self.current args self.final result)}
       (! return {result}) ]
-  
+
   predicate inv_Map_I_F (_1: t_Map_I_F)
-  
+
   axiom inv_axiom'0 [@rewrite]: forall _1: t_Map_I_F [inv_Map_I_F _1]. inv_Map_I_F _1
       = (invariant_Map_I_F _1 /\ inv_I _1.iter /\ inv_F _1.func)
-  
+
   predicate invariant_refmut_Map_I_F [@inline:trivial] (self: MutBorrow.t t_Map_I_F) =
     inv_Map_I_F self.current /\ inv_Map_I_F self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Map_I_F
-  
+
   predicate inv_refmut_Map_I_F [@inline:trivial] (_1: MutBorrow.t t_Map_I_F) = invariant_refmut_Map_I_F _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Map_I_F
-  
+
   predicate resolve_refmut_Map_I_F [@inline:trivial] (_1: MutBorrow.t t_Map_I_F) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Map_I_F
-  
+
   type t_Option_B = None'0 | Some'0 t_B
-  
+
   predicate resolve_Item (_1: t_Item)
-  
+
   predicate resolve_Option_Item (_1: t_Option_Item)
-  
+
   axiom resolve_axiom [@rewrite]: forall _1: t_Option_Item [resolve_Option_Item _1]. resolve_Option_Item _1
       = match _1 with
         | None -> true
         | Some x0 -> resolve_Item x0
         end
-  
+
   predicate inv_Option_B (_1: t_Option_B)
-  
+
   axiom inv_axiom'1 [@rewrite]: forall _1: t_Option_B [inv_Option_B _1]. inv_Option_B _1
       = match _1 with
         | None'0 -> true
         | Some'0 f0 -> inv_B f0
         end
-  
+
   predicate completed_Map_I_F (self: MutBorrow.t t_Map_I_F) =
     completed_I (MutBorrow.borrow_logic self.current.iter self.final.iter (MutBorrow.inherit_id (MutBorrow.get_id self) 0))
     /\ self.current.func = self.final.func
-  
+
   predicate is_empty_log_B (self: Seq.seq t_B)
-  
+
   axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
-  
+
   axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
       = (self = (Seq.empty: Seq.seq t_B))
-  
+
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
@@ -1227,22 +1227,22 @@ module M_impl_Iterator_for_Map_I_F__next (* <Map<I, F> as common::Iterator> *)
         /\ (forall i: int. 0 <= i /\ i < Seq.length visited
           -> hist_inv_F self.func (Seq.get fs i).current
           /\ postcondition_mut_F (Seq.get fs i).current (Seq.get s i) (Seq.get fs i).final (Seq.get visited i))))
-  
+
   meta "rewrite_def" predicate produces_Map_I_F
-  
+
   predicate produces_one_I (self: t_Map_I_F) (visited: t_B) (succ: t_Map_I_F) =
     exists f: MutBorrow.t t_F, e: t_Item [postcondition_mut_F f.current e f.final visited]. f.current = self.func
       /\ f.final = succ.func
       /\ produces_I self.iter (Seq.singleton e) succ.iter /\ postcondition_mut_F f.current e f.final visited
-  
+
   axiom produces_one_I_spec:
     forall self: t_Map_I_F, visited: t_B, succ: t_Map_I_F [produces_one_I self visited succ]. produces_one_I self visited succ
       = produces_Map_I_F self (Seq.singleton visited) succ
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let next_Map_I_F (self: MutBorrow.t t_Map_I_F) (return (x: t_Option_B)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Map_I_F self}
     (! bb0
@@ -1297,147 +1297,147 @@ module M_impl_Iterator_for_Map_I_F__next__refines (* <Map<I, F> as common::Itera
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_I
-  
+
   type t_F
-  
+
   type t_Map_I_F = { iter: t_I; func: t_F }
-  
+
   type t_Item
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate completed_I (self: MutBorrow.t t_I)
-  
+
   predicate inv_Item (_1: t_Item)
-  
+
   predicate precondition_F (self: t_F) (args: t_Item)
-  
+
   predicate next_precondition_I (iter'0: t_I) (func'0: t_F) =
     forall e: t_Item, i: t_I [produces_I iter'0 (Seq.singleton e) i]. inv_Item e
         /\ produces_I iter'0 (Seq.singleton e) i -> precondition_F func'0 e
-  
+
   type t_B
-  
+
   predicate postcondition_once_F (self: t_F) (args: t_Item) (result: t_B)
-  
+
   predicate resolve_F (_1: t_F)
-  
+
   predicate postcondition_mut_F (self: t_F) (args: t_Item) (result_state: t_F) (result: t_B)
-  
+
   function fn_mut_once_F (self: t_F) (args: t_Item) (res: t_B) : ()
-  
+
   axiom fn_mut_once_F_spec:
     forall self: t_F, args: t_Item, res: t_B [postcondition_once_F self args res]. postcondition_once_F self args res
       = (exists res_state: t_F. postcondition_mut_F self args res_state res /\ resolve_F res_state)
-  
+
   predicate hist_inv_F (self: t_F) (result_state: t_F)
-  
+
   function hist_inv_trans_F (self: t_F) (b: t_F) (c: t_F) : ()
-  
+
   axiom hist_inv_trans_F_spec:
     forall self: t_F, b: t_F, c: t_F [hist_inv_F self b, hist_inv_F b c | hist_inv_F self b, hist_inv_F self c | hist_inv_F b c, hist_inv_F self c]. hist_inv_F self b
       -> hist_inv_F b c -> hist_inv_F self c
-  
+
   function hist_inv_refl_F (self: t_F) : ()
-  
+
   axiom hist_inv_refl_F_spec: forall self: t_F [hist_inv_F self self]. hist_inv_F self self
-  
+
   function postcondition_mut_hist_inv_F (self: t_F) (args: t_Item) (res_state: t_F) (res: t_B) : ()
-  
+
   axiom postcondition_mut_hist_inv_F_spec:
     forall self: t_F, args: t_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
-  
+
   predicate invariant_ref_Item [@inline:trivial] (self: t_Item) = inv_Item self
-  
+
   meta "rewrite_def" predicate invariant_ref_Item
-  
+
   predicate inv_ref_Item [@inline:trivial] (_1: t_Item) = invariant_ref_Item _1
-  
+
   meta "rewrite_def" predicate inv_ref_Item
-  
+
   predicate invariant_Seq_Item [@inline:trivial] (self: Seq.seq t_Item) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_Item (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_Item
-  
+
   predicate inv_Seq_Item [@inline:trivial] (_1: Seq.seq t_Item) = invariant_Seq_Item _1
-  
+
   meta "rewrite_def" predicate inv_Seq_Item
-  
+
   predicate inv_F (_1: t_F)
-  
+
   predicate invariant_refmut_F [@inline:trivial] (self: MutBorrow.t t_F) = inv_F self.current /\ inv_F self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_F
-  
+
   predicate inv_refmut_F [@inline:trivial] (_1: MutBorrow.t t_F) = invariant_refmut_F _1
-  
+
   meta "rewrite_def" predicate inv_refmut_F
-  
+
   predicate preservation_I (iter'0: t_I) (func'0: t_F) =
     forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t t_F, b: t_B, i: t_I [produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i, postcondition_mut_F f.current e1 f.final b]. hist_inv_F func'0 f.current
       -> inv_Seq_Item s /\ inv_Item e1 /\ inv_Item e2 /\ inv_refmut_F f
       -> produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i
       -> postcondition_mut_F f.current e1 f.final b -> precondition_F f.final e2
-  
+
   predicate reinitialize_I =
     forall iter'0: MutBorrow.t t_I, func'0: t_F. completed_I iter'0
       -> next_precondition_I iter'0.final func'0 /\ preservation_I iter'0.final func'0
-  
+
   predicate invariant_Map_I_F (self: t_Map_I_F) =
     reinitialize_I /\ preservation_I self.iter self.func /\ next_precondition_I self.iter self.func
-  
+
   predicate inv_I (_1: t_I)
-  
+
   predicate inv_Map_I_F (_1: t_Map_I_F)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Map_I_F [inv_Map_I_F _1]. inv_Map_I_F _1
       = (invariant_Map_I_F _1 /\ inv_I _1.iter /\ inv_F _1.func)
-  
+
   predicate invariant_refmut_Map_I_F [@inline:trivial] (self: MutBorrow.t t_Map_I_F) =
     inv_Map_I_F self.current /\ inv_Map_I_F self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Map_I_F
-  
+
   predicate inv_refmut_Map_I_F [@inline:trivial] (_1: MutBorrow.t t_Map_I_F) = invariant_refmut_Map_I_F _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Map_I_F
-  
+
   type t_Option_B = None | Some t_B
-  
+
   predicate inv_B (_1: t_B)
-  
+
   predicate inv_Option_B (_1: t_Option_B)
-  
+
   axiom inv_axiom'0 [@rewrite]: forall _1: t_Option_B [inv_Option_B _1]. inv_Option_B _1
       = match _1 with
         | None -> true
         | Some f0 -> inv_B f0
         end
-  
+
   predicate completed_Map_I_F (self: MutBorrow.t t_Map_I_F) =
     completed_I (MutBorrow.borrow_logic self.current.iter self.final.iter (MutBorrow.inherit_id (MutBorrow.get_id self) 0))
     /\ self.current.func = self.final.func
-  
+
   predicate is_empty_log_B (self: Seq.seq t_B)
-  
+
   axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
-  
+
   axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
       = (self = (Seq.empty: Seq.seq t_B))
-  
+
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
@@ -1452,22 +1452,22 @@ module M_impl_Iterator_for_Map_I_F__next__refines (* <Map<I, F> as common::Itera
         /\ (forall i: int. 0 <= i /\ i < Seq.length visited
           -> hist_inv_F self.func (Seq.get fs i).current
           /\ postcondition_mut_F (Seq.get fs i).current (Seq.get s i) (Seq.get fs i).final (Seq.get visited i))))
-  
+
   meta "rewrite_def" predicate produces_Map_I_F
-  
+
   predicate produces_one_I (self: t_Map_I_F) (visited: t_B) (succ: t_Map_I_F) =
     exists f: MutBorrow.t t_F, e: t_Item [postcondition_mut_F f.current e f.final visited]. f.current = self.func
       /\ f.final = succ.func
       /\ produces_I self.iter (Seq.singleton e) succ.iter /\ postcondition_mut_F f.current e f.final visited
-  
+
   axiom produces_one_I_spec:
     forall self: t_Map_I_F, visited: t_B, succ: t_Map_I_F [produces_one_I self visited succ]. produces_one_I self visited succ
       = produces_Map_I_F self (Seq.singleton visited) succ
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   goal refines: forall self: MutBorrow.t t_Map_I_F. inv_refmut_Map_I_F self
       -> inv_refmut_Map_I_F self
       /\ (forall result: t_Option_B. inv_Option_B result
@@ -1485,65 +1485,65 @@ module M_impl_Iterator_for_Map_I_F__produces_refl (* <Map<I, F> as common::Itera
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_I
-  
+
   type t_F
-  
+
   type t_Map_I_F = { iter: t_I; func: t_F }
-  
+
   type t_B
-  
+
   type t_Item
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate postcondition_once_F (self: t_F) (args: t_Item) (result: t_B)
-  
+
   predicate resolve_F (_1: t_F)
-  
+
   predicate postcondition_mut_F (self: t_F) (args: t_Item) (result_state: t_F) (result: t_B)
-  
+
   function fn_mut_once_F (self: t_F) (args: t_Item) (res: t_B) : ()
-  
+
   axiom fn_mut_once_F_spec:
     forall self: t_F, args: t_Item, res: t_B [postcondition_once_F self args res]. postcondition_once_F self args res
       = (exists res_state: t_F. postcondition_mut_F self args res_state res /\ resolve_F res_state)
-  
+
   predicate hist_inv_F (self: t_F) (result_state: t_F)
-  
+
   function hist_inv_trans_F (self: t_F) (b: t_F) (c: t_F) : ()
-  
+
   axiom hist_inv_trans_F_spec:
     forall self: t_F, b: t_F, c: t_F [hist_inv_F self b, hist_inv_F b c | hist_inv_F self b, hist_inv_F self c | hist_inv_F b c, hist_inv_F self c]. hist_inv_F self b
       -> hist_inv_F b c -> hist_inv_F self c
-  
+
   function hist_inv_refl_F (self: t_F) : ()
-  
+
   axiom hist_inv_refl_F_spec: forall self: t_F [hist_inv_F self self]. hist_inv_F self self
-  
+
   function postcondition_mut_hist_inv_F (self: t_F) (args: t_Item) (res_state: t_F) (res: t_B) : ()
-  
+
   axiom postcondition_mut_hist_inv_F_spec:
     forall self: t_F, args: t_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
-  
+
   predicate is_empty_log_B (self: Seq.seq t_B)
-  
+
   axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
-  
+
   axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
       = (self = (Seq.empty: Seq.seq t_B))
-  
+
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
@@ -1558,17 +1558,17 @@ module M_impl_Iterator_for_Map_I_F__produces_refl (* <Map<I, F> as common::Itera
         /\ (forall i: int. 0 <= i /\ i < Seq.length visited
           -> hist_inv_F self.func (Seq.get fs i).current
           /\ postcondition_mut_F (Seq.get fs i).current (Seq.get s i) (Seq.get fs i).final (Seq.get visited i))))
-  
+
   meta "rewrite_def" predicate produces_Map_I_F
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant self : t_Map_I_F
-  
+
   function produces_refl_Map_I_F (self: t_Map_I_F) : ()
-  
+
   goal vc_produces_refl_Map_I_F:
     [@stop_split] [@expl:produces_refl ensures] produces_Map_I_F self (Seq.empty: Seq.seq t_B) self
 end
@@ -1577,65 +1577,65 @@ module M_impl_Iterator_for_Map_I_F__produces_trans (* <Map<I, F> as common::Iter
   use seq.Seq
   use map.Map
   use int.Int
-  
+
   type t_I
-  
+
   type t_F
-  
+
   type t_Map_I_F = { iter: t_I; func: t_F }
-  
+
   type t_B
-  
+
   type t_Item
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate postcondition_once_F (self: t_F) (args: t_Item) (result: t_B)
-  
+
   predicate resolve_F (_1: t_F)
-  
+
   predicate postcondition_mut_F (self: t_F) (args: t_Item) (result_state: t_F) (result: t_B)
-  
+
   function fn_mut_once_F (self: t_F) (args: t_Item) (res: t_B) : ()
-  
+
   axiom fn_mut_once_F_spec:
     forall self: t_F, args: t_Item, res: t_B [postcondition_once_F self args res]. postcondition_once_F self args res
       = (exists res_state: t_F. postcondition_mut_F self args res_state res /\ resolve_F res_state)
-  
+
   predicate hist_inv_F (self: t_F) (result_state: t_F)
-  
+
   function hist_inv_trans_F (self: t_F) (b: t_F) (c: t_F) : ()
-  
+
   axiom hist_inv_trans_F_spec:
     forall self: t_F, b: t_F, c: t_F [hist_inv_F self b, hist_inv_F b c | hist_inv_F self b, hist_inv_F self c | hist_inv_F b c, hist_inv_F self c]. hist_inv_F self b
       -> hist_inv_F b c -> hist_inv_F self c
-  
+
   function hist_inv_refl_F (self: t_F) : ()
-  
+
   axiom hist_inv_refl_F_spec: forall self: t_F [hist_inv_F self self]. hist_inv_F self self
-  
+
   function postcondition_mut_hist_inv_F (self: t_F) (args: t_Item) (res_state: t_F) (res: t_B) : ()
-  
+
   axiom postcondition_mut_hist_inv_F_spec:
     forall self: t_F, args: t_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
-  
+
   predicate is_empty_log_B (self: Seq.seq t_B)
-  
+
   axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
-  
+
   axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
       = (self = (Seq.empty: Seq.seq t_B))
-  
+
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
@@ -1650,17 +1650,17 @@ module M_impl_Iterator_for_Map_I_F__produces_trans (* <Map<I, F> as common::Iter
         /\ (forall i: int. 0 <= i /\ i < Seq.length visited
           -> hist_inv_F self.func (Seq.get fs i).current
           /\ postcondition_mut_F (Seq.get fs i).current (Seq.get s i) (Seq.get fs i).final (Seq.get visited i))))
-  
+
   meta "rewrite_def" predicate produces_Map_I_F
-  
+
   type tup2_Seq_refmut_F_Seq_Item = { f0: Seq.seq (MutBorrow.t t_F); f1: Seq.seq t_Item }
-  
+
   function such_that_tup2_Seq_refmut_F_Seq_Item (p: Map.map tup2_Seq_refmut_F_Seq_Item bool) : tup2_Seq_refmut_F_Seq_Item
-  
+
   axiom such_that_tup2_Seq_refmut_F_Seq_Item_spec:
     forall p: Map.map tup2_Seq_refmut_F_Seq_Item bool [such_that_tup2_Seq_refmut_F_Seq_Item p]. (exists x: tup2_Seq_refmut_F_Seq_Item. (@) p x)
       -> (@) p (such_that_tup2_Seq_refmut_F_Seq_Item p)
-  
+
   function produces_instantiate_existential_I (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) : tup2_Seq_refmut_F_Seq_Item
    =
     such_that_tup2_Seq_refmut_F_Seq_Item (fun (_0: tup2_Seq_refmut_F_Seq_Item) -> let {f0 = fs; f1 = s} = _0 in Seq.length fs
@@ -1676,7 +1676,7 @@ module M_impl_Iterator_for_Map_I_F__produces_trans (* <Map<I, F> as common::Iter
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> hist_inv_F self.func (Seq.get fs i).current
       /\ postcondition_mut_F (Seq.get fs i).current (Seq.get s i) (Seq.get fs i).final (Seq.get visited i)))
-  
+
   axiom produces_instantiate_existential_I_spec:
     forall self: t_Map_I_F, visited: Seq.seq t_B, succ: t_Map_I_F [produces_instantiate_existential_I self visited succ]. produces_Map_I_F self visited succ
       -> Seq.length (produces_instantiate_existential_I self visited succ).f0 = Seq.length visited
@@ -1695,23 +1695,23 @@ module M_impl_Iterator_for_Map_I_F__produces_trans (* <Map<I, F> as common::Iter
       /\ (forall i: int. 0 <= i /\ i < Seq.length visited
         -> hist_inv_F self.func (Seq.get (produces_instantiate_existential_I self visited succ).f0 i).current
         /\ postcondition_mut_F (Seq.get (produces_instantiate_existential_I self visited succ).f0 i).current (Seq.get (produces_instantiate_existential_I self visited succ).f1 i) (Seq.get (produces_instantiate_existential_I self visited succ).f0 i).final (Seq.get visited i))
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant a : t_Map_I_F
-  
+
   constant ab : Seq.seq t_B
-  
+
   constant b : t_Map_I_F
-  
+
   constant bc : Seq.seq t_B
-  
+
   constant c : t_Map_I_F
-  
+
   function produces_trans_Map_I_F (a: t_Map_I_F) (ab: Seq.seq t_B) (b: t_Map_I_F) (bc: Seq.seq t_B) (c: t_Map_I_F) : ()
-  
+
   goal vc_produces_trans_Map_I_F: produces_Map_I_F a ab b
     -> produces_Map_I_F b bc c
     -> (let ac = Seq.(++) ab bc in ([@stop_split] [@expl:produces_instantiate_existential requires] produces_Map_I_F a ab b)
@@ -1760,7 +1760,7 @@ module M_impl_Iterator_for_Map_I_F__produces_trans (* <Map<I, F> as common::Iter
           && ([@stop_split] [@expl:produces_trans ensures] produces_Map_I_F a (Seq.(++) ab bc) c)
         else
           false
-      
+
       else
         if (Seq.get fs 0).current = a.func then
           if (Seq.get fs (Seq.length ac - 1)).final = c.func then
@@ -1770,10 +1770,10 @@ module M_impl_Iterator_for_Map_I_F__produces_trans (* <Map<I, F> as common::Iter
             && ([@stop_split] [@expl:produces_trans ensures] produces_Map_I_F a (Seq.(++) ab bc) c)
           else
             false
-        
+
         else
           false
-      
+
       )
     else
       false
@@ -1785,49 +1785,49 @@ module M_impl_Iterator_for_Map_I_F__size_hint (* <Map<I, F> as common::Iterator>
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_I
-  
+
   type t_F
-  
+
   type t_Map_I_F = { iter: t_I; func: t_F }
-  
+
   type t_Item
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   predicate inv_I (_1: t_I)
-  
+
   predicate invariant_ref_I [@inline:trivial] (self: t_I) = inv_I self
-  
+
   meta "rewrite_def" predicate invariant_ref_I
-  
+
   predicate inv_ref_I [@inline:trivial] (_1: t_I) = invariant_ref_I _1
-  
+
   meta "rewrite_def" predicate inv_ref_I
-  
+
   predicate precondition_size_hint (self: ()) (args: t_I)
-  
+
   axiom precondition_fndef: forall args: t_I [precondition_size_hint () args]. (let self = args in inv_ref_I self)
       -> precondition_size_hint () args
-  
+
   predicate completed_I (self: MutBorrow.t t_I)
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_I) (result: tup2_usize_Option_usize)
-  
+
   axiom postcondition_fndef:
     forall args: t_I, result: tup2_usize_Option_usize [postcondition_size_hint () args result]. postcondition_size_hint () args result
       -> (let self = args in (forall s: Seq.seq t_Item, i: MutBorrow.t t_I. produces_I self s i.current /\ completed_I i
@@ -1836,116 +1836,116 @@ module M_impl_Iterator_for_Map_I_F__size_hint (* <Map<I, F> as common::Iterator>
         | Some r -> forall s: Seq.seq t_Item, i: t_I. produces_I self s i -> Seq.length s <= UInt64.t'int r
         | None -> true
         end)
-  
+
   predicate postcondition_once_size_hint (self: ()) (args: t_I) (result: tup2_usize_Option_usize) =
     postcondition_size_hint self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_size_hint
-  
+
   let size_hint_I (self: t_I) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint requires] precondition_size_hint () self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_once_size_hint () self result}
       (! return {result}) ]
-  
+
   predicate inv_Item (_1: t_Item)
-  
+
   predicate precondition_F (self: t_F) (args: t_Item)
-  
+
   predicate next_precondition_I (iter'0: t_I) (func'0: t_F) =
     forall e: t_Item, i: t_I [produces_I iter'0 (Seq.singleton e) i]. inv_Item e
         /\ produces_I iter'0 (Seq.singleton e) i -> precondition_F func'0 e
-  
+
   type t_B
-  
+
   predicate postcondition_once_F (self: t_F) (args: t_Item) (result: t_B)
-  
+
   predicate resolve_F (_1: t_F)
-  
+
   predicate postcondition_mut_F (self: t_F) (args: t_Item) (result_state: t_F) (result: t_B)
-  
+
   function fn_mut_once_F (self: t_F) (args: t_Item) (res: t_B) : ()
-  
+
   axiom fn_mut_once_F_spec:
     forall self: t_F, args: t_Item, res: t_B [postcondition_once_F self args res]. postcondition_once_F self args res
       = (exists res_state: t_F. postcondition_mut_F self args res_state res /\ resolve_F res_state)
-  
+
   predicate hist_inv_F (self: t_F) (result_state: t_F)
-  
+
   function hist_inv_trans_F (self: t_F) (b: t_F) (c: t_F) : ()
-  
+
   axiom hist_inv_trans_F_spec:
     forall self: t_F, b: t_F, c: t_F [hist_inv_F self b, hist_inv_F b c | hist_inv_F self b, hist_inv_F self c | hist_inv_F b c, hist_inv_F self c]. hist_inv_F self b
       -> hist_inv_F b c -> hist_inv_F self c
-  
+
   function hist_inv_refl_F (self: t_F) : ()
-  
+
   axiom hist_inv_refl_F_spec: forall self: t_F [hist_inv_F self self]. hist_inv_F self self
-  
+
   function postcondition_mut_hist_inv_F (self: t_F) (args: t_Item) (res_state: t_F) (res: t_B) : ()
-  
+
   axiom postcondition_mut_hist_inv_F_spec:
     forall self: t_F, args: t_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
-  
+
   predicate invariant_ref_Item [@inline:trivial] (self: t_Item) = inv_Item self
-  
+
   meta "rewrite_def" predicate invariant_ref_Item
-  
+
   predicate inv_ref_Item [@inline:trivial] (_1: t_Item) = invariant_ref_Item _1
-  
+
   meta "rewrite_def" predicate inv_ref_Item
-  
+
   predicate invariant_Seq_Item [@inline:trivial] (self: Seq.seq t_Item) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_Item (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_Item
-  
+
   predicate inv_Seq_Item [@inline:trivial] (_1: Seq.seq t_Item) = invariant_Seq_Item _1
-  
+
   meta "rewrite_def" predicate inv_Seq_Item
-  
+
   predicate inv_F (_1: t_F)
-  
+
   predicate invariant_refmut_F [@inline:trivial] (self: MutBorrow.t t_F) = inv_F self.current /\ inv_F self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_F
-  
+
   predicate inv_refmut_F [@inline:trivial] (_1: MutBorrow.t t_F) = invariant_refmut_F _1
-  
+
   meta "rewrite_def" predicate inv_refmut_F
-  
+
   predicate preservation_I (iter'0: t_I) (func'0: t_F) =
     forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t t_F, b: t_B, i: t_I [produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i, postcondition_mut_F f.current e1 f.final b]. hist_inv_F func'0 f.current
       -> inv_Seq_Item s /\ inv_Item e1 /\ inv_Item e2 /\ inv_refmut_F f
       -> produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i
       -> postcondition_mut_F f.current e1 f.final b -> precondition_F f.final e2
-  
+
   predicate reinitialize_I =
     forall iter'0: MutBorrow.t t_I, func'0: t_F. completed_I iter'0
       -> next_precondition_I iter'0.final func'0 /\ preservation_I iter'0.final func'0
-  
+
   predicate invariant_Map_I_F (self: t_Map_I_F) =
     reinitialize_I /\ preservation_I self.iter self.func /\ next_precondition_I self.iter self.func
-  
+
   predicate inv_Map_I_F (_1: t_Map_I_F)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Map_I_F [inv_Map_I_F _1]. inv_Map_I_F _1
       = (invariant_Map_I_F _1 /\ inv_I _1.iter /\ inv_F _1.func)
-  
+
   predicate invariant_ref_Map_I_F [@inline:trivial] (self: t_Map_I_F) = inv_Map_I_F self
-  
+
   meta "rewrite_def" predicate invariant_ref_Map_I_F
-  
+
   predicate inv_ref_Map_I_F [@inline:trivial] (_1: t_Map_I_F) = invariant_ref_Map_I_F _1
-  
+
   meta "rewrite_def" predicate inv_ref_Map_I_F
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let size_hint_Map_I_F (self: t_Map_I_F) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint 'self' type invariant] inv_ref_Map_I_F self}
     (! bb0
@@ -1961,129 +1961,129 @@ module M_impl_Iterator_for_Map_I_F__size_hint__refines (* <Map<I, F> as common::
   use creusot.int.UInt64
   use seq.Seq
   use int.Int
-  
+
   type t_I
-  
+
   type t_F
-  
+
   type t_Map_I_F = { iter: t_I; func: t_F }
-  
+
   type t_Item
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate completed_I (self: MutBorrow.t t_I)
-  
+
   predicate inv_Item (_1: t_Item)
-  
+
   predicate precondition_F (self: t_F) (args: t_Item)
-  
+
   predicate next_precondition_I (iter'0: t_I) (func'0: t_F) =
     forall e: t_Item, i: t_I [produces_I iter'0 (Seq.singleton e) i]. inv_Item e
         /\ produces_I iter'0 (Seq.singleton e) i -> precondition_F func'0 e
-  
+
   type t_B
-  
+
   predicate postcondition_once_F (self: t_F) (args: t_Item) (result: t_B)
-  
+
   predicate resolve_F (_1: t_F)
-  
+
   predicate postcondition_mut_F (self: t_F) (args: t_Item) (result_state: t_F) (result: t_B)
-  
+
   function fn_mut_once_F (self: t_F) (args: t_Item) (res: t_B) : ()
-  
+
   axiom fn_mut_once_F_spec:
     forall self: t_F, args: t_Item, res: t_B [postcondition_once_F self args res]. postcondition_once_F self args res
       = (exists res_state: t_F. postcondition_mut_F self args res_state res /\ resolve_F res_state)
-  
+
   predicate hist_inv_F (self: t_F) (result_state: t_F)
-  
+
   function hist_inv_trans_F (self: t_F) (b: t_F) (c: t_F) : ()
-  
+
   axiom hist_inv_trans_F_spec:
     forall self: t_F, b: t_F, c: t_F [hist_inv_F self b, hist_inv_F b c | hist_inv_F self b, hist_inv_F self c | hist_inv_F b c, hist_inv_F self c]. hist_inv_F self b
       -> hist_inv_F b c -> hist_inv_F self c
-  
+
   function hist_inv_refl_F (self: t_F) : ()
-  
+
   axiom hist_inv_refl_F_spec: forall self: t_F [hist_inv_F self self]. hist_inv_F self self
-  
+
   function postcondition_mut_hist_inv_F (self: t_F) (args: t_Item) (res_state: t_F) (res: t_B) : ()
-  
+
   axiom postcondition_mut_hist_inv_F_spec:
     forall self: t_F, args: t_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
-  
+
   predicate invariant_ref_Item [@inline:trivial] (self: t_Item) = inv_Item self
-  
+
   meta "rewrite_def" predicate invariant_ref_Item
-  
+
   predicate inv_ref_Item [@inline:trivial] (_1: t_Item) = invariant_ref_Item _1
-  
+
   meta "rewrite_def" predicate inv_ref_Item
-  
+
   predicate invariant_Seq_Item [@inline:trivial] (self: Seq.seq t_Item) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_Item (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_Item
-  
+
   predicate inv_Seq_Item [@inline:trivial] (_1: Seq.seq t_Item) = invariant_Seq_Item _1
-  
+
   meta "rewrite_def" predicate inv_Seq_Item
-  
+
   predicate inv_F (_1: t_F)
-  
+
   predicate invariant_refmut_F [@inline:trivial] (self: MutBorrow.t t_F) = inv_F self.current /\ inv_F self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_F
-  
+
   predicate inv_refmut_F [@inline:trivial] (_1: MutBorrow.t t_F) = invariant_refmut_F _1
-  
+
   meta "rewrite_def" predicate inv_refmut_F
-  
+
   predicate preservation_I (iter'0: t_I) (func'0: t_F) =
     forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t t_F, b: t_B, i: t_I [produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i, postcondition_mut_F f.current e1 f.final b]. hist_inv_F func'0 f.current
       -> inv_Seq_Item s /\ inv_Item e1 /\ inv_Item e2 /\ inv_refmut_F f
       -> produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i
       -> postcondition_mut_F f.current e1 f.final b -> precondition_F f.final e2
-  
+
   predicate reinitialize_I =
     forall iter'0: MutBorrow.t t_I, func'0: t_F. completed_I iter'0
       -> next_precondition_I iter'0.final func'0 /\ preservation_I iter'0.final func'0
-  
+
   predicate invariant_Map_I_F (self: t_Map_I_F) =
     reinitialize_I /\ preservation_I self.iter self.func /\ next_precondition_I self.iter self.func
-  
+
   predicate inv_I (_1: t_I)
-  
+
   predicate inv_Map_I_F (_1: t_Map_I_F)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Map_I_F [inv_Map_I_F _1]. inv_Map_I_F _1
       = (invariant_Map_I_F _1 /\ inv_I _1.iter /\ inv_F _1.func)
-  
+
   predicate invariant_ref_Map_I_F [@inline:trivial] (self: t_Map_I_F) = inv_Map_I_F self
-  
+
   meta "rewrite_def" predicate invariant_ref_Map_I_F
-  
+
   predicate inv_ref_Map_I_F [@inline:trivial] (_1: t_Map_I_F) = invariant_ref_Map_I_F _1
-  
+
   meta "rewrite_def" predicate inv_ref_Map_I_F
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_I) (result: tup2_usize_Option_usize)
-  
+
   axiom postcondition_fndef:
     forall args: t_I, result: tup2_usize_Option_usize [postcondition_size_hint () args result]. postcondition_size_hint () args result
       -> (let self = args in (forall s: Seq.seq t_Item, i: MutBorrow.t t_I. produces_I self s i.current /\ completed_I i
@@ -2092,39 +2092,39 @@ module M_impl_Iterator_for_Map_I_F__size_hint__refines (* <Map<I, F> as common::
         | Some r -> forall s: Seq.seq t_Item, i: t_I. produces_I self s i -> Seq.length s <= UInt64.t'int r
         | None -> true
         end)
-  
+
   predicate invariant_ref_I [@inline:trivial] (self: t_I) = inv_I self
-  
+
   meta "rewrite_def" predicate invariant_ref_I
-  
+
   predicate inv_ref_I [@inline:trivial] (_1: t_I) = invariant_ref_I _1
-  
+
   meta "rewrite_def" predicate inv_ref_I
-  
+
   predicate precondition_size_hint (self: ()) (args: t_I)
-  
+
   axiom precondition_fndef: forall args: t_I [precondition_size_hint () args]. (let self = args in inv_ref_I self)
       -> precondition_size_hint () args
-  
+
   predicate postcondition_once_size_hint (self: ()) (args: t_I) (result: tup2_usize_Option_usize) =
     postcondition_size_hint self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_size_hint
-  
+
   let size_hint_I (self: t_I) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint requires] precondition_size_hint () self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_once_size_hint () self result}
       (! return {result}) ]
-  
+
   predicate is_empty_log_B (self: Seq.seq t_B)
-  
+
   axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
-  
+
   axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
       = (self = (Seq.empty: Seq.seq t_B))
-  
+
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
@@ -2139,17 +2139,17 @@ module M_impl_Iterator_for_Map_I_F__size_hint__refines (* <Map<I, F> as common::
         /\ (forall i: int. 0 <= i /\ i < Seq.length visited
           -> hist_inv_F self.func (Seq.get fs i).current
           /\ postcondition_mut_F (Seq.get fs i).current (Seq.get s i) (Seq.get fs i).final (Seq.get visited i))))
-  
+
   meta "rewrite_def" predicate produces_Map_I_F
-  
+
   predicate completed_Map_I_F (self: MutBorrow.t t_Map_I_F) =
     completed_I (MutBorrow.borrow_logic self.current.iter self.final.iter (MutBorrow.inherit_id (MutBorrow.get_id self) 0))
     /\ self.current.func = self.final.func
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   goal refines: forall self: t_Map_I_F. inv_ref_Map_I_F self
       -> inv_ref_Map_I_F self
       /\ (forall result: tup2_usize_Option_usize. postcondition_size_hint () self.iter result
@@ -2165,67 +2165,67 @@ module M_impl_Map_I_F__produces_instantiate_existential (* Map<I, F> *)
   use seq.Seq
   use map.Map
   use int.Int
-  
+
   type t_I
-  
+
   type t_F
-  
+
   type t_Map_I_F = { iter: t_I; func: t_F }
-  
+
   type t_B
-  
+
   type t_Item
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   type tup2_Seq_refmut_F_Seq_Item = { f0: Seq.seq (MutBorrow.t t_F); f1: Seq.seq t_Item }
-  
+
   predicate postcondition_once_F (self: t_F) (args: t_Item) (result: t_B)
-  
+
   predicate resolve_F (_1: t_F)
-  
+
   predicate postcondition_mut_F (self: t_F) (args: t_Item) (result_state: t_F) (result: t_B)
-  
+
   function fn_mut_once_F (self: t_F) (args: t_Item) (res: t_B) : ()
-  
+
   axiom fn_mut_once_F_spec:
     forall self: t_F, args: t_Item, res: t_B [postcondition_once_F self args res]. postcondition_once_F self args res
       = (exists res_state: t_F. postcondition_mut_F self args res_state res /\ resolve_F res_state)
-  
+
   predicate hist_inv_F (self: t_F) (result_state: t_F)
-  
+
   function hist_inv_trans_F (self: t_F) (b: t_F) (c: t_F) : ()
-  
+
   axiom hist_inv_trans_F_spec:
     forall self: t_F, b: t_F, c: t_F [hist_inv_F self b, hist_inv_F b c | hist_inv_F self b, hist_inv_F self c | hist_inv_F b c, hist_inv_F self c]. hist_inv_F self b
       -> hist_inv_F b c -> hist_inv_F self c
-  
+
   function hist_inv_refl_F (self: t_F) : ()
-  
+
   axiom hist_inv_refl_F_spec: forall self: t_F [hist_inv_F self self]. hist_inv_F self self
-  
+
   function postcondition_mut_hist_inv_F (self: t_F) (args: t_Item) (res_state: t_F) (res: t_B) : ()
-  
+
   axiom postcondition_mut_hist_inv_F_spec:
     forall self: t_F, args: t_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
-  
+
   predicate is_empty_log_B (self: Seq.seq t_B)
-  
+
   axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
-  
+
   axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
       = (self = (Seq.empty: Seq.seq t_B))
-  
+
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
@@ -2240,38 +2240,38 @@ module M_impl_Map_I_F__produces_instantiate_existential (* Map<I, F> *)
         /\ (forall i: int. 0 <= i /\ i < Seq.length visited
           -> hist_inv_F self.func (Seq.get fs i).current
           /\ postcondition_mut_F (Seq.get fs i).current (Seq.get s i) (Seq.get fs i).final (Seq.get visited i))))
-  
+
   meta "rewrite_def" predicate produces_Map_I_F
-  
+
   function produces_trans_Map_I_F (a: t_Map_I_F) (ab: Seq.seq t_B) (b: t_Map_I_F) (bc: Seq.seq t_B) (c: t_Map_I_F) : ()
    = ()
-  
+
   axiom produces_trans_Map_I_F_spec:
     forall a: t_Map_I_F, ab: Seq.seq t_B, b: t_Map_I_F, bc: Seq.seq t_B, c: t_Map_I_F. produces_Map_I_F a ab b
       -> produces_Map_I_F b bc c -> produces_Map_I_F a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Map_I_F (self: t_Map_I_F) : () = ()
-  
+
   axiom produces_refl_Map_I_F_spec: forall self: t_Map_I_F. produces_Map_I_F self (Seq.empty: Seq.seq t_B) self
-  
+
   function such_that_tup2_Seq_refmut_F_Seq_Item (p: Map.map tup2_Seq_refmut_F_Seq_Item bool) : tup2_Seq_refmut_F_Seq_Item
-  
+
   axiom such_that_tup2_Seq_refmut_F_Seq_Item_spec:
     forall p: Map.map tup2_Seq_refmut_F_Seq_Item bool [such_that_tup2_Seq_refmut_F_Seq_Item p]. (exists x: tup2_Seq_refmut_F_Seq_Item. (@) p x)
       -> (@) p (such_that_tup2_Seq_refmut_F_Seq_Item p)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant self : t_Map_I_F
-  
+
   constant visited : Seq.seq t_B
-  
+
   constant succ : t_Map_I_F
-  
+
   function produces_instantiate_existential_I (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) : tup2_Seq_refmut_F_Seq_Item
-  
+
   goal vc_produces_instantiate_existential_I: produces_Map_I_F self visited succ
     -> (forall f: Map.map tup2_Seq_refmut_F_Seq_Item bool. (forall _0: tup2_Seq_refmut_F_Seq_Item. let {f0 = fs; f1 = s} = _0 in if Seq.length fs
           = Seq.length visited then
@@ -2289,7 +2289,7 @@ module M_impl_Map_I_F__produces_instantiate_existential (* Map<I, F> *)
                       = f _0
                     else
                       false = f _0
-                  
+
                   else
                     if (Seq.get fs 0).current = self.func then
                       if (Seq.get fs (Seq.length visited - 1)).final = succ.func then
@@ -2299,20 +2299,20 @@ module M_impl_Map_I_F__produces_instantiate_existential (* Map<I, F> *)
                         = f _0
                       else
                         false = f _0
-                    
+
                     else
                       false = f _0
-                  
+
                   )
                 else
                   false = f _0
-              
+
               else
                 false = f _0
-            
+
             else
               false = f _0
-          
+
           else
             false = f _0
         )
@@ -2337,65 +2337,65 @@ module M_impl_Map_I_F__produces_one (* Map<I, F> *)
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_I
-  
+
   type t_F
-  
+
   type t_Map_I_F = { iter: t_I; func: t_F }
-  
+
   type t_B
-  
+
   type t_Item
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate postcondition_once_F (self: t_F) (args: t_Item) (result: t_B)
-  
+
   predicate resolve_F (_1: t_F)
-  
+
   predicate postcondition_mut_F (self: t_F) (args: t_Item) (result_state: t_F) (result: t_B)
-  
+
   function fn_mut_once_F (self: t_F) (args: t_Item) (res: t_B) : ()
-  
+
   axiom fn_mut_once_F_spec:
     forall self: t_F, args: t_Item, res: t_B [postcondition_once_F self args res]. postcondition_once_F self args res
       = (exists res_state: t_F. postcondition_mut_F self args res_state res /\ resolve_F res_state)
-  
+
   predicate hist_inv_F (self: t_F) (result_state: t_F)
-  
+
   function hist_inv_trans_F (self: t_F) (b: t_F) (c: t_F) : ()
-  
+
   axiom hist_inv_trans_F_spec:
     forall self: t_F, b: t_F, c: t_F [hist_inv_F self b, hist_inv_F b c | hist_inv_F self b, hist_inv_F self c | hist_inv_F b c, hist_inv_F self c]. hist_inv_F self b
       -> hist_inv_F b c -> hist_inv_F self c
-  
+
   function hist_inv_refl_F (self: t_F) : ()
-  
+
   axiom hist_inv_refl_F_spec: forall self: t_F [hist_inv_F self self]. hist_inv_F self self
-  
+
   function postcondition_mut_hist_inv_F (self: t_F) (args: t_Item) (res_state: t_F) (res: t_B) : ()
-  
+
   axiom postcondition_mut_hist_inv_F_spec:
     forall self: t_F, args: t_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
-  
+
   predicate is_empty_log_B (self: Seq.seq t_B)
-  
+
   axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self = (Seq.length self = 0)
-  
+
   axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
       = (self = (Seq.empty: Seq.seq t_B))
-  
+
   predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
     hist_inv_F self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
@@ -2410,32 +2410,32 @@ module M_impl_Map_I_F__produces_one (* Map<I, F> *)
         /\ (forall i: int. 0 <= i /\ i < Seq.length visited
           -> hist_inv_F self.func (Seq.get fs i).current
           /\ postcondition_mut_F (Seq.get fs i).current (Seq.get s i) (Seq.get fs i).final (Seq.get visited i))))
-  
+
   meta "rewrite_def" predicate produces_Map_I_F
-  
+
   function produces_trans_Map_I_F (a: t_Map_I_F) (ab: Seq.seq t_B) (b: t_Map_I_F) (bc: Seq.seq t_B) (c: t_Map_I_F) : ()
    = ()
-  
+
   axiom produces_trans_Map_I_F_spec:
     forall a: t_Map_I_F, ab: Seq.seq t_B, b: t_Map_I_F, bc: Seq.seq t_B, c: t_Map_I_F. produces_Map_I_F a ab b
       -> produces_Map_I_F b bc c -> produces_Map_I_F a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Map_I_F (self: t_Map_I_F) : () = ()
-  
+
   axiom produces_refl_Map_I_F_spec: forall self: t_Map_I_F. produces_Map_I_F self (Seq.empty: Seq.seq t_B) self
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant self : t_Map_I_F
-  
+
   constant visited : t_B
-  
+
   constant succ : t_Map_I_F
-  
+
   predicate produces_one_I (self: t_Map_I_F) (visited: t_B) (succ: t_Map_I_F)
-  
+
   goal vc_produces_one_I: (forall s: Seq.seq t_Item. Seq.length s = 1 -> s = Seq.singleton (Seq.get s 0))
     && ([@stop_split] [@expl:produces_one ensures] (exists f: MutBorrow.t t_F, e: t_Item [postcondition_mut_F f.current e f.final visited]. f.current
           = self.func
@@ -2447,124 +2447,124 @@ module M_impl_Map_I_F__produces_one_invariant (* Map<I, F> *)
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_I
-  
+
   type t_F
-  
+
   type t_Map_I_F = { iter: t_I; func: t_F }
-  
+
   type t_Item
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   type t_B
-  
+
   predicate inv_Item (_1: t_Item)
-  
+
   predicate inv_F (_1: t_F)
-  
+
   predicate invariant_refmut_F [@inline:trivial] (self: MutBorrow.t t_F) = inv_F self.current /\ inv_F self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_F
-  
+
   predicate inv_refmut_F [@inline:trivial] (_1: MutBorrow.t t_F) = invariant_refmut_F _1
-  
+
   meta "rewrite_def" predicate inv_refmut_F
-  
+
   predicate completed_I (self: MutBorrow.t t_I)
-  
+
   predicate precondition_F (self: t_F) (args: t_Item)
-  
+
   predicate next_precondition_I (iter'0: t_I) (func'0: t_F) =
     forall e: t_Item, i: t_I [produces_I iter'0 (Seq.singleton e) i]. inv_Item e
         /\ produces_I iter'0 (Seq.singleton e) i -> precondition_F func'0 e
-  
+
   predicate postcondition_once_F (self: t_F) (args: t_Item) (result: t_B)
-  
+
   predicate resolve_F (_1: t_F)
-  
+
   predicate postcondition_mut_F (self: t_F) (args: t_Item) (result_state: t_F) (result: t_B)
-  
+
   function fn_mut_once_F (self: t_F) (args: t_Item) (res: t_B) : ()
-  
+
   axiom fn_mut_once_F_spec:
     forall self: t_F, args: t_Item, res: t_B [postcondition_once_F self args res]. postcondition_once_F self args res
       = (exists res_state: t_F. postcondition_mut_F self args res_state res /\ resolve_F res_state)
-  
+
   predicate hist_inv_F (self: t_F) (result_state: t_F)
-  
+
   function hist_inv_trans_F (self: t_F) (b: t_F) (c: t_F) : ()
-  
+
   axiom hist_inv_trans_F_spec:
     forall self: t_F, b: t_F, c: t_F [hist_inv_F self b, hist_inv_F b c | hist_inv_F self b, hist_inv_F self c | hist_inv_F b c, hist_inv_F self c]. hist_inv_F self b
       -> hist_inv_F b c -> hist_inv_F self c
-  
+
   function hist_inv_refl_F (self: t_F) : ()
-  
+
   axiom hist_inv_refl_F_spec: forall self: t_F [hist_inv_F self self]. hist_inv_F self self
-  
+
   function postcondition_mut_hist_inv_F (self: t_F) (args: t_Item) (res_state: t_F) (res: t_B) : ()
-  
+
   axiom postcondition_mut_hist_inv_F_spec:
     forall self: t_F, args: t_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
-  
+
   predicate invariant_ref_Item [@inline:trivial] (self: t_Item) = inv_Item self
-  
+
   meta "rewrite_def" predicate invariant_ref_Item
-  
+
   predicate inv_ref_Item [@inline:trivial] (_1: t_Item) = invariant_ref_Item _1
-  
+
   meta "rewrite_def" predicate inv_ref_Item
-  
+
   predicate invariant_Seq_Item [@inline:trivial] (self: Seq.seq t_Item) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_Item (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_Item
-  
+
   predicate inv_Seq_Item [@inline:trivial] (_1: Seq.seq t_Item) = invariant_Seq_Item _1
-  
+
   meta "rewrite_def" predicate inv_Seq_Item
-  
+
   predicate preservation_I (iter'0: t_I) (func'0: t_F) =
     forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t t_F, b: t_B, i: t_I [produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i, postcondition_mut_F f.current e1 f.final b]. hist_inv_F func'0 f.current
       -> inv_Seq_Item s /\ inv_Item e1 /\ inv_Item e2 /\ inv_refmut_F f
       -> produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i
       -> postcondition_mut_F f.current e1 f.final b -> precondition_F f.final e2
-  
+
   predicate reinitialize_I =
     forall iter'0: MutBorrow.t t_I, func'0: t_F. completed_I iter'0
       -> next_precondition_I iter'0.final func'0 /\ preservation_I iter'0.final func'0
-  
+
   predicate invariant_Map_I_F (self: t_Map_I_F) =
     reinitialize_I /\ preservation_I self.iter self.func /\ next_precondition_I self.iter self.func
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant self : t_Map_I_F
-  
+
   constant e : t_Item
-  
+
   constant r : t_B
-  
+
   constant f : MutBorrow.t t_F
-  
+
   constant iter'0 : t_I
-  
+
   function produces_one_invariant_I (self: t_Map_I_F) (e: t_Item) (r: t_B) (f: MutBorrow.t t_F) (iter'0: t_I) : ()
-  
+
   goal vc_produces_one_invariant_I: inv_Item e /\ inv_refmut_F f
     -> invariant_Map_I_F self
     -> produces_I self.iter (Seq.singleton e) iter'0
@@ -2584,119 +2584,119 @@ module M_map
   use seq.Seq
   use creusot.prelude.MutBorrow
   use int.Int
-  
+
   type t_I
-  
+
   type t_F
-  
+
   type t_Map_I_F = { iter: t_I; func: t_F }
-  
+
   predicate inv_I (_1: t_I)
-  
+
   predicate inv_F (_1: t_F)
-  
+
   type t_Item
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate inv_Item (_1: t_Item)
-  
+
   predicate precondition_F (self: t_F) (args: t_Item)
-  
+
   predicate completed_I (self: MutBorrow.t t_I)
-  
+
   predicate next_precondition_I (iter'0: t_I) (func'0: t_F) =
     forall e: t_Item, i: t_I [produces_I iter'0 (Seq.singleton e) i]. inv_Item e
         /\ produces_I iter'0 (Seq.singleton e) i -> precondition_F func'0 e
-  
+
   type t_B
-  
+
   predicate postcondition_once_F (self: t_F) (args: t_Item) (result: t_B)
-  
+
   predicate resolve_F (_1: t_F)
-  
+
   predicate postcondition_mut_F (self: t_F) (args: t_Item) (result_state: t_F) (result: t_B)
-  
+
   function fn_mut_once_F (self: t_F) (args: t_Item) (res: t_B) : ()
-  
+
   axiom fn_mut_once_F_spec:
     forall self: t_F, args: t_Item, res: t_B [postcondition_once_F self args res]. postcondition_once_F self args res
       = (exists res_state: t_F. postcondition_mut_F self args res_state res /\ resolve_F res_state)
-  
+
   predicate hist_inv_F (self: t_F) (result_state: t_F)
-  
+
   function hist_inv_trans_F (self: t_F) (b: t_F) (c: t_F) : ()
-  
+
   axiom hist_inv_trans_F_spec:
     forall self: t_F, b: t_F, c: t_F [hist_inv_F self b, hist_inv_F b c | hist_inv_F self b, hist_inv_F self c | hist_inv_F b c, hist_inv_F self c]. hist_inv_F self b
       -> hist_inv_F b c -> hist_inv_F self c
-  
+
   function hist_inv_refl_F (self: t_F) : ()
-  
+
   axiom hist_inv_refl_F_spec: forall self: t_F [hist_inv_F self self]. hist_inv_F self self
-  
+
   function postcondition_mut_hist_inv_F (self: t_F) (args: t_Item) (res_state: t_F) (res: t_B) : ()
-  
+
   axiom postcondition_mut_hist_inv_F_spec:
     forall self: t_F, args: t_Item, res_state: t_F, res: t_B [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
       -> hist_inv_F self res_state
-  
+
   predicate invariant_ref_Item [@inline:trivial] (self: t_Item) = inv_Item self
-  
+
   meta "rewrite_def" predicate invariant_ref_Item
-  
+
   predicate inv_ref_Item [@inline:trivial] (_1: t_Item) = invariant_ref_Item _1
-  
+
   meta "rewrite_def" predicate inv_ref_Item
-  
+
   predicate invariant_Seq_Item [@inline:trivial] (self: Seq.seq t_Item) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_Item (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_Item
-  
+
   predicate inv_Seq_Item [@inline:trivial] (_1: Seq.seq t_Item) = invariant_Seq_Item _1
-  
+
   meta "rewrite_def" predicate inv_Seq_Item
-  
+
   predicate invariant_refmut_F [@inline:trivial] (self: MutBorrow.t t_F) = inv_F self.current /\ inv_F self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_F
-  
+
   predicate inv_refmut_F [@inline:trivial] (_1: MutBorrow.t t_F) = invariant_refmut_F _1
-  
+
   meta "rewrite_def" predicate inv_refmut_F
-  
+
   predicate preservation_I (iter'0: t_I) (func'0: t_F) =
     forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t t_F, b: t_B, i: t_I [produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i, postcondition_mut_F f.current e1 f.final b]. hist_inv_F func'0 f.current
       -> inv_Seq_Item s /\ inv_Item e1 /\ inv_Item e2 /\ inv_refmut_F f
       -> produces_I iter'0 (Seq.snoc (Seq.snoc s e1) e2) i
       -> postcondition_mut_F f.current e1 f.final b -> precondition_F f.final e2
-  
+
   predicate reinitialize_I =
     forall iter'0: MutBorrow.t t_I, func'0: t_F. completed_I iter'0
       -> next_precondition_I iter'0.final func'0 /\ preservation_I iter'0.final func'0
-  
+
   predicate invariant_Map_I_F (self: t_Map_I_F) =
     reinitialize_I /\ preservation_I self.iter self.func /\ next_precondition_I self.iter self.func
-  
+
   predicate inv_Map_I_F (_1: t_Map_I_F)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Map_I_F [inv_Map_I_F _1]. inv_Map_I_F _1
       = (invariant_Map_I_F _1 /\ inv_I _1.iter /\ inv_F _1.func)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let map_I (iter'0: t_I) (func'0: t_F) (return (x: t_Map_I_F)) =
   {[@stop_split] [@expl:map_I requires] ([@stop_split] [@expl:map 'iter' type invariant] inv_I iter'0)
     /\ ([@stop_split] [@expl:map 'func' type invariant] inv_F func'0)

@@ -1,26 +1,26 @@
 module M_impl_List__lemma_sum_nonneg (* List *)
   use creusot.int.UInt32
   use int.Int
-  
+
   type t_List = Cons UInt32.t t_List | Nil
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function sum (self: t_List) : int = match self with
       | Cons a l -> UInt32.t'int a + sum l
       | Nil -> 0
       end
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant self : t_List
-  
+
   function lemma_sum_nonneg (self: t_List) : ()
-  
+
   goal vc_lemma_sum_nonneg: match self with
       | Cons _ l -> ([@stop_split] [@expl:lemma_sum_nonneg ensures] ge_log_Int (sum l) 0)
       -> ([@stop_split] [@expl:lemma_sum_nonneg ensures] ge_log_Int (sum self) 0)
@@ -31,9 +31,9 @@ module M_impl_List__sum_x (* List *)
   use creusot.int.UInt32
   use creusot.prelude.Any
   use int.Int
-  
+
   type t_List = Cons UInt32.t t_List | Nil
-  
+
   let elim_Cons (_x: t_List) (return (f0: UInt32.t) (f1: t_List)) = any
     [ _k (f0: UInt32.t) (f1: t_List) -> {Cons f0 f1 = _x} (! return {f0} {f1})
     | _chk -> (! {[@expl:elim Cons] match _x with
@@ -41,25 +41,25 @@ module M_impl_List__sum_x (* List *)
         | _ -> false
         end}
       any) ]
-  
+
   function sum (self: t_List) : int = match self with
       | Cons a l -> UInt32.t'int a + sum l
       | Nil -> 0
       end
-  
+
   let sum_x (self: t_List) (return (x: UInt32.t)) = {[@stop_split] [@expl:sum_x requires] sum self <= 1000000}
     any
     [ return (result: UInt32.t) -> {[@stop_split] [@expl:sum_x ensures] UInt32.t'int result = sum self}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let sum_x'0 (self: t_List) (return (x: UInt32.t)) = {[@stop_split] [@expl:sum_x requires] sum self <= 1000000}
     (! bb0
     [ bb0 = any [ br0 (x0: UInt32.t) (x1: t_List) -> {self = Cons x0 x1} (! bb4) | br1 -> {self = Nil} (! bb3) ]
-    | bb3 = s0 [ s0 = [ &_ret <- (0: UInt32.t) ] s1 | s1 = return {_ret} ]
+    | bb3 = s0 [ s0 = [ &_ret <- 0: UInt32.t ] s1 | s1 = return {_ret} ]
     | bb4 = s0
       [ s0 = elim_Cons {self} (fun (r0: UInt32.t) (r1: t_List) -> [ &a <- r0 ] s1)
       | s1 = elim_Cons {self} (fun (r0: UInt32.t) (r1: t_List) -> [ &l <- r1 ] s2)
@@ -79,13 +79,13 @@ module M_impl_List__take_some (* List *)
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
   use int.Int
-  
+
   type t_List = Cons UInt32.t t_List | Nil
-  
+
   predicate resolve_refmut_List [@inline:trivial] (_1: MutBorrow.t t_List) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_List
-  
+
   let elim_Cons (_x: t_List) (return (f0: UInt32.t) (f1: t_List)) = any
     [ _k (f0: UInt32.t) (f1: t_List) -> {Cons f0 f1 = _x} (! return {f0} {f1})
     | _chk -> (! {[@expl:elim Cons] match _x with
@@ -93,33 +93,33 @@ module M_impl_List__take_some (* List *)
         | _ -> false
         end}
       any) ]
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function sum (self: t_List) : int = match self with
       | Cons a l -> UInt32.t'int a + sum l
       | Nil -> 0
       end
-  
+
   function lemma_sum_nonneg (self: t_List) : () = match self with
       | Cons _ l -> lemma_sum_nonneg l
       | Nil -> ()
       end
-  
+
   axiom lemma_sum_nonneg_spec: forall self: t_List. ge_log_Int (sum self) 0
-  
+
   let random (return (x: bool)) = any [ return (result: bool) -> (! return {result}) ]
-  
+
   predicate resolve_refmut_Box_List_Global [@inline:trivial] (_1: MutBorrow.t t_List) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Box_List_Global
-  
+
   predicate resolve_refmut_u32 [@inline:trivial] (_1: MutBorrow.t UInt32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_u32
-  
+
   let take_some (self: MutBorrow.t t_List) (return (x: MutBorrow.t UInt32.t)) = any
     [ return (result: MutBorrow.t UInt32.t) ->
     {[@stop_split] [@expl:take_some ensures] ([@stop_split] [@expl:take_some ensures #0] sum self.final
@@ -127,11 +127,11 @@ module M_impl_List__take_some (* List *)
         = UInt32.t'int result.final - UInt32.t'int result.current)
       /\ ([@stop_split] [@expl:take_some ensures #1] UInt32.t'int result.current <= sum self.current)}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let take_some'0 (self: MutBorrow.t t_List) (return (x: MutBorrow.t UInt32.t)) = (! bb0
     [ bb0 = any
       [ br0 (x0: UInt32.t) (x1: t_List) -> {self.current = Cons x0 x1} (! bb4) | br1 -> {self.current = Nil} (! bb3) ]
@@ -213,19 +213,19 @@ module M_inc_some_list
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
   use int.Int
-  
+
   type t_List = Cons UInt32.t t_List | Nil
-  
+
   function sum (self: t_List) : int = match self with
       | Cons a l -> UInt32.t'int a + sum l
       | Nil -> 0
       end
-  
+
   let sum_x (self: t_List) (return (x: UInt32.t)) = {[@stop_split] [@expl:sum_x requires] sum self <= 1000000}
     any
     [ return (result: UInt32.t) -> {[@stop_split] [@expl:sum_x ensures] UInt32.t'int result = sum self}
       (! return {result}) ]
-  
+
   let take_some (self: MutBorrow.t t_List) (return (x: MutBorrow.t UInt32.t)) = any
     [ return (result: MutBorrow.t UInt32.t) ->
     {[@stop_split] [@expl:take_some ensures] ([@stop_split] [@expl:take_some ensures #0] sum self.final
@@ -233,15 +233,15 @@ module M_inc_some_list
         = UInt32.t'int result.final - UInt32.t'int result.current)
       /\ ([@stop_split] [@expl:take_some ensures #1] UInt32.t'int result.current <= sum self.current)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_u32 [@inline:trivial] (_1: MutBorrow.t UInt32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_u32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let inc_some_list (l: t_List) (k: UInt32.t) (return (x: ())) = {[@stop_split] [@expl:inc_some_list requires] sum l
       + UInt32.t'int k
     <= 1000000}

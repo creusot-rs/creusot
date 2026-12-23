@@ -6,77 +6,77 @@ module M_impl_S__minimize (* S *)
   use creusot.int.UInt64
   use creusot.prelude.Ptr
   use int.Int
-  
+
   type t_Perm_ptr_i32
-  
+
   type t_S = { perm: t_Perm_ptr_i32; ptr: Opaque.ptr }
-  
+
   predicate is_null_ptr_i32 (self: Opaque.ptr) = Ptr.addr_logic_u64 self = (0: UInt64.t)
-  
+
   function ward_ptr_i32 (self: t_Perm_ptr_i32) : Opaque.ptr
-  
+
   predicate metadata_matches_i32 [@inline:trivial] (_value: Int32.t) (_metadata: ()) = true
-  
+
   meta "rewrite_def" predicate metadata_matches_i32
-  
+
   function val_unsized_ptr_i32 (self: t_Perm_ptr_i32) : Int32.t
-  
+
   function metadata_i32 (_1: Opaque.ptr) : ()
-  
+
   predicate inv_ref_i32 [@inline:trivial] (_1: Int32.t) = true
-  
+
   meta "rewrite_def" predicate inv_ref_i32
-  
+
   predicate invariant_Perm_ptr_i32 (self: t_Perm_ptr_i32) =
     not is_null_ptr_i32 (ward_ptr_i32 self)
     /\ metadata_matches_i32 (val_unsized_ptr_i32 self) (metadata_i32 (ward_ptr_i32 self))
     /\ inv_ref_i32 (val_unsized_ptr_i32 self)
-  
+
   predicate inv_Perm_ptr_i32 (_1: t_Perm_ptr_i32)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Perm_ptr_i32 [inv_Perm_ptr_i32 _1]. inv_Perm_ptr_i32 _1
       = invariant_Perm_ptr_i32 _1
-  
+
   predicate invariant_Ghost_Perm_ptr_i32 [@inline:trivial] (self: t_Perm_ptr_i32) = inv_Perm_ptr_i32 self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_Perm_ptr_i32
-  
+
   predicate inv_Ghost_Perm_ptr_i32 [@inline:trivial] (_1: t_Perm_ptr_i32) = invariant_Ghost_Perm_ptr_i32 _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_Perm_ptr_i32
-  
+
   predicate inv_S (_1: t_S)
-  
+
   axiom inv_axiom'0 [@rewrite]: forall _1: t_S [inv_S _1]. inv_S _1 = inv_Ghost_Perm_ptr_i32 _1.perm
-  
+
   predicate invariant_refmut_S [@inline:trivial] (self: MutBorrow.t t_S) = inv_S self.current /\ inv_S self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_S
-  
+
   predicate inv_refmut_S [@inline:trivial] (_1: MutBorrow.t t_S) = invariant_refmut_S _1
-  
+
   meta "rewrite_def" predicate inv_refmut_S
-  
+
   predicate resolve_refmut_S [@inline:trivial] (_1: MutBorrow.t t_S) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_S
-  
+
   predicate invariant_ref_Ghost_Perm_ptr_i32 [@inline:trivial] (self: t_Perm_ptr_i32) = inv_Ghost_Perm_ptr_i32 self
-  
+
   meta "rewrite_def" predicate invariant_ref_Ghost_Perm_ptr_i32
-  
+
   predicate inv_ref_Ghost_Perm_ptr_i32 [@inline:trivial] (_1: t_Perm_ptr_i32) = invariant_ref_Ghost_Perm_ptr_i32 _1
-  
+
   meta "rewrite_def" predicate inv_ref_Ghost_Perm_ptr_i32
-  
+
   predicate invariant_ref_Perm_ptr_i32 [@inline:trivial] (self: t_Perm_ptr_i32) = inv_Perm_ptr_i32 self
-  
+
   meta "rewrite_def" predicate invariant_ref_Perm_ptr_i32
-  
+
   predicate inv_ref_Perm_ptr_i32 [@inline:trivial] (_1: t_Perm_ptr_i32) = invariant_ref_Perm_ptr_i32 _1
-  
+
   meta "rewrite_def" predicate inv_ref_Perm_ptr_i32
-  
+
   let deref_Ghost_Perm_ptr_i32 (self: t_Perm_ptr_i32) (return (x: t_Perm_ptr_i32)) =
   {[@stop_split] [@expl:deref 'self' type invariant] inv_ref_Ghost_Perm_ptr_i32 self}
     any
@@ -84,15 +84,15 @@ module M_impl_S__minimize (* S *)
     {[@stop_split] [@expl:deref_Ghost_Perm_ptr_i32 ensures] ([@stop_split] [@expl:deref result type invariant] inv_ref_Perm_ptr_i32 result)
       /\ ([@stop_split] [@expl:deref ensures] result = self)}
       (! return {result}) ]
-  
+
   predicate invariant_Ghost_ref_Perm_ptr_i32 [@inline:trivial] (self: t_Perm_ptr_i32) = inv_ref_Perm_ptr_i32 self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_ref_Perm_ptr_i32
-  
+
   predicate inv_Ghost_ref_Perm_ptr_i32 [@inline:trivial] (_1: t_Perm_ptr_i32) = invariant_Ghost_ref_Perm_ptr_i32 _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_ref_Perm_ptr_i32
-  
+
   let new_ref_Perm_ptr_i32 (x: t_Perm_ptr_i32) (return (x'0: t_Perm_ptr_i32)) =
   {[@stop_split] [@expl:new 'x' type invariant] inv_ref_Perm_ptr_i32 x}
     any
@@ -100,22 +100,22 @@ module M_impl_S__minimize (* S *)
     {[@stop_split] [@expl:new_ref_Perm_ptr_i32 ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_ref_Perm_ptr_i32 result)
       /\ ([@stop_split] [@expl:new ensures] result = x)}
       (! return {result}) ]
-  
+
   let as_ref_i32 (ptr'0: Opaque.ptr) (own: t_Perm_ptr_i32) (return (x: Int32.t)) =
   {[@stop_split] [@expl:as_ref_i32 requires] ([@stop_split] [@expl:as_ref 'own' type invariant] inv_Ghost_ref_Perm_ptr_i32 own)
     /\ ([@stop_split] [@expl:as_ref requires] ptr'0 = ward_ptr_i32 own)}
     any
     [ return (result: Int32.t) -> {[@stop_split] [@expl:as_ref ensures] result = val_unsized_ptr_i32 own}
       (! return {result}) ]
-  
+
   function val_ptr_i32 [@inline:trivial] (self: t_Perm_ptr_i32) : Int32.t = val_unsized_ptr_i32 self
-  
+
   meta "rewrite_def" function val_ptr_i32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let minimize (self: MutBorrow.t t_S) (return (x: ())) =
   {[@stop_split] [@expl:minimize requires] ([@stop_split] [@expl:minimize 'self' type invariant] inv_refmut_S self)
     /\ ([@stop_split] [@expl:minimize requires #0] Int32.to_int (val_ptr_i32 self.current.perm) = 1)

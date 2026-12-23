@@ -2,31 +2,31 @@ module M_exclusivity
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
   use creusot.int.Int32
-  
+
   type t_Resource_Excl_i32
-  
+
   type t_Id
-  
+
   function id_Excl_i32 (self: t_Resource_Excl_i32) : t_Id
-  
+
   let id_Excl_i32'0 (self: t_Resource_Excl_i32) (return (x: t_Id)) = any
     [ return (result: t_Id) -> {[@stop_split] [@expl:id ensures] result = id_Excl_i32 self} (! return {result}) ]
-  
+
   let eq_Id (self: t_Id) (other: t_Id) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result = (self = other)} (! return {result}) ]
-  
+
   type t_Excl_i32 = { f0: Int32.t }
-  
+
   type t_Option_Excl_i32 = None | Some t_Excl_i32
-  
+
   function op_Excl_i32 (self: t_Excl_i32) (_other: t_Excl_i32) : t_Option_Excl_i32 = None
-  
+
   function commutative_Excl_i32 (a: t_Excl_i32) (b: t_Excl_i32) : ()
-  
+
   axiom commutative_Excl_i32_spec: forall a: t_Excl_i32, b: t_Excl_i32. op_Excl_i32 a b = op_Excl_i32 b a
-  
+
   function val_Excl_i32 (self: t_Resource_Excl_i32) : t_Excl_i32
-  
+
   let valid_op_lemma_Excl_i32 (self: MutBorrow.t t_Resource_Excl_i32) (other: t_Resource_Excl_i32) (return (x: ())) =
   {[@stop_split] [@expl:valid_op_lemma requires] id_Excl_i32 self.current = id_Excl_i32 other}
     any
@@ -36,16 +36,16 @@ module M_exclusivity
       /\ ([@stop_split] [@expl:valid_op_lemma ensures #1] op_Excl_i32 (val_Excl_i32 self.current) (val_Excl_i32 other)
       <> None)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_Resource_Excl_i32 [@inline:trivial] (_1: MutBorrow.t t_Resource_Excl_i32) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Resource_Excl_i32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let exclusivity (x: MutBorrow.t t_Resource_Excl_i32) (y: t_Resource_Excl_i32) (return (x'0: ())) = (! bb0
     [ bb0 = s0
       [ s0 = id_Excl_i32'0 {x.current} (fun (_x: t_Id) -> [ &_10 <- _x ] s1)

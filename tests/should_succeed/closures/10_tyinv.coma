@@ -1,49 +1,49 @@
 module M_f
   use creusot.int.UInt32
   use creusot.prelude.Any
-  
+
   type t_T
-  
+
   type t_Zero_T = { f0: UInt32.t; f1: t_T }
-  
+
   predicate invariant_Zero_T (self: t_Zero_T) = UInt32.t'int self.f0 = 0
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate inv_Zero_T (_1: t_Zero_T)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Zero_T [inv_Zero_T _1]. inv_Zero_T _1 = (invariant_Zero_T _1 /\ inv_T _1.f1)
-  
+
   predicate resolve_T (_1: t_T)
-  
+
   predicate resolve_Zero_T (_1: t_Zero_T)
-  
+
   axiom resolve_axiom [@rewrite]: forall _1: t_Zero_T [resolve_Zero_T _1]. resolve_Zero_T _1 = resolve_T _1.f1
-  
+
   type closure0 = { c0: t_Zero_T; c1: t_Zero_T }
-  
+
   type closure1 = { c0'0: t_Zero_T }
-  
+
   predicate invariant_ref_Zero_T [@inline:trivial] (self: t_Zero_T) = inv_Zero_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_Zero_T
-  
+
   predicate inv_ref_Zero_T [@inline:trivial] (_1: t_Zero_T) = invariant_ref_Zero_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_Zero_T
-  
+
   predicate inv_closure1 [@inline:trivial] (_1: closure1) = let {c0'0 = x0} = _1 in inv_ref_Zero_T x0
-  
+
   meta "rewrite_def" predicate inv_closure1
-  
+
   predicate invariant_ref_closure1 [@inline:trivial] (self: closure1) = inv_closure1 self
-  
+
   meta "rewrite_def" predicate invariant_ref_closure1
-  
+
   predicate inv_ref_closure1 [@inline:trivial] (_1: closure1) = invariant_ref_closure1 _1
-  
+
   meta "rewrite_def" predicate inv_ref_closure1
-  
+
   let closure1 (self: closure1) (return (x: UInt32.t)) =
   {[@stop_split] [@expl:closure 'self' type invariant] inv_ref_closure1 self}
     (! bb0
@@ -58,35 +58,35 @@ module M_f
     | & res: UInt32.t = Any.any_l ()
     | & _6: t_Zero_T = Any.any_l () ])
     [ return (result: UInt32.t) -> {[@stop_split] [@expl:closure ensures] UInt32.t'int result = 0} (! return {result}) ]
-  
+
   predicate precondition_closure1 (self: closure1) (args: ()) = true
-  
+
   meta "rewrite_def" predicate precondition_closure1
-  
+
   predicate postcondition_closure1 (self: closure1) (args: ()) (result: UInt32.t) = UInt32.t'int result = 0
-  
+
   meta "rewrite_def" predicate postcondition_closure1
-  
+
   let call_closure1 (self: closure1) (args: ()) (return (x: UInt32.t)) =
   {[@stop_split] [@expl:call_closure1 requires] ([@stop_split] [@expl:call 'self' type invariant] inv_ref_closure1 self)
     /\ ([@stop_split] [@expl:call requires] precondition_closure1 self args)}
     any
     [ return (result: UInt32.t) -> {[@stop_split] [@expl:call ensures] postcondition_closure1 self args result}
       (! return {result}) ]
-  
+
   predicate inv_closure0 [@inline:trivial] (_1: closure0) =
     let {c0 = x0; c1 = x1} = _1 in inv_ref_Zero_T x0 /\ inv_ref_Zero_T x1
-  
+
   meta "rewrite_def" predicate inv_closure0
-  
+
   predicate invariant_ref_closure0 [@inline:trivial] (self: closure0) = inv_closure0 self
-  
+
   meta "rewrite_def" predicate invariant_ref_closure0
-  
+
   predicate inv_ref_closure0 [@inline:trivial] (_1: closure0) = invariant_ref_closure0 _1
-  
+
   meta "rewrite_def" predicate inv_ref_closure0
-  
+
   let closure0 (self: closure0) (return (x: UInt32.t)) =
   {[@stop_split] [@expl:closure 'self' type invariant] inv_ref_closure0 self}
     (! bb0
@@ -106,26 +106,26 @@ module M_f
     | & _10: () = Any.any_l ()
     | & _11: t_Zero_T = Any.any_l () ])
     [ return (result: UInt32.t) -> {[@stop_split] [@expl:closure ensures] UInt32.t'int result = 0} (! return {result}) ]
-  
+
   predicate precondition_closure0 (self: closure0) (args: ()) = true
-  
+
   meta "rewrite_def" predicate precondition_closure0
-  
+
   predicate postcondition_closure0 (self: closure0) (args: ()) (result: UInt32.t) = UInt32.t'int result = 0
-  
+
   meta "rewrite_def" predicate postcondition_closure0
-  
+
   let call_closure0 (self: closure0) (args: ()) (return (x: UInt32.t)) =
   {[@stop_split] [@expl:call_closure0 requires] ([@stop_split] [@expl:call 'self' type invariant] inv_ref_closure0 self)
     /\ ([@stop_split] [@expl:call requires] precondition_closure0 self args)}
     any
     [ return (result: UInt32.t) -> {[@stop_split] [@expl:call ensures] postcondition_closure0 self args result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let f_T (x: t_Zero_T) (y: t_Zero_T) (return (x'0: ())) =
   {[@stop_split] [@expl:f_T requires] ([@stop_split] [@expl:f 'x' type invariant] inv_Zero_T x)
     /\ ([@stop_split] [@expl:f 'y' type invariant] inv_Zero_T y)}

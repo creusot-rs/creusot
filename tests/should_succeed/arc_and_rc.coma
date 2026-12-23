@@ -4,33 +4,33 @@ module M_arc
   use creusot.prelude.Opaque
   use creusot.int.UInt64
   use creusot.prelude.Ptr
-  
+
   type t_Arc_i32_Global
-  
+
   predicate inv_Arc_i32_Global (_1: t_Arc_i32_Global)
-  
+
   function deref_Arc_i32_Global (self: t_Arc_i32_Global) : Int32.t
-  
+
   let new_i32 (data: Int32.t) (return (x: t_Arc_i32_Global)) = any
     [ return (result: t_Arc_i32_Global) ->
     {[@stop_split] [@expl:new_i32 ensures] ([@stop_split] [@expl:new result type invariant] inv_Arc_i32_Global result)
       /\ ([@stop_split] [@expl:new ensures] deref_Arc_i32_Global result = data)}
       (! return {result}) ]
-  
+
   predicate invariant_ref_Arc_i32_Global [@inline:trivial] (self: t_Arc_i32_Global) = inv_Arc_i32_Global self
-  
+
   meta "rewrite_def" predicate invariant_ref_Arc_i32_Global
-  
+
   predicate inv_ref_Arc_i32_Global [@inline:trivial] (_1: t_Arc_i32_Global) = invariant_ref_Arc_i32_Global _1
-  
+
   meta "rewrite_def" predicate inv_ref_Arc_i32_Global
-  
+
   let as_ref_Arc_i32_Global (self: t_Arc_i32_Global) (return (x: Int32.t)) =
   {[@stop_split] [@expl:as_ref 'self' type invariant] inv_ref_Arc_i32_Global self}
     any
     [ return (result: Int32.t) -> {[@stop_split] [@expl:as_ref ensures] result = deref_Arc_i32_Global self}
       (! return {result}) ]
-  
+
   let clone_Arc_i32_Global (self: t_Arc_i32_Global) (return (x: t_Arc_i32_Global)) =
   {[@stop_split] [@expl:clone 'self' type invariant] inv_ref_Arc_i32_Global self}
     any
@@ -38,20 +38,20 @@ module M_arc
     {[@stop_split] [@expl:clone_Arc_i32_Global ensures] ([@stop_split] [@expl:clone result type invariant] inv_Arc_i32_Global result)
       /\ ([@stop_split] [@expl:clone ensures] result = self)}
       (! return {result}) ]
-  
+
   predicate resolve_Arc_i32_Global (_1: t_Arc_i32_Global)
-  
+
   type t_PtrDeepModel__private
-  
+
   type t_PtrDeepModel = { addr: UInt64.t; t_PtrDeepModel__private: t_PtrDeepModel__private }
-  
+
   function deep_model_ptr_i32 (self: Opaque.ptr) : t_PtrDeepModel
-  
+
   axiom deep_model_ptr_i32_spec: forall self: Opaque.ptr [deep_model_ptr_i32 self]. (deep_model_ptr_i32 self).addr
       = Ptr.addr_logic_u64 self
-  
+
   function as_ptr_Arc_i32_Global (self: t_Arc_i32_Global) : Opaque.ptr
-  
+
   let ptr_eq_i32 (this: t_Arc_i32_Global) (other: t_Arc_i32_Global) (return (x: bool)) =
   {[@stop_split] [@expl:ptr_eq_i32 requires] ([@stop_split] [@expl:ptr_eq 'this' type invariant] inv_ref_Arc_i32_Global this)
     /\ ([@stop_split] [@expl:ptr_eq 'other' type invariant] inv_ref_Arc_i32_Global other)}
@@ -60,14 +60,14 @@ module M_arc
         = (deep_model_ptr_i32 (as_ptr_Arc_i32_Global this) = deep_model_ptr_i32 (as_ptr_Arc_i32_Global other)))
       /\ ([@stop_split] [@expl:ptr_eq ensures #1] result -> this = other)}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let arc (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = new_i32 {(1: Int32.t)} (fun (_x: t_Arc_i32_Global) -> [ &arc <- _x ] s1)
+      [ s0 = new_i32 {1: Int32.t} (fun (_x: t_Arc_i32_Global) -> [ &arc <- _x ] s1)
       | s1 = {[@expl:assertion] Int32.to_int (deref_Arc_i32_Global arc) = 1} s2
       | s2 = as_ref_Arc_i32_Global {arc} (fun (_x: Int32.t) -> [ &inner <- _x ] s3)
       | s3 = {[@expl:assertion] Int32.to_int inner = 1} s4
@@ -79,7 +79,7 @@ module M_arc
       | s9 = [ &_20 <- arc2 ] s10
       | s10 = ptr_eq_i32 {_18} {_20} (fun (_x: bool) -> [ &b <- _x ] s11)
       | s11 = {[@expl:assertion] b} s12
-      | s12 = new_i32 {(2: Int32.t)} (fun (_x: t_Arc_i32_Global) -> [ &arc3 <- _x ] s13)
+      | s12 = new_i32 {2: Int32.t} (fun (_x: t_Arc_i32_Global) -> [ &arc3 <- _x ] s13)
       | s13 = s14 [ _ck -> (! {[@expl:type invariant] inv_Arc_i32_Global arc} any) ]
       | s14 = -{resolve_Arc_i32_Global arc}- s15
       | s15 = [ &_27 <- arc ] s16
@@ -106,33 +106,33 @@ module M_rc
   use creusot.prelude.Any
   use creusot.prelude.Ptr
   use creusot.prelude.Opaque
-  
+
   type t_Rc_i32_Global
-  
+
   predicate inv_Rc_i32_Global (_1: t_Rc_i32_Global)
-  
+
   function deref_Rc_i32_Global (self: t_Rc_i32_Global) : Int32.t
-  
+
   let new_i32 (value: Int32.t) (return (x: t_Rc_i32_Global)) = any
     [ return (result: t_Rc_i32_Global) ->
     {[@stop_split] [@expl:new_i32 ensures] ([@stop_split] [@expl:new result type invariant] inv_Rc_i32_Global result)
       /\ ([@stop_split] [@expl:new ensures] deref_Rc_i32_Global result = value)}
       (! return {result}) ]
-  
+
   predicate invariant_ref_Rc_i32_Global [@inline:trivial] (self: t_Rc_i32_Global) = inv_Rc_i32_Global self
-  
+
   meta "rewrite_def" predicate invariant_ref_Rc_i32_Global
-  
+
   predicate inv_ref_Rc_i32_Global [@inline:trivial] (_1: t_Rc_i32_Global) = invariant_ref_Rc_i32_Global _1
-  
+
   meta "rewrite_def" predicate inv_ref_Rc_i32_Global
-  
+
   let as_ref_Rc_i32_Global (self: t_Rc_i32_Global) (return (x: Int32.t)) =
   {[@stop_split] [@expl:as_ref 'self' type invariant] inv_ref_Rc_i32_Global self}
     any
     [ return (result: Int32.t) -> {[@stop_split] [@expl:as_ref ensures] result = deref_Rc_i32_Global self}
       (! return {result}) ]
-  
+
   let clone_Rc_i32_Global (self: t_Rc_i32_Global) (return (x: t_Rc_i32_Global)) =
   {[@stop_split] [@expl:clone 'self' type invariant] inv_ref_Rc_i32_Global self}
     any
@@ -140,11 +140,11 @@ module M_rc
     {[@stop_split] [@expl:clone_Rc_i32_Global ensures] ([@stop_split] [@expl:clone result type invariant] inv_Rc_i32_Global result)
       /\ ([@stop_split] [@expl:clone ensures] result = self)}
       (! return {result}) ]
-  
+
   predicate resolve_Rc_i32_Global (_1: t_Rc_i32_Global)
-  
+
   function as_ptr_Rc_i32_Global (self: t_Rc_i32_Global) : Opaque.ptr
-  
+
   let ptr_eq_i32 (this: t_Rc_i32_Global) (other: t_Rc_i32_Global) (return (x: bool)) =
   {[@stop_split] [@expl:ptr_eq_i32 requires] ([@stop_split] [@expl:ptr_eq 'this' type invariant] inv_ref_Rc_i32_Global this)
     /\ ([@stop_split] [@expl:ptr_eq 'other' type invariant] inv_ref_Rc_i32_Global other)}
@@ -153,14 +153,14 @@ module M_rc
         = (Ptr.addr_logic_u64 (as_ptr_Rc_i32_Global this) = Ptr.addr_logic_u64 (as_ptr_Rc_i32_Global other)))
       /\ ([@stop_split] [@expl:ptr_eq ensures #1] result -> this = other)}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let rc (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = new_i32 {(1: Int32.t)} (fun (_x: t_Rc_i32_Global) -> [ &rc <- _x ] s1)
+      [ s0 = new_i32 {1: Int32.t} (fun (_x: t_Rc_i32_Global) -> [ &rc <- _x ] s1)
       | s1 = {[@expl:assertion] Int32.to_int (deref_Rc_i32_Global rc) = 1} s2
       | s2 = as_ref_Rc_i32_Global {rc} (fun (_x: Int32.t) -> [ &inner <- _x ] s3)
       | s3 = {[@expl:assertion] Int32.to_int inner = 1} s4
@@ -172,7 +172,7 @@ module M_rc
       | s9 = [ &_20 <- rc2 ] s10
       | s10 = ptr_eq_i32 {_18} {_20} (fun (_x: bool) -> [ &b <- _x ] s11)
       | s11 = {[@expl:assertion] b} s12
-      | s12 = new_i32 {(2: Int32.t)} (fun (_x: t_Rc_i32_Global) -> [ &rc3 <- _x ] s13)
+      | s12 = new_i32 {2: Int32.t} (fun (_x: t_Rc_i32_Global) -> [ &rc3 <- _x ] s13)
       | s13 = s14 [ _ck -> (! {[@expl:type invariant] inv_Rc_i32_Global rc} any) ]
       | s14 = -{resolve_Rc_i32_Global rc}- s15
       | s15 = [ &_27 <- rc ] s16

@@ -1,41 +1,41 @@
 module M_rev
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
-  
+
   type t_T
-  
+
   type tup2_T_List_T = { f0: t_T; f1: t_List_T }
   with t_List_T = Nil | Cons tup2_T_List_T
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate inv_List_T (_1: t_List_T)
-  
+
   predicate inv_tup2_T_List_T [@inline:trivial] (_1: tup2_T_List_T) = inv_T _1.f0 /\ inv_List_T _1.f1
-  
+
   meta "rewrite_def" predicate inv_tup2_T_List_T
-  
+
   predicate invariant_Box_tup2_T_List_T_Global (self: tup2_T_List_T) = inv_tup2_T_List_T self
-  
+
   predicate inv_Box_tup2_T_List_T_Global [@inline:trivial] (_1: tup2_T_List_T) = invariant_Box_tup2_T_List_T_Global _1
-  
+
   meta "rewrite_def" predicate inv_Box_tup2_T_List_T_Global
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_List_T [inv_List_T _1]. inv_List_T _1
       = match _1 with
         | Nil -> true
         | Cons f0'0 -> inv_Box_tup2_T_List_T_Global f0'0
         end
-  
+
   predicate invariant_refmut_List_T [@inline:trivial] (self: MutBorrow.t t_List_T) =
     inv_List_T self.current /\ inv_List_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_List_T
-  
+
   predicate inv_refmut_List_T [@inline:trivial] (_1: MutBorrow.t t_List_T) = invariant_refmut_List_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_List_T
-  
+
   let replace_List_T (dest: MutBorrow.t t_List_T) (src: t_List_T) (return (x: t_List_T)) =
   {[@stop_split] [@expl:replace_List_T requires] ([@stop_split] [@expl:replace 'dest' type invariant] inv_refmut_List_T dest)
     /\ ([@stop_split] [@expl:replace 'src' type invariant] inv_List_T src)}
@@ -45,12 +45,12 @@ module M_rev
       /\ ([@stop_split] [@expl:replace ensures #0] dest.final = src)
       /\ ([@stop_split] [@expl:replace ensures #1] result = dest.current)}
       (! return {result}) ]
-  
+
   function rev_append_T (n: t_List_T) (o: t_List_T) : t_List_T = match n with
       | Nil -> o
       | Cons {f0 = hd; f1 = tl} -> rev_append_T tl (Cons { f0 = hd; f1 = o })
       end
-  
+
   let elim_Cons (_x: t_List_T) (return (f0'0: tup2_T_List_T)) = any
     [ _k (f0'0: tup2_T_List_T) -> {Cons f0'0 = _x} (! return {f0'0})
     | _chk -> (! {[@expl:elim Cons] match _x with
@@ -58,33 +58,33 @@ module M_rev
         | _ -> false
         end}
       any) ]
-  
+
   predicate resolve_T (_1: t_T)
-  
+
   predicate resolve_List_T (_1: t_List_T)
-  
+
   predicate resolve_tup2_T_List_T [@inline:trivial] (_1: tup2_T_List_T) = resolve_T _1.f0 /\ resolve_List_T _1.f1
-  
+
   meta "rewrite_def" predicate resolve_tup2_T_List_T
-  
+
   predicate resolve_Box_tup2_T_List_T_Global [@inline:trivial] (_1: tup2_T_List_T) = resolve_tup2_T_List_T _1
-  
+
   meta "rewrite_def" predicate resolve_Box_tup2_T_List_T_Global
-  
+
   axiom resolve_axiom [@rewrite]: forall _1: t_List_T [resolve_List_T _1]. resolve_List_T _1
       = match _1 with
         | Nil -> true
         | Cons x0 -> resolve_Box_tup2_T_List_T_Global x0
         end
-  
+
   predicate resolve_refmut_List_T [@inline:trivial] (_1: MutBorrow.t t_List_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_List_T
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let rev_T (l: MutBorrow.t t_List_T) (return (x: ())) =
   {[@stop_split] [@expl:rev 'l' type invariant] inv_refmut_List_T l}
     (! bb0

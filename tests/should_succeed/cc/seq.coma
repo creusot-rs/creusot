@@ -5,37 +5,37 @@ module M_f
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   let new_refmut_usize (return (x: Seq.seq (MutBorrow.t UInt64.t))) = any
     [ return (result: Seq.seq (MutBorrow.t UInt64.t)) -> {[@stop_split] [@expl:new ensures] result
       = (Seq.empty: Seq.seq (MutBorrow.t UInt64.t))}
       (! return {result}) ]
-  
+
   let into_inner_Seq_refmut_usize (self: Seq.seq (MutBorrow.t UInt64.t)) (return (x: Seq.seq (MutBorrow.t UInt64.t))) =
   any
     [ return (result: Seq.seq (MutBorrow.t UInt64.t)) -> {[@stop_split] [@expl:into_inner ensures] result = self}
       (! return {result}) ]
-  
+
   function cons_refmut_usize [@inline:trivial] (self: Seq.seq (MutBorrow.t UInt64.t)) (x: MutBorrow.t UInt64.t) : Seq.seq (MutBorrow.t UInt64.t)
    = Seq.cons x self
-  
+
   meta "rewrite_def" function cons_refmut_usize
-  
+
   let push_front_refmut_usize (self: MutBorrow.t (Seq.seq (MutBorrow.t UInt64.t))) (x: MutBorrow.t UInt64.t)
     (return (x'0: ())) = any
     [ return (result: ()) -> {[@stop_split] [@expl:push_front ensures] self.final = cons_refmut_usize self.current x}
       (! return {result}) ]
-  
+
   let new (value: Int128.t) (return (x: int)) = any
     [ return (result: int) -> {[@stop_split] [@expl:new ensures] result = Int128.to_int value} (! return {result}) ]
-  
+
   let deref_Ghost_Int (self: int) (return (x: int)) = any
     [ return (result: int) -> {[@stop_split] [@expl:deref ensures] result = self} (! return {result}) ]
-  
+
   type t_Option_refmut_refmut_usize = None | Some (MutBorrow.t (MutBorrow.t UInt64.t))
-  
+
   type t_Option_ref_refmut_usize = None'0 | Some'0 (MutBorrow.t UInt64.t)
-  
+
   let get_mut_refmut_usize (self: MutBorrow.t (Seq.seq (MutBorrow.t UInt64.t))) (index: int)
     (return (x: t_Option_refmut_refmut_usize)) = any
     [ return (result: t_Option_refmut_refmut_usize) ->
@@ -60,40 +60,40 @@ module M_f
           = (if 0 <= i /\ i < Seq.length self.final then Some'0 (Seq.get self.final i) else None'0))
       /\ ([@stop_split] [@expl:get_mut ensures #2] Seq.length self.current = Seq.length self.final)}
       (! return {result}) ]
-  
+
   let unwrap_refmut_refmut_usize (self: t_Option_refmut_refmut_usize) (return (x: MutBorrow.t (MutBorrow.t UInt64.t))) =
   {[@stop_split] [@expl:unwrap requires] self <> None}
     any
     [ return (result: MutBorrow.t (MutBorrow.t UInt64.t)) -> {[@stop_split] [@expl:unwrap ensures] Some result = self}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_refmut_usize [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t UInt64.t)) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_refmut_usize
-  
+
   predicate resolve_refmut_usize [@inline:trivial] (_1: MutBorrow.t UInt64.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_usize
-  
+
   predicate resolve_Seq_refmut_usize (self: Seq.seq (MutBorrow.t UInt64.t)) =
     forall i: int. 0 <= i /\ i < Seq.length self -> resolve_refmut_usize (Seq.get self i)
-  
+
   predicate resolve_Seq_refmut_usize'0 [@inline:trivial] (_1: Seq.seq (MutBorrow.t UInt64.t)) =
     resolve_Seq_refmut_usize _1
-  
+
   meta "rewrite_def" predicate resolve_Seq_refmut_usize'0
-  
+
   let new_usize (x: UInt64.t) (return (x'0: UInt64.t)) = any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let f (return (x: UInt64.t)) = (! bb0
     [ bb0 = s0
-      [ s0 = [ &x <- (0: UInt64.t) ] s1
+      [ s0 = [ &x <- 0: UInt64.t ] s1
       | s1 = new_refmut_usize (fun (_x: Seq.seq (MutBorrow.t UInt64.t)) -> [ &_5 <- _x ] s2)
       | s2 = into_inner_Seq_refmut_usize {_5} (fun (_x: Seq.seq (MutBorrow.t UInt64.t)) -> [ &s <- _x ] s3)
       | s3 = MutBorrow.borrow_mut <UInt64.t> {x}
@@ -101,13 +101,13 @@ module M_f
       | s4 = MutBorrow.borrow_mut <Seq.seq (MutBorrow.t UInt64.t)> {s}
           (fun (_bor: MutBorrow.t (Seq.seq (MutBorrow.t UInt64.t))) -> [ &_7 <- _bor ] [ &s <- _bor.final ] s5)
       | s5 = push_front_refmut_usize {_7} {_8} (fun (_x: ()) -> [ &_6 <- _x ] s6)
-      | s6 = new {(0: Int128.t)} (fun (_x: int) -> [ &_15 <- _x ] s7)
+      | s6 = new {0: Int128.t} (fun (_x: int) -> [ &_15 <- _x ] s7)
       | s7 = deref_Ghost_Int {_15} (fun (_x: int) -> [ &_13 <- _x ] s8)
       | s8 = MutBorrow.borrow_mut <Seq.seq (MutBorrow.t UInt64.t)> {s}
           (fun (_bor: MutBorrow.t (Seq.seq (MutBorrow.t UInt64.t))) -> [ &_11 <- _bor ] [ &s <- _bor.final ] s9)
       | s9 = get_mut_refmut_usize {_11} {_13} (fun (_x: t_Option_refmut_refmut_usize) -> [ &_10 <- _x ] s10)
       | s10 = unwrap_refmut_refmut_usize {_10} (fun (_x: MutBorrow.t (MutBorrow.t UInt64.t)) -> [ &_9 <- _x ] s11)
-      | s11 = [ &_9 <- { _9 with current = { _9.current with current = (1: UInt64.t) } } ] s12
+      | s11 = [ &_9 <- { _9 with current = { _9.current with current = 1: UInt64.t } } ] s12
       | s12 = -{resolve_refmut_refmut_usize _9}- s13
       | s13 = -{resolve_Seq_refmut_usize'0 s}- s14
       | s14 = new_usize {x} (fun (_x: UInt64.t) -> [ &_ret <- _x ] s15)
@@ -130,90 +130,90 @@ module M_g
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   type t_Range_Int = { start: int; end': int }
-  
+
   function index_Seq_Int [@inline:trivial] (self: Seq.seq int) (range: t_Range_Int) : Seq.seq int =
     Seq.([..]) self range.start range.end'
-  
+
   meta "rewrite_def" function index_Seq_Int
-  
+
   type t_RangeInclusive_Int
-  
+
   function start_log_RangeInclusive_Int (self: t_RangeInclusive_Int) : int
-  
+
   function end_log_RangeInclusive_Int (self: t_RangeInclusive_Int) : int
-  
+
   function index_Seq_Int'0 [@inline:trivial] (self: Seq.seq int) (range: t_RangeInclusive_Int) : Seq.seq int =
     Seq.([..]) self (start_log_RangeInclusive_Int range) (end_log_RangeInclusive_Int range + 1)
-  
+
   meta "rewrite_def" function index_Seq_Int'0
-  
+
   function deep_model_Int [@inline:trivial] (self: int) : int = self
-  
+
   meta "rewrite_def" function deep_model_Int
-  
+
   predicate is_empty_log_RangeInclusive_Int (self: t_RangeInclusive_Int)
-  
+
   axiom is_empty_log_RangeInclusive_Int_spec:
     forall self: t_RangeInclusive_Int [is_empty_log_RangeInclusive_Int self]. not is_empty_log_RangeInclusive_Int self
       -> deep_model_Int (start_log_RangeInclusive_Int self) <= deep_model_Int (end_log_RangeInclusive_Int self)
-  
+
   function new_log_RangeInclusive_Int (start'0: int) (end''0: int) : t_RangeInclusive_Int
-  
+
   axiom new_log_RangeInclusive_Int_spec:
     forall start'0: int, end''0: int [new_log_RangeInclusive_Int start'0 end''0]. start'0
       = start_log_RangeInclusive_Int (new_log_RangeInclusive_Int start'0 end''0)
-  
+
   axiom new_log_RangeInclusive_Int_spec'0:
     forall start'0: int, end''0: int [new_log_RangeInclusive_Int start'0 end''0]. end''0
       = end_log_RangeInclusive_Int (new_log_RangeInclusive_Int start'0 end''0)
-  
+
   axiom new_log_RangeInclusive_Int_spec'1:
     forall start'0: int, end''0: int [new_log_RangeInclusive_Int start'0 end''0]. deep_model_Int start'0
         <= deep_model_Int end''0 -> not is_empty_log_RangeInclusive_Int (new_log_RangeInclusive_Int start'0 end''0)
-  
+
   type t_RangeFrom_Int = { start'0: int }
-  
+
   function index_Seq_Int'1 [@inline:trivial] (self: Seq.seq int) (range: t_RangeFrom_Int) : Seq.seq int =
     Seq.([..]) self range.start'0 (Seq.length self)
-  
+
   meta "rewrite_def" function index_Seq_Int'1
-  
+
   predicate is_empty_log_Int (self: Seq.seq int)
-  
+
   axiom is_empty_log_Int_def: forall self: Seq.seq int [is_empty_log_Int self]. is_empty_log_Int self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_Int_spec: forall self: Seq.seq int [is_empty_log_Int self]. is_empty_log_Int self
       = (self = (Seq.empty: Seq.seq int))
-  
+
   type t_RangeTo_Int = { end''0: int }
-  
+
   function index_Seq_Int'2 [@inline:trivial] (self: Seq.seq int) (range: t_RangeTo_Int) : Seq.seq int =
     Seq.([..]) self 0 range.end''0
-  
+
   meta "rewrite_def" function index_Seq_Int'2
-  
+
   type t_RangeToInclusive_Int = { end''1: int }
-  
+
   function index_Seq_Int'3 [@inline:trivial] (self: Seq.seq int) (range: t_RangeToInclusive_Int) : Seq.seq int =
     Seq.([..]) self 0 (range.end''1 + 1)
-  
+
   meta "rewrite_def" function index_Seq_Int'3
-  
+
   function index_Seq_Int'4 [@inline:trivial] (self: Seq.seq int) (_2: ()) : Seq.seq int = self
-  
+
   meta "rewrite_def" function index_Seq_Int'4
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let g (s: Seq.seq int) (return (x: ())) = {[@stop_split] [@expl:g requires] ge_log_Int (Seq.length s) 1}
     (! bb0
     [ bb0 = return {_ret} ] [ & _ret: () = Any.any_l () ])

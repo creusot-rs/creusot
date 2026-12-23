@@ -4,42 +4,42 @@ module M_reverse_ghost
   use seq.Seq
   use seq.Reverse
   use int.Int
-  
+
   type t_T
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate invariant_ref_T [@inline:trivial] (self: t_T) = inv_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_T
-  
+
   predicate inv_ref_T [@inline:trivial] (_1: t_T) = invariant_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_T
-  
+
   predicate invariant_Seq_T [@inline:trivial] (self: Seq.seq t_T) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_T (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_T
-  
+
   predicate inv_Seq_T [@inline:trivial] (_1: Seq.seq t_T) = invariant_Seq_T _1
-  
+
   meta "rewrite_def" predicate inv_Seq_T
-  
+
   predicate invariant_Ghost_Seq_T [@inline:trivial] (self: Seq.seq t_T) = inv_Seq_T self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_Seq_T
-  
+
   predicate inv_Ghost_Seq_T [@inline:trivial] (_1: Seq.seq t_T) = invariant_Ghost_Seq_T _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_Seq_T
-  
+
   let new_T (return (x: Seq.seq t_T)) = any
     [ return (result: Seq.seq t_T) ->
     {[@stop_split] [@expl:new_T ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_Seq_T result)
       /\ ([@stop_split] [@expl:new ensures] result = (Seq.empty: Seq.seq t_T))}
       (! return {result}) ]
-  
+
   let into_inner_Seq_T (self: Seq.seq t_T) (return (x: Seq.seq t_T)) =
   {[@stop_split] [@expl:into_inner 'self' type invariant] inv_Ghost_Seq_T self}
     any
@@ -47,13 +47,13 @@ module M_reverse_ghost
     {[@stop_split] [@expl:into_inner_Seq_T ensures] ([@stop_split] [@expl:into_inner result type invariant] inv_Seq_T result)
       /\ ([@stop_split] [@expl:into_inner ensures] result = self)}
       (! return {result}) ]
-  
+
   type t_Iter_T
-  
+
   predicate inv_Iter_T (_1: t_Iter_T)
-  
+
   function view_Iter_T (self: t_Iter_T) : Seq.seq t_T
-  
+
   let into_iter_Seq_T (self: Seq.seq t_T) (return (x: t_Iter_T)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_Seq_T self}
     any
@@ -61,68 +61,68 @@ module M_reverse_ghost
     {[@stop_split] [@expl:into_iter_Seq_T ensures] ([@stop_split] [@expl:into_iter result type invariant] inv_Iter_T result)
       /\ ([@stop_split] [@expl:into_iter ensures] self = view_Iter_T result)}
       (! return {result}) ]
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate well_founded_relation_Int [@inline:trivial] (self: int) (other: int) =
     ge_log_Int self 0 /\ gt_log_Int self other
-  
+
   meta "rewrite_def" predicate well_founded_relation_Int
-  
+
   type t_Option_T = None | Some t_T
-  
+
   predicate invariant_refmut_Iter_T [@inline:trivial] (self: MutBorrow.t t_Iter_T) =
     inv_Iter_T self.current /\ inv_Iter_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Iter_T
-  
+
   predicate inv_refmut_Iter_T [@inline:trivial] (_1: MutBorrow.t t_Iter_T) = invariant_refmut_Iter_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Iter_T
-  
+
   predicate inv_Option_T (_1: t_Option_T)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Option_T [inv_Option_T _1]. inv_Option_T _1
       = match _1 with
         | None -> true
         | Some f0 -> inv_T f0
         end
-  
+
   predicate produces_Iter_T [@inline:trivial] (self: t_Iter_T) (visited: Seq.seq t_T) (o: t_Iter_T) =
     Seq.length (view_Iter_T self) = Seq.length visited + Seq.length (view_Iter_T o)
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = Seq.get (view_Iter_T self) i)
     /\ (forall i: int. 0 <= i /\ i < Seq.length (view_Iter_T o)
       -> Seq.get (view_Iter_T o) i = Seq.get (view_Iter_T self) (Seq.length visited + i))
-  
+
   meta "rewrite_def" predicate produces_Iter_T
-  
+
   function produces_trans_Iter_T (_a: t_Iter_T) (_ab: Seq.seq t_T) (_b: t_Iter_T) (_bc: Seq.seq t_T) (_c: t_Iter_T) : ()
-  
+
   axiom produces_trans_Iter_T_spec:
     forall _a: t_Iter_T, _ab: Seq.seq t_T, _b: t_Iter_T, _bc: Seq.seq t_T, _c: t_Iter_T. produces_Iter_T _a _ab _b
       -> produces_Iter_T _b _bc _c -> produces_Iter_T _a (Seq.(++) _ab _bc) _c
-  
+
   function produces_refl_Iter_T (self: t_Iter_T) : ()
-  
+
   axiom produces_refl_Iter_T_spec: forall self: t_Iter_T. produces_Iter_T self (Seq.empty: Seq.seq t_T) self
-  
+
   predicate is_empty_log_T (self: Seq.seq t_T)
-  
+
   axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
-  
+
   axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
       = (self = (Seq.empty: Seq.seq t_T))
-  
+
   predicate completed_Iter_T [@inline:trivial] (self: MutBorrow.t t_Iter_T) = is_empty_log_T (view_Iter_T self.current)
-  
+
   meta "rewrite_def" predicate completed_Iter_T
-  
+
   let next_Iter_T (self: MutBorrow.t t_Iter_T) (return (x: t_Option_T)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Iter_T self}
     any
@@ -133,11 +133,11 @@ module M_reverse_ghost
         | Some v -> produces_Iter_T self.current (Seq.singleton v) self.final
         end)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_Iter_T [@inline:trivial] (_1: MutBorrow.t t_Iter_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Iter_T
-  
+
   let elim_Some (_x: t_Option_T) (return (f0: t_T)) = any
     [ _k (f0: t_T) -> {Some f0 = _x} (! return {f0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -145,52 +145,52 @@ module M_reverse_ghost
         | _ -> false
         end}
       any) ]
-  
+
   predicate invariant_refmut_Seq_T [@inline:trivial] (self: MutBorrow.t (Seq.seq t_T)) =
     inv_Seq_T self.current /\ inv_Seq_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Seq_T
-  
+
   predicate inv_refmut_Seq_T [@inline:trivial] (_1: MutBorrow.t (Seq.seq t_T)) = invariant_refmut_Seq_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Seq_T
-  
+
   function cons_T [@inline:trivial] (self: Seq.seq t_T) (x: t_T) : Seq.seq t_T = Seq.cons x self
-  
+
   meta "rewrite_def" function cons_T
-  
+
   let push_front_T (self: MutBorrow.t (Seq.seq t_T)) (x: t_T) (return (x'0: ())) =
   {[@stop_split] [@expl:push_front_T requires] ([@stop_split] [@expl:push_front 'self' type invariant] inv_refmut_Seq_T self)
     /\ ([@stop_split] [@expl:push_front 'x' type invariant] inv_T x)}
     any
     [ return (result: ()) -> {[@stop_split] [@expl:push_front ensures] self.final = cons_T self.current x}
       (! return {result}) ]
-  
+
   predicate resolve_T (_1: t_T)
-  
+
   predicate resolve_Option_T (_1: t_Option_T)
-  
+
   axiom resolve_axiom [@rewrite]: forall _1: t_Option_T [resolve_Option_T _1]. resolve_Option_T _1
       = match _1 with
         | None -> true
         | Some x0 -> resolve_T x0
         end
-  
+
   predicate resolve_Seq_T (self: Seq.seq t_T) =
     forall i: int. 0 <= i /\ i < Seq.length self -> resolve_T (Seq.get self i)
-  
+
   predicate resolve_Seq_T'0 [@inline:trivial] (_1: Seq.seq t_T) = resolve_Seq_T _1
-  
+
   meta "rewrite_def" predicate resolve_Seq_T'0
-  
+
   predicate resolve_Iter_T [@inline:trivial] (self: t_Iter_T) = resolve_Seq_T'0 (view_Iter_T self)
-  
+
   meta "rewrite_def" predicate resolve_Iter_T
-  
+
   predicate resolve_Iter_T'0 (_1: t_Iter_T)
-  
+
   axiom resolve_axiom'0: forall _1: t_Iter_T [resolve_Iter_T'0 _1]. resolve_Iter_T'0 _1 -> resolve_Iter_T _1
-  
+
   let new_Seq_T (x: Seq.seq t_T) (return (x'0: Seq.seq t_T)) =
   {[@stop_split] [@expl:new 'x' type invariant] inv_Seq_T x}
     any
@@ -198,11 +198,11 @@ module M_reverse_ghost
     {[@stop_split] [@expl:new_Seq_T ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_Seq_T result)
       /\ ([@stop_split] [@expl:new ensures] result = x)}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let reverse_ghost_T (s: Seq.seq t_T) (return (x: Seq.seq t_T)) =
   {[@stop_split] [@expl:reverse_ghost 's' type invariant] inv_Ghost_Seq_T s}
     (! bb0
@@ -286,50 +286,50 @@ module M_reverse_ghost_ref
   use seq.Seq
   use seq.Reverse
   use int.Int
-  
+
   type t_T
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate invariant_ref_T [@inline:trivial] (self: t_T) = inv_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_T
-  
+
   predicate inv_ref_T [@inline:trivial] (_1: t_T) = invariant_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_T
-  
+
   predicate invariant_ref_ref_T [@inline:trivial] (self: t_T) = inv_ref_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_ref_T
-  
+
   predicate inv_ref_ref_T [@inline:trivial] (_1: t_T) = invariant_ref_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_ref_T
-  
+
   predicate invariant_Seq_ref_T [@inline:trivial] (self: Seq.seq t_T) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_ref_T (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_ref_T
-  
+
   predicate inv_Seq_ref_T [@inline:trivial] (_1: Seq.seq t_T) = invariant_Seq_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_Seq_ref_T
-  
+
   predicate invariant_Ghost_Seq_ref_T [@inline:trivial] (self: Seq.seq t_T) = inv_Seq_ref_T self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_Seq_ref_T
-  
+
   predicate inv_Ghost_Seq_ref_T [@inline:trivial] (_1: Seq.seq t_T) = invariant_Ghost_Seq_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_Seq_ref_T
-  
+
   let new_ref_T (return (x: Seq.seq t_T)) = any
     [ return (result: Seq.seq t_T) ->
     {[@stop_split] [@expl:new_ref_T ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_Seq_ref_T result)
       /\ ([@stop_split] [@expl:new ensures] result = (Seq.empty: Seq.seq t_T))}
       (! return {result}) ]
-  
+
   let into_inner_Seq_ref_T (self: Seq.seq t_T) (return (x: Seq.seq t_T)) =
   {[@stop_split] [@expl:into_inner 'self' type invariant] inv_Ghost_Seq_ref_T self}
     any
@@ -337,32 +337,32 @@ module M_reverse_ghost_ref
     {[@stop_split] [@expl:into_inner_Seq_ref_T ensures] ([@stop_split] [@expl:into_inner result type invariant] inv_Seq_ref_T result)
       /\ ([@stop_split] [@expl:into_inner ensures] result = self)}
       (! return {result}) ]
-  
+
   predicate invariant_Seq_T [@inline:trivial] (self: Seq.seq t_T) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_T (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_T
-  
+
   predicate inv_Seq_T [@inline:trivial] (_1: Seq.seq t_T) = invariant_Seq_T _1
-  
+
   meta "rewrite_def" predicate inv_Seq_T
-  
+
   predicate invariant_ref_Seq_T [@inline:trivial] (self: Seq.seq t_T) = inv_Seq_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_Seq_T
-  
+
   predicate inv_ref_Seq_T [@inline:trivial] (_1: Seq.seq t_T) = invariant_ref_Seq_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_Seq_T
-  
+
   predicate invariant_Ghost_ref_Seq_T [@inline:trivial] (self: Seq.seq t_T) = inv_ref_Seq_T self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_ref_Seq_T
-  
+
   predicate inv_Ghost_ref_Seq_T [@inline:trivial] (_1: Seq.seq t_T) = invariant_Ghost_ref_Seq_T _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_ref_Seq_T
-  
+
   let into_inner_ref_Seq_T (self: Seq.seq t_T) (return (x: Seq.seq t_T)) =
   {[@stop_split] [@expl:into_inner 'self' type invariant] inv_Ghost_ref_Seq_T self}
     any
@@ -370,13 +370,13 @@ module M_reverse_ghost_ref
     {[@stop_split] [@expl:into_inner_ref_Seq_T ensures] ([@stop_split] [@expl:into_inner result type invariant] inv_ref_Seq_T result)
       /\ ([@stop_split] [@expl:into_inner ensures] result = self)}
       (! return {result}) ]
-  
+
   type t_Iter_ref_T
-  
+
   predicate inv_Iter_ref_T (_1: t_Iter_ref_T)
-  
+
   function view_Iter_ref_T (self: t_Iter_ref_T) : Seq.seq t_T
-  
+
   let into_iter_ref_Seq_T (self: Seq.seq t_T) (return (x: t_Iter_ref_T)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_ref_Seq_T self}
     any
@@ -384,70 +384,70 @@ module M_reverse_ghost_ref
     {[@stop_split] [@expl:into_iter_ref_Seq_T ensures] ([@stop_split] [@expl:into_iter result type invariant] inv_Iter_ref_T result)
       /\ ([@stop_split] [@expl:into_iter ensures] self = view_Iter_ref_T result)}
       (! return {result}) ]
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate well_founded_relation_Int [@inline:trivial] (self: int) (other: int) =
     ge_log_Int self 0 /\ gt_log_Int self other
-  
+
   meta "rewrite_def" predicate well_founded_relation_Int
-  
+
   type t_Option_ref_T = None | Some t_T
-  
+
   predicate invariant_refmut_Iter_ref_T [@inline:trivial] (self: MutBorrow.t t_Iter_ref_T) =
     inv_Iter_ref_T self.current /\ inv_Iter_ref_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Iter_ref_T
-  
+
   predicate inv_refmut_Iter_ref_T [@inline:trivial] (_1: MutBorrow.t t_Iter_ref_T) = invariant_refmut_Iter_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Iter_ref_T
-  
+
   predicate inv_Option_ref_T (_1: t_Option_ref_T)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Option_ref_T [inv_Option_ref_T _1]. inv_Option_ref_T _1
       = match _1 with
         | None -> true
         | Some f0 -> inv_ref_T f0
         end
-  
+
   predicate produces_Iter_ref_T [@inline:trivial] (self: t_Iter_ref_T) (visited: Seq.seq t_T) (o: t_Iter_ref_T) =
     Seq.length (view_Iter_ref_T self) = Seq.length visited + Seq.length (view_Iter_ref_T o)
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = Seq.get (view_Iter_ref_T self) i)
     /\ (forall i: int. 0 <= i /\ i < Seq.length (view_Iter_ref_T o)
       -> Seq.get (view_Iter_ref_T o) i = Seq.get (view_Iter_ref_T self) (Seq.length visited + i))
-  
+
   meta "rewrite_def" predicate produces_Iter_ref_T
-  
+
   function produces_trans_Iter_ref_T (_a: t_Iter_ref_T) (_ab: Seq.seq t_T) (_b: t_Iter_ref_T) (_bc: Seq.seq t_T) (_c: t_Iter_ref_T) : ()
-  
+
   axiom produces_trans_Iter_ref_T_spec:
     forall _a: t_Iter_ref_T, _ab: Seq.seq t_T, _b: t_Iter_ref_T, _bc: Seq.seq t_T, _c: t_Iter_ref_T. produces_Iter_ref_T _a _ab _b
       -> produces_Iter_ref_T _b _bc _c -> produces_Iter_ref_T _a (Seq.(++) _ab _bc) _c
-  
+
   function produces_refl_Iter_ref_T (self: t_Iter_ref_T) : ()
-  
+
   axiom produces_refl_Iter_ref_T_spec: forall self: t_Iter_ref_T. produces_Iter_ref_T self (Seq.empty: Seq.seq t_T) self
-  
+
   predicate is_empty_log_ref_T (self: Seq.seq t_T)
-  
+
   axiom is_empty_log_ref_T_def: forall self: Seq.seq t_T [is_empty_log_ref_T self]. is_empty_log_ref_T self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_ref_T_spec: forall self: Seq.seq t_T [is_empty_log_ref_T self]. is_empty_log_ref_T self
       = (self = (Seq.empty: Seq.seq t_T))
-  
+
   predicate completed_Iter_ref_T [@inline:trivial] (self: MutBorrow.t t_Iter_ref_T) =
     is_empty_log_ref_T (view_Iter_ref_T self.current)
-  
+
   meta "rewrite_def" predicate completed_Iter_ref_T
-  
+
   let next_Iter_ref_T (self: MutBorrow.t t_Iter_ref_T) (return (x: t_Option_ref_T)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Iter_ref_T self}
     any
@@ -458,11 +458,11 @@ module M_reverse_ghost_ref
         | Some v -> produces_Iter_ref_T self.current (Seq.singleton v) self.final
         end)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_Iter_ref_T [@inline:trivial] (_1: MutBorrow.t t_Iter_ref_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Iter_ref_T
-  
+
   let elim_Some (_x: t_Option_ref_T) (return (f0: t_T)) = any
     [ _k (f0: t_T) -> {Some f0 = _x} (! return {f0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -470,27 +470,27 @@ module M_reverse_ghost_ref
         | _ -> false
         end}
       any) ]
-  
+
   predicate invariant_refmut_Seq_ref_T [@inline:trivial] (self: MutBorrow.t (Seq.seq t_T)) =
     inv_Seq_ref_T self.current /\ inv_Seq_ref_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Seq_ref_T
-  
+
   predicate inv_refmut_Seq_ref_T [@inline:trivial] (_1: MutBorrow.t (Seq.seq t_T)) = invariant_refmut_Seq_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Seq_ref_T
-  
+
   function cons_ref_T [@inline:trivial] (self: Seq.seq t_T) (x: t_T) : Seq.seq t_T = Seq.cons x self
-  
+
   meta "rewrite_def" function cons_ref_T
-  
+
   let push_front_ref_T (self: MutBorrow.t (Seq.seq t_T)) (x: t_T) (return (x'0: ())) =
   {[@stop_split] [@expl:push_front_ref_T requires] ([@stop_split] [@expl:push_front 'self' type invariant] inv_refmut_Seq_ref_T self)
     /\ ([@stop_split] [@expl:push_front 'x' type invariant] inv_ref_T x)}
     any
     [ return (result: ()) -> {[@stop_split] [@expl:push_front ensures] self.final = cons_ref_T self.current x}
       (! return {result}) ]
-  
+
   let new_Seq_ref_T (x: Seq.seq t_T) (return (x'0: Seq.seq t_T)) =
   {[@stop_split] [@expl:new 'x' type invariant] inv_Seq_ref_T x}
     any
@@ -498,11 +498,11 @@ module M_reverse_ghost_ref
     {[@stop_split] [@expl:new_Seq_ref_T ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_Seq_ref_T result)
       /\ ([@stop_split] [@expl:new ensures] result = x)}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let reverse_ghost_ref_T (s: Seq.seq t_T) (return (x: Seq.seq t_T)) =
   {[@stop_split] [@expl:reverse_ghost_ref 's' type invariant] inv_Ghost_ref_Seq_T s}
     (! bb0

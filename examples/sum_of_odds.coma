@@ -4,72 +4,72 @@ module M_compute_sum_of_odd
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_Range_u32 = { start: UInt32.t; end': UInt32.t }
-  
+
   let into_iter_Range_u32 (self: t_Range_u32) (return (x: t_Range_u32)) = any
     [ return (result: t_Range_u32) -> {[@stop_split] [@expl:into_iter ensures] result = self} (! return {result}) ]
-  
+
   type t_Option_u32 = None | Some UInt32.t
-  
+
   function deep_model_u32 [@inline:trivial] (self: UInt32.t) : int = UInt32.t'int self
-  
+
   meta "rewrite_def" function deep_model_u32
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate steps_u32 [@inline:trivial] (self: UInt32.t) (count: int) (other: UInt32.t) =
     UInt32.t'int self + count = UInt32.t'int other
-  
+
   meta "rewrite_def" predicate steps_u32
-  
+
   predicate produces_Range_u32 (self: t_Range_u32) (visited: Seq.seq UInt32.t) (o: t_Range_u32) =
     self.end' = o.end'
     /\ deep_model_u32 self.start <= deep_model_u32 o.start
     /\ (gt_log_Int (Seq.length visited) 0 -> deep_model_u32 o.start <= deep_model_u32 o.end')
     /\ steps_u32 self.start (Seq.length visited) o.start
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> steps_u32 self.start i (Seq.get visited i))
-  
+
   function produces_trans_Range_u32 (a: t_Range_u32) (ab: Seq.seq UInt32.t) (b: t_Range_u32) (bc: Seq.seq UInt32.t) (c: t_Range_u32) : ()
-  
+
   axiom produces_trans_Range_u32_spec:
     forall a: t_Range_u32, ab: Seq.seq UInt32.t, b: t_Range_u32, bc: Seq.seq UInt32.t, c: t_Range_u32. produces_Range_u32 a ab b
       -> produces_Range_u32 b bc c -> produces_Range_u32 a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Range_u32 (self: t_Range_u32) : ()
-  
+
   axiom produces_refl_Range_u32_spec:
     forall self: t_Range_u32. produces_Range_u32 self (Seq.empty: Seq.seq UInt32.t) self
-  
+
   predicate resolve_refmut_Range_u32 [@inline:trivial] (_1: MutBorrow.t t_Range_u32) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Range_u32
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate completed_Range_u32 (self: MutBorrow.t t_Range_u32) =
     resolve_refmut_Range_u32 self /\ ge_log_Int (deep_model_u32 self.current.start) (deep_model_u32 self.current.end')
-  
+
   let next_Range_u32 (self: MutBorrow.t t_Range_u32) (return (x: t_Option_u32)) = any
     [ return (result: t_Option_u32) -> {[@stop_split] [@expl:next ensures] match result with
         | None -> completed_Range_u32 self
         | Some v -> produces_Range_u32 self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   function sum_of_odd (x: int) : int
-  
+
   axiom sum_of_odd_def: forall x: int [sum_of_odd x]. sum_of_odd x
       = (if x <= 0 then 0 else sum_of_odd (x - 1) + 2 * x - 1)
-  
+
   predicate inv_Seq_u32 [@inline:trivial] (_1: Seq.seq UInt32.t) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_u32
-  
+
   let elim_Some (_x: t_Option_u32) (return (f0: UInt32.t)) = any
     [ _k (f0: UInt32.t) -> {Some f0 = _x} (! return {f0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -77,26 +77,26 @@ module M_compute_sum_of_odd
         | _ -> false
         end}
       any) ]
-  
+
   function sqr (x: int) : int = x * x
-  
+
   function sum_of_odd_is_sqr (x: int) : ()
-  
+
   axiom sum_of_odd_is_sqr_def: forall x: int [sum_of_odd_is_sqr x]. ge_log_Int x 0
       -> sum_of_odd_is_sqr x = (if gt_log_Int x 0 then sum_of_odd_is_sqr (x - 1) else ())
-  
+
   axiom sum_of_odd_is_sqr_spec: forall x: int. ge_log_Int x 0 -> sum_of_odd x = sqr x
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let compute_sum_of_odd (x: UInt32.t) (return (x'0: UInt32.t)) =
   {[@stop_split] [@expl:compute_sum_of_odd requires] UInt32.t'int x < 65536}
     (! bb0
     [ bb0 = s0
-      [ s0 = [ &s <- (0: UInt32.t) ] s1
-      | s1 = [ &_10 <- { start = (0: UInt32.t); end' = x } ] s2
+      [ s0 = [ &s <- 0: UInt32.t ] s1
+      | s1 = [ &_10 <- { start = 0: UInt32.t; end' = x } ] s2
       | s2 = into_iter_Range_u32 {_10} (fun (_x: t_Range_u32) -> [ &_9 <- _x ] s3)
       | s3 = [ &iter <- _9 ] s4
       | s4 = [ &iter_old <- iter ] s5
@@ -126,8 +126,8 @@ module M_compute_sum_of_odd
               /\ _dest = sum_of_odd_is_sqr (UInt32.t'int i)}-
               [ &_44 <- _dest ] s5) ]
             [ _ck -> (! {[@stop_split] [@expl:sum_of_odd_is_sqr requires] ge_log_Int (UInt32.t'int i) 0} any) ]
-          | s5 = UInt32.mul {(2: UInt32.t)} {i} (fun (_x: UInt32.t) -> [ &_48 <- _x ] s6)
-          | s6 = UInt32.add {_48} {(1: UInt32.t)} (fun (_x: UInt32.t) -> [ &_47 <- _x ] s7)
+          | s5 = UInt32.mul {2: UInt32.t} {i} (fun (_x: UInt32.t) -> [ &_48 <- _x ] s6)
+          | s6 = UInt32.add {_48} {1: UInt32.t} (fun (_x: UInt32.t) -> [ &_47 <- _x ] s7)
           | s7 = UInt32.add {s} {_47} (fun (_x: UInt32.t) -> [ &s <- _x ] s8)
           | s8 = bb4 ] ] ]
     | bb10 = s0 [ s0 = [ &_ret <- s ] s1 | s1 = return {_ret} ] ]
@@ -155,61 +155,61 @@ module M_compute_sum_of_odd
 end
 module M_sum_of_odd
   use int.Int
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate well_founded_relation_Int [@inline:trivial] (self: int) (other: int) =
     ge_log_Int self 0 /\ gt_log_Int self other
-  
+
   meta "rewrite_def" predicate well_founded_relation_Int
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant x : int
-  
+
   function sum_of_odd (x: int) : int
-  
+
   goal vc_sum_of_odd: if x <= 0 then true else [@expl:variant decreases] well_founded_relation_Int x (x - 1)
 end
 module M_sum_of_odd_is_sqr
   use int.Int
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function sum_of_odd (x: int) : int
-  
+
   axiom sum_of_odd_def: forall x: int [sum_of_odd x]. sum_of_odd x
       = (if x <= 0 then 0 else sum_of_odd (x - 1) + 2 * x - 1)
-  
+
   function sqr (x: int) : int = x * x
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate well_founded_relation_Int [@inline:trivial] (self: int) (other: int) =
     ge_log_Int self 0 /\ gt_log_Int self other
-  
+
   meta "rewrite_def" predicate well_founded_relation_Int
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant x : int
-  
+
   function sum_of_odd_is_sqr (x: int) : ()
-  
+
   goal vc_sum_of_odd_is_sqr: ge_log_Int x 0
     -> (if gt_log_Int x 0 then
       (([@stop_split] [@expl:sum_of_odd_is_sqr requires] ge_log_Int (x - 1) 0)
@@ -224,42 +224,42 @@ module M_test
   use creusot.int.UInt32
   use creusot.prelude.Any
   use int.Int
-  
+
   function sum_of_odd (x: int) : int
-  
+
   axiom sum_of_odd_def: forall x: int [sum_of_odd x]. sum_of_odd x
       = (if x <= 0 then 0 else sum_of_odd (x - 1) + 2 * x - 1)
-  
+
   let compute_sum_of_odd (x: UInt32.t) (return (x'0: UInt32.t)) =
   {[@stop_split] [@expl:compute_sum_of_odd requires] UInt32.t'int x < 65536}
     any
     [ return (result: UInt32.t) -> {[@stop_split] [@expl:compute_sum_of_odd ensures] UInt32.t'int result
       = sum_of_odd (UInt32.t'int x)}
       (! return {result}) ]
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function sqr (x: int) : int = x * x
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   function sum_of_odd_is_sqr (x: int) : ()
-  
+
   axiom sum_of_odd_is_sqr_def: forall x: int [sum_of_odd_is_sqr x]. ge_log_Int x 0
       -> sum_of_odd_is_sqr x = (if gt_log_Int x 0 then sum_of_odd_is_sqr (x - 1) else ())
-  
+
   axiom sum_of_odd_is_sqr_spec: forall x: int. ge_log_Int x 0 -> sum_of_odd x = sqr x
-  
+
   predicate is_square (y: int) = exists z: int. y = sqr z
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let test (x: UInt32.t) (return (x'0: ())) = {[@stop_split] [@expl:test requires] UInt32.t'int x < 65536}
     (! bb0
     [ bb0 = s0

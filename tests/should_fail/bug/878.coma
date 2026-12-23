@@ -6,53 +6,53 @@ module M_test
   use creusot.int.UInt64
   use seq.Seq
   use int.Int
-  
+
   type t_MaybeUninit_array_i32_4
-  
+
   type t_Option_array_i32_4 = None | Some (Slice64.array Int32.t)
-  
+
   function view_MaybeUninit_array_i32_4 (self: t_MaybeUninit_array_i32_4) : t_Option_array_i32_4
-  
+
   let new_uninit_array_i32_4 (return (x: t_MaybeUninit_array_i32_4)) = any
     [ return (result: t_MaybeUninit_array_i32_4) ->
     {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_i32_4 result = None}
       (! return {result}) ]
-  
+
   predicate inv_Seq_i32 [@inline:trivial] (_1: Seq.seq Int32.t) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_i32
-  
+
   predicate invariant_array_i32_4 (self: Slice64.array Int32.t) =
     inv_Seq_i32 (Slice64.view self) /\ Seq.length (Slice64.view self) = UInt64.t'int (4: UInt64.t)
-  
+
   predicate inv_array_i32_4 [@inline:trivial] (_1: Slice64.array Int32.t) = invariant_array_i32_4 _1
-  
+
   meta "rewrite_def" predicate inv_array_i32_4
-  
+
   let new_array_i32_4 (val': Slice64.array Int32.t) (return (x: t_MaybeUninit_array_i32_4)) =
   {[@stop_split] [@expl:new 'val' type invariant] inv_array_i32_4 val'}
     any
     [ return (result: t_MaybeUninit_array_i32_4) ->
     {[@stop_split] [@expl:new ensures] view_MaybeUninit_array_i32_4 result = Some val'}
       (! return {result}) ]
-  
+
   type t_Vec_i32_Global
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_i32_Global (self: t_Vec_i32_Global) : Seq.seq Int32.t
-  
+
   axiom view_Vec_i32_Global_spec:
     forall self: t_Vec_i32_Global [view_Vec_i32_Global self]. Seq.length (view_Vec_i32_Global self)
       <= UInt64.t'int const_MAX
-  
+
   constant any_array_i32_4 : Slice64.array Int32.t
-  
+
   function unwrap_Option_array_i32_4 (self: t_Option_array_i32_4) : Slice64.array Int32.t = match self with
       | Some x -> x
       | None -> any_array_i32_4
       end
-  
+
   let box_assume_init_into_vec_unsafe_i32 (b: t_MaybeUninit_array_i32_4) (return (x: t_Vec_i32_Global)) =
   {[@stop_split] [@expl:box_assume_init_into_vec_unsafe requires] view_MaybeUninit_array_i32_4 b <> None}
     any
@@ -60,11 +60,11 @@ module M_test
     {[@stop_split] [@expl:box_assume_init_into_vec_unsafe ensures] view_Vec_i32_Global result
       = Slice64.view (unwrap_Option_array_i32_4 (view_MaybeUninit_array_i32_4 b))}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let test (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = new_uninit_array_i32_4 (fun (_x: t_MaybeUninit_array_i32_4) -> [ &_3 <- _x ] s1)
@@ -93,79 +93,79 @@ module M_test2
   use creusot.int.UInt64
   use seq.Seq
   use int.Int
-  
+
   type t_MaybeUninit_array_S_1
-  
+
   type t_S = { f0: UInt32.t }
-  
+
   type t_Option_array_S_1 = None | Some (Slice64.array t_S)
-  
+
   function view_MaybeUninit_array_S_1 (self: t_MaybeUninit_array_S_1) : t_Option_array_S_1
-  
+
   let new_uninit_array_S_1 (return (x: t_MaybeUninit_array_S_1)) = any
     [ return (result: t_MaybeUninit_array_S_1) ->
     {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_S_1 result = None}
       (! return {result}) ]
-  
+
   predicate invariant_S (self: t_S) = self.f0 = (0: UInt32.t)
-  
+
   predicate inv_S (_1: t_S)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_S [inv_S _1]. inv_S _1 = invariant_S _1
-  
+
   predicate invariant_ref_S [@inline:trivial] (self: t_S) = inv_S self
-  
+
   meta "rewrite_def" predicate invariant_ref_S
-  
+
   predicate inv_ref_S [@inline:trivial] (_1: t_S) = invariant_ref_S _1
-  
+
   meta "rewrite_def" predicate inv_ref_S
-  
+
   predicate invariant_Seq_S [@inline:trivial] (self: Seq.seq t_S) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_S (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_S
-  
+
   predicate inv_Seq_S [@inline:trivial] (_1: Seq.seq t_S) = invariant_Seq_S _1
-  
+
   meta "rewrite_def" predicate inv_Seq_S
-  
+
   predicate invariant_array_S_1 (self: Slice64.array t_S) =
     inv_Seq_S (Slice64.view self) /\ Seq.length (Slice64.view self) = UInt64.t'int (1: UInt64.t)
-  
+
   predicate inv_array_S_1 [@inline:trivial] (_1: Slice64.array t_S) = invariant_array_S_1 _1
-  
+
   meta "rewrite_def" predicate inv_array_S_1
-  
+
   let new_array_S_1 (val': Slice64.array t_S) (return (x: t_MaybeUninit_array_S_1)) =
   {[@stop_split] [@expl:new 'val' type invariant] inv_array_S_1 val'}
     any
     [ return (result: t_MaybeUninit_array_S_1) -> {[@stop_split] [@expl:new ensures] view_MaybeUninit_array_S_1 result
       = Some val'}
       (! return {result}) ]
-  
+
   type t_Vec_S_Global
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_S_Global (self: t_Vec_S_Global) : Seq.seq t_S
-  
+
   axiom view_Vec_S_Global_spec:
     forall self: t_Vec_S_Global [view_Vec_S_Global self]. Seq.length (view_Vec_S_Global self) <= UInt64.t'int const_MAX
-  
+
   predicate invariant_Vec_S_Global (self: t_Vec_S_Global) = inv_Seq_S (view_Vec_S_Global self)
-  
+
   predicate inv_Vec_S_Global (_1: t_Vec_S_Global)
-  
+
   axiom inv_axiom'0: forall _1: t_Vec_S_Global [inv_Vec_S_Global _1]. inv_Vec_S_Global _1 -> invariant_Vec_S_Global _1
-  
+
   constant any_array_S_1 : Slice64.array t_S
-  
+
   function unwrap_Option_array_S_1 (self: t_Option_array_S_1) : Slice64.array t_S = match self with
       | Some x -> x
       | None -> any_array_S_1
       end
-  
+
   let box_assume_init_into_vec_unsafe_S (b: t_MaybeUninit_array_S_1) (return (x: t_Vec_S_Global)) =
   {[@stop_split] [@expl:box_assume_init_into_vec_unsafe requires] view_MaybeUninit_array_S_1 b <> None}
     any
@@ -174,17 +174,17 @@ module M_test2
       /\ ([@stop_split] [@expl:box_assume_init_into_vec_unsafe ensures] view_Vec_S_Global result
       = Slice64.view (unwrap_Option_array_S_1 (view_MaybeUninit_array_S_1 b)))}
       (! return {result}) ]
-  
+
   type t_Option_S = None'0 | Some'0 t_S
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let test2 (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = new_uninit_array_S_1 (fun (_x: t_MaybeUninit_array_S_1) -> [ &_3 <- _x ] s1)
-      | s1 = [ &_4 <- { f0 = (0: UInt32.t) } ] s2
+      | s1 = [ &_4 <- { f0 = 0: UInt32.t } ] s2
       | s2 = any
         [ any_ (__arr_temp: Slice64.array t_S) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = _4
           /\ Seq.length __arr_temp.Slice64.elts = 1}-
@@ -213,79 +213,79 @@ module M_test3
   use seq.Seq
   use creusot.int.UInt64
   use int.Int
-  
+
   type t_MaybeUninit_array_S_1
-  
+
   type t_S = { f0: UInt32.t }
-  
+
   type t_Option_array_S_1 = None | Some (Slice64.array t_S)
-  
+
   function view_MaybeUninit_array_S_1 (self: t_MaybeUninit_array_S_1) : t_Option_array_S_1
-  
+
   let new_uninit_array_S_1 (return (x: t_MaybeUninit_array_S_1)) = any
     [ return (result: t_MaybeUninit_array_S_1) ->
     {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_S_1 result = None}
       (! return {result}) ]
-  
+
   predicate invariant_S (self: t_S) = self.f0 = (0: UInt32.t)
-  
+
   predicate inv_S (_1: t_S)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_S [inv_S _1]. inv_S _1 = invariant_S _1
-  
+
   predicate invariant_ref_S [@inline:trivial] (self: t_S) = inv_S self
-  
+
   meta "rewrite_def" predicate invariant_ref_S
-  
+
   predicate inv_ref_S [@inline:trivial] (_1: t_S) = invariant_ref_S _1
-  
+
   meta "rewrite_def" predicate inv_ref_S
-  
+
   predicate invariant_Seq_S [@inline:trivial] (self: Seq.seq t_S) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_S (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_S
-  
+
   predicate inv_Seq_S [@inline:trivial] (_1: Seq.seq t_S) = invariant_Seq_S _1
-  
+
   meta "rewrite_def" predicate inv_Seq_S
-  
+
   predicate invariant_array_S_1 (self: Slice64.array t_S) =
     inv_Seq_S (Slice64.view self) /\ Seq.length (Slice64.view self) = UInt64.t'int (1: UInt64.t)
-  
+
   predicate inv_array_S_1 [@inline:trivial] (_1: Slice64.array t_S) = invariant_array_S_1 _1
-  
+
   meta "rewrite_def" predicate inv_array_S_1
-  
+
   let new_array_S_1 (val': Slice64.array t_S) (return (x: t_MaybeUninit_array_S_1)) =
   {[@stop_split] [@expl:new 'val' type invariant] inv_array_S_1 val'}
     any
     [ return (result: t_MaybeUninit_array_S_1) -> {[@stop_split] [@expl:new ensures] view_MaybeUninit_array_S_1 result
       = Some val'}
       (! return {result}) ]
-  
+
   type t_Vec_S_Global
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_S_Global (self: t_Vec_S_Global) : Seq.seq t_S
-  
+
   axiom view_Vec_S_Global_spec:
     forall self: t_Vec_S_Global [view_Vec_S_Global self]. Seq.length (view_Vec_S_Global self) <= UInt64.t'int const_MAX
-  
+
   predicate invariant_Vec_S_Global (self: t_Vec_S_Global) = inv_Seq_S (view_Vec_S_Global self)
-  
+
   predicate inv_Vec_S_Global (_1: t_Vec_S_Global)
-  
+
   axiom inv_axiom'0: forall _1: t_Vec_S_Global [inv_Vec_S_Global _1]. inv_Vec_S_Global _1 -> invariant_Vec_S_Global _1
-  
+
   constant any_array_S_1 : Slice64.array t_S
-  
+
   function unwrap_Option_array_S_1 (self: t_Option_array_S_1) : Slice64.array t_S = match self with
       | Some x -> x
       | None -> any_array_S_1
       end
-  
+
   let box_assume_init_into_vec_unsafe_S (b: t_MaybeUninit_array_S_1) (return (x: t_Vec_S_Global)) =
   {[@stop_split] [@expl:box_assume_init_into_vec_unsafe requires] view_MaybeUninit_array_S_1 b <> None}
     any
@@ -294,15 +294,15 @@ module M_test3
       /\ ([@stop_split] [@expl:box_assume_init_into_vec_unsafe ensures] view_Vec_S_Global result
       = Slice64.view (unwrap_Option_array_S_1 (view_MaybeUninit_array_S_1 b)))}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let test3 (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = new_uninit_array_S_1 (fun (_x: t_MaybeUninit_array_S_1) -> [ &_3 <- _x ] s1)
-      | s1 = [ &_4 <- { f0 = (0: UInt32.t) } ] s2
+      | s1 = [ &_4 <- { f0 = 0: UInt32.t } ] s2
       | s2 = any
         [ any_ (__arr_temp: Slice64.array t_S) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = _4
           /\ Seq.length __arr_temp.Slice64.elts = 1}-

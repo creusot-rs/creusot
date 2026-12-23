@@ -5,67 +5,67 @@ module M_main
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_Range_i32 = { start: Int32.t; end': Int32.t }
-  
+
   let into_iter_Range_i32 (self: t_Range_i32) (return (x: t_Range_i32)) = any
     [ return (result: t_Range_i32) -> {[@stop_split] [@expl:into_iter ensures] result = self} (! return {result}) ]
-  
+
   predicate inv_Seq_i32 [@inline:trivial] (_1: Seq.seq Int32.t) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_i32
-  
+
   function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
-  
+
   meta "rewrite_def" function deep_model_i32
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate steps_i32 [@inline:trivial] (self: Int32.t) (count: int) (other: Int32.t) =
     Int32.to_int self + count = Int32.to_int other
-  
+
   meta "rewrite_def" predicate steps_i32
-  
+
   predicate produces_Range_i32 (self: t_Range_i32) (visited: Seq.seq Int32.t) (o: t_Range_i32) =
     self.end' = o.end'
     /\ deep_model_i32 self.start <= deep_model_i32 o.start
     /\ (gt_log_Int (Seq.length visited) 0 -> deep_model_i32 o.start <= deep_model_i32 o.end')
     /\ steps_i32 self.start (Seq.length visited) o.start
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> steps_i32 self.start i (Seq.get visited i))
-  
+
   function produces_trans_Range_i32 (a: t_Range_i32) (ab: Seq.seq Int32.t) (b: t_Range_i32) (bc: Seq.seq Int32.t) (c: t_Range_i32) : ()
-  
+
   axiom produces_trans_Range_i32_spec:
     forall a: t_Range_i32, ab: Seq.seq Int32.t, b: t_Range_i32, bc: Seq.seq Int32.t, c: t_Range_i32. produces_Range_i32 a ab b
       -> produces_Range_i32 b bc c -> produces_Range_i32 a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Range_i32 (self: t_Range_i32) : ()
-  
+
   axiom produces_refl_Range_i32_spec:
     forall self: t_Range_i32. produces_Range_i32 self (Seq.empty: Seq.seq Int32.t) self
-  
+
   type t_Option_i32 = None | Some Int32.t
-  
+
   predicate resolve_refmut_Range_i32 [@inline:trivial] (_1: MutBorrow.t t_Range_i32) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Range_i32
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate completed_Range_i32 (self: MutBorrow.t t_Range_i32) =
     resolve_refmut_Range_i32 self /\ ge_log_Int (deep_model_i32 self.current.start) (deep_model_i32 self.current.end')
-  
+
   let next_Range_i32 (self: MutBorrow.t t_Range_i32) (return (x: t_Option_i32)) = any
     [ return (result: t_Option_i32) -> {[@stop_split] [@expl:next ensures] match result with
         | None -> completed_Range_i32 self
         | Some v -> produces_Range_i32 self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   let elim_Some (_x: t_Option_i32) (return (f0: Int32.t)) = any
     [ _k (f0: Int32.t) -> {Some f0 = _x} (! return {f0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -73,28 +73,28 @@ module M_main
         | _ -> false
         end}
       any) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let main (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = [ &x <- (0: UInt64.t) ] s1
+      [ s0 = [ &x <- 0: UInt64.t ] s1
       | s1 = {[@expl:loop invariant] x = (0: UInt64.t)} s2
       | s2 = [ &_7 <- x = (0: UInt64.t) ] s3
       | s3 = any [ br0 -> {_7 = false} (! bb5) | br1 -> {_7} (! bb2) ] ]
-    | bb2 = s0 [ s0 = [ &x <- (1: UInt64.t) ] s1 | s1 = bb5 ]
+    | bb2 = s0 [ s0 = [ &x <- 1: UInt64.t ] s1 | s1 = bb5 ]
     | bb5 = s0
       [ s0 = {[@expl:loop invariant] x = (1: UInt64.t)} s1
       | s1 = [ &_15 <- x = (1: UInt64.t) ] s2
       | s2 = any [ br0 -> {_15 = false} (! bb10) | br1 -> {_15} (! bb7) ] ]
-    | bb7 = s0 [ s0 = [ &x <- (2: UInt64.t) ] s1 | s1 = bb10 ]
+    | bb7 = s0 [ s0 = [ &x <- 2: UInt64.t ] s1 | s1 = bb10 ]
     | bb10 = s0 [ s0 = s1 | s1 = {[@expl:loop invariant] x = (2: UInt64.t)} s2 | s2 = bb16 ]
     | bb16 = bb16
       [ bb16 = (! s0
         [ s0 = [ &_30 <- x <> (3: UInt64.t) ] s1 | s1 = any [ br0 -> {_30 = false} (! bb19) | br1 -> {_30} (! bb17) ] ])
-        [ bb17 = s0 [ s0 = [ &x <- (3: UInt64.t) ] s1 | s1 = bb16 ] ] ]
+        [ bb17 = s0 [ s0 = [ &x <- 3: UInt64.t ] s1 | s1 = bb16 ] ] ]
     | bb19 = bb19
       [ bb19 = {[@expl:loop invariant] UInt64.le x (4: UInt64.t)}
         (! s0)
@@ -102,7 +102,7 @@ module M_main
         | s1 = any [ br0 -> {_39 = false} (! bb26) | br1 -> {_39} (! bb22) ] ]
         [ bb22 = s0
           [ s0 = {[@expl:loop invariant] UInt64.le x (3: UInt64.t)} s1
-          | s1 = [ &x <- (4: UInt64.t) ] s2
+          | s1 = [ &x <- 4: UInt64.t ] s2
           | s2 = [ &_45 <- x = (4: UInt64.t) ] s3
           | s3 = any [ br0 -> {_45 = false} (! bb24) | br1 -> {_45} (! bb19) ] ] ] ]
     | bb24 = {[@expl:panic requires false] false} any
@@ -110,10 +110,10 @@ module M_main
     | bb28 = bb28
       [ bb28 = (! s0
         [ s0 = [ &_55 <- x <> (5: UInt64.t) ] s1 | s1 = any [ br0 -> {_55 = false} (! bb30) | br1 -> {_55} (! bb29) ] ])
-        [ bb29 = s0 [ s0 = [ &x <- (5: UInt64.t) ] s1 | s1 = bb28 ] ] ]
+        [ bb29 = s0 [ s0 = [ &x <- 5: UInt64.t ] s1 | s1 = bb28 ] ] ]
     | bb30 = any [ br0 -> {false} (! bb33) | br1 -> (! bb33) ]
     | bb33 = s0
-      [ s0 = [ &_63 <- { start = (0: Int32.t); end' = (10: Int32.t) } ] s1
+      [ s0 = [ &_63 <- { start = 0: Int32.t; end' = 10: Int32.t } ] s1
       | s1 = into_iter_Range_i32 {_63} (fun (_x: t_Range_i32) -> [ &_62 <- _x ] s2)
       | s2 = [ &iter <- _62 ] s3
       | s3 = [ &iter_old <- iter ] s4

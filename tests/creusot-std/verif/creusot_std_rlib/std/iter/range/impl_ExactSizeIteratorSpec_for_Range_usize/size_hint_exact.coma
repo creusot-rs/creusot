@@ -22,11 +22,11 @@ predicate steps_usize [@inline:trivial] (self: UInt64.t) (count: int) (other: UI
 
 meta "rewrite_def" predicate steps_usize
 
-constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
+constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
 
 predicate postcondition_size_hint (self: ()) (args: t_Range_usize) (result: tup2_usize_Option_usize) =
   let self'0 = args in (ge_log_Int (deep_model_usize self'0.start) (deep_model_usize self'0.end')
-    -> result = { f0 = (0: UInt64.t); f1 = Some (0: UInt64.t) })
+    -> result = { f0 = 0: UInt64.t; f1 = Some (0: UInt64.t) })
   /\ (forall count: int. steps_usize self'0.start count self'0.end' /\ 0 <= count /\ count <= UInt64.t'int const_MAX
       -> result = { f0 = UInt64.of_int count; f1 = Some (UInt64.of_int count) })
   /\ (deep_model_usize self'0.start < deep_model_usize self'0.end'
@@ -38,7 +38,7 @@ meta "rewrite_def" predicate postcondition_size_hint
 let size_hint_Range_usize (self: t_Range_usize) (return (x: tup2_usize_Option_usize)) = any
   [ return (result: tup2_usize_Option_usize) ->
   {[@stop_split] [@expl:size_hint_Range_usize ensures] ([@stop_split] [@expl:size_hint ensures #0] ge_log_Int (deep_model_usize self.start) (deep_model_usize self.end')
-      -> result = { f0 = (0: UInt64.t); f1 = Some (0: UInt64.t) })
+      -> result = { f0 = 0: UInt64.t; f1 = Some (0: UInt64.t) })
     /\ ([@stop_split] [@expl:size_hint ensures #1] forall count: int. steps_usize self.start count self.end'
           /\ 0 <= count /\ count <= UInt64.t'int const_MAX
         -> result = { f0 = UInt64.of_int count; f1 = Some (UInt64.of_int count) })

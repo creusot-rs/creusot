@@ -6,53 +6,53 @@ module M_check_iter
   use seq.Seq
   use creusot.int.UInt64
   use int.Int
-  
+
   type t_MaybeUninit_array_i32_6
-  
+
   type t_Option_array_i32_6 = None | Some (Slice64.array Int32.t)
-  
+
   function view_MaybeUninit_array_i32_6 (self: t_MaybeUninit_array_i32_6) : t_Option_array_i32_6
-  
+
   let new_uninit_array_i32_6 (return (x: t_MaybeUninit_array_i32_6)) = any
     [ return (result: t_MaybeUninit_array_i32_6) ->
     {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_i32_6 result = None}
       (! return {result}) ]
-  
+
   predicate inv_Seq_i32 [@inline:trivial] (_1: Seq.seq Int32.t) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_i32
-  
+
   predicate invariant_array_i32_6 (self: Slice64.array Int32.t) =
     inv_Seq_i32 (Slice64.view self) /\ Seq.length (Slice64.view self) = UInt64.t'int (6: UInt64.t)
-  
+
   predicate inv_array_i32_6 [@inline:trivial] (_1: Slice64.array Int32.t) = invariant_array_i32_6 _1
-  
+
   meta "rewrite_def" predicate inv_array_i32_6
-  
+
   let new_array_i32_6 (val': Slice64.array Int32.t) (return (x: t_MaybeUninit_array_i32_6)) =
   {[@stop_split] [@expl:new 'val' type invariant] inv_array_i32_6 val'}
     any
     [ return (result: t_MaybeUninit_array_i32_6) ->
     {[@stop_split] [@expl:new ensures] view_MaybeUninit_array_i32_6 result = Some val'}
       (! return {result}) ]
-  
+
   type t_Vec_i32_Global
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_i32_Global (self: t_Vec_i32_Global) : Seq.seq Int32.t
-  
+
   axiom view_Vec_i32_Global_spec:
     forall self: t_Vec_i32_Global [view_Vec_i32_Global self]. Seq.length (view_Vec_i32_Global self)
       <= UInt64.t'int const_MAX
-  
+
   constant any_array_i32_6 : Slice64.array Int32.t
-  
+
   function unwrap_Option_array_i32_6 (self: t_Option_array_i32_6) : Slice64.array Int32.t = match self with
       | Some x -> x
       | None -> any_array_i32_6
       end
-  
+
   let box_assume_init_into_vec_unsafe_i32 (b: t_MaybeUninit_array_i32_6) (return (x: t_Vec_i32_Global)) =
   {[@stop_split] [@expl:box_assume_init_into_vec_unsafe requires] view_MaybeUninit_array_i32_6 b <> None}
     any
@@ -60,53 +60,53 @@ module M_check_iter
     {[@stop_split] [@expl:box_assume_init_into_vec_unsafe ensures] view_Vec_i32_Global result
       = Slice64.view (unwrap_Option_array_i32_6 (view_MaybeUninit_array_i32_6 b))}
       (! return {result}) ]
-  
+
   let deref_Vec_i32_Global (self: t_Vec_i32_Global) (return (x: Slice64.slice Int32.t)) = any
     [ return (result: Slice64.slice Int32.t) -> {[@stop_split] [@expl:deref ensures] Slice64.view result
       = view_Vec_i32_Global self}
       (! return {result}) ]
-  
+
   type t_Iter_i32
-  
+
   predicate inv_Iter_i32 (_1: t_Iter_i32)
-  
+
   function view_Iter_i32 (self: t_Iter_i32) : Slice64.slice Int32.t
-  
+
   let iter_i32 (self: Slice64.slice Int32.t) (return (x: t_Iter_i32)) = any
     [ return (result: t_Iter_i32) ->
     {[@stop_split] [@expl:iter_i32 ensures] ([@stop_split] [@expl:iter result type invariant] inv_Iter_i32 result)
       /\ ([@stop_split] [@expl:iter ensures] view_Iter_i32 result = self)}
       (! return {result}) ]
-  
+
   type t_Option_ref_i32 = None'0 | Some'0 Int32.t
-  
+
   predicate invariant_refmut_Iter_i32 [@inline:trivial] (self: MutBorrow.t t_Iter_i32) =
     inv_Iter_i32 self.current /\ inv_Iter_i32 self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Iter_i32
-  
+
   predicate inv_refmut_Iter_i32 [@inline:trivial] (_1: MutBorrow.t t_Iter_i32) = invariant_refmut_Iter_i32 _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Iter_i32
-  
+
   type t_Option_usize = None'1 | Some'1 UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_Iter_i32) (result: tup2_usize_Option_usize) =
     let self'0 = args in UInt64.t'int result.f0 = Seq.length (Slice64.view (view_Iter_i32 self'0))
     /\ result.f1 = Some'1 (result.f0)
-  
+
   meta "rewrite_def" predicate postcondition_size_hint
-  
+
   predicate invariant_ref_Iter_i32 [@inline:trivial] (self: t_Iter_i32) = inv_Iter_i32 self
-  
+
   meta "rewrite_def" predicate invariant_ref_Iter_i32
-  
+
   predicate inv_ref_Iter_i32 [@inline:trivial] (_1: t_Iter_i32) = invariant_ref_Iter_i32 _1
-  
+
   meta "rewrite_def" predicate inv_ref_Iter_i32
-  
+
   let size_hint_Iter_i32 (self: t_Iter_i32) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint 'self' type invariant] inv_ref_Iter_i32 self}
     any
@@ -115,43 +115,43 @@ module M_check_iter
         = Seq.length (Slice64.view (view_Iter_i32 self)))
       /\ ([@stop_split] [@expl:size_hint ensures #1] result.f1 = Some'1 (result.f0))}
       (! return {result}) ]
-  
+
   function index_slice_i32 [@inline:trivial] (self: Slice64.slice Int32.t) (ix: int) : Int32.t =
     Seq.get (Slice64.view self) ix
-  
+
   meta "rewrite_def" function index_slice_i32
-  
+
   predicate produces_Iter_i32 (self: t_Iter_i32) (visited: Seq.seq Int32.t) (tl: t_Iter_i32) =
     Seq.length (Slice64.view (view_Iter_i32 self)) = Seq.length visited + Seq.length (Slice64.view (view_Iter_i32 tl))
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = index_slice_i32 (view_Iter_i32 self) i)
     /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_i32 tl))
       -> index_slice_i32 (view_Iter_i32 tl) i = index_slice_i32 (view_Iter_i32 self) (Seq.length visited + i))
-  
+
   function produces_trans_Iter_i32 (a: t_Iter_i32) (ab: Seq.seq Int32.t) (b: t_Iter_i32) (bc: Seq.seq Int32.t) (c: t_Iter_i32) : ()
-  
+
   axiom produces_trans_Iter_i32_spec:
     forall a: t_Iter_i32, ab: Seq.seq Int32.t, b: t_Iter_i32, bc: Seq.seq Int32.t, c: t_Iter_i32. produces_Iter_i32 a ab b
       -> produces_Iter_i32 b bc c -> produces_Iter_i32 a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Iter_i32 (self: t_Iter_i32) : ()
-  
+
   axiom produces_refl_Iter_i32_spec: forall self: t_Iter_i32. produces_Iter_i32 self (Seq.empty: Seq.seq Int32.t) self
-  
+
   predicate resolve_refmut_Iter_i32 [@inline:trivial] (_1: MutBorrow.t t_Iter_i32) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Iter_i32
-  
+
   predicate is_empty_log_i32 (self: Seq.seq Int32.t)
-  
+
   axiom is_empty_log_i32_def: forall self: Seq.seq Int32.t [is_empty_log_i32 self]. is_empty_log_i32 self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_i32_spec: forall self: Seq.seq Int32.t [is_empty_log_i32 self]. is_empty_log_i32 self
       = (self = (Seq.empty: Seq.seq Int32.t))
-  
+
   predicate completed_Iter_i32 (self: MutBorrow.t t_Iter_i32) =
     resolve_refmut_Iter_i32 self /\ is_empty_log_i32 (Slice64.view (view_Iter_i32 self.current))
-  
+
   predicate produces_back_Iter_i32 (self: t_Iter_i32) (visited: Seq.seq Int32.t) (o: t_Iter_i32) =
     Seq.length (Slice64.view (view_Iter_i32 self)) = Seq.length visited + Seq.length (Slice64.view (view_Iter_i32 o))
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
@@ -159,16 +159,16 @@ module M_check_iter
         = index_slice_i32 (view_Iter_i32 self) (Seq.length (Slice64.view (view_Iter_i32 self)) - 1 - i))
     /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_i32 o))
       -> index_slice_i32 (view_Iter_i32 o) i = index_slice_i32 (view_Iter_i32 self) i)
-  
+
   predicate completed_back_Iter_i32 (self: MutBorrow.t t_Iter_i32) = completed_Iter_i32 self
-  
+
   function size_hint_back_spec_Iter_i32 (self: t_Iter_i32) (r: tup2_usize_Option_usize) : ()
-  
+
   axiom size_hint_back_spec_Iter_i32_spec:
     forall self: t_Iter_i32, r: tup2_usize_Option_usize. postcondition_size_hint () self r
       -> (forall s: Seq.seq Int32.t, i: MutBorrow.t t_Iter_i32. produces_back_Iter_i32 self s i.current
           /\ completed_back_Iter_i32 i -> UInt64.t'int r.f0 <= Seq.length s)
-  
+
   axiom size_hint_back_spec_Iter_i32_spec'0:
     forall self: t_Iter_i32, r: tup2_usize_Option_usize. postcondition_size_hint () self r
       -> match r.f1 with
@@ -176,18 +176,18 @@ module M_check_iter
           -> Seq.length s <= UInt64.t'int r'0
         | None'1 -> true
         end
-  
+
   function produces_back_trans_Iter_i32 (a: t_Iter_i32) (ab: Seq.seq Int32.t) (b: t_Iter_i32) (bc: Seq.seq Int32.t) (c: t_Iter_i32) : ()
-  
+
   axiom produces_back_trans_Iter_i32_spec:
     forall a: t_Iter_i32, ab: Seq.seq Int32.t, b: t_Iter_i32, bc: Seq.seq Int32.t, c: t_Iter_i32. produces_back_Iter_i32 a ab b
       -> produces_back_Iter_i32 b bc c -> produces_back_Iter_i32 a (Seq.(++) ab bc) c
-  
+
   function produces_back_refl_Iter_i32 (self: t_Iter_i32) : ()
-  
+
   axiom produces_back_refl_Iter_i32_spec:
     forall self: t_Iter_i32. produces_back_Iter_i32 self (Seq.empty: Seq.seq Int32.t) self
-  
+
   let next_back_Iter_i32 (self: MutBorrow.t t_Iter_i32) (return (x: t_Option_ref_i32)) =
   {[@stop_split] [@expl:next_back 'self' type invariant] inv_refmut_Iter_i32 self}
     any
@@ -196,11 +196,11 @@ module M_check_iter
         | Some'0 v -> produces_back_Iter_i32 self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   let unwrap_ref_i32 (self: t_Option_ref_i32) (return (x: Int32.t)) = {[@stop_split] [@expl:unwrap requires] self
     <> None'0}
     any [ return (result: Int32.t) -> {[@stop_split] [@expl:unwrap ensures] Some'0 result = self} (! return {result}) ]
-  
+
   let next_Iter_i32 (self: MutBorrow.t t_Iter_i32) (return (x: t_Option_ref_i32)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Iter_i32 self}
     any
@@ -209,13 +209,13 @@ module M_check_iter
         | Some'0 v -> produces_Iter_i32 self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   predicate resolve_Iter_i32 (_1: t_Iter_i32)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let check_iter (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = new_uninit_array_i32_6 (fun (_x: t_MaybeUninit_array_i32_6) -> [ &_3 <- _x ] s1)
@@ -246,7 +246,7 @@ module M_check_iter
       | s12 = unwrap_ref_i32 {_15} (fun (_x: Int32.t) -> [ &a'0 <- _x ] s13)
       | s13 = {[@expl:assertion] Int32.to_int a'0 = 1} s14
       | s14 = {[@expl:assertion] Slice64.view (view_Iter_i32 iter)
-        = Seq.create 4 [|(2: Int32.t);(3: Int32.t);(4: Int32.t);(5: Int32.t)|]}
+        = Seq.create 4 [|2: Int32.t;3: Int32.t;4: Int32.t;5: Int32.t|]}
         s15
       | s15 = MutBorrow.borrow_mut <t_Iter_i32> {iter}
           (fun (_bor: MutBorrow.t t_Iter_i32) ->
@@ -262,7 +262,7 @@ module M_check_iter
       | s20 = next_Iter_i32 {_31} (fun (_x: t_Option_ref_i32) -> [ &_30 <- _x ] s21)
       | s21 = unwrap_ref_i32 {_30} (fun (_x: Int32.t) -> [ &a'2 <- _x ] s22)
       | s22 = {[@expl:assertion] Int32.to_int a'2 = 2} s23
-      | s23 = {[@expl:assertion] Slice64.view (view_Iter_i32 iter) = Seq.create 2 [|(3: Int32.t);(4: Int32.t)|]} s24
+      | s23 = {[@expl:assertion] Slice64.view (view_Iter_i32 iter) = Seq.create 2 [|3: Int32.t;4: Int32.t|]} s24
       | s24 = MutBorrow.borrow_mut <t_Iter_i32> {iter}
           (fun (_bor: MutBorrow.t t_Iter_i32) ->
             [ &_40 <- _bor ] -{inv_Iter_i32 _bor.final}-
@@ -312,66 +312,66 @@ module M_check_iter_as_slice
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_Iter_i32
-  
+
   predicate inv_Iter_i32 (_1: t_Iter_i32)
-  
+
   function view_Iter_i32 (self: t_Iter_i32) : Slice64.slice Int32.t
-  
+
   let iter_i32 (self: Slice64.slice Int32.t) (return (x: t_Iter_i32)) = any
     [ return (result: t_Iter_i32) ->
     {[@stop_split] [@expl:iter_i32 ensures] ([@stop_split] [@expl:iter result type invariant] inv_Iter_i32 result)
       /\ ([@stop_split] [@expl:iter ensures] view_Iter_i32 result = self)}
       (! return {result}) ]
-  
+
   type t_Option_ref_i32 = None | Some Int32.t
-  
+
   predicate invariant_refmut_Iter_i32 [@inline:trivial] (self: MutBorrow.t t_Iter_i32) =
     inv_Iter_i32 self.current /\ inv_Iter_i32 self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Iter_i32
-  
+
   predicate inv_refmut_Iter_i32 [@inline:trivial] (_1: MutBorrow.t t_Iter_i32) = invariant_refmut_Iter_i32 _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Iter_i32
-  
+
   function index_slice_i32 [@inline:trivial] (self: Slice64.slice Int32.t) (ix: int) : Int32.t =
     Seq.get (Slice64.view self) ix
-  
+
   meta "rewrite_def" function index_slice_i32
-  
+
   predicate produces_Iter_i32 (self: t_Iter_i32) (visited: Seq.seq Int32.t) (tl: t_Iter_i32) =
     Seq.length (Slice64.view (view_Iter_i32 self)) = Seq.length visited + Seq.length (Slice64.view (view_Iter_i32 tl))
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = index_slice_i32 (view_Iter_i32 self) i)
     /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_i32 tl))
       -> index_slice_i32 (view_Iter_i32 tl) i = index_slice_i32 (view_Iter_i32 self) (Seq.length visited + i))
-  
+
   function produces_trans_Iter_i32 (a: t_Iter_i32) (ab: Seq.seq Int32.t) (b: t_Iter_i32) (bc: Seq.seq Int32.t) (c: t_Iter_i32) : ()
-  
+
   axiom produces_trans_Iter_i32_spec:
     forall a: t_Iter_i32, ab: Seq.seq Int32.t, b: t_Iter_i32, bc: Seq.seq Int32.t, c: t_Iter_i32. produces_Iter_i32 a ab b
       -> produces_Iter_i32 b bc c -> produces_Iter_i32 a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Iter_i32 (self: t_Iter_i32) : ()
-  
+
   axiom produces_refl_Iter_i32_spec: forall self: t_Iter_i32. produces_Iter_i32 self (Seq.empty: Seq.seq Int32.t) self
-  
+
   predicate resolve_refmut_Iter_i32 [@inline:trivial] (_1: MutBorrow.t t_Iter_i32) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Iter_i32
-  
+
   predicate is_empty_log_i32 (self: Seq.seq Int32.t)
-  
+
   axiom is_empty_log_i32_def: forall self: Seq.seq Int32.t [is_empty_log_i32 self]. is_empty_log_i32 self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_i32_spec: forall self: Seq.seq Int32.t [is_empty_log_i32 self]. is_empty_log_i32 self
       = (self = (Seq.empty: Seq.seq Int32.t))
-  
+
   predicate completed_Iter_i32 (self: MutBorrow.t t_Iter_i32) =
     resolve_refmut_Iter_i32 self /\ is_empty_log_i32 (Slice64.view (view_Iter_i32 self.current))
-  
+
   let next_Iter_i32 (self: MutBorrow.t t_Iter_i32) (return (x: t_Option_ref_i32)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Iter_i32 self}
     any
@@ -380,28 +380,28 @@ module M_check_iter_as_slice
         | Some v -> produces_Iter_i32 self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   predicate resolve_Iter_i32 (_1: t_Iter_i32)
-  
+
   predicate invariant_ref_Iter_i32 [@inline:trivial] (self: t_Iter_i32) = inv_Iter_i32 self
-  
+
   meta "rewrite_def" predicate invariant_ref_Iter_i32
-  
+
   predicate inv_ref_Iter_i32 [@inline:trivial] (_1: t_Iter_i32) = invariant_ref_Iter_i32 _1
-  
+
   meta "rewrite_def" predicate inv_ref_Iter_i32
-  
+
   let as_slice_i32 (self: t_Iter_i32) (return (x: Slice64.slice Int32.t)) =
   {[@stop_split] [@expl:as_slice 'self' type invariant] inv_ref_Iter_i32 self}
     any
     [ return (result: Slice64.slice Int32.t) -> {[@stop_split] [@expl:as_slice ensures] Slice64.view result
       = Slice64.view (view_Iter_i32 self)}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let check_iter_as_slice (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = bb0'0
@@ -428,7 +428,7 @@ module M_check_iter_as_slice
       | s7 = s8 [ _ck -> (! {[@expl:type invariant] inv_Iter_i32 iter} any) ]
       | s8 = -{resolve_Iter_i32 iter}- s9
       | s9 = as_slice_i32 {iter} (fun (_x: Slice64.slice Int32.t) -> [ &slice <- _x ] s10)
-      | s10 = {[@expl:assertion] Slice64.view slice = Seq.create 1 [|(3: Int32.t)|]} s11
+      | s10 = {[@expl:assertion] Slice64.view slice = Seq.create 1 [|3: Int32.t|]} s11
       | s11 = return {_ret} ] ]
     [ & _ret: () = Any.any_l ()
     | & numbers: Slice64.array Int32.t = Any.any_l ()
@@ -448,53 +448,53 @@ module M_check_iter_mut
   use seq.Seq
   use creusot.int.UInt64
   use int.Int
-  
+
   type t_MaybeUninit_array_i32_6
-  
+
   type t_Option_array_i32_6 = None | Some (Slice64.array Int32.t)
-  
+
   function view_MaybeUninit_array_i32_6 (self: t_MaybeUninit_array_i32_6) : t_Option_array_i32_6
-  
+
   let new_uninit_array_i32_6 (return (x: t_MaybeUninit_array_i32_6)) = any
     [ return (result: t_MaybeUninit_array_i32_6) ->
     {[@stop_split] [@expl:new_uninit ensures] view_MaybeUninit_array_i32_6 result = None}
       (! return {result}) ]
-  
+
   predicate inv_Seq_i32 [@inline:trivial] (_1: Seq.seq Int32.t) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_i32
-  
+
   predicate invariant_array_i32_6 (self: Slice64.array Int32.t) =
     inv_Seq_i32 (Slice64.view self) /\ Seq.length (Slice64.view self) = UInt64.t'int (6: UInt64.t)
-  
+
   predicate inv_array_i32_6 [@inline:trivial] (_1: Slice64.array Int32.t) = invariant_array_i32_6 _1
-  
+
   meta "rewrite_def" predicate inv_array_i32_6
-  
+
   let new_array_i32_6 (val': Slice64.array Int32.t) (return (x: t_MaybeUninit_array_i32_6)) =
   {[@stop_split] [@expl:new 'val' type invariant] inv_array_i32_6 val'}
     any
     [ return (result: t_MaybeUninit_array_i32_6) ->
     {[@stop_split] [@expl:new ensures] view_MaybeUninit_array_i32_6 result = Some val'}
       (! return {result}) ]
-  
+
   type t_Vec_i32_Global
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_i32_Global (self: t_Vec_i32_Global) : Seq.seq Int32.t
-  
+
   axiom view_Vec_i32_Global_spec:
     forall self: t_Vec_i32_Global [view_Vec_i32_Global self]. Seq.length (view_Vec_i32_Global self)
       <= UInt64.t'int const_MAX
-  
+
   constant any_array_i32_6 : Slice64.array Int32.t
-  
+
   function unwrap_Option_array_i32_6 (self: t_Option_array_i32_6) : Slice64.array Int32.t = match self with
       | Some x -> x
       | None -> any_array_i32_6
       end
-  
+
   let box_assume_init_into_vec_unsafe_i32 (b: t_MaybeUninit_array_i32_6) (return (x: t_Vec_i32_Global)) =
   {[@stop_split] [@expl:box_assume_init_into_vec_unsafe requires] view_MaybeUninit_array_i32_6 b <> None}
     any
@@ -502,7 +502,7 @@ module M_check_iter_mut
     {[@stop_split] [@expl:box_assume_init_into_vec_unsafe ensures] view_Vec_i32_Global result
       = Slice64.view (unwrap_Option_array_i32_6 (view_MaybeUninit_array_i32_6 b))}
       (! return {result}) ]
-  
+
   let deref_mut_Vec_i32_Global (self: MutBorrow.t t_Vec_i32_Global) (return (x: MutBorrow.t (Slice64.slice Int32.t))) =
   any
     [ return (result: MutBorrow.t (Slice64.slice Int32.t)) ->
@@ -512,56 +512,56 @@ module M_check_iter_mut
         = Seq.length (view_Vec_i32_Global self.current))
       /\ ([@stop_split] [@expl:deref_mut ensures #2] Slice64.view result.final = view_Vec_i32_Global self.final)}
       (! return {result}) ]
-  
+
   type t_IterMut_i32
-  
+
   predicate inv_IterMut_i32 (_1: t_IterMut_i32)
-  
+
   function view_IterMut_i32 (self: t_IterMut_i32) : MutBorrow.t (Slice64.slice Int32.t)
-  
+
   axiom view_IterMut_i32_spec:
     forall self: t_IterMut_i32 [view_IterMut_i32 self]. Seq.length (Slice64.view (view_IterMut_i32 self).final)
       = Seq.length (Slice64.view (view_IterMut_i32 self).current)
-  
+
   let iter_mut_i32 (self: MutBorrow.t (Slice64.slice Int32.t)) (return (x: t_IterMut_i32)) = any
     [ return (result: t_IterMut_i32) ->
     {[@stop_split] [@expl:iter_mut_i32 ensures] ([@stop_split] [@expl:iter_mut result type invariant] inv_IterMut_i32 result)
       /\ ([@stop_split] [@expl:iter_mut ensures] view_IterMut_i32 result = self)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_slice_i32 [@inline:trivial] (_1: MutBorrow.t (Slice64.slice Int32.t)) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_slice_i32
-  
+
   type t_Option_refmut_i32 = None'0 | Some'0 (MutBorrow.t Int32.t)
-  
+
   predicate invariant_refmut_IterMut_i32 [@inline:trivial] (self: MutBorrow.t t_IterMut_i32) =
     inv_IterMut_i32 self.current /\ inv_IterMut_i32 self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_IterMut_i32
-  
+
   predicate inv_refmut_IterMut_i32 [@inline:trivial] (_1: MutBorrow.t t_IterMut_i32) = invariant_refmut_IterMut_i32 _1
-  
+
   meta "rewrite_def" predicate inv_refmut_IterMut_i32
-  
+
   type t_Option_usize = None'1 | Some'1 UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_IterMut_i32) (result: tup2_usize_Option_usize) =
     let self'0 = args in UInt64.t'int result.f0 = Seq.length (Slice64.view (view_IterMut_i32 self'0).current)
     /\ result.f1 = Some'1 (result.f0)
-  
+
   meta "rewrite_def" predicate postcondition_size_hint
-  
+
   predicate invariant_ref_IterMut_i32 [@inline:trivial] (self: t_IterMut_i32) = inv_IterMut_i32 self
-  
+
   meta "rewrite_def" predicate invariant_ref_IterMut_i32
-  
+
   predicate inv_ref_IterMut_i32 [@inline:trivial] (_1: t_IterMut_i32) = invariant_ref_IterMut_i32 _1
-  
+
   meta "rewrite_def" predicate inv_ref_IterMut_i32
-  
+
   let size_hint_IterMut_i32 (self: t_IterMut_i32) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint 'self' type invariant] inv_ref_IterMut_i32 self}
     any
@@ -570,12 +570,12 @@ module M_check_iter_mut
         = Seq.length (Slice64.view (view_IterMut_i32 self).current))
       /\ ([@stop_split] [@expl:size_hint ensures #1] result.f1 = Some'1 (result.f0))}
       (! return {result}) ]
-  
+
   function index_slice_i32 [@inline:trivial] (self: Slice64.slice Int32.t) (ix: int) : Int32.t =
     Seq.get (Slice64.view self) ix
-  
+
   meta "rewrite_def" function index_slice_i32
-  
+
   predicate produces_IterMut_i32 (self: t_IterMut_i32) (visited: Seq.seq (MutBorrow.t Int32.t)) (tl: t_IterMut_i32) =
     Seq.length (Slice64.view (view_IterMut_i32 self).current)
       = Seq.length visited + Seq.length (Slice64.view (view_IterMut_i32 tl).current)
@@ -587,33 +587,33 @@ module M_check_iter_mut
       = MutBorrow.borrow_logic (index_slice_i32 (view_IterMut_i32 self).current (Seq.length visited
       + i)) (index_slice_i32 (view_IterMut_i32 self).final (Seq.length visited
       + i)) (MutBorrow.inherit_id (MutBorrow.get_id (view_IterMut_i32 self)) (Seq.length visited + i)))
-  
+
   function produces_trans_IterMut_i32 (a: t_IterMut_i32) (ab: Seq.seq (MutBorrow.t Int32.t)) (b: t_IterMut_i32) (bc: Seq.seq (MutBorrow.t Int32.t)) (c: t_IterMut_i32) : ()
-  
+
   axiom produces_trans_IterMut_i32_spec:
     forall a: t_IterMut_i32, ab: Seq.seq (MutBorrow.t Int32.t), b: t_IterMut_i32, bc: Seq.seq (MutBorrow.t Int32.t), c: t_IterMut_i32. produces_IterMut_i32 a ab b
       -> produces_IterMut_i32 b bc c -> produces_IterMut_i32 a (Seq.(++) ab bc) c
-  
+
   function produces_refl_IterMut_i32 (self: t_IterMut_i32) : ()
-  
+
   axiom produces_refl_IterMut_i32_spec:
     forall self: t_IterMut_i32. produces_IterMut_i32 self (Seq.empty: Seq.seq (MutBorrow.t Int32.t)) self
-  
+
   predicate resolve_refmut_IterMut_i32 [@inline:trivial] (_1: MutBorrow.t t_IterMut_i32) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_IterMut_i32
-  
+
   predicate is_empty_log_i32 (self: Seq.seq Int32.t)
-  
+
   axiom is_empty_log_i32_def: forall self: Seq.seq Int32.t [is_empty_log_i32 self]. is_empty_log_i32 self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_i32_spec: forall self: Seq.seq Int32.t [is_empty_log_i32 self]. is_empty_log_i32 self
       = (self = (Seq.empty: Seq.seq Int32.t))
-  
+
   predicate completed_IterMut_i32 (self: MutBorrow.t t_IterMut_i32) =
     resolve_refmut_IterMut_i32 self /\ is_empty_log_i32 (Slice64.view (view_IterMut_i32 self.current).current)
-  
+
   predicate produces_back_IterMut_i32 (self: t_IterMut_i32) (visited: Seq.seq (MutBorrow.t Int32.t)) (o: t_IterMut_i32) =
     Seq.length (Slice64.view (view_IterMut_i32 self).current)
       = Seq.length visited + Seq.length (Slice64.view (view_IterMut_i32 o).current)
@@ -629,16 +629,16 @@ module M_check_iter_mut
     /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_IterMut_i32 o).current)
       -> MutBorrow.borrow_logic (index_slice_i32 (view_IterMut_i32 o).current i) (index_slice_i32 (view_IterMut_i32 o).final i) (MutBorrow.inherit_id (MutBorrow.get_id (view_IterMut_i32 o)) i)
       = MutBorrow.borrow_logic (index_slice_i32 (view_IterMut_i32 self).current i) (index_slice_i32 (view_IterMut_i32 self).final i) (MutBorrow.inherit_id (MutBorrow.get_id (view_IterMut_i32 self)) i))
-  
+
   predicate completed_back_IterMut_i32 (self: MutBorrow.t t_IterMut_i32) = completed_IterMut_i32 self
-  
+
   function size_hint_back_spec_IterMut_i32 (self: t_IterMut_i32) (r: tup2_usize_Option_usize) : ()
-  
+
   axiom size_hint_back_spec_IterMut_i32_spec:
     forall self: t_IterMut_i32, r: tup2_usize_Option_usize. postcondition_size_hint () self r
       -> (forall s: Seq.seq (MutBorrow.t Int32.t), i: MutBorrow.t t_IterMut_i32. produces_back_IterMut_i32 self s i.current
           /\ completed_back_IterMut_i32 i -> UInt64.t'int r.f0 <= Seq.length s)
-  
+
   axiom size_hint_back_spec_IterMut_i32_spec'0:
     forall self: t_IterMut_i32, r: tup2_usize_Option_usize. postcondition_size_hint () self r
       -> match r.f1 with
@@ -646,18 +646,18 @@ module M_check_iter_mut
           -> Seq.length s <= UInt64.t'int r'0
         | None'1 -> true
         end
-  
+
   function produces_back_trans_IterMut_i32 (a: t_IterMut_i32) (ab: Seq.seq (MutBorrow.t Int32.t)) (b: t_IterMut_i32) (bc: Seq.seq (MutBorrow.t Int32.t)) (c: t_IterMut_i32) : ()
-  
+
   axiom produces_back_trans_IterMut_i32_spec:
     forall a: t_IterMut_i32, ab: Seq.seq (MutBorrow.t Int32.t), b: t_IterMut_i32, bc: Seq.seq (MutBorrow.t Int32.t), c: t_IterMut_i32. produces_back_IterMut_i32 a ab b
       -> produces_back_IterMut_i32 b bc c -> produces_back_IterMut_i32 a (Seq.(++) ab bc) c
-  
+
   function produces_back_refl_IterMut_i32 (self: t_IterMut_i32) : ()
-  
+
   axiom produces_back_refl_IterMut_i32_spec:
     forall self: t_IterMut_i32. produces_back_IterMut_i32 self (Seq.empty: Seq.seq (MutBorrow.t Int32.t)) self
-  
+
   let next_back_IterMut_i32 (self: MutBorrow.t t_IterMut_i32) (return (x: t_Option_refmut_i32)) =
   {[@stop_split] [@expl:next_back 'self' type invariant] inv_refmut_IterMut_i32 self}
     any
@@ -666,17 +666,17 @@ module M_check_iter_mut
         | Some'0 v -> produces_back_IterMut_i32 self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   let unwrap_refmut_i32 (self: t_Option_refmut_i32) (return (x: MutBorrow.t Int32.t)) =
   {[@stop_split] [@expl:unwrap requires] self <> None'0}
     any
     [ return (result: MutBorrow.t Int32.t) -> {[@stop_split] [@expl:unwrap ensures] Some'0 result = self}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   let next_IterMut_i32 (self: MutBorrow.t t_IterMut_i32) (return (x: t_Option_refmut_i32)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_IterMut_i32 self}
     any
@@ -685,21 +685,21 @@ module M_check_iter_mut
         | Some'0 v -> produces_IterMut_i32 self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   predicate resolve_IterMut_i32 [@inline:trivial] (self: t_IterMut_i32) =
     (view_IterMut_i32 self).current = (view_IterMut_i32 self).final
-  
+
   meta "rewrite_def" predicate resolve_IterMut_i32
-  
+
   predicate resolve_IterMut_i32'0 (_1: t_IterMut_i32)
-  
+
   axiom resolve_axiom: forall _1: t_IterMut_i32 [resolve_IterMut_i32'0 _1]. resolve_IterMut_i32'0 _1
       -> resolve_IterMut_i32 _1
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let check_iter_mut (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = new_uninit_array_i32_6 (fun (_x: t_MaybeUninit_array_i32_6) -> [ &_3 <- _x ] s1)
@@ -785,50 +785,50 @@ module M_check_iter_mut_as_slice
   use creusot.int.UInt64
   use seq.Seq
   use int.Int
-  
+
   predicate inv_Seq_i32 [@inline:trivial] (_1: Seq.seq Int32.t) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_i32
-  
+
   predicate invariant_array_i32_3 (self: Slice64.array Int32.t) =
     inv_Seq_i32 (Slice64.view self) /\ Seq.length (Slice64.view self) = UInt64.t'int (3: UInt64.t)
-  
+
   predicate inv_array_i32_3 [@inline:trivial] (_1: Slice64.array Int32.t) = invariant_array_i32_3 _1
-  
+
   meta "rewrite_def" predicate inv_array_i32_3
-  
+
   type t_IterMut_i32
-  
+
   predicate inv_IterMut_i32 (_1: t_IterMut_i32)
-  
+
   function view_IterMut_i32 (self: t_IterMut_i32) : MutBorrow.t (Slice64.slice Int32.t)
-  
+
   axiom view_IterMut_i32_spec:
     forall self: t_IterMut_i32 [view_IterMut_i32 self]. Seq.length (Slice64.view (view_IterMut_i32 self).final)
       = Seq.length (Slice64.view (view_IterMut_i32 self).current)
-  
+
   let iter_mut_i32 (self: MutBorrow.t (Slice64.slice Int32.t)) (return (x: t_IterMut_i32)) = any
     [ return (result: t_IterMut_i32) ->
     {[@stop_split] [@expl:iter_mut_i32 ensures] ([@stop_split] [@expl:iter_mut result type invariant] inv_IterMut_i32 result)
       /\ ([@stop_split] [@expl:iter_mut ensures] view_IterMut_i32 result = self)}
       (! return {result}) ]
-  
+
   type t_Option_refmut_i32 = None | Some (MutBorrow.t Int32.t)
-  
+
   predicate invariant_refmut_IterMut_i32 [@inline:trivial] (self: MutBorrow.t t_IterMut_i32) =
     inv_IterMut_i32 self.current /\ inv_IterMut_i32 self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_IterMut_i32
-  
+
   predicate inv_refmut_IterMut_i32 [@inline:trivial] (_1: MutBorrow.t t_IterMut_i32) = invariant_refmut_IterMut_i32 _1
-  
+
   meta "rewrite_def" predicate inv_refmut_IterMut_i32
-  
+
   function index_slice_i32 [@inline:trivial] (self: Slice64.slice Int32.t) (ix: int) : Int32.t =
     Seq.get (Slice64.view self) ix
-  
+
   meta "rewrite_def" function index_slice_i32
-  
+
   predicate produces_IterMut_i32 (self: t_IterMut_i32) (visited: Seq.seq (MutBorrow.t Int32.t)) (tl: t_IterMut_i32) =
     Seq.length (Slice64.view (view_IterMut_i32 self).current)
       = Seq.length visited + Seq.length (Slice64.view (view_IterMut_i32 tl).current)
@@ -840,33 +840,33 @@ module M_check_iter_mut_as_slice
       = MutBorrow.borrow_logic (index_slice_i32 (view_IterMut_i32 self).current (Seq.length visited
       + i)) (index_slice_i32 (view_IterMut_i32 self).final (Seq.length visited
       + i)) (MutBorrow.inherit_id (MutBorrow.get_id (view_IterMut_i32 self)) (Seq.length visited + i)))
-  
+
   function produces_trans_IterMut_i32 (a: t_IterMut_i32) (ab: Seq.seq (MutBorrow.t Int32.t)) (b: t_IterMut_i32) (bc: Seq.seq (MutBorrow.t Int32.t)) (c: t_IterMut_i32) : ()
-  
+
   axiom produces_trans_IterMut_i32_spec:
     forall a: t_IterMut_i32, ab: Seq.seq (MutBorrow.t Int32.t), b: t_IterMut_i32, bc: Seq.seq (MutBorrow.t Int32.t), c: t_IterMut_i32. produces_IterMut_i32 a ab b
       -> produces_IterMut_i32 b bc c -> produces_IterMut_i32 a (Seq.(++) ab bc) c
-  
+
   function produces_refl_IterMut_i32 (self: t_IterMut_i32) : ()
-  
+
   axiom produces_refl_IterMut_i32_spec:
     forall self: t_IterMut_i32. produces_IterMut_i32 self (Seq.empty: Seq.seq (MutBorrow.t Int32.t)) self
-  
+
   predicate resolve_refmut_IterMut_i32 [@inline:trivial] (_1: MutBorrow.t t_IterMut_i32) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_IterMut_i32
-  
+
   predicate is_empty_log_i32 (self: Seq.seq Int32.t)
-  
+
   axiom is_empty_log_i32_def: forall self: Seq.seq Int32.t [is_empty_log_i32 self]. is_empty_log_i32 self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_i32_spec: forall self: Seq.seq Int32.t [is_empty_log_i32 self]. is_empty_log_i32 self
       = (self = (Seq.empty: Seq.seq Int32.t))
-  
+
   predicate completed_IterMut_i32 (self: MutBorrow.t t_IterMut_i32) =
     resolve_refmut_IterMut_i32 self /\ is_empty_log_i32 (Slice64.view (view_IterMut_i32 self.current).current)
-  
+
   let next_IterMut_i32 (self: MutBorrow.t t_IterMut_i32) (return (x: t_Option_refmut_i32)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_IterMut_i32 self}
     any
@@ -875,70 +875,70 @@ module M_check_iter_mut_as_slice
         | Some v -> produces_IterMut_i32 self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   let unwrap_refmut_i32 (self: t_Option_refmut_i32) (return (x: MutBorrow.t Int32.t)) =
   {[@stop_split] [@expl:unwrap requires] self <> None}
     any
     [ return (result: MutBorrow.t Int32.t) -> {[@stop_split] [@expl:unwrap ensures] Some result = self}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   predicate resolve_Option_refmut_i32 (_1: t_Option_refmut_i32)
-  
+
   axiom resolve_axiom [@rewrite]:
     forall _1: t_Option_refmut_i32 [resolve_Option_refmut_i32 _1]. resolve_Option_refmut_i32 _1
       = match _1 with
         | None -> true
         | Some x0 -> resolve_refmut_i32 x0
         end
-  
+
   predicate resolve_IterMut_i32 [@inline:trivial] (self: t_IterMut_i32) =
     (view_IterMut_i32 self).current = (view_IterMut_i32 self).final
-  
+
   meta "rewrite_def" predicate resolve_IterMut_i32
-  
+
   predicate resolve_IterMut_i32'0 (_1: t_IterMut_i32)
-  
+
   axiom resolve_axiom'0: forall _1: t_IterMut_i32 [resolve_IterMut_i32'0 _1]. resolve_IterMut_i32'0 _1
       -> resolve_IterMut_i32 _1
-  
+
   predicate invariant_ref_IterMut_i32 [@inline:trivial] (self: t_IterMut_i32) = inv_IterMut_i32 self
-  
+
   meta "rewrite_def" predicate invariant_ref_IterMut_i32
-  
+
   predicate inv_ref_IterMut_i32 [@inline:trivial] (_1: t_IterMut_i32) = invariant_ref_IterMut_i32 _1
-  
+
   meta "rewrite_def" predicate inv_ref_IterMut_i32
-  
+
   let as_slice_i32 (self: t_IterMut_i32) (return (x: Slice64.slice Int32.t)) =
   {[@stop_split] [@expl:as_slice 'self' type invariant] inv_ref_IterMut_i32 self}
     any
     [ return (result: Slice64.slice Int32.t) -> {[@stop_split] [@expl:as_slice ensures] Slice64.view result
       = Slice64.view (view_IterMut_i32 self).current}
       (! return {result}) ]
-  
+
   predicate invariant_refmut_array_i32_3 [@inline:trivial] (self: MutBorrow.t (Slice64.array Int32.t)) =
     inv_array_i32_3 self.current /\ inv_array_i32_3 self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_array_i32_3
-  
+
   predicate inv_refmut_array_i32_3 [@inline:trivial] (_1: MutBorrow.t (Slice64.array Int32.t)) =
     invariant_refmut_array_i32_3 _1
-  
+
   meta "rewrite_def" predicate inv_refmut_array_i32_3
-  
+
   predicate resolve_refmut_array_i32_3 [@inline:trivial] (_1: MutBorrow.t (Slice64.array Int32.t)) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_array_i32_3
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let check_iter_mut_as_slice (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = any
@@ -962,7 +962,7 @@ module M_check_iter_mut_as_slice
             [ &iter <- _bor.final ] s5) [ _ck -> (! {[@expl:type invariant] inv_IterMut_i32 iter} any) ]
       | s5 = next_IterMut_i32 {_8} (fun (_x: t_Option_refmut_i32) -> [ &_7 <- _x ] s6)
       | s6 = unwrap_refmut_i32 {_7} (fun (_x: MutBorrow.t Int32.t) -> [ &_6 <- _x ] s7)
-      | s7 = Int32.add {_6.current} {(1: Int32.t)} (fun (_x: Int32.t) -> [ &_6 <- { _6 with current = _x } ] s8)
+      | s7 = Int32.add {_6.current} {1: Int32.t} (fun (_x: Int32.t) -> [ &_6 <- { _6 with current = _x } ] s8)
       | s8 = -{resolve_refmut_i32 _6}- s9
       | s9 = MutBorrow.borrow_mut <t_IterMut_i32> {iter}
           (fun (_bor: MutBorrow.t t_IterMut_i32) ->
@@ -975,9 +975,8 @@ module M_check_iter_mut_as_slice
       | s14 = as_slice_i32 {iter} (fun (_x: Slice64.slice Int32.t) -> [ &slice <- _x ] s15)
       | s15 = s16 [ _ck -> (! {[@expl:type invariant] inv_refmut_array_i32_3 numbers} any) ]
       | s16 = -{resolve_refmut_array_i32_3 numbers}- s17
-      | s17 = {[@expl:assertion] Slice64.view numbers.current = Seq.create 3 [|(2: Int32.t);(2: Int32.t);(3: Int32.t)|]}
-        s18
-      | s18 = {[@expl:assertion] Slice64.view slice = Seq.create 1 [|(3: Int32.t)|]} s19
+      | s17 = {[@expl:assertion] Slice64.view numbers.current = Seq.create 3 [|2: Int32.t;2: Int32.t;3: Int32.t|]} s18
+      | s18 = {[@expl:assertion] Slice64.view slice = Seq.create 1 [|3: Int32.t|]} s19
       | s19 = return {_ret} ] ]
     [ & _ret: () = Any.any_l ()
     | & numbers: MutBorrow.t (Slice64.array Int32.t) = Any.any_l ()

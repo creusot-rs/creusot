@@ -7,25 +7,25 @@ module M_slice_range_inclusive
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_RangeInclusive_usize
-  
+
   predicate inv_RangeInclusive_usize (_1: t_RangeInclusive_usize)
-  
+
   function start_log_RangeInclusive_usize (self: t_RangeInclusive_usize) : UInt64.t
-  
+
   function end_log_RangeInclusive_usize (self: t_RangeInclusive_usize) : UInt64.t
-  
+
   function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
-  
+
   meta "rewrite_def" function deep_model_usize
-  
+
   predicate is_empty_log_RangeInclusive_usize (self: t_RangeInclusive_usize)
-  
+
   axiom is_empty_log_RangeInclusive_usize_spec:
     forall self: t_RangeInclusive_usize [is_empty_log_RangeInclusive_usize self]. not is_empty_log_RangeInclusive_usize self
       -> deep_model_usize (start_log_RangeInclusive_usize self) <= deep_model_usize (end_log_RangeInclusive_usize self)
-  
+
   let new_usize (start: UInt64.t) (end': UInt64.t) (return (x: t_RangeInclusive_usize)) = any
     [ return (result: t_RangeInclusive_usize) ->
     {[@stop_split] [@expl:new_usize ensures] ([@stop_split] [@expl:new result type invariant] inv_RangeInclusive_usize result)
@@ -34,31 +34,31 @@ module M_slice_range_inclusive
       /\ ([@stop_split] [@expl:new ensures #2] deep_model_usize start <= deep_model_usize end'
       -> not is_empty_log_RangeInclusive_usize result)}
       (! return {result}) ]
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate in_bounds_RangeInclusive_usize (self: t_RangeInclusive_usize) (seq: Seq.seq UInt32.t)
-  
+
   axiom in_bounds_RangeInclusive_usize_spec:
     forall self: t_RangeInclusive_usize, seq: Seq.seq UInt32.t [in_bounds_RangeInclusive_usize self seq]. UInt64.t'int (end_log_RangeInclusive_usize self)
           < Seq.length seq
         /\ UInt64.t'int (start_log_RangeInclusive_usize self) <= UInt64.t'int (end_log_RangeInclusive_usize self) + 1
       -> in_bounds_RangeInclusive_usize self seq
-  
+
   axiom in_bounds_RangeInclusive_usize_spec'0:
     forall self: t_RangeInclusive_usize, seq: Seq.seq UInt32.t [in_bounds_RangeInclusive_usize self seq]. ge_log_Int (UInt64.t'int (end_log_RangeInclusive_usize self)) (Seq.length seq)
       -> not in_bounds_RangeInclusive_usize self seq
-  
+
   predicate is_empty_log_u32 (self: Seq.seq UInt32.t)
-  
+
   axiom is_empty_log_u32_def: forall self: Seq.seq UInt32.t [is_empty_log_u32 self]. is_empty_log_u32 self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_u32_spec: forall self: Seq.seq UInt32.t [is_empty_log_u32 self]. is_empty_log_u32 self
       = (self = (Seq.empty: Seq.seq UInt32.t))
-  
+
   predicate has_value_RangeInclusive_usize (self: t_RangeInclusive_usize) (seq: Seq.seq UInt32.t) (out: Slice64.slice UInt32.t) =
     if is_empty_log_RangeInclusive_usize self then
       is_empty_log_u32 (Slice64.view out)
@@ -66,14 +66,14 @@ module M_slice_range_inclusive
       Seq.([..]) seq (UInt64.t'int (start_log_RangeInclusive_usize self)) (UInt64.t'int (end_log_RangeInclusive_usize self)
         + 1)
       = Slice64.view out
-  
-  
+
+
   predicate resolve_elswhere_RangeInclusive_usize (self: t_RangeInclusive_usize) (old': Seq.seq UInt32.t) (fin: Seq.seq UInt32.t) =
     forall i: int. 0 <= i
         /\ (i < UInt64.t'int (start_log_RangeInclusive_usize self)
           \/ UInt64.t'int (end_log_RangeInclusive_usize self) < i \/ is_empty_log_RangeInclusive_usize self)
         /\ i < Seq.length old' -> Seq.get old' i = Seq.get fin i
-  
+
   let index_mut_slice_u32 (self: MutBorrow.t (Slice64.slice UInt32.t)) (index: t_RangeInclusive_usize)
     (return (x: MutBorrow.t (Slice64.slice UInt32.t))) =
   {[@stop_split] [@expl:index_mut_slice_u32 requires] ([@stop_split] [@expl:index_mut 'index' type invariant] inv_RangeInclusive_usize index)
@@ -86,44 +86,44 @@ module M_slice_range_inclusive
       /\ ([@stop_split] [@expl:index_mut ensures #3] Seq.length (Slice64.view self.final)
       = Seq.length (Slice64.view self.current))}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_slice_u32 [@inline:trivial] (_1: MutBorrow.t (Slice64.slice UInt32.t)) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_slice_u32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let slice_range_inclusive (a: MutBorrow.t (Slice64.slice UInt32.t)) (return (x: ())) =
   {[@stop_split] [@expl:slice_range_inclusive requires] Slice64.view a.current
-    = Seq.create 4 [|(0: UInt32.t);(0: UInt32.t);(0: UInt32.t);(0: UInt32.t)|]}
+    = Seq.create 4 [|0: UInt32.t;0: UInt32.t;0: UInt32.t;0: UInt32.t|]}
     (! bb0
     [ bb0 = s0
       [ s0 = MutBorrow.borrow_final <Slice64.slice UInt32.t> {a.current} {MutBorrow.get_id a}
           (fun (_bor: MutBorrow.t (Slice64.slice UInt32.t)) ->
             [ &_8 <- _bor ] [ &a <- { a with current = _bor.final } ] s1)
-      | s1 = new_usize {(1: UInt64.t)} {(2: UInt64.t)} (fun (_x: t_RangeInclusive_usize) -> [ &_9 <- _x ] s2)
+      | s1 = new_usize {1: UInt64.t} {2: UInt64.t} (fun (_x: t_RangeInclusive_usize) -> [ &_9 <- _x ] s2)
       | s2 = index_mut_slice_u32 {_8} {_9} (fun (_x: MutBorrow.t (Slice64.slice UInt32.t)) -> [ &_7 <- _x ] s3)
       | s3 = MutBorrow.borrow_final <Slice64.slice UInt32.t> {_7.current} {MutBorrow.get_id _7}
           (fun (_bor: MutBorrow.t (Slice64.slice UInt32.t)) ->
             [ &s <- _bor ] [ &_7 <- { _7 with current = _bor.final } ] s4)
-      | s4 = [ &_10 <- (0: UInt64.t) ] s5
+      | s4 = [ &_10 <- 0: UInt64.t ] s5
       | s5 = Opaque.fresh_ptr
           (fun (_ptr: Opaque.ptr) -> -{Slice64.slice_ptr_len _ptr = Slice64.length s.current}- [ &_11 <- _ptr ] s6)
       | s6 = [ &_12 <- Slice64.slice_ptr_len _11 ] s7
       | s7 = [ &_13 <- UInt64.lt _10 _12 ] s8
       | s8 = {[@expl:index in bounds] _13} s9
-      | s9 = Slice64.set <UInt32.t> {s.current} {_10} {(1: UInt32.t)}
+      | s9 = Slice64.set <UInt32.t> {s.current} {_10} {1: UInt32.t}
           (fun (r: Slice64.slice UInt32.t) -> [ &s <- { s with current = r } ] s10)
-      | s10 = [ &_14 <- (1: UInt64.t) ] s11
+      | s10 = [ &_14 <- 1: UInt64.t ] s11
       | s11 = Opaque.fresh_ptr
           (fun (_ptr: Opaque.ptr) -> -{Slice64.slice_ptr_len _ptr = Slice64.length s.current}- [ &_15 <- _ptr ] s12)
       | s12 = [ &_16 <- Slice64.slice_ptr_len _15 ] s13
       | s13 = [ &_17 <- UInt64.lt _14 _16 ] s14
       | s14 = {[@expl:index in bounds] _17} s15
-      | s15 = Slice64.set <UInt32.t> {s.current} {_14} {(1: UInt32.t)}
+      | s15 = Slice64.set <UInt32.t> {s.current} {_14} {1: UInt32.t}
           (fun (r: Slice64.slice UInt32.t) -> [ &s <- { s with current = r } ] s16)
       | s16 = -{resolve_refmut_slice_u32 s}- s17
       | s17 = -{resolve_refmut_slice_u32 _7}- s18
@@ -144,6 +144,6 @@ module M_slice_range_inclusive
     | & _16: UInt64.t = Any.any_l ()
     | & _17: bool = Any.any_l () ])
     [ return (result: ()) -> {[@stop_split] [@expl:slice_range_inclusive ensures] Slice64.view a.final
-      = Seq.create 4 [|(0: UInt32.t);(1: UInt32.t);(1: UInt32.t);(0: UInt32.t)|]}
+      = Seq.create 4 [|0: UInt32.t;1: UInt32.t;1: UInt32.t;0: UInt32.t|]}
       (! return {result}) ]
 end

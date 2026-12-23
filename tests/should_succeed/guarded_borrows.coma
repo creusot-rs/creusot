@@ -2,18 +2,18 @@ module M_breaks_inv
   use creusot.int.Int32
   use creusot.prelude.Any
   use creusot.prelude.MutBorrow
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let breaks_inv (bor: MutBorrow.t Int32.t) (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = [ &bor <- { bor with current = (0: Int32.t) } ] s1
+      [ s0 = [ &bor <- { bor with current = 0: Int32.t } ] s1
       | s1 = -{resolve_refmut_i32 bor}- s2
       | s2 = return {_ret} ] ] [ & _ret: () = Any.any_l () | & bor: MutBorrow.t Int32.t = bor ])
     [ return (result: ()) -> {[@stop_split] [@expl:breaks_inv ensures] bor.final = (0: Int32.t)} (! return {result}) ]
@@ -22,45 +22,45 @@ module M_breaks_inv_ghost
   use creusot.prelude.MutBorrow
   use creusot.int.Int32
   use creusot.prelude.Any
-  
+
   let deref_mut_Ghost_refmut_i32 (self: MutBorrow.t (MutBorrow.t Int32.t))
     (return (x: MutBorrow.t (MutBorrow.t Int32.t))) = any
     [ return (result: MutBorrow.t (MutBorrow.t Int32.t)) -> {[@stop_split] [@expl:deref_mut ensures] result = self}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_refmut_i32 [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t Int32.t)) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_refmut_i32
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   predicate resolve_Ghost_refmut_i32 [@inline:trivial] (self: MutBorrow.t Int32.t) = resolve_refmut_i32 self
-  
+
   meta "rewrite_def" predicate resolve_Ghost_refmut_i32
-  
+
   predicate resolve_Ghost_refmut_i32'0 [@inline:trivial] (_1: MutBorrow.t Int32.t) = resolve_Ghost_refmut_i32 _1
-  
+
   meta "rewrite_def" predicate resolve_Ghost_refmut_i32'0
-  
+
   let new_unit (x: ()) (return (x'0: ())) = any
     [ return (result: ()) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
-  
+
   function fin_Ghost_refmut_i32 [@inline:trivial] (self: MutBorrow.t Int32.t) : Int32.t = self.final
-  
+
   meta "rewrite_def" function fin_Ghost_refmut_i32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let breaks_inv_ghost (bor: MutBorrow.t Int32.t) (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = MutBorrow.borrow_mut <MutBorrow.t Int32.t> {bor}
           (fun (_bor: MutBorrow.t (MutBorrow.t Int32.t)) -> [ &_7 <- _bor ] [ &bor <- _bor.final ] s1)
       | s1 = deref_mut_Ghost_refmut_i32 {_7} (fun (_x: MutBorrow.t (MutBorrow.t Int32.t)) -> [ &_6 <- _x ] s2)
-      | s2 = [ &_6 <- { _6 with current = { _6.current with current = (0: Int32.t) } } ] s3
+      | s2 = [ &_6 <- { _6 with current = { _6.current with current = 0: Int32.t } } ] s3
       | s3 = -{resolve_refmut_refmut_i32 _6}- s4
       | s4 = -{resolve_Ghost_refmut_i32'0 bor}- s5
       | s5 = new_unit {_5} (fun (_x: ()) -> [ &_4 <- _x ] s6)
@@ -79,37 +79,37 @@ module M_example
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
   use map.Map
-  
+
   type t_Guarded_refmut_i32_Mapping_i32_bool = {
     inner: MutBorrow.t Int32.t;
     _guard: Map.map Int32.t bool;
     _initial: MutBorrow.t Int32.t }
-  
+
   predicate guards_ref_Mapping_i32_bool [@inline:trivial] (self: Map.map Int32.t bool) (x: Int32.t) = (@) self x
-  
+
   meta "rewrite_def" predicate guards_ref_Mapping_i32_bool
-  
+
   predicate guards_Mapping_i32_bool [@inline:trivial] (self: Map.map Int32.t bool) (initial: MutBorrow.t Int32.t) (current': MutBorrow.t Int32.t) =
     guards_ref_Mapping_i32_bool self current'.current /\ initial.final = current'.final
-  
+
   meta "rewrite_def" predicate guards_Mapping_i32_bool
-  
+
   predicate invariant_Guarded_refmut_i32_Mapping_i32_bool [@inline:trivial] (self: t_Guarded_refmut_i32_Mapping_i32_bool) =
     guards_Mapping_i32_bool self._guard self._initial self.inner
-  
+
   meta "rewrite_def" predicate invariant_Guarded_refmut_i32_Mapping_i32_bool
-  
+
   predicate inv_Guarded_refmut_i32_Mapping_i32_bool (_1: t_Guarded_refmut_i32_Mapping_i32_bool)
-  
+
   axiom inv_axiom [@rewrite]:
     forall _1: t_Guarded_refmut_i32_Mapping_i32_bool [inv_Guarded_refmut_i32_Mapping_i32_bool _1]. inv_Guarded_refmut_i32_Mapping_i32_bool _1
       = invariant_Guarded_refmut_i32_Mapping_i32_bool _1
-  
+
   function guard_refmut_i32 [@inline:trivial] (self: t_Guarded_refmut_i32_Mapping_i32_bool) : Map.map Int32.t bool =
     self._guard
-  
+
   meta "rewrite_def" function guard_refmut_i32
-  
+
   let new_i32 (borrow: MutBorrow.t Int32.t) (guard: Map.map Int32.t bool)
     (return (x: t_Guarded_refmut_i32_Mapping_i32_bool)) =
   {[@stop_split] [@expl:new requires] guards_ref_Mapping_i32_bool guard borrow.current}
@@ -120,25 +120,25 @@ module M_example
       /\ ([@stop_split] [@expl:new ensures #1] guard_refmut_i32 result = guard)
       /\ ([@stop_split] [@expl:new ensures #2] guards_ref_Mapping_i32_bool guard borrow.final)}
       (! return {result}) ]
-  
+
   let breaks_inv (bor: MutBorrow.t Int32.t) (return (x: ())) = any
     [ return (result: ()) -> {[@stop_split] [@expl:breaks_inv ensures] bor.final = (0: Int32.t)} (! return {result}) ]
-  
+
   let takes_guarded (_guarded: t_Guarded_refmut_i32_Mapping_i32_bool) (return (x: ())) =
   {[@stop_split] [@expl:takes_guarded '_guarded' type invariant] inv_Guarded_refmut_i32_Mapping_i32_bool _guarded}
     any [ return (result: ()) -> (! return {result}) ]
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let example (return (x: Int32.t)) = (! bb0
     [ bb0 = s0
-      [ s0 = [ &x <- (1: Int32.t) ] s1
+      [ s0 = [ &x <- 1: Int32.t ] s1
       | s1 = MutBorrow.borrow_mut <Int32.t> {x}
           (fun (_bor: MutBorrow.t Int32.t) -> [ &bor <- _bor ] [ &x <- _bor.final ] s2)
       | s2 = [ &_6 <- fun (x'0: Int32.t) -> x'0 = (1: Int32.t) ] s3
@@ -149,7 +149,7 @@ module M_example
           (fun (_bor: MutBorrow.t Int32.t) ->
             [ &_9 <- _bor ] [ &guarded <- { guarded with inner = { guarded.inner with current = _bor.final } } ] s6)
       | s6 = breaks_inv {_9} (fun (_x: ()) -> [ &_8 <- _x ] s7)
-      | s7 = [ &guarded <- { guarded with inner = { guarded.inner with current = (1: Int32.t) } } ] s8
+      | s7 = [ &guarded <- { guarded with inner = { guarded.inner with current = 1: Int32.t } } ] s8
       | s8 = takes_guarded {guarded} (fun (_x: ()) -> [ &_10 <- _x ] s9)
       | s9 = -{resolve_refmut_i32 bor}- s10
       | s10 = [ &_ret <- x ] s11
@@ -170,55 +170,55 @@ module M_ghostified
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
   use map.Map
-  
+
   let new_i32 (x: Int32.t) (return (x'0: Int32.t)) = any
     [ return (result: Int32.t) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
-  
+
   let deref_mut_Ghost_i32 (self: MutBorrow.t Int32.t) (return (x: MutBorrow.t Int32.t)) = any
     [ return (result: MutBorrow.t Int32.t) -> {[@stop_split] [@expl:deref_mut ensures] result = self}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   let new_refmut_i32 (x: MutBorrow.t Int32.t) (return (x'0: MutBorrow.t Int32.t)) = any
     [ return (result: MutBorrow.t Int32.t) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
-  
+
   let into_inner_refmut_i32 (self: MutBorrow.t Int32.t) (return (x: MutBorrow.t Int32.t)) = any
     [ return (result: MutBorrow.t Int32.t) -> {[@stop_split] [@expl:into_inner ensures] result = self}
       (! return {result}) ]
-  
+
   type t_Guarded_refmut_i32_Mapping_i32_bool = {
     inner: MutBorrow.t Int32.t;
     _guard: Map.map Int32.t bool;
     _initial: MutBorrow.t Int32.t }
-  
+
   predicate guards_ref_Mapping_i32_bool [@inline:trivial] (self: Map.map Int32.t bool) (x: Int32.t) = (@) self x
-  
+
   meta "rewrite_def" predicate guards_ref_Mapping_i32_bool
-  
+
   predicate guards_Mapping_i32_bool [@inline:trivial] (self: Map.map Int32.t bool) (initial: MutBorrow.t Int32.t) (current': MutBorrow.t Int32.t) =
     guards_ref_Mapping_i32_bool self current'.current /\ initial.final = current'.final
-  
+
   meta "rewrite_def" predicate guards_Mapping_i32_bool
-  
+
   predicate invariant_Guarded_refmut_i32_Mapping_i32_bool [@inline:trivial] (self: t_Guarded_refmut_i32_Mapping_i32_bool) =
     guards_Mapping_i32_bool self._guard self._initial self.inner
-  
+
   meta "rewrite_def" predicate invariant_Guarded_refmut_i32_Mapping_i32_bool
-  
+
   predicate inv_Guarded_refmut_i32_Mapping_i32_bool (_1: t_Guarded_refmut_i32_Mapping_i32_bool)
-  
+
   axiom inv_axiom [@rewrite]:
     forall _1: t_Guarded_refmut_i32_Mapping_i32_bool [inv_Guarded_refmut_i32_Mapping_i32_bool _1]. inv_Guarded_refmut_i32_Mapping_i32_bool _1
       = invariant_Guarded_refmut_i32_Mapping_i32_bool _1
-  
+
   function guard_refmut_i32 [@inline:trivial] (self: t_Guarded_refmut_i32_Mapping_i32_bool) : Map.map Int32.t bool =
     self._guard
-  
+
   meta "rewrite_def" function guard_refmut_i32
-  
+
   let new_i32'0 (borrow: MutBorrow.t Int32.t) (guard: Map.map Int32.t bool)
     (return (x: t_Guarded_refmut_i32_Mapping_i32_bool)) =
   {[@stop_split] [@expl:new requires] guards_ref_Mapping_i32_bool guard borrow.current}
@@ -229,17 +229,17 @@ module M_ghostified
       /\ ([@stop_split] [@expl:new ensures #1] guard_refmut_i32 result = guard)
       /\ ([@stop_split] [@expl:new ensures #2] guards_ref_Mapping_i32_bool guard borrow.final)}
       (! return {result}) ]
-  
+
   predicate invariant_Ghost_Guarded_refmut_i32_Mapping_i32_bool [@inline:trivial] (self: t_Guarded_refmut_i32_Mapping_i32_bool) =
     inv_Guarded_refmut_i32_Mapping_i32_bool self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_Guarded_refmut_i32_Mapping_i32_bool
-  
+
   predicate inv_Ghost_Guarded_refmut_i32_Mapping_i32_bool [@inline:trivial] (_1: t_Guarded_refmut_i32_Mapping_i32_bool) =
     invariant_Ghost_Guarded_refmut_i32_Mapping_i32_bool _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_Guarded_refmut_i32_Mapping_i32_bool
-  
+
   let new_Guarded_refmut_i32_Mapping_i32_bool (x: t_Guarded_refmut_i32_Mapping_i32_bool)
     (return (x'0: t_Guarded_refmut_i32_Mapping_i32_bool)) =
   {[@stop_split] [@expl:new 'x' type invariant] inv_Guarded_refmut_i32_Mapping_i32_bool x}
@@ -248,28 +248,28 @@ module M_ghostified
     {[@stop_split] [@expl:new_Guarded_refmut_i32_Mapping_i32_bool ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_Guarded_refmut_i32_Mapping_i32_bool result)
       /\ ([@stop_split] [@expl:new ensures] result = x)}
       (! return {result}) ]
-  
+
   predicate invariant_refmut_Ghost_Guarded_refmut_i32_Mapping_i32_bool [@inline:trivial] (self: MutBorrow.t t_Guarded_refmut_i32_Mapping_i32_bool) =
     inv_Ghost_Guarded_refmut_i32_Mapping_i32_bool self.current
     /\ inv_Ghost_Guarded_refmut_i32_Mapping_i32_bool self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Ghost_Guarded_refmut_i32_Mapping_i32_bool
-  
+
   predicate inv_refmut_Ghost_Guarded_refmut_i32_Mapping_i32_bool [@inline:trivial] (_1: MutBorrow.t t_Guarded_refmut_i32_Mapping_i32_bool) =
     invariant_refmut_Ghost_Guarded_refmut_i32_Mapping_i32_bool _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Ghost_Guarded_refmut_i32_Mapping_i32_bool
-  
+
   predicate invariant_refmut_Guarded_refmut_i32_Mapping_i32_bool [@inline:trivial] (self: MutBorrow.t t_Guarded_refmut_i32_Mapping_i32_bool) =
     inv_Guarded_refmut_i32_Mapping_i32_bool self.current /\ inv_Guarded_refmut_i32_Mapping_i32_bool self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Guarded_refmut_i32_Mapping_i32_bool
-  
+
   predicate inv_refmut_Guarded_refmut_i32_Mapping_i32_bool [@inline:trivial] (_1: MutBorrow.t t_Guarded_refmut_i32_Mapping_i32_bool) =
     invariant_refmut_Guarded_refmut_i32_Mapping_i32_bool _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Guarded_refmut_i32_Mapping_i32_bool
-  
+
   let deref_mut_Ghost_Guarded_refmut_i32_Mapping_i32_bool (self: MutBorrow.t t_Guarded_refmut_i32_Mapping_i32_bool)
     (return (x: MutBorrow.t t_Guarded_refmut_i32_Mapping_i32_bool)) =
   {[@stop_split] [@expl:deref_mut 'self' type invariant] inv_refmut_Ghost_Guarded_refmut_i32_Mapping_i32_bool self}
@@ -278,40 +278,40 @@ module M_ghostified
     {[@stop_split] [@expl:deref_mut_Ghost_Guarded_refmut_i32_Mapping_i32_bool ensures] ([@stop_split] [@expl:deref_mut result type invariant] inv_refmut_Guarded_refmut_i32_Mapping_i32_bool result)
       /\ ([@stop_split] [@expl:deref_mut ensures] result = self)}
       (! return {result}) ]
-  
+
   let deref_mut_Ghost_refmut_i32 (self: MutBorrow.t (MutBorrow.t Int32.t))
     (return (x: MutBorrow.t (MutBorrow.t Int32.t))) = any
     [ return (result: MutBorrow.t (MutBorrow.t Int32.t)) -> {[@stop_split] [@expl:deref_mut ensures] result = self}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_refmut_i32 [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t Int32.t)) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_refmut_i32
-  
+
   function fin_Ghost_refmut_i32 [@inline:trivial] (self: MutBorrow.t Int32.t) : Int32.t = self.final
-  
+
   meta "rewrite_def" function fin_Ghost_refmut_i32
-  
+
   let breaks_inv_ghost (bor: MutBorrow.t Int32.t) (return (x: ())) = any
     [ return (result: ()) -> {[@stop_split] [@expl:breaks_inv_ghost ensures] fin_Ghost_refmut_i32 bor = (0: Int32.t)}
       (! return {result}) ]
-  
+
   predicate resolve_Ghost_refmut_i32 [@inline:trivial] (self: MutBorrow.t Int32.t) = resolve_refmut_i32 self
-  
+
   meta "rewrite_def" predicate resolve_Ghost_refmut_i32
-  
+
   predicate resolve_Ghost_refmut_i32'0 [@inline:trivial] (_1: MutBorrow.t Int32.t) = resolve_Ghost_refmut_i32 _1
-  
+
   meta "rewrite_def" predicate resolve_Ghost_refmut_i32'0
-  
+
   predicate resolve_refmut_Guarded_refmut_i32_Mapping_i32_bool [@inline:trivial] (_1: MutBorrow.t t_Guarded_refmut_i32_Mapping_i32_bool) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Guarded_refmut_i32_Mapping_i32_bool
-  
+
   let new_unit (x: ()) (return (x'0: ())) = any
     [ return (result: ()) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
-  
+
   let into_inner_Guarded_refmut_i32_Mapping_i32_bool (self: t_Guarded_refmut_i32_Mapping_i32_bool)
     (return (x: t_Guarded_refmut_i32_Mapping_i32_bool)) =
   {[@stop_split] [@expl:into_inner 'self' type invariant] inv_Ghost_Guarded_refmut_i32_Mapping_i32_bool self}
@@ -320,18 +320,18 @@ module M_ghostified
     {[@stop_split] [@expl:into_inner_Guarded_refmut_i32_Mapping_i32_bool ensures] ([@stop_split] [@expl:into_inner result type invariant] inv_Guarded_refmut_i32_Mapping_i32_bool result)
       /\ ([@stop_split] [@expl:into_inner ensures] result = self)}
       (! return {result}) ]
-  
+
   let takes_guarded (_guarded: t_Guarded_refmut_i32_Mapping_i32_bool) (return (x: ())) =
   {[@stop_split] [@expl:takes_guarded '_guarded' type invariant] inv_Guarded_refmut_i32_Mapping_i32_bool _guarded}
     any [ return (result: ()) -> (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let ghostified (return (x: Int32.t)) = (! bb0
     [ bb0 = s0
-      [ s0 = new_i32 {(1: Int32.t)} (fun (_x: Int32.t) -> [ &x <- _x ] s1)
+      [ s0 = new_i32 {1: Int32.t} (fun (_x: Int32.t) -> [ &x <- _x ] s1)
       | s1 = MutBorrow.borrow_mut <Int32.t> {x}
           (fun (_bor: MutBorrow.t Int32.t) -> [ &_9 <- _bor ] [ &x <- _bor.final ] s2)
       | s2 = deref_mut_Ghost_i32 {_9} (fun (_x: MutBorrow.t Int32.t) -> [ &_8 <- _x ] s3)
@@ -387,7 +387,7 @@ module M_ghostified
       | s32 = MutBorrow.borrow_mut <MutBorrow.t Int32.t> {borrow}
           (fun (_bor: MutBorrow.t (MutBorrow.t Int32.t)) -> [ &_33 <- _bor ] [ &borrow <- _bor.final ] s33)
       | s33 = deref_mut_Ghost_refmut_i32 {_33} (fun (_x: MutBorrow.t (MutBorrow.t Int32.t)) -> [ &_32 <- _x ] s34)
-      | s34 = [ &_32 <- { _32 with current = { _32.current with current = (1: Int32.t) } } ] s35
+      | s34 = [ &_32 <- { _32 with current = { _32.current with current = 1: Int32.t } } ] s35
       | s35 = -{resolve_refmut_refmut_i32 _32}- s36
       | s36 = -{resolve_Ghost_refmut_i32'0 borrow}- s37
       | s37 = s38 [ _ck -> (! {[@expl:type invariant] inv_refmut_Guarded_refmut_i32_Mapping_i32_bool _18} any) ]
@@ -439,56 +439,56 @@ module M_impl_SumSmaller10__eq_5 (* SumSmaller10 *)
   use creusot.prelude.Any
   use map.Map
   use int.Int
-  
+
   type t_SumSmaller10 = { a: UInt32.t; b: UInt32.t }
-  
+
   predicate invariant_SumSmaller10 (self: t_SumSmaller10) = UInt32.t'int self.a + UInt32.t'int self.b <= 10
-  
+
   predicate inv_SumSmaller10 (_1: t_SumSmaller10)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_SumSmaller10 [inv_SumSmaller10 _1]. inv_SumSmaller10 _1
       = invariant_SumSmaller10 _1
-  
+
   type t_Guarded_refmut_u32_Mapping_u32_bool = {
     inner: MutBorrow.t UInt32.t;
     _guard: Map.map UInt32.t bool;
     _initial: MutBorrow.t UInt32.t }
-  
+
   predicate invariant_refmut_SumSmaller10 [@inline:trivial] (self: MutBorrow.t t_SumSmaller10) =
     inv_SumSmaller10 self.current /\ inv_SumSmaller10 self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_SumSmaller10
-  
+
   predicate inv_refmut_SumSmaller10 [@inline:trivial] (_1: MutBorrow.t t_SumSmaller10) =
     invariant_refmut_SumSmaller10 _1
-  
+
   meta "rewrite_def" predicate inv_refmut_SumSmaller10
-  
+
   predicate guards_ref_Mapping_u32_bool [@inline:trivial] (self: Map.map UInt32.t bool) (x: UInt32.t) = (@) self x
-  
+
   meta "rewrite_def" predicate guards_ref_Mapping_u32_bool
-  
+
   predicate guards_Mapping_u32_bool [@inline:trivial] (self: Map.map UInt32.t bool) (initial: MutBorrow.t UInt32.t) (current': MutBorrow.t UInt32.t) =
     guards_ref_Mapping_u32_bool self current'.current /\ initial.final = current'.final
-  
+
   meta "rewrite_def" predicate guards_Mapping_u32_bool
-  
+
   predicate invariant_Guarded_refmut_u32_Mapping_u32_bool [@inline:trivial] (self: t_Guarded_refmut_u32_Mapping_u32_bool) =
     guards_Mapping_u32_bool self._guard self._initial self.inner
-  
+
   meta "rewrite_def" predicate invariant_Guarded_refmut_u32_Mapping_u32_bool
-  
+
   predicate inv_Guarded_refmut_u32_Mapping_u32_bool (_1: t_Guarded_refmut_u32_Mapping_u32_bool)
-  
+
   axiom inv_axiom'0 [@rewrite]:
     forall _1: t_Guarded_refmut_u32_Mapping_u32_bool [inv_Guarded_refmut_u32_Mapping_u32_bool _1]. inv_Guarded_refmut_u32_Mapping_u32_bool _1
       = invariant_Guarded_refmut_u32_Mapping_u32_bool _1
-  
+
   function guard_refmut_u32 [@inline:trivial] (self: t_Guarded_refmut_u32_Mapping_u32_bool) : Map.map UInt32.t bool =
     self._guard
-  
+
   meta "rewrite_def" function guard_refmut_u32
-  
+
   let get_a_mut_5 (self: MutBorrow.t t_SumSmaller10) (return (x: t_Guarded_refmut_u32_Mapping_u32_bool)) =
   {[@stop_split] [@expl:get_a_mut_5 requires] ([@stop_split] [@expl:get_a_mut_5 'self' type invariant] inv_refmut_SumSmaller10 self)
     /\ ([@stop_split] [@expl:get_a_mut_5 requires] UInt32.t'int self.current.a + UInt32.t'int self.current.b <= 5)}
@@ -501,25 +501,25 @@ module M_impl_SumSmaller10__eq_5 (* SumSmaller10 *)
       /\ ([@stop_split] [@expl:get_a_mut_5 ensures #2] self.final.b = self.current.b)
       /\ ([@stop_split] [@expl:get_a_mut_5 ensures #3] self.final.a = result.inner.final)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_u32 [@inline:trivial] (_1: MutBorrow.t UInt32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_u32
-  
+
   predicate resolve_Guarded_refmut_u32_Mapping_u32_bool (_1: t_Guarded_refmut_u32_Mapping_u32_bool)
-  
+
   axiom resolve_axiom [@rewrite]:
     forall _1: t_Guarded_refmut_u32_Mapping_u32_bool [resolve_Guarded_refmut_u32_Mapping_u32_bool _1]. resolve_Guarded_refmut_u32_Mapping_u32_bool _1
       = resolve_refmut_u32 _1.inner
-  
+
   predicate resolve_refmut_SumSmaller10 [@inline:trivial] (_1: MutBorrow.t t_SumSmaller10) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_SumSmaller10
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let eq_5 (self: MutBorrow.t t_SumSmaller10) (return (x: ())) =
   {[@stop_split] [@expl:eq_5 requires] ([@stop_split] [@expl:eq_5 'self' type invariant] inv_refmut_SumSmaller10 self)
     /\ ([@stop_split] [@expl:eq_5 requires] UInt32.t'int self.current.a + UInt32.t'int self.current.b <= 5)}
@@ -535,8 +535,8 @@ module M_impl_SumSmaller10__eq_5 (* SumSmaller10 *)
       | s3 = MutBorrow.borrow_final <UInt32.t> {_11.inner.current} {MutBorrow.get_id _11.inner}
           (fun (_bor: MutBorrow.t UInt32.t) ->
             [ &a'0 <- _bor ] [ &_11 <- { _11 with inner = { _11.inner with current = _bor.final } } ] s4)
-      | s4 = [ &a'0 <- { a'0 with current = (42: UInt32.t) } ] s5
-      | s5 = UInt32.sub {(5: UInt32.t)} {b'0} (fun (_x: UInt32.t) -> [ &a'0 <- { a'0 with current = _x } ] s6)
+      | s4 = [ &a'0 <- { a'0 with current = 42: UInt32.t } ] s5
+      | s5 = UInt32.sub {5: UInt32.t} {b'0} (fun (_x: UInt32.t) -> [ &a'0 <- { a'0 with current = _x } ] s6)
       | s6 = -{resolve_refmut_u32 a'0}- s7
       | s7 = s8 [ _ck -> (! {[@expl:type invariant] inv_Guarded_refmut_u32_Mapping_u32_bool _11} any) ]
       | s8 = -{resolve_Guarded_refmut_u32_Mapping_u32_bool _11}- s9
@@ -562,39 +562,39 @@ module M_impl_SumSmaller10__get_a_mut (* SumSmaller10 *)
   use creusot.prelude.Any
   use map.Map
   use int.Int
-  
+
   type t_SumSmaller10 = { a: UInt32.t; b: UInt32.t }
-  
+
   type t_Guarded_refmut_u32_Mapping_u32_bool = {
     inner: MutBorrow.t UInt32.t;
     _guard: Map.map UInt32.t bool;
     _initial: MutBorrow.t UInt32.t }
-  
+
   predicate guards_ref_Mapping_u32_bool [@inline:trivial] (self: Map.map UInt32.t bool) (x: UInt32.t) = (@) self x
-  
+
   meta "rewrite_def" predicate guards_ref_Mapping_u32_bool
-  
+
   predicate guards_Mapping_u32_bool [@inline:trivial] (self: Map.map UInt32.t bool) (initial: MutBorrow.t UInt32.t) (current': MutBorrow.t UInt32.t) =
     guards_ref_Mapping_u32_bool self current'.current /\ initial.final = current'.final
-  
+
   meta "rewrite_def" predicate guards_Mapping_u32_bool
-  
+
   predicate invariant_Guarded_refmut_u32_Mapping_u32_bool [@inline:trivial] (self: t_Guarded_refmut_u32_Mapping_u32_bool) =
     guards_Mapping_u32_bool self._guard self._initial self.inner
-  
+
   meta "rewrite_def" predicate invariant_Guarded_refmut_u32_Mapping_u32_bool
-  
+
   predicate inv_Guarded_refmut_u32_Mapping_u32_bool (_1: t_Guarded_refmut_u32_Mapping_u32_bool)
-  
+
   axiom inv_axiom [@rewrite]:
     forall _1: t_Guarded_refmut_u32_Mapping_u32_bool [inv_Guarded_refmut_u32_Mapping_u32_bool _1]. inv_Guarded_refmut_u32_Mapping_u32_bool _1
       = invariant_Guarded_refmut_u32_Mapping_u32_bool _1
-  
+
   function guard_refmut_u32 [@inline:trivial] (self: t_Guarded_refmut_u32_Mapping_u32_bool) : Map.map UInt32.t bool =
     self._guard
-  
+
   meta "rewrite_def" function guard_refmut_u32
-  
+
   let new_u32 (borrow: MutBorrow.t UInt32.t) (guard: Map.map UInt32.t bool)
     (return (x: t_Guarded_refmut_u32_Mapping_u32_bool)) =
   {[@stop_split] [@expl:new requires] guards_ref_Mapping_u32_bool guard borrow.current}
@@ -605,36 +605,36 @@ module M_impl_SumSmaller10__get_a_mut (* SumSmaller10 *)
       /\ ([@stop_split] [@expl:new ensures #1] guard_refmut_u32 result = guard)
       /\ ([@stop_split] [@expl:new ensures #2] guards_ref_Mapping_u32_bool guard borrow.final)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_u32 [@inline:trivial] (_1: MutBorrow.t UInt32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_u32
-  
+
   predicate invariant_SumSmaller10 (self: t_SumSmaller10) = UInt32.t'int self.a + UInt32.t'int self.b <= 10
-  
+
   predicate inv_SumSmaller10 (_1: t_SumSmaller10)
-  
+
   axiom inv_axiom'0 [@rewrite]: forall _1: t_SumSmaller10 [inv_SumSmaller10 _1]. inv_SumSmaller10 _1
       = invariant_SumSmaller10 _1
-  
+
   predicate invariant_refmut_SumSmaller10 [@inline:trivial] (self: MutBorrow.t t_SumSmaller10) =
     inv_SumSmaller10 self.current /\ inv_SumSmaller10 self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_SumSmaller10
-  
+
   predicate inv_refmut_SumSmaller10 [@inline:trivial] (_1: MutBorrow.t t_SumSmaller10) =
     invariant_refmut_SumSmaller10 _1
-  
+
   meta "rewrite_def" predicate inv_refmut_SumSmaller10
-  
+
   predicate resolve_refmut_SumSmaller10 [@inline:trivial] (_1: MutBorrow.t t_SumSmaller10) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_SumSmaller10
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let get_a_mut (self: MutBorrow.t t_SumSmaller10) (return (x: t_Guarded_refmut_u32_Mapping_u32_bool)) =
   {[@stop_split] [@expl:get_a_mut 'self' type invariant] inv_refmut_SumSmaller10 self}
     (! bb0
@@ -670,56 +670,56 @@ module M_impl_SumSmaller10__get_a_mut_5 (* SumSmaller10 *)
   use creusot.prelude.Any
   use map.Map
   use int.Int
-  
+
   type t_SumSmaller10 = { a: UInt32.t; b: UInt32.t }
-  
+
   predicate invariant_SumSmaller10 (self: t_SumSmaller10) = UInt32.t'int self.a + UInt32.t'int self.b <= 10
-  
+
   predicate inv_SumSmaller10 (_1: t_SumSmaller10)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_SumSmaller10 [inv_SumSmaller10 _1]. inv_SumSmaller10 _1
       = invariant_SumSmaller10 _1
-  
+
   type t_Guarded_refmut_u32_Mapping_u32_bool = {
     inner: MutBorrow.t UInt32.t;
     _guard: Map.map UInt32.t bool;
     _initial: MutBorrow.t UInt32.t }
-  
+
   predicate invariant_refmut_SumSmaller10 [@inline:trivial] (self: MutBorrow.t t_SumSmaller10) =
     inv_SumSmaller10 self.current /\ inv_SumSmaller10 self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_SumSmaller10
-  
+
   predicate inv_refmut_SumSmaller10 [@inline:trivial] (_1: MutBorrow.t t_SumSmaller10) =
     invariant_refmut_SumSmaller10 _1
-  
+
   meta "rewrite_def" predicate inv_refmut_SumSmaller10
-  
+
   predicate guards_ref_Mapping_u32_bool [@inline:trivial] (self: Map.map UInt32.t bool) (x: UInt32.t) = (@) self x
-  
+
   meta "rewrite_def" predicate guards_ref_Mapping_u32_bool
-  
+
   predicate guards_Mapping_u32_bool [@inline:trivial] (self: Map.map UInt32.t bool) (initial: MutBorrow.t UInt32.t) (current': MutBorrow.t UInt32.t) =
     guards_ref_Mapping_u32_bool self current'.current /\ initial.final = current'.final
-  
+
   meta "rewrite_def" predicate guards_Mapping_u32_bool
-  
+
   predicate invariant_Guarded_refmut_u32_Mapping_u32_bool [@inline:trivial] (self: t_Guarded_refmut_u32_Mapping_u32_bool) =
     guards_Mapping_u32_bool self._guard self._initial self.inner
-  
+
   meta "rewrite_def" predicate invariant_Guarded_refmut_u32_Mapping_u32_bool
-  
+
   predicate inv_Guarded_refmut_u32_Mapping_u32_bool (_1: t_Guarded_refmut_u32_Mapping_u32_bool)
-  
+
   axiom inv_axiom'0 [@rewrite]:
     forall _1: t_Guarded_refmut_u32_Mapping_u32_bool [inv_Guarded_refmut_u32_Mapping_u32_bool _1]. inv_Guarded_refmut_u32_Mapping_u32_bool _1
       = invariant_Guarded_refmut_u32_Mapping_u32_bool _1
-  
+
   function guard_refmut_u32 [@inline:trivial] (self: t_Guarded_refmut_u32_Mapping_u32_bool) : Map.map UInt32.t bool =
     self._guard
-  
+
   meta "rewrite_def" function guard_refmut_u32
-  
+
   let get_a_mut (self: MutBorrow.t t_SumSmaller10) (return (x: t_Guarded_refmut_u32_Mapping_u32_bool)) =
   {[@stop_split] [@expl:get_a_mut 'self' type invariant] inv_refmut_SumSmaller10 self}
     any
@@ -731,7 +731,7 @@ module M_impl_SumSmaller10__get_a_mut_5 (* SumSmaller10 *)
       /\ ([@stop_split] [@expl:get_a_mut ensures #2] self.final.b = self.current.b)
       /\ ([@stop_split] [@expl:get_a_mut ensures #3] self.final.a = result.inner.final)}
       (! return {result}) ]
-  
+
   let new_u32 (borrow: MutBorrow.t UInt32.t) (guard: Map.map UInt32.t bool)
     (return (x: t_Guarded_refmut_u32_Mapping_u32_bool)) =
   {[@stop_split] [@expl:new requires] guards_ref_Mapping_u32_bool guard borrow.current}
@@ -742,25 +742,25 @@ module M_impl_SumSmaller10__get_a_mut_5 (* SumSmaller10 *)
       /\ ([@stop_split] [@expl:new ensures #1] guard_refmut_u32 result = guard)
       /\ ([@stop_split] [@expl:new ensures #2] guards_ref_Mapping_u32_bool guard borrow.final)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_u32 [@inline:trivial] (_1: MutBorrow.t UInt32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_u32
-  
+
   predicate resolve_Guarded_refmut_u32_Mapping_u32_bool (_1: t_Guarded_refmut_u32_Mapping_u32_bool)
-  
+
   axiom resolve_axiom [@rewrite]:
     forall _1: t_Guarded_refmut_u32_Mapping_u32_bool [resolve_Guarded_refmut_u32_Mapping_u32_bool _1]. resolve_Guarded_refmut_u32_Mapping_u32_bool _1
       = resolve_refmut_u32 _1.inner
-  
+
   predicate resolve_refmut_SumSmaller10 [@inline:trivial] (_1: MutBorrow.t t_SumSmaller10) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_SumSmaller10
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let get_a_mut_5 (self: MutBorrow.t t_SumSmaller10) (return (x: t_Guarded_refmut_u32_Mapping_u32_bool)) =
   {[@stop_split] [@expl:get_a_mut_5 requires] ([@stop_split] [@expl:get_a_mut_5 'self' type invariant] inv_refmut_SumSmaller10 self)
     /\ ([@stop_split] [@expl:get_a_mut_5 requires] UInt32.t'int self.current.a + UInt32.t'int self.current.b <= 5)}
@@ -806,46 +806,46 @@ module M_takes_guarded
   use creusot.prelude.MutBorrow
   use creusot.int.Int32
   use map.Map
-  
+
   type t_Guarded_refmut_i32_Mapping_i32_bool = {
     inner: MutBorrow.t Int32.t;
     _guard: Map.map Int32.t bool;
     _initial: MutBorrow.t Int32.t }
-  
+
   predicate guards_ref_Mapping_i32_bool [@inline:trivial] (self: Map.map Int32.t bool) (x: Int32.t) = (@) self x
-  
+
   meta "rewrite_def" predicate guards_ref_Mapping_i32_bool
-  
+
   predicate guards_Mapping_i32_bool [@inline:trivial] (self: Map.map Int32.t bool) (initial: MutBorrow.t Int32.t) (current': MutBorrow.t Int32.t) =
     guards_ref_Mapping_i32_bool self current'.current /\ initial.final = current'.final
-  
+
   meta "rewrite_def" predicate guards_Mapping_i32_bool
-  
+
   predicate invariant_Guarded_refmut_i32_Mapping_i32_bool [@inline:trivial] (self: t_Guarded_refmut_i32_Mapping_i32_bool) =
     guards_Mapping_i32_bool self._guard self._initial self.inner
-  
+
   meta "rewrite_def" predicate invariant_Guarded_refmut_i32_Mapping_i32_bool
-  
+
   predicate inv_Guarded_refmut_i32_Mapping_i32_bool (_1: t_Guarded_refmut_i32_Mapping_i32_bool)
-  
+
   axiom inv_axiom [@rewrite]:
     forall _1: t_Guarded_refmut_i32_Mapping_i32_bool [inv_Guarded_refmut_i32_Mapping_i32_bool _1]. inv_Guarded_refmut_i32_Mapping_i32_bool _1
       = invariant_Guarded_refmut_i32_Mapping_i32_bool _1
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   predicate resolve_Guarded_refmut_i32_Mapping_i32_bool (_1: t_Guarded_refmut_i32_Mapping_i32_bool)
-  
+
   axiom resolve_axiom [@rewrite]:
     forall _1: t_Guarded_refmut_i32_Mapping_i32_bool [resolve_Guarded_refmut_i32_Mapping_i32_bool _1]. resolve_Guarded_refmut_i32_Mapping_i32_bool _1
       = resolve_refmut_i32 _1.inner
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let takes_guarded (_guarded: t_Guarded_refmut_i32_Mapping_i32_bool) (return (x: ())) =
   {[@stop_split] [@expl:takes_guarded '_guarded' type invariant] inv_Guarded_refmut_i32_Mapping_i32_bool _guarded}
     (! bb0

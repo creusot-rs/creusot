@@ -4,42 +4,42 @@ module M_make_vec_of_size
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_Vec_bool_Global
-  
+
   predicate is_empty_log_bool (self: Seq.seq bool)
-  
+
   axiom is_empty_log_bool_def: forall self: Seq.seq bool [is_empty_log_bool self]. is_empty_log_bool self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_bool_spec: forall self: Seq.seq bool [is_empty_log_bool self]. is_empty_log_bool self
       = (self = (Seq.empty: Seq.seq bool))
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_bool_Global (self: t_Vec_bool_Global) : Seq.seq bool
-  
+
   axiom view_Vec_bool_Global_spec:
     forall self: t_Vec_bool_Global [view_Vec_bool_Global self]. Seq.length (view_Vec_bool_Global self)
       <= UInt64.t'int const_MAX
-  
+
   let new_bool (return (x: t_Vec_bool_Global)) = any
     [ return (result: t_Vec_bool_Global) ->
     {[@stop_split] [@expl:new ensures] is_empty_log_bool (view_Vec_bool_Global result)}
       (! return {result}) ]
-  
+
   let push_bool (self: MutBorrow.t t_Vec_bool_Global) (value: bool) (return (x: ())) = any
     [ return (result: ()) -> {[@stop_split] [@expl:push ensures] view_Vec_bool_Global self.final
       = Seq.snoc (view_Vec_bool_Global self.current) value}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let make_vec_of_size (n: UInt64.t) (return (x: t_Vec_bool_Global)) = (! bb0
     [ bb0 = s0
-      [ s0 = new_bool (fun (_x: t_Vec_bool_Global) -> [ &out <- _x ] s1) | s1 = [ &i <- (0: UInt64.t) ] s2 | s2 = bb2 ]
+      [ s0 = new_bool (fun (_x: t_Vec_bool_Global) -> [ &out <- _x ] s1) | s1 = [ &i <- 0: UInt64.t ] s2 | s2 = bb2 ]
     | bb2 = bb2
       [ bb2 = {[@expl:loop invariant] UInt64.le (0: UInt64.t) i /\ UInt64.le i n}
         (! s0)
@@ -48,7 +48,7 @@ module M_make_vec_of_size
           [ s0 = MutBorrow.borrow_mut <t_Vec_bool_Global> {out}
               (fun (_bor: MutBorrow.t t_Vec_bool_Global) -> [ &_17 <- _bor ] [ &out <- _bor.final ] s1)
           | s1 = push_bool {_17} {false} (fun (_x: ()) -> [ &_16 <- _x ] s2)
-          | s2 = UInt64.add {i} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &i <- _x ] s3)
+          | s2 = UInt64.add {i} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &i <- _x ] s3)
           | s3 = bb2 ] ] ]
     | bb6 = s0 [ s0 = [ &_ret <- out ] s1 | s1 = return {_ret} ] ]
     [ & _ret: t_Vec_bool_Global = Any.any_l ()

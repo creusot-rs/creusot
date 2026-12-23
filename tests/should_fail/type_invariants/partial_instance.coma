@@ -2,28 +2,28 @@ module M_evil
   use creusot.int.Int32
   use creusot.prelude.Any
   use creusot.prelude.Opaque
-  
+
   type t_S_i32 = { f0: Int32.t; f1: Opaque.ptr }
-  
+
   predicate invariant_S_i32 (self: t_S_i32) = Int32.to_int self.f0 = 0
-  
+
   predicate inv_S_i32 (_1: t_S_i32)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_S_i32 [inv_S_i32 _1]. inv_S_i32 _1 = invariant_S_i32 _1
-  
+
   let mk_s_i32 (t: Int32.t) (return (x: t_S_i32)) = any
     [ return (result: t_S_i32) ->
     {[@stop_split] [@expl:mk_s_i32 ensures] ([@stop_split] [@expl:mk_s result type invariant] inv_S_i32 result)
       /\ ([@stop_split] [@expl:mk_s ensures] result.f0 = t)}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let evil (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = mk_s_i32 {(1: Int32.t)} (fun (_x: t_S_i32) -> [ &_s <- _x ] s1)
+      [ s0 = mk_s_i32 {1: Int32.t} (fun (_x: t_S_i32) -> [ &_s <- _x ] s1)
       | s1 = s2 [ _ck -> (! {[@expl:type invariant] inv_S_i32 _s} any) ]
       | s2 = {[@expl:assertion] false} s3
       | s3 = return {_ret} ] ] [ & _ret: () = Any.any_l () | & _s: t_S_i32 = Any.any_l () ])
@@ -35,20 +35,20 @@ module M_mk_s
   use creusot.int.Int32
   use creusot.int.UInt64
   use creusot.prelude.Ptr
-  
+
   predicate is_null_ptr_T (self: Opaque.ptr) = Ptr.addr_logic_u64 self = (0: UInt64.t)
-  
+
   let null_T (return (x: Opaque.ptr)) = any
     [ return (result: Opaque.ptr) -> {[@stop_split] [@expl:null ensures] is_null_ptr_T result} (! return {result}) ]
-  
+
   type t_S_T = { f0: Int32.t; f1: Opaque.ptr }
-  
+
   predicate inv_S_T (_1: t_S_T)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let mk_s_T (t: Int32.t) (return (x: t_S_T)) = (! bb0
     [ bb0 = s0
       [ s0 = null_T (fun (_x: Opaque.ptr) -> [ &_6 <- _x ] s1)

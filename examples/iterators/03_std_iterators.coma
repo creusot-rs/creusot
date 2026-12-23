@@ -5,17 +5,17 @@ module M_all_zero
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_Vec_usize_Global
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_usize_Global (self: t_Vec_usize_Global) : Seq.seq UInt64.t
-  
+
   axiom view_Vec_usize_Global_spec:
     forall self: t_Vec_usize_Global [view_Vec_usize_Global self]. Seq.length (view_Vec_usize_Global self)
       <= UInt64.t'int const_MAX
-  
+
   let deref_mut_Vec_usize_Global (self: MutBorrow.t t_Vec_usize_Global)
     (return (x: MutBorrow.t (Slice64.slice UInt64.t))) = any
     [ return (result: MutBorrow.t (Slice64.slice UInt64.t)) ->
@@ -25,23 +25,23 @@ module M_all_zero
         = Seq.length (view_Vec_usize_Global self.current))
       /\ ([@stop_split] [@expl:deref_mut ensures #2] Slice64.view result.final = view_Vec_usize_Global self.final)}
       (! return {result}) ]
-  
+
   type t_IterMut_usize
-  
+
   predicate inv_IterMut_usize (_1: t_IterMut_usize)
-  
+
   function view_IterMut_usize (self: t_IterMut_usize) : MutBorrow.t (Slice64.slice UInt64.t)
-  
+
   axiom view_IterMut_usize_spec:
     forall self: t_IterMut_usize [view_IterMut_usize self]. Seq.length (Slice64.view (view_IterMut_usize self).final)
       = Seq.length (Slice64.view (view_IterMut_usize self).current)
-  
+
   let iter_mut_usize (self: MutBorrow.t (Slice64.slice UInt64.t)) (return (x: t_IterMut_usize)) = any
     [ return (result: t_IterMut_usize) ->
     {[@stop_split] [@expl:iter_mut_usize ensures] ([@stop_split] [@expl:iter_mut result type invariant] inv_IterMut_usize result)
       /\ ([@stop_split] [@expl:iter_mut ensures] view_IterMut_usize result = self)}
       (! return {result}) ]
-  
+
   let into_iter_IterMut_usize (self: t_IterMut_usize) (return (x: t_IterMut_usize)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_IterMut_usize self}
     any
@@ -49,24 +49,24 @@ module M_all_zero
     {[@stop_split] [@expl:into_iter_IterMut_usize ensures] ([@stop_split] [@expl:into_iter result type invariant] inv_IterMut_usize result)
       /\ ([@stop_split] [@expl:into_iter ensures] result = self)}
       (! return {result}) ]
-  
+
   type t_Option_refmut_usize = None | Some (MutBorrow.t UInt64.t)
-  
+
   predicate invariant_refmut_IterMut_usize [@inline:trivial] (self: MutBorrow.t t_IterMut_usize) =
     inv_IterMut_usize self.current /\ inv_IterMut_usize self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_IterMut_usize
-  
+
   predicate inv_refmut_IterMut_usize [@inline:trivial] (_1: MutBorrow.t t_IterMut_usize) =
     invariant_refmut_IterMut_usize _1
-  
+
   meta "rewrite_def" predicate inv_refmut_IterMut_usize
-  
+
   function index_slice_usize [@inline:trivial] (self: Slice64.slice UInt64.t) (ix: int) : UInt64.t =
     Seq.get (Slice64.view self) ix
-  
+
   meta "rewrite_def" function index_slice_usize
-  
+
   predicate produces_IterMut_usize (self: t_IterMut_usize) (visited: Seq.seq (MutBorrow.t UInt64.t)) (tl: t_IterMut_usize) =
     Seq.length (Slice64.view (view_IterMut_usize self).current)
       = Seq.length visited + Seq.length (Slice64.view (view_IterMut_usize tl).current)
@@ -78,33 +78,33 @@ module M_all_zero
       = MutBorrow.borrow_logic (index_slice_usize (view_IterMut_usize self).current (Seq.length visited
       + i)) (index_slice_usize (view_IterMut_usize self).final (Seq.length visited
       + i)) (MutBorrow.inherit_id (MutBorrow.get_id (view_IterMut_usize self)) (Seq.length visited + i)))
-  
+
   function produces_trans_IterMut_usize (a: t_IterMut_usize) (ab: Seq.seq (MutBorrow.t UInt64.t)) (b: t_IterMut_usize) (bc: Seq.seq (MutBorrow.t UInt64.t)) (c: t_IterMut_usize) : ()
-  
+
   axiom produces_trans_IterMut_usize_spec:
     forall a: t_IterMut_usize, ab: Seq.seq (MutBorrow.t UInt64.t), b: t_IterMut_usize, bc: Seq.seq (MutBorrow.t UInt64.t), c: t_IterMut_usize. produces_IterMut_usize a ab b
       -> produces_IterMut_usize b bc c -> produces_IterMut_usize a (Seq.(++) ab bc) c
-  
+
   function produces_refl_IterMut_usize (self: t_IterMut_usize) : ()
-  
+
   axiom produces_refl_IterMut_usize_spec:
     forall self: t_IterMut_usize. produces_IterMut_usize self (Seq.empty: Seq.seq (MutBorrow.t UInt64.t)) self
-  
+
   predicate resolve_refmut_IterMut_usize [@inline:trivial] (_1: MutBorrow.t t_IterMut_usize) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_IterMut_usize
-  
+
   predicate is_empty_log_usize (self: Seq.seq UInt64.t)
-  
+
   axiom is_empty_log_usize_def: forall self: Seq.seq UInt64.t [is_empty_log_usize self]. is_empty_log_usize self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_usize_spec: forall self: Seq.seq UInt64.t [is_empty_log_usize self]. is_empty_log_usize self
       = (self = (Seq.empty: Seq.seq UInt64.t))
-  
+
   predicate completed_IterMut_usize (self: MutBorrow.t t_IterMut_usize) =
     resolve_refmut_IterMut_usize self /\ is_empty_log_usize (Slice64.view (view_IterMut_usize self.current).current)
-  
+
   let next_IterMut_usize (self: MutBorrow.t t_IterMut_usize) (return (x: t_Option_refmut_usize)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_IterMut_usize self}
     any
@@ -113,11 +113,11 @@ module M_all_zero
         | Some v -> produces_IterMut_usize self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   predicate inv_Seq_refmut_usize [@inline:trivial] (_1: Seq.seq (MutBorrow.t UInt64.t)) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_refmut_usize
-  
+
   let elim_Some (_x: t_Option_refmut_usize) (return (f0: MutBorrow.t UInt64.t)) = any
     [ _k (f0: MutBorrow.t UInt64.t) -> {Some f0 = _x} (! return {f0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -125,49 +125,49 @@ module M_all_zero
         | _ -> false
         end}
       any) ]
-  
+
   predicate resolve_refmut_usize [@inline:trivial] (_1: MutBorrow.t UInt64.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_usize
-  
+
   predicate resolve_Option_refmut_usize (_1: t_Option_refmut_usize)
-  
+
   axiom resolve_axiom [@rewrite]:
     forall _1: t_Option_refmut_usize [resolve_Option_refmut_usize _1]. resolve_Option_refmut_usize _1
       = match _1 with
         | None -> true
         | Some x0 -> resolve_refmut_usize x0
         end
-  
+
   predicate resolve_IterMut_usize [@inline:trivial] (self: t_IterMut_usize) =
     (view_IterMut_usize self).current = (view_IterMut_usize self).final
-  
+
   meta "rewrite_def" predicate resolve_IterMut_usize
-  
+
   predicate resolve_IterMut_usize'0 (_1: t_IterMut_usize)
-  
+
   axiom resolve_axiom'0: forall _1: t_IterMut_usize [resolve_IterMut_usize'0 _1]. resolve_IterMut_usize'0 _1
       -> resolve_IterMut_usize _1
-  
+
   predicate resolve_refmut_slice_usize [@inline:trivial] (_1: MutBorrow.t (Slice64.slice UInt64.t)) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_slice_usize
-  
+
   predicate resolve_refmut_Vec_usize_Global [@inline:trivial] (_1: MutBorrow.t t_Vec_usize_Global) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Vec_usize_Global
-  
+
   function index_Vec_usize_Global [@inline:trivial] (self: t_Vec_usize_Global) (ix: int) : UInt64.t =
     Seq.get (view_Vec_usize_Global self) ix
-  
+
   meta "rewrite_def" function index_Vec_usize_Global
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let all_zero (v: MutBorrow.t t_Vec_usize_Global) (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = MutBorrow.borrow_final <t_Vec_usize_Global> {v.current} {MutBorrow.get_id v}
@@ -208,7 +208,7 @@ module M_all_zero
           | s1 = [ &_37 <- Seq.(++) produced (Seq.singleton __creusot_proc_iter_elem) ] s2
           | s2 = [ &produced <- _37 ] s3
           | s3 = [ &x <- __creusot_proc_iter_elem ] s4
-          | s4 = [ &x <- { x with current = (0: UInt64.t) } ] s5
+          | s4 = [ &x <- { x with current = 0: UInt64.t } ] s5
           | s5 = -{resolve_refmut_usize x}- s6
           | s6 = bb6 ] ] ]
     | bb10 = s0
@@ -250,47 +250,47 @@ module M_counter
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_Vec_u32_Global
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_u32_Global (self: t_Vec_u32_Global) : Seq.seq UInt32.t
-  
+
   axiom view_Vec_u32_Global_spec:
     forall self: t_Vec_u32_Global [view_Vec_u32_Global self]. Seq.length (view_Vec_u32_Global self)
       <= UInt64.t'int const_MAX
-  
+
   let deref_Vec_u32_Global (self: t_Vec_u32_Global) (return (x: Slice64.slice UInt32.t)) = any
     [ return (result: Slice64.slice UInt32.t) -> {[@stop_split] [@expl:deref ensures] Slice64.view result
       = view_Vec_u32_Global self}
       (! return {result}) ]
-  
+
   type t_Iter_u32
-  
+
   predicate inv_Iter_u32 (_1: t_Iter_u32)
-  
+
   function view_Iter_u32 (self: t_Iter_u32) : Slice64.slice UInt32.t
-  
+
   let iter_u32 (self: Slice64.slice UInt32.t) (return (x: t_Iter_u32)) = any
     [ return (result: t_Iter_u32) ->
     {[@stop_split] [@expl:iter_u32 ensures] ([@stop_split] [@expl:iter result type invariant] inv_Iter_u32 result)
       /\ ([@stop_split] [@expl:iter ensures] view_Iter_u32 result = self)}
       (! return {result}) ]
-  
+
   type closure0 = { c0: MutBorrow.t UInt64.t }
-  
+
   predicate resolve_refmut_closure0 [@inline:trivial] (_1: MutBorrow.t closure0) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_closure0
-  
+
   predicate hist_inv_closure0 (self: closure0) (result_state: closure0) = result_state.c0.final = self.c0.final
-  
+
   let closure0 [@coma:extspec] (self: MutBorrow.t closure0) (x: UInt32.t) (_prod: Seq.seq UInt32.t)
     (return (x'0: UInt32.t)) = bb0
     [ bb0 = s0
       [ s0 = {[@expl:assertion] UInt64.t'int self.current.c0.current = Seq.length _prod} s1
-      | s1 = UInt64.add {self.current.c0.current} {(1: UInt64.t)}
+      | s1 = UInt64.add {self.current.c0.current} {1: UInt64.t}
           (fun (_x: UInt64.t) -> [ &self <- { self with current = { c0 = { self.current.c0 with current = _x } } } ] s2)
       | s2 = -{resolve_refmut_closure0 self}- s3
       | s3 = [ &_ret <- x ] s4
@@ -302,134 +302,134 @@ module M_counter
     [ return (result: UInt32.t) ->
     {[@stop_split] [@expl:closure hist_inv post] hist_inv_closure0 self.current self.final}
       return {result} ]
-  
+
   meta "rewrite_def" predicate closure0'pre
-  
+
   meta "rewrite_def" predicate closure0'post'return
-  
+
   function index_slice_u32 [@inline:trivial] (self: Slice64.slice UInt32.t) (ix: int) : UInt32.t =
     Seq.get (Slice64.view self) ix
-  
+
   meta "rewrite_def" function index_slice_u32
-  
+
   predicate produces_Iter_u32 (self: t_Iter_u32) (visited: Seq.seq UInt32.t) (tl: t_Iter_u32) =
     Seq.length (Slice64.view (view_Iter_u32 self)) = Seq.length visited + Seq.length (Slice64.view (view_Iter_u32 tl))
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = index_slice_u32 (view_Iter_u32 self) i)
     /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_u32 tl))
       -> index_slice_u32 (view_Iter_u32 tl) i = index_slice_u32 (view_Iter_u32 self) (Seq.length visited + i))
-  
+
   function produces_trans_Iter_u32 (a: t_Iter_u32) (ab: Seq.seq UInt32.t) (b: t_Iter_u32) (bc: Seq.seq UInt32.t) (c: t_Iter_u32) : ()
-  
+
   axiom produces_trans_Iter_u32_spec:
     forall a: t_Iter_u32, ab: Seq.seq UInt32.t, b: t_Iter_u32, bc: Seq.seq UInt32.t, c: t_Iter_u32. produces_Iter_u32 a ab b
       -> produces_Iter_u32 b bc c -> produces_Iter_u32 a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Iter_u32 (self: t_Iter_u32) : ()
-  
+
   axiom produces_refl_Iter_u32_spec: forall self: t_Iter_u32. produces_Iter_u32 self (Seq.empty: Seq.seq UInt32.t) self
-  
+
   function produces_trans_Iter_u32'0 (a: t_Iter_u32) (ab: Seq.seq UInt32.t) (b: t_Iter_u32) (bc: Seq.seq UInt32.t) (c: t_Iter_u32) : ()
-  
+
   axiom produces_trans_Iter_u32_spec'0:
     forall a: t_Iter_u32, ab: Seq.seq UInt32.t, b: t_Iter_u32, bc: Seq.seq UInt32.t, c: t_Iter_u32. produces_Iter_u32 a ab b
       -> produces_Iter_u32 b bc c -> produces_Iter_u32 a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Iter_u32'0 (self: t_Iter_u32) : ()
-  
+
   axiom produces_refl_Iter_u32_spec'0:
     forall self: t_Iter_u32. produces_Iter_u32 self (Seq.empty: Seq.seq UInt32.t) self
-  
+
   type t_MapInv_Iter_u32_closure0 = { iter: t_Iter_u32; func: closure0; produced: Seq.seq UInt32.t }
-  
+
   predicate inv_ref_u32 [@inline:trivial] (_1: UInt32.t) = true
-  
+
   meta "rewrite_def" predicate inv_ref_u32
-  
+
   type tup2_ref_u32_Snapshot_Seq_ref_u32 = { f0: UInt32.t; f1: Seq.seq UInt32.t }
-  
+
   predicate precondition_closure0 (self: closure0) (args: tup2_ref_u32_Snapshot_Seq_ref_u32) =
     let {f0 = x; f1 = _prod} = args in forall bor_self: MutBorrow.t closure0. bor_self.current = self
       -> closure0'pre bor_self x _prod
-  
+
   meta "rewrite_def" predicate precondition_closure0
-  
+
   predicate resolve_refmut_Iter_u32 [@inline:trivial] (_1: MutBorrow.t t_Iter_u32) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Iter_u32
-  
+
   predicate is_empty_log_u32 (self: Seq.seq UInt32.t)
-  
+
   axiom is_empty_log_u32_def: forall self: Seq.seq UInt32.t [is_empty_log_u32 self]. is_empty_log_u32 self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_u32_spec: forall self: Seq.seq UInt32.t [is_empty_log_u32 self]. is_empty_log_u32 self
       = (self = (Seq.empty: Seq.seq UInt32.t))
-  
+
   predicate completed_Iter_u32 (self: MutBorrow.t t_Iter_u32) =
     resolve_refmut_Iter_u32 self /\ is_empty_log_u32 (Slice64.view (view_Iter_u32 self.current))
-  
+
   predicate next_precondition_Iter_u32 [@inline:trivial] (iter'0: t_Iter_u32) (func'0: closure0) (produced'0: Seq.seq UInt32.t) =
     forall e: UInt32.t, i: t_Iter_u32. inv_ref_u32 e /\ produces_Iter_u32 iter'0 (Seq.singleton e) i
       -> precondition_closure0 func'0 { f0 = e; f1 = produced'0 }
-  
+
   meta "rewrite_def" predicate next_precondition_Iter_u32
-  
+
   predicate inv_Seq_ref_u32 [@inline:trivial] (_1: Seq.seq UInt32.t) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_ref_u32
-  
+
   predicate inv_refmut_closure0 [@inline:trivial] (_1: MutBorrow.t closure0) = true
-  
+
   meta "rewrite_def" predicate inv_refmut_closure0
-  
+
   predicate postcondition_mut_closure0 (self: closure0) (args: tup2_ref_u32_Snapshot_Seq_ref_u32) (result_state: closure0) (result: UInt32.t) =
     let {f0 = x; f1 = _prod} = args in exists bor_self: MutBorrow.t closure0. bor_self.current = self
       /\ bor_self.final = result_state
       /\ closure0'post'return bor_self x _prod result /\ hist_inv_closure0 self result_state
-  
+
   meta "rewrite_def" predicate postcondition_mut_closure0
-  
+
   predicate preservation_Iter_u32 [@inline:trivial] (iter'0: t_Iter_u32) (func'0: closure0) =
     forall s: Seq.seq UInt32.t, e1: UInt32.t, e2: UInt32.t, f: MutBorrow.t closure0, b: UInt32.t, i: t_Iter_u32. hist_inv_closure0 func'0 f.current
       -> inv_Seq_ref_u32 s /\ inv_ref_u32 e1 /\ inv_ref_u32 e2 /\ inv_refmut_closure0 f
       -> produces_Iter_u32 iter'0 (Seq.snoc (Seq.snoc s e1) e2) i
       -> postcondition_mut_closure0 f.current { f0 = e1; f1 = s } f.final b
       -> precondition_closure0 f.final { f0 = e2; f1 = Seq.snoc s e1 }
-  
+
   meta "rewrite_def" predicate preservation_Iter_u32
-  
+
   predicate reinitialize_Iter_u32 [@inline:trivial] =
     forall iter'0: MutBorrow.t t_Iter_u32, func'0: closure0. completed_Iter_u32 iter'0
       -> next_precondition_Iter_u32 iter'0.final func'0 (Seq.empty: Seq.seq UInt32.t)
       /\ preservation_Iter_u32 iter'0.final func'0
-  
+
   meta "rewrite_def" predicate reinitialize_Iter_u32
-  
+
   predicate is_empty_log_ref_u32 (self: Seq.seq UInt32.t)
-  
+
   axiom is_empty_log_ref_u32_def: forall self: Seq.seq UInt32.t [is_empty_log_ref_u32 self]. is_empty_log_ref_u32 self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_ref_u32_spec: forall self: Seq.seq UInt32.t [is_empty_log_ref_u32 self]. is_empty_log_ref_u32 self
       = (self = (Seq.empty: Seq.seq UInt32.t))
-  
+
   predicate preservation_inv_Iter_u32 (iter'0: t_Iter_u32) (func'0: closure0) (produced'0: Seq.seq UInt32.t)
-  
+
   axiom preservation_inv_Iter_u32_spec:
     forall iter'0: t_Iter_u32, func'0: closure0, produced'0: Seq.seq UInt32.t [preservation_inv_Iter_u32 iter'0 func'0 produced'0]. is_empty_log_ref_u32 produced'0
       -> preservation_inv_Iter_u32 iter'0 func'0 produced'0 = preservation_Iter_u32 iter'0 func'0
-  
+
   predicate invariant_MapInv_Iter_u32_closure0 (self: t_MapInv_Iter_u32_closure0) =
     reinitialize_Iter_u32
     /\ preservation_inv_Iter_u32 self.iter self.func self.produced
     /\ next_precondition_Iter_u32 self.iter self.func self.produced
-  
+
   predicate inv_MapInv_Iter_u32_closure0 (_1: t_MapInv_Iter_u32_closure0)
-  
+
   axiom inv_axiom [@rewrite]:
     forall _1: t_MapInv_Iter_u32_closure0 [inv_MapInv_Iter_u32_closure0 _1]. inv_MapInv_Iter_u32_closure0 _1
       = (invariant_MapInv_Iter_u32_closure0 _1 /\ inv_Iter_u32 _1.iter)
-  
+
   let map_inv_Iter_u32 (self: t_Iter_u32) (func'0: closure0) (return (x: t_MapInv_Iter_u32_closure0)) =
   {[@stop_split] [@expl:map_inv_Iter_u32 requires] ([@stop_split] [@expl:map_inv 'self' type invariant] inv_Iter_u32 self)
     /\ ([@stop_split] [@expl:map_inv requires #0] forall e: UInt32.t, i2: t_Iter_u32. produces_Iter_u32 self (Seq.singleton e) i2
@@ -442,17 +442,17 @@ module M_counter
       /\ ([@stop_split] [@expl:map_inv ensures] result
       = { iter = self; func = func'0; produced = Seq.empty: Seq.seq UInt32.t })}
       (! return {result}) ]
-  
+
   predicate precondition_into_iter (self: ()) (args: t_MapInv_Iter_u32_closure0) =
     let self'0 = args in inv_MapInv_Iter_u32_closure0 self'0
-  
+
   meta "rewrite_def" predicate precondition_into_iter
-  
+
   predicate precondition_from_iter (self: ()) (args: t_MapInv_Iter_u32_closure0) =
     let iter'0 = args in inv_MapInv_Iter_u32_closure0 iter'0 /\ precondition_into_iter () iter'0
-  
+
   meta "rewrite_def" predicate precondition_from_iter
-  
+
   let into_iter_MapInv_Iter_u32_closure0 (self: t_MapInv_Iter_u32_closure0) (return (x: t_MapInv_Iter_u32_closure0)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_MapInv_Iter_u32_closure0 self}
     any
@@ -460,12 +460,12 @@ module M_counter
     {[@stop_split] [@expl:into_iter_MapInv_Iter_u32_closure0 ensures] ([@stop_split] [@expl:into_iter result type invariant] inv_MapInv_Iter_u32_closure0 result)
       /\ ([@stop_split] [@expl:into_iter ensures] result = self)}
       (! return {result}) ]
-  
+
   predicate postcondition_into_iter (self: ()) (args: t_MapInv_Iter_u32_closure0) (result: t_MapInv_Iter_u32_closure0) =
     let self'0 = args in inv_MapInv_Iter_u32_closure0 result /\ result = self'0
-  
+
   meta "rewrite_def" predicate postcondition_into_iter
-  
+
   predicate produces_inner_Iter_u32 [@inline:trivial] (self: t_MapInv_Iter_u32_closure0) (visited: Seq.seq UInt32.t) (succ: t_MapInv_Iter_u32_closure0) (fs: Seq.seq (MutBorrow.t closure0)) (s: Seq.seq UInt32.t) =
     Seq.length s = Seq.length visited
     /\ produces_Iter_u32 self.iter s succ.iter
@@ -483,48 +483,48 @@ module M_counter
       /\ postcondition_mut_closure0 (Seq.get fs i).current { f0 = Seq.get s i;
                                                              f1 = Seq.([..]) succ.produced 0 (Seq.length self.produced
                                                              + i) } (Seq.get fs i).final (Seq.get visited i))
-  
+
   meta "rewrite_def" predicate produces_inner_Iter_u32
-  
+
   predicate produces_MapInv_Iter_u32_closure0 [@inline:trivial] (self: t_MapInv_Iter_u32_closure0) (visited: Seq.seq UInt32.t) (succ: t_MapInv_Iter_u32_closure0) =
     hist_inv_closure0 self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t closure0). Seq.length fs = Seq.length visited
       /\ (exists s: Seq.seq UInt32.t [produces_Iter_u32 self.iter s succ.iter]. produces_inner_Iter_u32 self visited succ fs s))
-  
+
   meta "rewrite_def" predicate produces_MapInv_Iter_u32_closure0
-  
+
   function produces_trans_MapInv_Iter_u32_closure0 (a: t_MapInv_Iter_u32_closure0) (ab: Seq.seq UInt32.t) (b: t_MapInv_Iter_u32_closure0) (bc: Seq.seq UInt32.t) (c: t_MapInv_Iter_u32_closure0) : ()
-  
+
   axiom produces_trans_MapInv_Iter_u32_closure0_spec:
     forall a: t_MapInv_Iter_u32_closure0, ab: Seq.seq UInt32.t, b: t_MapInv_Iter_u32_closure0, bc: Seq.seq UInt32.t, c: t_MapInv_Iter_u32_closure0. produces_MapInv_Iter_u32_closure0 a ab b
       -> produces_MapInv_Iter_u32_closure0 b bc c -> produces_MapInv_Iter_u32_closure0 a (Seq.(++) ab bc) c
-  
+
   function produces_refl_MapInv_Iter_u32_closure0 (self: t_MapInv_Iter_u32_closure0) : ()
-  
+
   axiom produces_refl_MapInv_Iter_u32_closure0_spec:
     forall self: t_MapInv_Iter_u32_closure0. produces_MapInv_Iter_u32_closure0 self (Seq.empty: Seq.seq UInt32.t) self
-  
+
   predicate completed_MapInv_Iter_u32_closure0 (self: MutBorrow.t t_MapInv_Iter_u32_closure0) =
     is_empty_log_ref_u32 self.final.produced
     /\ completed_Iter_u32 (MutBorrow.borrow_logic self.current.iter self.final.iter (MutBorrow.inherit_id (MutBorrow.get_id self) 0))
     /\ self.current.func = self.final.func
-  
+
   predicate resolve_Iter_u32 (_1: t_Iter_u32)
-  
+
   predicate resolve_refmut_usize [@inline:trivial] (_1: MutBorrow.t UInt64.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_usize
-  
+
   predicate resolve_closure0 [@inline:trivial] (_1: closure0) = resolve_refmut_usize _1.c0
-  
+
   meta "rewrite_def" predicate resolve_closure0
-  
+
   predicate resolve_MapInv_Iter_u32_closure0 (_1: t_MapInv_Iter_u32_closure0)
-  
+
   axiom resolve_axiom [@rewrite]:
     forall _1: t_MapInv_Iter_u32_closure0 [resolve_MapInv_Iter_u32_closure0 _1]. resolve_MapInv_Iter_u32_closure0 _1
       = (resolve_Iter_u32 _1.iter /\ resolve_closure0 _1.func)
-  
+
   let from_iter_Vec_u32_Global (iter'0: t_MapInv_Iter_u32_closure0) (return (x: t_Vec_u32_Global)) =
   {[@stop_split] [@expl:from_iter_Vec_u32_Global requires] ([@stop_split] [@expl:from_iter 'iter' type invariant] inv_MapInv_Iter_u32_closure0 iter'0)
     /\ ([@stop_split] [@expl:from_iter requires] precondition_into_iter () iter'0)}
@@ -534,14 +534,14 @@ module M_counter
         /\ produces_MapInv_Iter_u32_closure0 into_iter (view_Vec_u32_Global result) done'.current
         /\ completed_MapInv_Iter_u32_closure0 done' /\ resolve_MapInv_Iter_u32_closure0 done'.final}
       (! return {result}) ]
-  
+
   predicate postcondition_from_iter (self: ()) (args: t_MapInv_Iter_u32_closure0) (result: t_Vec_u32_Global) =
     let iter'0 = args in exists into_iter: t_MapInv_Iter_u32_closure0, done': MutBorrow.t t_MapInv_Iter_u32_closure0. postcondition_into_iter () iter'0 into_iter
       /\ produces_MapInv_Iter_u32_closure0 into_iter (view_Vec_u32_Global result) done'.current
       /\ completed_MapInv_Iter_u32_closure0 done' /\ resolve_MapInv_Iter_u32_closure0 done'.final
-  
+
   meta "rewrite_def" predicate postcondition_from_iter
-  
+
   let collect_MapInv_Iter_u32_closure0 (self: t_MapInv_Iter_u32_closure0) (return (x: t_Vec_u32_Global)) =
   {[@stop_split] [@expl:collect_MapInv_Iter_u32_closure0 requires] ([@stop_split] [@expl:collect 'self' type invariant] inv_MapInv_Iter_u32_closure0 self)
     /\ ([@stop_split] [@expl:collect requires] precondition_from_iter () self)}
@@ -549,14 +549,14 @@ module M_counter
     [ return (result: t_Vec_u32_Global) ->
     {[@stop_split] [@expl:collect ensures] postcondition_from_iter () self result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let counter (v: t_Vec_u32_Global) (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = [ &cnt <- (0: UInt64.t) ] s1
+      [ s0 = [ &cnt <- 0: UInt64.t ] s1
       | s1 = deref_Vec_u32_Global {v} (fun (_x: Slice64.slice UInt32.t) -> [ &_7 <- _x ] s2)
       | s2 = iter_u32 {_7} (fun (_x: t_Iter_u32) -> [ &_5 <- _x ] s3)
       | s3 = MutBorrow.borrow_mut <UInt64.t> {cnt}
@@ -584,75 +584,75 @@ module M_enumerate_range
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_Range_usize = { start: UInt64.t; end': UInt64.t }
-  
+
   type t_Enumerate_Range_usize
-  
+
   function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
-  
+
   meta "rewrite_def" function deep_model_usize
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate steps_usize [@inline:trivial] (self: UInt64.t) (count: int) (other: UInt64.t) =
     UInt64.t'int self + count = UInt64.t'int other
-  
+
   meta "rewrite_def" predicate steps_usize
-  
+
   predicate produces_Range_usize (self: t_Range_usize) (visited: Seq.seq UInt64.t) (o: t_Range_usize) =
     self.end' = o.end'
     /\ deep_model_usize self.start <= deep_model_usize o.start
     /\ (gt_log_Int (Seq.length visited) 0 -> deep_model_usize o.start <= deep_model_usize o.end')
     /\ steps_usize self.start (Seq.length visited) o.start
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> steps_usize self.start i (Seq.get visited i))
-  
+
   function produces_trans_Range_usize (a: t_Range_usize) (ab: Seq.seq UInt64.t) (b: t_Range_usize) (bc: Seq.seq UInt64.t) (c: t_Range_usize) : ()
-  
+
   axiom produces_trans_Range_usize_spec:
     forall a: t_Range_usize, ab: Seq.seq UInt64.t, b: t_Range_usize, bc: Seq.seq UInt64.t, c: t_Range_usize. produces_Range_usize a ab b
       -> produces_Range_usize b bc c -> produces_Range_usize a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Range_usize (self: t_Range_usize) : ()
-  
+
   axiom produces_refl_Range_usize_spec:
     forall self: t_Range_usize. produces_Range_usize self (Seq.empty: Seq.seq UInt64.t) self
-  
+
   predicate resolve_refmut_Range_usize [@inline:trivial] (_1: MutBorrow.t t_Range_usize) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Range_usize
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate completed_Range_usize (self: MutBorrow.t t_Range_usize) =
     resolve_refmut_Range_usize self
     /\ ge_log_Int (deep_model_usize self.current.start) (deep_model_usize self.current.end')
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   predicate inv_Range_usize [@inline:trivial] (_1: t_Range_usize) = true
-  
+
   meta "rewrite_def" predicate inv_Range_usize
-  
+
   function iter_Enumerate_Range_usize (self: t_Enumerate_Range_usize) : t_Range_usize
-  
+
   predicate invariant_Enumerate_Range_usize (self: t_Enumerate_Range_usize)
-  
+
   axiom invariant_Enumerate_Range_usize_spec:
     forall self: t_Enumerate_Range_usize [invariant_Enumerate_Range_usize self]. invariant_Enumerate_Range_usize self
       -> inv_Range_usize (iter_Enumerate_Range_usize self)
-  
+
   predicate inv_Enumerate_Range_usize (_1: t_Enumerate_Range_usize)
-  
+
   axiom inv_axiom: forall _1: t_Enumerate_Range_usize [inv_Enumerate_Range_usize _1]. inv_Enumerate_Range_usize _1
       -> invariant_Enumerate_Range_usize _1
-  
+
   function n_Enumerate_Range_usize (self: t_Enumerate_Range_usize) : UInt64.t
-  
+
   let enumerate_Range_usize (self: t_Range_usize) (return (x: t_Enumerate_Range_usize)) =
   {[@stop_split] [@expl:enumerate_Range_usize requires] ([@stop_split] [@expl:enumerate requires #0] forall i: MutBorrow.t t_Range_usize. completed_Range_usize i
         -> produces_Range_usize i.current (Seq.empty: Seq.seq UInt64.t) i.final)
@@ -664,7 +664,7 @@ module M_enumerate_range
       /\ ([@stop_split] [@expl:enumerate ensures] iter_Enumerate_Range_usize result = self
       /\ UInt64.t'int (n_Enumerate_Range_usize result) = 0)}
       (! return {result}) ]
-  
+
   let into_iter_Enumerate_Range_usize (self: t_Enumerate_Range_usize) (return (x: t_Enumerate_Range_usize)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_Enumerate_Range_usize self}
     any
@@ -672,21 +672,21 @@ module M_enumerate_range
     {[@stop_split] [@expl:into_iter_Enumerate_Range_usize ensures] ([@stop_split] [@expl:into_iter result type invariant] inv_Enumerate_Range_usize result)
       /\ ([@stop_split] [@expl:into_iter ensures] result = self)}
       (! return {result}) ]
-  
+
   type tup2_usize_usize = { f0: UInt64.t; f1: UInt64.t }
-  
+
   type t_Option_tup2_usize_usize = None | Some tup2_usize_usize
-  
+
   predicate invariant_refmut_Enumerate_Range_usize [@inline:trivial] (self: MutBorrow.t t_Enumerate_Range_usize) =
     inv_Enumerate_Range_usize self.current /\ inv_Enumerate_Range_usize self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Enumerate_Range_usize
-  
+
   predicate inv_refmut_Enumerate_Range_usize [@inline:trivial] (_1: MutBorrow.t t_Enumerate_Range_usize) =
     invariant_refmut_Enumerate_Range_usize _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Enumerate_Range_usize
-  
+
   predicate produces_Enumerate_Range_usize (self: t_Enumerate_Range_usize) (visited: Seq.seq tup2_usize_usize) (o: t_Enumerate_Range_usize) =
     Seq.length visited = UInt64.t'int (n_Enumerate_Range_usize o) - UInt64.t'int (n_Enumerate_Range_usize self)
     /\ (exists s: Seq.seq UInt64.t. produces_Range_usize (iter_Enumerate_Range_usize self) s (iter_Enumerate_Range_usize o)
@@ -694,24 +694,24 @@ module M_enumerate_range
       /\ (forall i: int. 0 <= i /\ i < Seq.length s
         -> UInt64.t'int (Seq.get visited i).f0 = UInt64.t'int (n_Enumerate_Range_usize self) + i
         /\ (Seq.get visited i).f1 = Seq.get s i))
-  
+
   function produces_trans_Enumerate_Range_usize (a: t_Enumerate_Range_usize) (ab: Seq.seq tup2_usize_usize) (b: t_Enumerate_Range_usize) (bc: Seq.seq tup2_usize_usize) (c: t_Enumerate_Range_usize) : ()
-  
+
   axiom produces_trans_Enumerate_Range_usize_spec:
     forall a: t_Enumerate_Range_usize, ab: Seq.seq tup2_usize_usize, b: t_Enumerate_Range_usize, bc: Seq.seq tup2_usize_usize, c: t_Enumerate_Range_usize. produces_Enumerate_Range_usize a ab b
       -> produces_Enumerate_Range_usize b bc c -> produces_Enumerate_Range_usize a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Enumerate_Range_usize (self: t_Enumerate_Range_usize) : ()
-  
+
   axiom produces_refl_Enumerate_Range_usize_spec:
     forall self: t_Enumerate_Range_usize. produces_Enumerate_Range_usize self (Seq.empty: Seq.seq tup2_usize_usize) self
-  
+
   predicate completed_Enumerate_Range_usize (self: MutBorrow.t t_Enumerate_Range_usize) =
     exists inner: MutBorrow.t t_Range_usize. inner.current = iter_Enumerate_Range_usize self.current
       /\ inner.final = iter_Enumerate_Range_usize self.final
       /\ completed_Range_usize inner
       /\ UInt64.t'int (n_Enumerate_Range_usize self.current) = UInt64.t'int (n_Enumerate_Range_usize self.final)
-  
+
   let next_Enumerate_Range_usize (self: MutBorrow.t t_Enumerate_Range_usize) (return (x: t_Option_tup2_usize_usize)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Enumerate_Range_usize self}
     any
@@ -720,16 +720,16 @@ module M_enumerate_range
         | Some v -> produces_Enumerate_Range_usize self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_Enumerate_Range_usize [@inline:trivial] (_1: MutBorrow.t t_Enumerate_Range_usize) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Enumerate_Range_usize
-  
+
   predicate inv_Seq_tup2_usize_usize [@inline:trivial] (_1: Seq.seq tup2_usize_usize) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_tup2_usize_usize
-  
+
   let elim_Some (_x: t_Option_tup2_usize_usize) (return (f0'0: tup2_usize_usize)) = any
     [ _k (f0'0: tup2_usize_usize) -> {Some f0'0 = _x} (! return {f0'0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -737,29 +737,29 @@ module M_enumerate_range
         | _ -> false
         end}
       any) ]
-  
+
   predicate resolve_Range_usize [@inline:trivial] (_1: t_Range_usize) = true
-  
+
   meta "rewrite_def" predicate resolve_Range_usize
-  
+
   predicate resolve_Enumerate_Range_usize [@inline:trivial] (self: t_Enumerate_Range_usize) =
     resolve_Range_usize (iter_Enumerate_Range_usize self)
-  
+
   meta "rewrite_def" predicate resolve_Enumerate_Range_usize
-  
+
   predicate resolve_Enumerate_Range_usize'0 (_1: t_Enumerate_Range_usize)
-  
+
   axiom resolve_axiom:
     forall _1: t_Enumerate_Range_usize [resolve_Enumerate_Range_usize'0 _1]. resolve_Enumerate_Range_usize'0 _1
       -> resolve_Enumerate_Range_usize _1
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let enumerate_range (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = [ &_3 <- { start = (0: UInt64.t); end' = (10: UInt64.t) } ] s1
+      [ s0 = [ &_3 <- { start = 0: UInt64.t; end' = 10: UInt64.t } ] s1
       | s1 = enumerate_Range_usize {_3} (fun (_x: t_Enumerate_Range_usize) -> [ &_2 <- _x ] s2)
       | s2 = into_iter_Enumerate_Range_usize {_2} (fun (_x: t_Enumerate_Range_usize) -> [ &_1 <- _x ] s3)
       | s3 = [ &iter <- _1 ] s4
@@ -822,85 +822,85 @@ module M_my_reverse
   use seq.Seq
   use seq.Reverse
   use int.Int
-  
+
   type t_T
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate invariant_ref_T [@inline:trivial] (self: t_T) = inv_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_T
-  
+
   predicate inv_ref_T [@inline:trivial] (_1: t_T) = invariant_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_T
-  
+
   predicate invariant_Seq_T [@inline:trivial] (self: Seq.seq t_T) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_T (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_T
-  
+
   predicate inv_Seq_T [@inline:trivial] (_1: Seq.seq t_T) = invariant_Seq_T _1
-  
+
   meta "rewrite_def" predicate inv_Seq_T
-  
+
   predicate invariant_slice_T (self: Slice64.slice t_T) = inv_Seq_T (Slice64.view self)
-  
+
   predicate inv_slice_T [@inline:trivial] (_1: Slice64.slice t_T) = invariant_slice_T _1
-  
+
   meta "rewrite_def" predicate inv_slice_T
-  
+
   predicate invariant_ref_slice_T [@inline:trivial] (self: Slice64.slice t_T) = inv_slice_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_slice_T
-  
+
   predicate inv_ref_slice_T [@inline:trivial] (_1: Slice64.slice t_T) = invariant_ref_slice_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_slice_T
-  
+
   let len_T (self: Slice64.slice t_T) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:len 'self' type invariant] inv_ref_slice_T self}
     any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] Seq.length (Slice64.view self)
       = UInt64.t'int result}
       (! return {result}) ]
-  
+
   type t_Range_usize = { start: UInt64.t; end': UInt64.t }
-  
+
   type t_Zip_Range_usize_Range_usize
-  
+
   predicate precondition_into_iter (self: ()) (args: t_Range_usize) = let self'0 = args in true
-  
+
   meta "rewrite_def" predicate precondition_into_iter
-  
+
   let into_iter_Range_usize (self: t_Range_usize) (return (x: t_Range_usize)) = any
     [ return (result: t_Range_usize) -> {[@stop_split] [@expl:into_iter ensures] result = self} (! return {result}) ]
-  
+
   predicate inv_Range_usize [@inline:trivial] (_1: t_Range_usize) = true
-  
+
   meta "rewrite_def" predicate inv_Range_usize
-  
+
   function iter_a_Zip_Range_usize_Range_usize (self: t_Zip_Range_usize_Range_usize) : t_Range_usize
-  
+
   function iter_b_Zip_Range_usize_Range_usize (self: t_Zip_Range_usize_Range_usize) : t_Range_usize
-  
+
   predicate invariant_Zip_Range_usize_Range_usize [@inline:trivial] (self: t_Zip_Range_usize_Range_usize) =
     inv_Range_usize (iter_a_Zip_Range_usize_Range_usize self)
     /\ inv_Range_usize (iter_b_Zip_Range_usize_Range_usize self)
-  
+
   meta "rewrite_def" predicate invariant_Zip_Range_usize_Range_usize
-  
+
   predicate inv_Zip_Range_usize_Range_usize (_1: t_Zip_Range_usize_Range_usize)
-  
+
   axiom inv_axiom:
     forall _1: t_Zip_Range_usize_Range_usize [inv_Zip_Range_usize_Range_usize _1]. inv_Zip_Range_usize_Range_usize _1
       -> invariant_Zip_Range_usize_Range_usize _1
-  
+
   predicate postcondition_into_iter (self: ()) (args: t_Range_usize) (result: t_Range_usize) =
     let self'0 = args in result = self'0
-  
+
   meta "rewrite_def" predicate postcondition_into_iter
-  
+
   let zip_Range_usize (self: t_Range_usize) (other: t_Range_usize) (return (x: t_Zip_Range_usize_Range_usize)) =
   {[@stop_split] [@expl:zip requires] precondition_into_iter () other}
     any
@@ -909,7 +909,7 @@ module M_my_reverse
       /\ ([@stop_split] [@expl:zip ensures #0] iter_a_Zip_Range_usize_Range_usize result = self)
       /\ ([@stop_split] [@expl:zip ensures #1] postcondition_into_iter () other (iter_b_Zip_Range_usize_Range_usize result))}
       (! return {result}) ]
-  
+
   let into_iter_Zip_Range_usize_Range_usize (self: t_Zip_Range_usize_Range_usize)
     (return (x: t_Zip_Range_usize_Range_usize)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_Zip_Range_usize_Range_usize self}
@@ -918,52 +918,52 @@ module M_my_reverse
     {[@stop_split] [@expl:into_iter_Zip_Range_usize_Range_usize ensures] ([@stop_split] [@expl:into_iter result type invariant] inv_Zip_Range_usize_Range_usize result)
       /\ ([@stop_split] [@expl:into_iter ensures] result = self)}
       (! return {result}) ]
-  
+
   type tup2_usize_usize = { f0: UInt64.t; f1: UInt64.t }
-  
+
   type t_Option_tup2_usize_usize = None | Some tup2_usize_usize
-  
+
   predicate invariant_refmut_Zip_Range_usize_Range_usize [@inline:trivial] (self: MutBorrow.t t_Zip_Range_usize_Range_usize) =
     inv_Zip_Range_usize_Range_usize self.current /\ inv_Zip_Range_usize_Range_usize self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Zip_Range_usize_Range_usize
-  
+
   predicate inv_refmut_Zip_Range_usize_Range_usize [@inline:trivial] (_1: MutBorrow.t t_Zip_Range_usize_Range_usize) =
     invariant_refmut_Zip_Range_usize_Range_usize _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Zip_Range_usize_Range_usize
-  
+
   function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
-  
+
   meta "rewrite_def" function deep_model_usize
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate steps_usize [@inline:trivial] (self: UInt64.t) (count: int) (other: UInt64.t) =
     UInt64.t'int self + count = UInt64.t'int other
-  
+
   meta "rewrite_def" predicate steps_usize
-  
+
   predicate produces_Range_usize (self: t_Range_usize) (visited: Seq.seq UInt64.t) (o: t_Range_usize) =
     self.end' = o.end'
     /\ deep_model_usize self.start <= deep_model_usize o.start
     /\ (gt_log_Int (Seq.length visited) 0 -> deep_model_usize o.start <= deep_model_usize o.end')
     /\ steps_usize self.start (Seq.length visited) o.start
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> steps_usize self.start i (Seq.get visited i))
-  
+
   function produces_trans_Range_usize (a: t_Range_usize) (ab: Seq.seq UInt64.t) (b: t_Range_usize) (bc: Seq.seq UInt64.t) (c: t_Range_usize) : ()
-  
+
   axiom produces_trans_Range_usize_spec:
     forall a: t_Range_usize, ab: Seq.seq UInt64.t, b: t_Range_usize, bc: Seq.seq UInt64.t, c: t_Range_usize. produces_Range_usize a ab b
       -> produces_Range_usize b bc c -> produces_Range_usize a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Range_usize (self: t_Range_usize) : ()
-  
+
   axiom produces_refl_Range_usize_spec:
     forall self: t_Range_usize. produces_Range_usize self (Seq.empty: Seq.seq UInt64.t) self
-  
+
   predicate produces_Zip_Range_usize_Range_usize (self: t_Zip_Range_usize_Range_usize) (visited: Seq.seq tup2_usize_usize) (o: t_Zip_Range_usize_Range_usize) =
     exists p1: Seq.seq UInt64.t, p2: Seq.seq UInt64.t. Seq.length p1 = Seq.length p2
       /\ Seq.length p2 = Seq.length visited
@@ -971,38 +971,38 @@ module M_my_reverse
           -> Seq.get visited i = { f0 = Seq.get p1 i; f1 = Seq.get p2 i })
       /\ produces_Range_usize (iter_a_Zip_Range_usize_Range_usize self) p1 (iter_a_Zip_Range_usize_Range_usize o)
       /\ produces_Range_usize (iter_b_Zip_Range_usize_Range_usize self) p2 (iter_b_Zip_Range_usize_Range_usize o)
-  
+
   function produces_trans_Zip_Range_usize_Range_usize (a: t_Zip_Range_usize_Range_usize) (ab: Seq.seq tup2_usize_usize) (b: t_Zip_Range_usize_Range_usize) (bc: Seq.seq tup2_usize_usize) (c: t_Zip_Range_usize_Range_usize) : ()
-  
+
   axiom produces_trans_Zip_Range_usize_Range_usize_spec:
     forall a: t_Zip_Range_usize_Range_usize, ab: Seq.seq tup2_usize_usize, b: t_Zip_Range_usize_Range_usize, bc: Seq.seq tup2_usize_usize, c: t_Zip_Range_usize_Range_usize. produces_Zip_Range_usize_Range_usize a ab b
       -> produces_Zip_Range_usize_Range_usize b bc c -> produces_Zip_Range_usize_Range_usize a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Zip_Range_usize_Range_usize (self: t_Zip_Range_usize_Range_usize) : ()
-  
+
   axiom produces_refl_Zip_Range_usize_Range_usize_spec:
     forall self: t_Zip_Range_usize_Range_usize. produces_Zip_Range_usize_Range_usize self (Seq.empty: Seq.seq tup2_usize_usize) self
-  
+
   predicate resolve_refmut_Range_usize [@inline:trivial] (_1: MutBorrow.t t_Range_usize) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Range_usize
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate completed_Range_usize (self: MutBorrow.t t_Range_usize) =
     resolve_refmut_Range_usize self
     /\ ge_log_Int (deep_model_usize self.current.start) (deep_model_usize self.current.end')
-  
+
   predicate inv_usize [@inline:trivial] (_1: UInt64.t) = true
-  
+
   meta "rewrite_def" predicate inv_usize
-  
+
   predicate resolve_usize [@inline:trivial] (_1: UInt64.t) = true
-  
+
   meta "rewrite_def" predicate resolve_usize
-  
+
   predicate completed_Zip_Range_usize_Range_usize (self: MutBorrow.t t_Zip_Range_usize_Range_usize) =
     exists a: MutBorrow.t t_Range_usize, b: MutBorrow.t t_Range_usize. a.current
         = iter_a_Zip_Range_usize_Range_usize self.current
@@ -1012,7 +1012,7 @@ module M_my_reverse
       /\ (completed_Range_usize a /\ resolve_refmut_Range_usize b
       \/ (exists x: UInt64.t. inv_usize x
         /\ produces_Range_usize a.current (Seq.singleton x) a.final /\ resolve_usize x /\ completed_Range_usize b))
-  
+
   let next_Zip_Range_usize_Range_usize (self: MutBorrow.t t_Zip_Range_usize_Range_usize)
     (return (x: t_Option_tup2_usize_usize)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Zip_Range_usize_Range_usize self}
@@ -1022,31 +1022,31 @@ module M_my_reverse
         | Some v -> produces_Zip_Range_usize_Range_usize self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_Zip_Range_usize_Range_usize [@inline:trivial] (_1: MutBorrow.t t_Zip_Range_usize_Range_usize) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Zip_Range_usize_Range_usize
-  
+
   predicate equiv_reverse_range_T (s1: Seq.seq t_T) (s2: Seq.seq t_T) (l: int) (u: int) (n: int) =
     forall i: int. l <= i /\ i < u -> Seq.get s1 i = Seq.get s2 (n - i)
-  
+
   predicate equiv_range_T (s1: Seq.seq t_T) (s2: Seq.seq t_T) (l: int) (u: int) =
     forall i: int. l <= i /\ i < u -> Seq.get s1 i = Seq.get s2 i
-  
+
   predicate inv_Seq_tup2_usize_usize [@inline:trivial] (_1: Seq.seq tup2_usize_usize) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_tup2_usize_usize
-  
+
   predicate invariant_refmut_slice_T [@inline:trivial] (self: MutBorrow.t (Slice64.slice t_T)) =
     inv_slice_T self.current /\ inv_slice_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_slice_T
-  
+
   predicate inv_refmut_slice_T [@inline:trivial] (_1: MutBorrow.t (Slice64.slice t_T)) = invariant_refmut_slice_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_slice_T
-  
+
   let elim_Some (_x: t_Option_tup2_usize_usize) (return (f0'0: tup2_usize_usize)) = any
     [ _k (f0'0: tup2_usize_usize) -> {Some f0'0 = _x} (! return {f0'0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -1054,7 +1054,7 @@ module M_my_reverse
         | _ -> false
         end}
       any) ]
-  
+
   predicate exchange_T (self: Seq.seq t_T) (other: Seq.seq t_T) (i: int) (j: int) =
     Seq.length self = Seq.length other
     /\ 0 <= i
@@ -1064,7 +1064,7 @@ module M_my_reverse
     /\ Seq.get other j = Seq.get self i
     /\ Seq.get other i = Seq.get self j
     /\ (forall k: int. 0 <= k /\ k < Seq.length self /\ k <> i /\ k <> j -> Seq.get other k = Seq.get self k)
-  
+
   let swap_T (self: MutBorrow.t (Slice64.slice t_T)) (a: UInt64.t) (b: UInt64.t) (return (x: ())) =
   {[@stop_split] [@expl:swap_T requires] ([@stop_split] [@expl:swap 'self' type invariant] inv_refmut_slice_T self)
     /\ ([@stop_split] [@expl:swap requires #0] UInt64.t'int a < Seq.length (Slice64.view self.current))
@@ -1073,17 +1073,17 @@ module M_my_reverse
     [ return (result: ()) ->
     {[@stop_split] [@expl:swap ensures] exchange_T (Slice64.view self.final) (Slice64.view self.current) (UInt64.t'int a) (UInt64.t'int b)}
       (! return {result}) ]
-  
+
   predicate resolve_Zip_Range_usize_Range_usize (_1: t_Zip_Range_usize_Range_usize)
-  
+
   predicate resolve_refmut_slice_T [@inline:trivial] (_1: MutBorrow.t (Slice64.slice t_T)) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_slice_T
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let my_reverse_T (slice: MutBorrow.t (Slice64.slice t_T)) (return (x: ())) =
   {[@stop_split] [@expl:my_reverse 'slice' type invariant] inv_refmut_slice_T slice}
     (! bb0
@@ -1092,12 +1092,12 @@ module M_my_reverse
       | s1 = [ &old_v <- Slice64.view slice.current ] s2
       | s2 = [ &_14 <- (2: UInt64.t) = (0: UInt64.t) ] s3
       | s3 = {[@expl:division by zero] not _14} s4
-      | s4 = UInt64.div {n} {(2: UInt64.t)} (fun (_x: UInt64.t) -> [ &_12 <- _x ] s5)
-      | s5 = [ &_11 <- { start = (0: UInt64.t); end' = _12 } ] s6
+      | s4 = UInt64.div {n} {2: UInt64.t} (fun (_x: UInt64.t) -> [ &_12 <- _x ] s5)
+      | s5 = [ &_11 <- { start = 0: UInt64.t; end' = _12 } ] s6
       | s6 = [ &_18 <- (2: UInt64.t) = (0: UInt64.t) ] s7
       | s7 = {[@expl:division by zero] not _18} s8
-      | s8 = UInt64.div {n} {(2: UInt64.t)} (fun (_x: UInt64.t) -> [ &_16 <- _x ] s9)
-      | s9 = [ &_15 <- { start = (0: UInt64.t); end' = _16 } ] s10
+      | s8 = UInt64.div {n} {2: UInt64.t} (fun (_x: UInt64.t) -> [ &_16 <- _x ] s9)
+      | s9 = [ &_15 <- { start = 0: UInt64.t; end' = _16 } ] s10
       | s10 = zip_Range_usize {_11} {_15} (fun (_x: t_Zip_Range_usize_Range_usize) -> [ &_10 <- _x ] s11)
       | s11 = into_iter_Zip_Range_usize_Range_usize {_10} (fun (_x: t_Zip_Range_usize_Range_usize) -> [ &_9 <- _x ] s12)
       | s12 = [ &iter <- _9 ] s13
@@ -1141,7 +1141,7 @@ module M_my_reverse
           | s3 = [ &i <- __creusot_proc_iter_elem.f0 ] s4
           | s4 = [ &j <- __creusot_proc_iter_elem.f1 ] s5
           | s5 = UInt64.sub {n} {j} (fun (_x: UInt64.t) -> [ &_71 <- _x ] s6)
-          | s6 = UInt64.sub {_71} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &_70 <- _x ] s7)
+          | s6 = UInt64.sub {_71} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &_70 <- _x ] s7)
           | s7 = MutBorrow.borrow_mut <Slice64.slice t_T> {slice.current}
               (fun (_bor: MutBorrow.t (Slice64.slice t_T)) ->
                 [ &_68 <- _bor ] -{inv_slice_T _bor.final}-
@@ -1200,65 +1200,65 @@ module M_skip_take
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_I
-  
+
   type t_Take_I
-  
+
   type tup2_I_usize = { f0: t_I; f1: UInt64.t }
-  
+
   predicate inv_I (_1: t_I)
-  
+
   predicate precondition_take (self: ()) (args: tup2_I_usize)
-  
+
   axiom precondition_fndef:
     forall args: tup2_I_usize [precondition_take () args]. (let {f0 = self; f1 = n} = args in inv_I self)
       -> precondition_take () args
-  
+
   function iter_Take_I (self: t_Take_I) : t_I
-  
+
   predicate invariant_Take_I [@inline:trivial] (self: t_Take_I) = inv_I (iter_Take_I self)
-  
+
   meta "rewrite_def" predicate invariant_Take_I
-  
+
   predicate inv_Take_I (_1: t_Take_I)
-  
+
   axiom inv_axiom: forall _1: t_Take_I [inv_Take_I _1]. inv_Take_I _1 -> invariant_Take_I _1
-  
+
   function n_Take_I (self: t_Take_I) : UInt64.t
-  
+
   predicate postcondition_take (self: ()) (args: tup2_I_usize) (result: t_Take_I)
-  
+
   axiom postcondition_fndef:
     forall args: tup2_I_usize, result: t_Take_I [postcondition_take () args result]. postcondition_take () args result
       -> (let {f0 = self; f1 = n} = args in inv_Take_I result /\ iter_Take_I result = self /\ n_Take_I result = n)
-  
+
   predicate postcondition_once_take (self: ()) (args: tup2_I_usize) (result: t_Take_I) =
     postcondition_take self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_take
-  
+
   let take_I (self: t_I) (n: UInt64.t) (return (x: t_Take_I)) =
   {[@stop_split] [@expl:take requires] precondition_take () { f0 = self; f1 = n }}
     any
     [ return (result: t_Take_I) -> {[@stop_split] [@expl:take ensures] postcondition_once_take () { f0 = self;
                                                                                                     f1 = n } result}
       (! return {result}) ]
-  
+
   type t_Skip_Take_I
-  
+
   function iter_Skip_Take_I (self: t_Skip_Take_I) : t_Take_I
-  
+
   predicate invariant_Skip_Take_I [@inline:trivial] (self: t_Skip_Take_I) = inv_Take_I (iter_Skip_Take_I self)
-  
+
   meta "rewrite_def" predicate invariant_Skip_Take_I
-  
+
   predicate inv_Skip_Take_I (_1: t_Skip_Take_I)
-  
+
   axiom inv_axiom'0: forall _1: t_Skip_Take_I [inv_Skip_Take_I _1]. inv_Skip_Take_I _1 -> invariant_Skip_Take_I _1
-  
+
   function n_Skip_Take_I (self: t_Skip_Take_I) : UInt64.t
-  
+
   let skip_Take_I (self: t_Take_I) (n: UInt64.t) (return (x: t_Skip_Take_I)) =
   {[@stop_split] [@expl:skip 'self' type invariant] inv_Take_I self}
     any
@@ -1266,69 +1266,69 @@ module M_skip_take
     {[@stop_split] [@expl:skip_Take_I ensures] ([@stop_split] [@expl:skip result type invariant] inv_Skip_Take_I result)
       /\ ([@stop_split] [@expl:skip ensures] iter_Skip_Take_I result = self /\ n_Skip_Take_I result = n)}
       (! return {result}) ]
-  
+
   type t_Item
-  
+
   type t_Option_Item = None | Some t_Item
-  
+
   predicate invariant_refmut_Skip_Take_I [@inline:trivial] (self: MutBorrow.t t_Skip_Take_I) =
     inv_Skip_Take_I self.current /\ inv_Skip_Take_I self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Skip_Take_I
-  
+
   predicate inv_refmut_Skip_Take_I [@inline:trivial] (_1: MutBorrow.t t_Skip_Take_I) = invariant_refmut_Skip_Take_I _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Skip_Take_I
-  
+
   predicate inv_Item (_1: t_Item)
-  
+
   predicate inv_Option_Item (_1: t_Option_Item)
-  
+
   axiom inv_axiom'1 [@rewrite]: forall _1: t_Option_Item [inv_Option_Item _1]. inv_Option_Item _1
       = match _1 with
         | None -> true
         | Some f0'0 -> inv_Item f0'0
         end
-  
+
   predicate is_empty_log_Item (self: Seq.seq t_Item)
-  
+
   axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
       = (self = (Seq.empty: Seq.seq t_Item))
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate produces_Take_I (self: t_Take_I) (visited: Seq.seq t_Item) (o: t_Take_I) =
     UInt64.t'int (n_Take_I self) = UInt64.t'int (n_Take_I o) + Seq.length visited
     /\ produces_I (iter_Take_I self) visited (iter_Take_I o)
-  
+
   function produces_trans_Take_I (a: t_Take_I) (ab: Seq.seq t_Item) (b: t_Take_I) (bc: Seq.seq t_Item) (c: t_Take_I) : ()
-  
+
   axiom produces_trans_Take_I_spec:
     forall a: t_Take_I, ab: Seq.seq t_Item, b: t_Take_I, bc: Seq.seq t_Item, c: t_Take_I. produces_Take_I a ab b
       -> produces_Take_I b bc c -> produces_Take_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Take_I (self: t_Take_I) : ()
-  
+
   axiom produces_refl_Take_I_spec: forall self: t_Take_I. produces_Take_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate resolve_Item (_1: t_Item)
-  
+
   predicate produces_Skip_Take_I (self: t_Skip_Take_I) (visited: Seq.seq t_Item) (o: t_Skip_Take_I) =
     is_empty_log_Item visited /\ self = o
     \/ UInt64.t'int (n_Skip_Take_I o) = 0
@@ -1338,43 +1338,43 @@ module M_skip_take
       /\ (forall i: int. 0 <= i /\ i < UInt64.t'int (n_Skip_Take_I self) -> resolve_Item (Seq.get s i))
       /\ (forall i: int. 0 <= i /\ i < Seq.length visited
         -> Seq.get visited i = Seq.get s (UInt64.t'int (n_Skip_Take_I self) + i)))
-  
+
   function produces_trans_Skip_Take_I (a: t_Skip_Take_I) (ab: Seq.seq t_Item) (b: t_Skip_Take_I) (bc: Seq.seq t_Item) (c: t_Skip_Take_I) : ()
-  
+
   axiom produces_trans_Skip_Take_I_spec:
     forall a: t_Skip_Take_I, ab: Seq.seq t_Item, b: t_Skip_Take_I, bc: Seq.seq t_Item, c: t_Skip_Take_I. produces_Skip_Take_I a ab b
       -> produces_Skip_Take_I b bc c -> produces_Skip_Take_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Skip_Take_I (self: t_Skip_Take_I) : ()
-  
+
   axiom produces_refl_Skip_Take_I_spec:
     forall self: t_Skip_Take_I. produces_Skip_Take_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate resolve_refmut_Take_I [@inline:trivial] (_1: MutBorrow.t t_Take_I) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Take_I
-  
+
   predicate completed_I (self: MutBorrow.t t_I)
-  
+
   function iter_mut_Take_I (self: MutBorrow.t t_Take_I) : MutBorrow.t t_I
-  
+
   axiom iter_mut_Take_I_spec: forall self: MutBorrow.t t_Take_I [iter_mut_Take_I self]. iter_Take_I self.current
         = (iter_mut_Take_I self).current
       /\ iter_Take_I self.final = (iter_mut_Take_I self).final
-  
+
   predicate completed_Take_I (self: MutBorrow.t t_Take_I) =
     UInt64.t'int (n_Take_I self.current) = 0 /\ resolve_refmut_Take_I self
     \/ gt_log_Int (UInt64.t'int (n_Take_I self.current)) 0
     /\ UInt64.t'int (n_Take_I self.current) = UInt64.t'int (n_Take_I self.final) + 1
     /\ completed_I (iter_mut_Take_I self)
-  
+
   predicate completed_Skip_Take_I (self: MutBorrow.t t_Skip_Take_I) =
     UInt64.t'int (n_Skip_Take_I self.final) = 0
     /\ (exists s: Seq.seq t_Item, i: MutBorrow.t t_Take_I. Seq.length s <= UInt64.t'int (n_Skip_Take_I self.current)
       /\ produces_Take_I (iter_Skip_Take_I self.current) s i.current
       /\ (forall i'0: int. 0 <= i'0 /\ i'0 < Seq.length s -> resolve_Item (Seq.get s i'0))
       /\ completed_Take_I i /\ i.final = iter_Skip_Take_I self.final)
-  
+
   let next_Skip_Take_I (self: MutBorrow.t t_Skip_Take_I) (return (x: t_Option_Item)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Skip_Take_I self}
     any
@@ -1385,38 +1385,38 @@ module M_skip_take
         | Some v -> produces_Skip_Take_I self.current (Seq.singleton v) self.final
         end)}
       (! return {result}) ]
-  
+
   predicate resolve_I (_1: t_I)
-  
+
   predicate resolve_Take_I [@inline:trivial] (self: t_Take_I) = resolve_I (iter_Take_I self)
-  
+
   meta "rewrite_def" predicate resolve_Take_I
-  
+
   predicate resolve_Take_I'0 (_1: t_Take_I)
-  
+
   axiom resolve_axiom: forall _1: t_Take_I [resolve_Take_I'0 _1]. resolve_Take_I'0 _1 -> resolve_Take_I _1
-  
+
   predicate resolve_Skip_Take_I [@inline:trivial] (self: t_Skip_Take_I) = resolve_Take_I'0 (iter_Skip_Take_I self)
-  
+
   meta "rewrite_def" predicate resolve_Skip_Take_I
-  
+
   predicate resolve_Skip_Take_I'0 (_1: t_Skip_Take_I)
-  
+
   axiom resolve_axiom'0: forall _1: t_Skip_Take_I [resolve_Skip_Take_I'0 _1]. resolve_Skip_Take_I'0 _1
       -> resolve_Skip_Take_I _1
-  
+
   predicate resolve_Option_Item (_1: t_Option_Item)
-  
+
   axiom resolve_axiom'1 [@rewrite]: forall _1: t_Option_Item [resolve_Option_Item _1]. resolve_Option_Item _1
       = match _1 with
         | None -> true
         | Some x0 -> resolve_Item x0
         end
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let skip_take_I (iter: t_I) (n: UInt64.t) (return (x: ())) =
   {[@stop_split] [@expl:skip_take 'iter' type invariant] inv_I iter}
     (! bb0
@@ -1449,48 +1449,48 @@ module M_slice_iter
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_T
-  
+
   type t_Iter_T
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate invariant_ref_T [@inline:trivial] (self: t_T) = inv_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_T
-  
+
   predicate inv_ref_T [@inline:trivial] (_1: t_T) = invariant_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_T
-  
+
   predicate invariant_Seq_T [@inline:trivial] (self: Seq.seq t_T) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_T (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_T
-  
+
   predicate inv_Seq_T [@inline:trivial] (_1: Seq.seq t_T) = invariant_Seq_T _1
-  
+
   meta "rewrite_def" predicate inv_Seq_T
-  
+
   predicate invariant_slice_T (self: Slice64.slice t_T) = inv_Seq_T (Slice64.view self)
-  
+
   predicate inv_slice_T [@inline:trivial] (_1: Slice64.slice t_T) = invariant_slice_T _1
-  
+
   meta "rewrite_def" predicate inv_slice_T
-  
+
   predicate invariant_ref_slice_T [@inline:trivial] (self: Slice64.slice t_T) = inv_slice_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_slice_T
-  
+
   predicate inv_ref_slice_T [@inline:trivial] (_1: Slice64.slice t_T) = invariant_ref_slice_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_slice_T
-  
+
   predicate inv_Iter_T (_1: t_Iter_T)
-  
+
   function view_Iter_T (self: t_Iter_T) : Slice64.slice t_T
-  
+
   let iter_T (self: Slice64.slice t_T) (return (x: t_Iter_T)) =
   {[@stop_split] [@expl:iter 'self' type invariant] inv_ref_slice_T self}
     any
@@ -1498,7 +1498,7 @@ module M_slice_iter
     {[@stop_split] [@expl:iter_T ensures] ([@stop_split] [@expl:iter result type invariant] inv_Iter_T result)
       /\ ([@stop_split] [@expl:iter ensures] view_Iter_T result = self)}
       (! return {result}) ]
-  
+
   let into_iter_Iter_T (self: t_Iter_T) (return (x: t_Iter_T)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_Iter_T self}
     any
@@ -1506,60 +1506,60 @@ module M_slice_iter
     {[@stop_split] [@expl:into_iter_Iter_T ensures] ([@stop_split] [@expl:into_iter result type invariant] inv_Iter_T result)
       /\ ([@stop_split] [@expl:into_iter ensures] result = self)}
       (! return {result}) ]
-  
+
   type t_Option_ref_T = None | Some t_T
-  
+
   predicate invariant_refmut_Iter_T [@inline:trivial] (self: MutBorrow.t t_Iter_T) =
     inv_Iter_T self.current /\ inv_Iter_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Iter_T
-  
+
   predicate inv_refmut_Iter_T [@inline:trivial] (_1: MutBorrow.t t_Iter_T) = invariant_refmut_Iter_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Iter_T
-  
+
   predicate inv_Option_ref_T (_1: t_Option_ref_T)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Option_ref_T [inv_Option_ref_T _1]. inv_Option_ref_T _1
       = match _1 with
         | None -> true
         | Some f0 -> inv_ref_T f0
         end
-  
+
   function index_slice_T [@inline:trivial] (self: Slice64.slice t_T) (ix: int) : t_T = Seq.get (Slice64.view self) ix
-  
+
   meta "rewrite_def" function index_slice_T
-  
+
   predicate produces_Iter_T (self: t_Iter_T) (visited: Seq.seq t_T) (tl: t_Iter_T) =
     Seq.length (Slice64.view (view_Iter_T self)) = Seq.length visited + Seq.length (Slice64.view (view_Iter_T tl))
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = index_slice_T (view_Iter_T self) i)
     /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_T tl))
       -> index_slice_T (view_Iter_T tl) i = index_slice_T (view_Iter_T self) (Seq.length visited + i))
-  
+
   function produces_trans_Iter_T (a: t_Iter_T) (ab: Seq.seq t_T) (b: t_Iter_T) (bc: Seq.seq t_T) (c: t_Iter_T) : ()
-  
+
   axiom produces_trans_Iter_T_spec:
     forall a: t_Iter_T, ab: Seq.seq t_T, b: t_Iter_T, bc: Seq.seq t_T, c: t_Iter_T. produces_Iter_T a ab b
       -> produces_Iter_T b bc c -> produces_Iter_T a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Iter_T (self: t_Iter_T) : ()
-  
+
   axiom produces_refl_Iter_T_spec: forall self: t_Iter_T. produces_Iter_T self (Seq.empty: Seq.seq t_T) self
-  
+
   predicate resolve_refmut_Iter_T [@inline:trivial] (_1: MutBorrow.t t_Iter_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Iter_T
-  
+
   predicate is_empty_log_T (self: Seq.seq t_T)
-  
+
   axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
-  
+
   axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
       = (self = (Seq.empty: Seq.seq t_T))
-  
+
   predicate completed_Iter_T (self: MutBorrow.t t_Iter_T) =
     resolve_refmut_Iter_T self /\ is_empty_log_T (Slice64.view (view_Iter_T self.current))
-  
+
   let next_Iter_T (self: MutBorrow.t t_Iter_T) (return (x: t_Option_ref_T)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Iter_T self}
     any
@@ -1570,24 +1570,24 @@ module M_slice_iter
         | Some v -> produces_Iter_T self.current (Seq.singleton v) self.final
         end)}
       (! return {result}) ]
-  
+
   predicate invariant_ref_ref_T [@inline:trivial] (self: t_T) = inv_ref_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_ref_T
-  
+
   predicate inv_ref_ref_T [@inline:trivial] (_1: t_T) = invariant_ref_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_ref_T
-  
+
   predicate invariant_Seq_ref_T [@inline:trivial] (self: Seq.seq t_T) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_ref_T (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_ref_T
-  
+
   predicate inv_Seq_ref_T [@inline:trivial] (_1: Seq.seq t_T) = invariant_Seq_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_Seq_ref_T
-  
+
   let elim_Some (_x: t_Option_ref_T) (return (f0: t_T)) = any
     [ _k (f0: t_T) -> {Some f0 = _x} (! return {f0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -1595,19 +1595,19 @@ module M_slice_iter
         | _ -> false
         end}
       any) ]
-  
+
   predicate resolve_Iter_T (_1: t_Iter_T)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let slice_iter_T (slice: Slice64.slice t_T) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:slice_iter_T requires] ([@stop_split] [@expl:slice_iter 'slice' type invariant] inv_ref_slice_T slice)
     /\ ([@stop_split] [@expl:slice_iter requires] Seq.length (Slice64.view slice) < 1000)}
     (! bb0
     [ bb0 = s0
-      [ s0 = [ &i <- (0: UInt64.t) ] s1
+      [ s0 = [ &i <- 0: UInt64.t ] s1
       | s1 = iter_T {slice} (fun (_x: t_Iter_T) -> [ &_9 <- _x ] s2)
       | s2 = into_iter_Iter_T {_9} (fun (_x: t_Iter_T) -> [ &_8 <- _x ] s3)
       | s3 = [ &iter <- _8 ] s4
@@ -1637,7 +1637,7 @@ module M_slice_iter
           [ s0 = elim_Some {_31} (fun (r0: t_T) -> [ &__creusot_proc_iter_elem <- r0 ] s1)
           | s1 = [ &_38 <- Seq.(++) produced (Seq.singleton __creusot_proc_iter_elem) ] s2
           | s2 = [ &produced <- _38 ] s3
-          | s3 = UInt64.add {i} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &i <- _x ] s4)
+          | s3 = UInt64.add {i} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &i <- _x ] s4)
           | s4 = bb5 ] ] ]
     | bb9 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_Iter_T iter} any) ]
@@ -1668,68 +1668,68 @@ module M_sum_range
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_Range_isize = { start: Int64.t; end': Int64.t }
-  
+
   let into_iter_Range_isize (self: t_Range_isize) (return (x: t_Range_isize)) = any
     [ return (result: t_Range_isize) -> {[@stop_split] [@expl:into_iter ensures] result = self} (! return {result}) ]
-  
+
   type t_Option_isize = None | Some Int64.t
-  
+
   function deep_model_isize [@inline:trivial] (self: Int64.t) : int = Int64.to_int self
-  
+
   meta "rewrite_def" function deep_model_isize
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate steps_isize [@inline:trivial] (self: Int64.t) (count: int) (other: Int64.t) =
     Int64.to_int self + count = Int64.to_int other
-  
+
   meta "rewrite_def" predicate steps_isize
-  
+
   predicate produces_Range_isize (self: t_Range_isize) (visited: Seq.seq Int64.t) (o: t_Range_isize) =
     self.end' = o.end'
     /\ deep_model_isize self.start <= deep_model_isize o.start
     /\ (gt_log_Int (Seq.length visited) 0 -> deep_model_isize o.start <= deep_model_isize o.end')
     /\ steps_isize self.start (Seq.length visited) o.start
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> steps_isize self.start i (Seq.get visited i))
-  
+
   function produces_trans_Range_isize (a: t_Range_isize) (ab: Seq.seq Int64.t) (b: t_Range_isize) (bc: Seq.seq Int64.t) (c: t_Range_isize) : ()
-  
+
   axiom produces_trans_Range_isize_spec:
     forall a: t_Range_isize, ab: Seq.seq Int64.t, b: t_Range_isize, bc: Seq.seq Int64.t, c: t_Range_isize. produces_Range_isize a ab b
       -> produces_Range_isize b bc c -> produces_Range_isize a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Range_isize (self: t_Range_isize) : ()
-  
+
   axiom produces_refl_Range_isize_spec:
     forall self: t_Range_isize. produces_Range_isize self (Seq.empty: Seq.seq Int64.t) self
-  
+
   predicate resolve_refmut_Range_isize [@inline:trivial] (_1: MutBorrow.t t_Range_isize) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Range_isize
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate completed_Range_isize (self: MutBorrow.t t_Range_isize) =
     resolve_refmut_Range_isize self
     /\ ge_log_Int (deep_model_isize self.current.start) (deep_model_isize self.current.end')
-  
+
   let next_Range_isize (self: MutBorrow.t t_Range_isize) (return (x: t_Option_isize)) = any
     [ return (result: t_Option_isize) -> {[@stop_split] [@expl:next ensures] match result with
         | None -> completed_Range_isize self
         | Some v -> produces_Range_isize self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   predicate inv_Seq_isize [@inline:trivial] (_1: Seq.seq Int64.t) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_isize
-  
+
   let elim_Some (_x: t_Option_isize) (return (f0: Int64.t)) = any
     [ _k (f0: Int64.t) -> {Some f0 = _x} (! return {f0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -1737,17 +1737,17 @@ module M_sum_range
         | _ -> false
         end}
       any) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let sum_range (n: Int64.t) (return (x: Int64.t)) =
   {[@stop_split] [@expl:sum_range requires] ge_log_Int (Int64.to_int n) 0}
     (! bb0
     [ bb0 = s0
-      [ s0 = [ &i <- (0: Int64.t) ] s1
-      | s1 = [ &_9 <- { start = (0: Int64.t); end' = n } ] s2
+      [ s0 = [ &i <- 0: Int64.t ] s1
+      | s1 = [ &_9 <- { start = 0: Int64.t; end' = n } ] s2
       | s2 = into_iter_Range_isize {_9} (fun (_x: t_Range_isize) -> [ &_8 <- _x ] s3)
       | s3 = [ &iter <- _8 ] s4
       | s4 = [ &iter_old <- iter ] s5
@@ -1770,7 +1770,7 @@ module M_sum_range
           [ s0 = elim_Some {_32} (fun (r0: Int64.t) -> [ &__creusot_proc_iter_elem <- r0 ] s1)
           | s1 = [ &_39 <- Seq.(++) produced (Seq.singleton __creusot_proc_iter_elem) ] s2
           | s2 = [ &produced <- _39 ] s3
-          | s3 = Int64.add {i} {(1: Int64.t)} (fun (_x: Int64.t) -> [ &i <- _x ] s4)
+          | s3 = Int64.add {i} {1: Int64.t} (fun (_x: Int64.t) -> [ &i <- _x ] s4)
           | s4 = bb4 ] ] ]
     | bb10 = s0 [ s0 = [ &_ret <- i ] s1 | s1 = return {_ret} ] ]
     [ & _ret: Int64.t = Any.any_l ()
@@ -1796,57 +1796,57 @@ module M_vec_iter
   use seq.Seq
   use creusot.slice.Slice64
   use int.Int
-  
+
   type t_Vec_T_Global
-  
+
   type t_Iter_T
-  
+
   type t_T
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate invariant_ref_T [@inline:trivial] (self: t_T) = inv_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_T
-  
+
   predicate inv_ref_T [@inline:trivial] (_1: t_T) = invariant_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_T
-  
+
   predicate invariant_Seq_T [@inline:trivial] (self: Seq.seq t_T) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_T (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_T
-  
+
   predicate inv_Seq_T [@inline:trivial] (_1: Seq.seq t_T) = invariant_Seq_T _1
-  
+
   meta "rewrite_def" predicate inv_Seq_T
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_T_Global (self: t_Vec_T_Global) : Seq.seq t_T
-  
+
   axiom view_Vec_T_Global_spec:
     forall self: t_Vec_T_Global [view_Vec_T_Global self]. Seq.length (view_Vec_T_Global self) <= UInt64.t'int const_MAX
-  
+
   predicate invariant_Vec_T_Global (self: t_Vec_T_Global) = inv_Seq_T (view_Vec_T_Global self)
-  
+
   predicate inv_Vec_T_Global (_1: t_Vec_T_Global)
-  
+
   axiom inv_axiom: forall _1: t_Vec_T_Global [inv_Vec_T_Global _1]. inv_Vec_T_Global _1 -> invariant_Vec_T_Global _1
-  
+
   predicate invariant_ref_Vec_T_Global [@inline:trivial] (self: t_Vec_T_Global) = inv_Vec_T_Global self
-  
+
   meta "rewrite_def" predicate invariant_ref_Vec_T_Global
-  
+
   predicate inv_ref_Vec_T_Global [@inline:trivial] (_1: t_Vec_T_Global) = invariant_ref_Vec_T_Global _1
-  
+
   meta "rewrite_def" predicate inv_ref_Vec_T_Global
-  
+
   predicate inv_Iter_T (_1: t_Iter_T)
-  
+
   function view_Iter_T (self: t_Iter_T) : Slice64.slice t_T
-  
+
   let into_iter_ref_Vec_T_Global (self: t_Vec_T_Global) (return (x: t_Iter_T)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_ref_Vec_T_Global self}
     any
@@ -1854,60 +1854,60 @@ module M_vec_iter
     {[@stop_split] [@expl:into_iter_ref_Vec_T_Global ensures] ([@stop_split] [@expl:into_iter result type invariant] inv_Iter_T result)
       /\ ([@stop_split] [@expl:into_iter ensures] view_Vec_T_Global self = Slice64.view (view_Iter_T result))}
       (! return {result}) ]
-  
+
   type t_Option_ref_T = None | Some t_T
-  
+
   predicate invariant_refmut_Iter_T [@inline:trivial] (self: MutBorrow.t t_Iter_T) =
     inv_Iter_T self.current /\ inv_Iter_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Iter_T
-  
+
   predicate inv_refmut_Iter_T [@inline:trivial] (_1: MutBorrow.t t_Iter_T) = invariant_refmut_Iter_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Iter_T
-  
+
   predicate inv_Option_ref_T (_1: t_Option_ref_T)
-  
+
   axiom inv_axiom'0 [@rewrite]: forall _1: t_Option_ref_T [inv_Option_ref_T _1]. inv_Option_ref_T _1
       = match _1 with
         | None -> true
         | Some f0 -> inv_ref_T f0
         end
-  
+
   function index_slice_T [@inline:trivial] (self: Slice64.slice t_T) (ix: int) : t_T = Seq.get (Slice64.view self) ix
-  
+
   meta "rewrite_def" function index_slice_T
-  
+
   predicate produces_Iter_T (self: t_Iter_T) (visited: Seq.seq t_T) (tl: t_Iter_T) =
     Seq.length (Slice64.view (view_Iter_T self)) = Seq.length visited + Seq.length (Slice64.view (view_Iter_T tl))
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = index_slice_T (view_Iter_T self) i)
     /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_T tl))
       -> index_slice_T (view_Iter_T tl) i = index_slice_T (view_Iter_T self) (Seq.length visited + i))
-  
+
   function produces_trans_Iter_T (a: t_Iter_T) (ab: Seq.seq t_T) (b: t_Iter_T) (bc: Seq.seq t_T) (c: t_Iter_T) : ()
-  
+
   axiom produces_trans_Iter_T_spec:
     forall a: t_Iter_T, ab: Seq.seq t_T, b: t_Iter_T, bc: Seq.seq t_T, c: t_Iter_T. produces_Iter_T a ab b
       -> produces_Iter_T b bc c -> produces_Iter_T a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Iter_T (self: t_Iter_T) : ()
-  
+
   axiom produces_refl_Iter_T_spec: forall self: t_Iter_T. produces_Iter_T self (Seq.empty: Seq.seq t_T) self
-  
+
   predicate resolve_refmut_Iter_T [@inline:trivial] (_1: MutBorrow.t t_Iter_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Iter_T
-  
+
   predicate is_empty_log_T (self: Seq.seq t_T)
-  
+
   axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
-  
+
   axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
       = (self = (Seq.empty: Seq.seq t_T))
-  
+
   predicate completed_Iter_T (self: MutBorrow.t t_Iter_T) =
     resolve_refmut_Iter_T self /\ is_empty_log_T (Slice64.view (view_Iter_T self.current))
-  
+
   let next_Iter_T (self: MutBorrow.t t_Iter_T) (return (x: t_Option_ref_T)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Iter_T self}
     any
@@ -1918,24 +1918,24 @@ module M_vec_iter
         | Some v -> produces_Iter_T self.current (Seq.singleton v) self.final
         end)}
       (! return {result}) ]
-  
+
   predicate invariant_ref_ref_T [@inline:trivial] (self: t_T) = inv_ref_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_ref_T
-  
+
   predicate inv_ref_ref_T [@inline:trivial] (_1: t_T) = invariant_ref_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_ref_T
-  
+
   predicate invariant_Seq_ref_T [@inline:trivial] (self: Seq.seq t_T) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_ref_T (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_ref_T
-  
+
   predicate inv_Seq_ref_T [@inline:trivial] (_1: Seq.seq t_T) = invariant_Seq_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_Seq_ref_T
-  
+
   let elim_Some (_x: t_Option_ref_T) (return (f0: t_T)) = any
     [ _k (f0: t_T) -> {Some f0 = _x} (! return {f0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -1943,19 +1943,19 @@ module M_vec_iter
         | _ -> false
         end}
       any) ]
-  
+
   predicate resolve_Iter_T (_1: t_Iter_T)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let vec_iter_T (vec: t_Vec_T_Global) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:vec_iter_T requires] ([@stop_split] [@expl:vec_iter 'vec' type invariant] inv_ref_Vec_T_Global vec)
     /\ ([@stop_split] [@expl:vec_iter requires] Seq.length (view_Vec_T_Global vec) < 1000)}
     (! bb0
     [ bb0 = s0
-      [ s0 = [ &i <- (0: UInt64.t) ] s1
+      [ s0 = [ &i <- 0: UInt64.t ] s1
       | s1 = into_iter_ref_Vec_T_Global {vec} (fun (_x: t_Iter_T) -> [ &_8 <- _x ] s2)
       | s2 = [ &iter <- _8 ] s3
       | s3 = [ &iter_old <- iter ] s4
@@ -1984,7 +1984,7 @@ module M_vec_iter
           [ s0 = elim_Some {_30} (fun (r0: t_T) -> [ &__creusot_proc_iter_elem <- r0 ] s1)
           | s1 = [ &_37 <- Seq.(++) produced (Seq.singleton __creusot_proc_iter_elem) ] s2
           | s2 = [ &produced <- _37 ] s3
-          | s3 = UInt64.add {i} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &i <- _x ] s4)
+          | s3 = UInt64.add {i} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &i <- _x ] s4)
           | s4 = bb4 ] ] ]
     | bb8 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_Iter_T iter} any) ]

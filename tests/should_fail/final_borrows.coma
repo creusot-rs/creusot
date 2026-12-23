@@ -2,18 +2,18 @@ module M_call_changes_prophecy
   use creusot.prelude.MutBorrow
   use creusot.int.Int32
   use creusot.prelude.Any
-  
+
   let inner (return (x: Int32.t)) = any
     [ return (result: Int32.t) -> {[@stop_split] [@expl:inner ensures] Int32.to_int result = 2} (! return {result}) ]
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let call_changes_prophecy (bor: MutBorrow.t Int32.t) (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = [ &bor_snap <- bor ] s1
@@ -39,37 +39,37 @@ end
 module M_move_place_without_deref
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
-  
+
   type t_T
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate invariant_refmut_T [@inline:trivial] (self: MutBorrow.t t_T) = inv_T self.current /\ inv_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_T
-  
+
   predicate inv_refmut_T [@inline:trivial] (_1: MutBorrow.t t_T) = invariant_refmut_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_T
-  
+
   predicate resolve_refmut_T [@inline:trivial] (_1: MutBorrow.t t_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_T
-  
+
   predicate invariant_Box_refmut_T_Global (self: MutBorrow.t t_T) = inv_refmut_T self
-  
+
   predicate inv_Box_refmut_T_Global [@inline:trivial] (_1: MutBorrow.t t_T) = invariant_Box_refmut_T_Global _1
-  
+
   meta "rewrite_def" predicate inv_Box_refmut_T_Global
-  
+
   let inner_T (x: MutBorrow.t t_T) (return (x'0: ())) =
   {[@stop_split] [@expl:inner 'x' type invariant] inv_Box_refmut_T_Global x}
     any [ return (result: ()) -> {[@stop_split] [@expl:inner ensures] x.current = x.final} (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let move_place_without_deref_T (bor: MutBorrow.t t_T) (return (x: ())) =
   {[@stop_split] [@expl:move_place_without_deref 'bor' type invariant] inv_Box_refmut_T_Global bor}
     (! bb0
@@ -95,27 +95,27 @@ end
 module M_not_final_borrow
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
-  
+
   type t_T
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate invariant_refmut_T [@inline:trivial] (self: MutBorrow.t t_T) = inv_T self.current /\ inv_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_T
-  
+
   predicate inv_refmut_T [@inline:trivial] (_1: MutBorrow.t t_T) = invariant_refmut_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_T
-  
+
   predicate resolve_refmut_T [@inline:trivial] (_1: MutBorrow.t t_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_T
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let not_final_borrow_T (bor: MutBorrow.t t_T) (return (x: ())) =
   {[@stop_split] [@expl:not_final_borrow 'bor' type invariant] inv_refmut_T bor}
     (! bb0
@@ -146,27 +146,27 @@ end
 module M_store_changes_prophecy
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
-  
+
   type t_T
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate invariant_refmut_T [@inline:trivial] (self: MutBorrow.t t_T) = inv_T self.current /\ inv_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_T
-  
+
   predicate inv_refmut_T [@inline:trivial] (_1: MutBorrow.t t_T) = invariant_refmut_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_T
-  
+
   predicate resolve_refmut_T [@inline:trivial] (_1: MutBorrow.t t_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_T
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let store_changes_prophecy_T (bor: MutBorrow.t t_T) (return (x: ())) =
   {[@stop_split] [@expl:store_changes_prophecy 'bor' type invariant] inv_refmut_T bor}
     (! bb0
@@ -192,27 +192,27 @@ end
 module M_store_changes_prophecy_2
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
-  
+
   type t_T
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate invariant_refmut_T [@inline:trivial] (self: MutBorrow.t t_T) = inv_T self.current /\ inv_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_T
-  
+
   predicate inv_refmut_T [@inline:trivial] (_1: MutBorrow.t t_T) = invariant_refmut_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_T
-  
+
   predicate resolve_refmut_T [@inline:trivial] (_1: MutBorrow.t t_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_T
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let store_changes_prophecy_2_T (bor: MutBorrow.t t_T) (x: t_T) (return (x'0: ())) =
   {[@stop_split] [@expl:store_changes_prophecy_2_T requires] ([@stop_split] [@expl:store_changes_prophecy_2 'bor' type invariant] inv_refmut_T bor)
     /\ ([@stop_split] [@expl:store_changes_prophecy_2 'x' type invariant] inv_T x)}
@@ -238,22 +238,22 @@ module M_unnesting_fails
   use creusot.int.Int32
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   predicate resolve_refmut_refmut_i32 [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t Int32.t)) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_refmut_i32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let unnesting_fails (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = [ &x <- (0: Int32.t) ] s1
+      [ s0 = [ &x <- 0: Int32.t ] s1
       | s1 = MutBorrow.borrow_mut <Int32.t> {x}
           (fun (_bor: MutBorrow.t Int32.t) -> [ &bor <- _bor ] [ &x <- _bor.final ] s2)
       | s2 = MutBorrow.borrow_mut <MutBorrow.t Int32.t> {bor}

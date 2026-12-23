@@ -1,45 +1,45 @@
 module M_trait_A__is_true
   use int.Int
-  
+
   constant mktrue_Self : int
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   function is_true_Self : ()
-  
+
   goal vc_is_true_Self: [@stop_split] [@expl:is_true ensures] mktrue_Self <= 10
 end
 module M_uses_invariant
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
-  
+
   type t_T
-  
+
   type t_Option_T = None | Some t_T
-  
+
   type t_Once_T = { f0: t_Option_T }
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate inv_Option_T (_1: t_Option_T)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Option_T [inv_Option_T _1]. inv_Option_T _1
       = match _1 with
         | None -> true
         | Some f0'0 -> inv_T f0'0
         end
-  
+
   predicate invariant_refmut_Option_T [@inline:trivial] (self: MutBorrow.t t_Option_T) =
     inv_Option_T self.current /\ inv_Option_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Option_T
-  
+
   predicate inv_refmut_Option_T [@inline:trivial] (_1: MutBorrow.t t_Option_T) = invariant_refmut_Option_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Option_T
-  
+
   let take_T (self: MutBorrow.t t_Option_T) (return (x: t_Option_T)) =
   {[@stop_split] [@expl:take 'self' type invariant] inv_refmut_Option_T self}
     any
@@ -47,40 +47,40 @@ module M_uses_invariant
     {[@stop_split] [@expl:take_T ensures] ([@stop_split] [@expl:take result type invariant] inv_Option_T result)
       /\ ([@stop_split] [@expl:take ensures] result = self.current /\ self.final = None)}
       (! return {result}) ]
-  
+
   predicate resolve_T (_1: t_T)
-  
+
   predicate resolve_Option_T (_1: t_Option_T)
-  
+
   axiom resolve_axiom [@rewrite]: forall _1: t_Option_T [resolve_Option_T _1]. resolve_Option_T _1
       = match _1 with
         | None -> true
         | Some x0 -> resolve_T x0
         end
-  
+
   predicate inv_Once_T (_1: t_Once_T)
-  
+
   axiom inv_axiom'0 [@rewrite]: forall _1: t_Once_T [inv_Once_T _1]. inv_Once_T _1 = inv_Option_T _1.f0
-  
+
   predicate invariant_refmut_Once_T [@inline:trivial] (self: MutBorrow.t t_Once_T) =
     inv_Once_T self.current /\ inv_Once_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Once_T
-  
+
   predicate inv_refmut_Once_T [@inline:trivial] (_1: MutBorrow.t t_Once_T) = invariant_refmut_Once_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Once_T
-  
+
   predicate resolve_refmut_Once_T [@inline:trivial] (_1: MutBorrow.t t_Once_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Once_T
-  
+
   predicate invariant_Once_T (self: t_Once_T) = true
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let uses_invariant_T (x: MutBorrow.t t_Once_T) (return (x'0: ())) =
   {[@stop_split] [@expl:uses_invariant_T requires] ([@stop_split] [@expl:uses_invariant 'x' type invariant] inv_refmut_Once_T x)
     /\ ([@stop_split] [@expl:uses_invariant requires] invariant_Once_T x.current)}

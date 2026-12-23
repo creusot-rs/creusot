@@ -1,9 +1,9 @@
 module M_foo99
   use creusot.prelude.Any
   use creusot.int.Int32
-  
+
   type t_Option_i32 = None | Some Int32.t
-  
+
   let elim_Some (_x: t_Option_i32) (return (f0: Int32.t)) = any
     [ _k (f0: Int32.t) -> {Some f0 = _x} (! return {f0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -11,16 +11,16 @@ module M_foo99
         | _ -> false
         end}
       any) ]
-  
+
   type t_Arguments
-  
+
   predicate inv_Arguments (_1: t_Arguments)
-  
+
   let from_str_nonconst (s: string) (return (x: t_Arguments)) = any
     [ return (result: t_Arguments) ->
     {[@stop_split] [@expl:from_str_nonconst result type invariant] inv_Arguments result}
       (! return {result}) ]
-  
+
   let closure0 [@coma:extspec] (self: ()) (x: t_Option_i32) (return (x'0: Int32.t)) = bb0
     [ bb0 = any [ br0 -> {x = None} (! bb3) | br1 (x0: Int32.t) -> {x = Some x0} (! bb4) ]
     | bb4 = s0
@@ -33,15 +33,15 @@ module M_foo99
     | & x: t_Option_i32 = x
     | & y: Int32.t = Any.any_l ()
     | & _7: t_Arguments = Any.any_l () ] [ return (result: Int32.t) -> return {result} ]
-  
+
   meta "rewrite_def" predicate closure0'pre
-  
+
   meta "rewrite_def" predicate closure0'post'return
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let foo99 (return (x: ())) = (! bb0
     [ bb0 = s0 [ s0 = [ &_my_closure <- () ] s1 | s1 = [ &_ret <- _my_closure ] s2 | s2 = return {_ret} ] ]
     [ & _ret: () = Any.any_l () | & _my_closure: () = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]

@@ -2,11 +2,11 @@ module M_inc_max_many
   use creusot.prelude.MutBorrow
   use creusot.int.UInt32
   use creusot.prelude.Any
-  
+
   predicate ge_log_u32 [@inline:trivial] (self: UInt32.t) (other: UInt32.t) = UInt32.le other self
-  
+
   meta "rewrite_def" predicate ge_log_u32
-  
+
   let take_max (ma: MutBorrow.t UInt32.t) (mb: MutBorrow.t UInt32.t) (return (x: MutBorrow.t UInt32.t)) = any
     [ return (result: MutBorrow.t UInt32.t) ->
     {[@stop_split] [@expl:take_max ensures] if ge_log_u32 ma.current mb.current then
@@ -15,15 +15,15 @@ module M_inc_max_many
         ma.current = ma.final /\ result = mb
       }
       (! return {result}) ]
-  
+
   predicate resolve_refmut_u32 [@inline:trivial] (_1: MutBorrow.t UInt32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_u32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let inc_max_many (a: UInt32.t) (b: UInt32.t) (k: UInt32.t) (return (x: ())) =
   {[@stop_split] [@expl:inc_max_many requires] UInt32.le a (1000000: UInt32.t)
     /\ UInt32.le b (1000000: UInt32.t) /\ UInt32.le k (1000000: UInt32.t)}
@@ -69,19 +69,19 @@ module M_take_max
   use creusot.int.UInt32
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
-  
+
   predicate resolve_refmut_u32 [@inline:trivial] (_1: MutBorrow.t UInt32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_u32
-  
+
   predicate ge_log_u32 [@inline:trivial] (self: UInt32.t) (other: UInt32.t) = UInt32.le other self
-  
+
   meta "rewrite_def" predicate ge_log_u32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let take_max (ma: MutBorrow.t UInt32.t) (mb: MutBorrow.t UInt32.t) (return (x: MutBorrow.t UInt32.t)) = (! bb0
     [ bb0 = s0
       [ s0 = [ &_8 <- UInt32.ge ma.current mb.current ] s1

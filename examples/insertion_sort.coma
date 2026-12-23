@@ -8,69 +8,69 @@ module M_insertion_sort
   use seq.Seq
   use set.Set
   use int.Int
-  
+
   let len_i32 (self: Slice64.slice Int32.t) (return (x: UInt64.t)) = any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] Seq.length (Slice64.view self)
       = UInt64.t'int result}
       (! return {result}) ]
-  
+
   type t_Range_usize = { start: UInt64.t; end': UInt64.t }
-  
+
   let into_iter_Range_usize (self: t_Range_usize) (return (x: t_Range_usize)) = any
     [ return (result: t_Range_usize) -> {[@stop_split] [@expl:into_iter ensures] result = self} (! return {result}) ]
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
-  
+
   meta "rewrite_def" function deep_model_usize
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate steps_usize [@inline:trivial] (self: UInt64.t) (count: int) (other: UInt64.t) =
     UInt64.t'int self + count = UInt64.t'int other
-  
+
   meta "rewrite_def" predicate steps_usize
-  
+
   predicate produces_Range_usize (self: t_Range_usize) (visited: Seq.seq UInt64.t) (o: t_Range_usize) =
     self.end' = o.end'
     /\ deep_model_usize self.start <= deep_model_usize o.start
     /\ (gt_log_Int (Seq.length visited) 0 -> deep_model_usize o.start <= deep_model_usize o.end')
     /\ steps_usize self.start (Seq.length visited) o.start
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> steps_usize self.start i (Seq.get visited i))
-  
+
   function produces_trans_Range_usize (a: t_Range_usize) (ab: Seq.seq UInt64.t) (b: t_Range_usize) (bc: Seq.seq UInt64.t) (c: t_Range_usize) : ()
-  
+
   axiom produces_trans_Range_usize_spec:
     forall a: t_Range_usize, ab: Seq.seq UInt64.t, b: t_Range_usize, bc: Seq.seq UInt64.t, c: t_Range_usize. produces_Range_usize a ab b
       -> produces_Range_usize b bc c -> produces_Range_usize a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Range_usize (self: t_Range_usize) : ()
-  
+
   axiom produces_refl_Range_usize_spec:
     forall self: t_Range_usize. produces_Range_usize self (Seq.empty: Seq.seq UInt64.t) self
-  
+
   predicate resolve_refmut_Range_usize [@inline:trivial] (_1: MutBorrow.t t_Range_usize) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Range_usize
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate completed_Range_usize (self: MutBorrow.t t_Range_usize) =
     resolve_refmut_Range_usize self
     /\ ge_log_Int (deep_model_usize self.current.start) (deep_model_usize self.current.end')
-  
+
   let next_Range_usize (self: MutBorrow.t t_Range_usize) (return (x: t_Option_usize)) = any
     [ return (result: t_Option_usize) -> {[@stop_split] [@expl:next ensures] match result with
         | None -> completed_Range_usize self
         | Some v -> produces_Range_usize self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   predicate exchange_i32 (self: Seq.seq Int32.t) (other: Seq.seq Int32.t) (i: int) (j: int) =
     Seq.length self = Seq.length other
     /\ 0 <= i
@@ -80,43 +80,43 @@ module M_insertion_sort
     /\ Seq.get other j = Seq.get self i
     /\ Seq.get other i = Seq.get self j
     /\ (forall k: int. 0 <= k /\ k < Seq.length self /\ k <> i /\ k <> j -> Seq.get other k = Seq.get self k)
-  
+
   function count_in_range (self: Set.set int) (a: int) (b: int) : int
-  
+
   axiom count_in_range_spec: forall self: Set.set int, a: int, b: int [count_in_range self a b]. a <= b
       -> 0 <= count_in_range self a b /\ count_in_range self a b <= b - a
-  
+
   function count_i32 (self: Seq.seq Int32.t) (a: int) (b: int) (t: Int32.t) : int =
     count_in_range (fun (i: int) -> Seq.get self i = t) a b
-  
+
   axiom count_i32_spec: forall self: Seq.seq Int32.t, a: int, b: int, t: Int32.t [count_i32 self a b t]. a <= b
       -> 0 <= count_i32 self a b t /\ count_i32 self a b t <= b - a
-  
+
   function permutation_of_exchange_i32 (s1: Seq.seq Int32.t) (s2: Seq.seq Int32.t) (i: int) (j: int) : ()
-  
+
   axiom permutation_of_exchange_i32_spec:
     forall s1: Seq.seq Int32.t, s2: Seq.seq Int32.t, i: int, j: int. exchange_i32 s1 s2 i j
       -> Seq.length s1 = Seq.length s2
-  
+
   axiom permutation_of_exchange_i32_spec'0:
     forall s1: Seq.seq Int32.t, s2: Seq.seq Int32.t, i: int, j: int. exchange_i32 s1 s2 i j
       -> (forall t: Int32.t. count_i32 s1 0 (Seq.length s1) t = count_i32 s2 0 (Seq.length s2) t)
-  
+
   predicate permutation_of_i32 (self: Seq.seq Int32.t) (other: Seq.seq Int32.t) =
     Seq.length self = Seq.length other
     /\ (forall t: Int32.t. count_i32 self 0 (Seq.length self) t = count_i32 other 0 (Seq.length other) t)
-  
+
   axiom permutation_of_i32_spec:
     forall self: Seq.seq Int32.t, other: Seq.seq Int32.t [permutation_of_i32 self other]. forall i: int, j: int. exchange_i32 self other i j
         -> permutation_of_i32 self other
-  
+
   predicate sorted_range_i32 (s: Seq.seq Int32.t) (l: int) (u: int) =
     forall i: int, j: int. l <= i /\ i < j /\ j < u -> Int32.le (Seq.get s i) (Seq.get s j)
-  
+
   predicate inv_Seq_usize [@inline:trivial] (_1: Seq.seq UInt64.t) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_usize
-  
+
   let elim_Some (_x: t_Option_usize) (return (f0: UInt64.t)) = any
     [ _k (f0: UInt64.t) -> {Some f0 = _x} (! return {f0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -124,17 +124,17 @@ module M_insertion_sort
         | _ -> false
         end}
       any) ]
-  
+
   function index_slice_i32 [@inline:trivial] (self: Slice64.slice Int32.t) (ix: UInt64.t) : Int32.t =
     Seq.get (Slice64.view self) (UInt64.t'int ix)
-  
+
   meta "rewrite_def" function index_slice_i32
-  
+
   function index_slice_i32'0 [@inline:trivial] (self: Slice64.slice Int32.t) (ix: int) : Int32.t =
     Seq.get (Slice64.view self) ix
-  
+
   meta "rewrite_def" function index_slice_i32'0
-  
+
   let swap_i32 (self: MutBorrow.t (Slice64.slice Int32.t)) (a: UInt64.t) (b: UInt64.t) (return (x: ())) =
   {[@stop_split] [@expl:swap_i32 requires] ([@stop_split] [@expl:swap requires #0] UInt64.t'int a
       < Seq.length (Slice64.view self.current))
@@ -143,22 +143,22 @@ module M_insertion_sort
     [ return (result: ()) ->
     {[@stop_split] [@expl:swap ensures] exchange_i32 (Slice64.view self.final) (Slice64.view self.current) (UInt64.t'int a) (UInt64.t'int b)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_slice_i32 [@inline:trivial] (_1: MutBorrow.t (Slice64.slice Int32.t)) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_slice_i32
-  
+
   predicate sorted_i32 (s: Seq.seq Int32.t) = sorted_range_i32 s 0 (Seq.length s)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let insertion_sort (array: MutBorrow.t (Slice64.slice Int32.t)) (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = [ &original <- array ] s1
       | s1 = len_i32 {array.current} (fun (_x: UInt64.t) -> [ &n <- _x ] s2)
-      | s2 = [ &_13 <- { start = (1: UInt64.t); end' = n } ] s3
+      | s2 = [ &_13 <- { start = 1: UInt64.t; end' = n } ] s3
       | s3 = into_iter_Range_usize {_13} (fun (_x: t_Range_usize) -> [ &_12 <- _x ] s4)
       | s4 = [ &iter <- _12 ] s5
       | s5 = [ &iter_old <- iter ] s6
@@ -204,7 +204,7 @@ module M_insertion_sort
             [ s0 = [ &_72 <- UInt64.gt j (0: UInt64.t) ] s1
             | s1 = any [ br0 -> {_72 = false} (! bb6) | br1 -> {_72} (! bb16) ] ]
             [ bb16 = s0
-              [ s0 = UInt64.sub {j} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &_77 <- _x ] s1)
+              [ s0 = UInt64.sub {j} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &_77 <- _x ] s1)
               | s1 = Opaque.fresh_ptr
                   (fun (_ptr: Opaque.ptr) ->
                     -{Slice64.slice_ptr_len _ptr = Slice64.length array.current}-
@@ -225,12 +225,12 @@ module M_insertion_sort
               | s12 = [ &_75 <- Int32.gt _76 _82 ] s13
               | s13 = any [ br0 -> {_75 = false} (! bb6) | br1 -> {_75} (! bb19) ] ]
             | bb19 = s0
-              [ s0 = UInt64.sub {j} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &_89 <- _x ] s1)
+              [ s0 = UInt64.sub {j} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &_89 <- _x ] s1)
               | s1 = MutBorrow.borrow_mut <Slice64.slice Int32.t> {array.current}
                   (fun (_bor: MutBorrow.t (Slice64.slice Int32.t)) ->
                     [ &_88 <- _bor ] [ &array <- { array with current = _bor.final } ] s2)
               | s2 = swap_i32 {_88} {_89} {j} (fun (_x: ()) -> [ &_87 <- _x ] s3)
-              | s3 = UInt64.sub {j} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &j <- _x ] s4)
+              | s3 = UInt64.sub {j} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &j <- _x ] s4)
               | s4 = bb14 ] ] ] ] ]
     | bb10 = s0
       [ s0 = -{resolve_refmut_slice_i32 array}- s1

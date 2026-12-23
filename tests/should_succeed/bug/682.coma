@@ -4,26 +4,26 @@ module M_add_some
   use creusot.prelude.MutBorrow
   use int.ComputerDivision
   use int.Int
-  
+
   predicate resolve_refmut_u64 [@inline:trivial] (_1: MutBorrow.t UInt64.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_u64
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   predicate gt_log_u64 [@inline:trivial] (self: UInt64.t) (other: UInt64.t) = UInt64.lt other self
-  
+
   meta "rewrite_def" predicate gt_log_u64
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let add_some (a: MutBorrow.t UInt64.t) (return (x: ())) =
   {[@stop_split] [@expl:add_some requires] UInt64.t'int a.current <= ComputerDivision.div (UInt64.t'int const_MAX) 2}
     (! bb0
     [ bb0 = s0
-      [ s0 = UInt64.add {a.current} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &a <- { a with current = _x } ] s1)
+      [ s0 = UInt64.add {a.current} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &a <- { a with current = _x } ] s1)
       | s1 = -{resolve_refmut_u64 a}- s2
       | s2 = return {_ret} ] ] [ & _ret: () = Any.any_l () | & a: MutBorrow.t UInt64.t = a ])
     [ return (result: ()) -> {[@stop_split] [@expl:add_some ensures] gt_log_u64 a.final a.current} (! return {result}) ]
@@ -34,26 +34,26 @@ module M_foo
   use creusot.prelude.Any
   use int.ComputerDivision
   use int.Int
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   predicate gt_log_u64 [@inline:trivial] (self: UInt64.t) (other: UInt64.t) = UInt64.lt other self
-  
+
   meta "rewrite_def" predicate gt_log_u64
-  
+
   let add_some (a: MutBorrow.t UInt64.t) (return (x: ())) =
   {[@stop_split] [@expl:add_some requires] UInt64.t'int a.current <= ComputerDivision.div (UInt64.t'int const_MAX) 2}
     any
     [ return (result: ()) -> {[@stop_split] [@expl:add_some ensures] gt_log_u64 a.final a.current} (! return {result}) ]
-  
+
   predicate resolve_refmut_u64 [@inline:trivial] (_1: MutBorrow.t UInt64.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_u64
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let foo (a: MutBorrow.t UInt64.t) (return (x: ())) = {[@stop_split] [@expl:foo requires] a.current = (3: UInt64.t)}
     (! bb0
     [ bb0 = s0

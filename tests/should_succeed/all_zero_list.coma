@@ -3,25 +3,25 @@ module M_all_zero
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
   use int.Int
-  
+
   type t_List = Cons UInt32.t t_List | Nil
-  
+
   function len (self: t_List) : int = match self with
       | Cons _ ls -> 1 + len ls
       | Nil -> 0
       end
-  
+
   function fin_Snapshot_refmut_List [@inline:trivial] (self: MutBorrow.t t_List) : t_List = self.final
-  
+
   meta "rewrite_def" function fin_Snapshot_refmut_List
-  
+
   type t_Option_u32 = None | Some UInt32.t
-  
+
   function get (self: t_List) (ix: int) : t_Option_u32 = match self with
       | Cons x ls -> if ix = 0 then Some x else get ls (ix - 1)
       | Nil -> None
       end
-  
+
   let elim_Cons (_x: t_List) (return (f0: UInt32.t) (f1: t_List)) = any
     [ _k (f0: UInt32.t) (f1: t_List) -> {Cons f0 f1 = _x} (! return {f0} {f1})
     | _chk -> (! {[@expl:elim Cons] match _x with
@@ -29,23 +29,23 @@ module M_all_zero
         | _ -> false
         end}
       any) ]
-  
+
   predicate resolve_refmut_u32 [@inline:trivial] (_1: MutBorrow.t UInt32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_u32
-  
+
   predicate resolve_refmut_List [@inline:trivial] (_1: MutBorrow.t t_List) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_List
-  
+
   predicate resolve_refmut_Box_List_Global [@inline:trivial] (_1: MutBorrow.t t_List) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Box_List_Global
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let all_zero (l: MutBorrow.t t_List) (return (x: ())) = (! bb0
     [ bb0 = s0 [ s0 = [ &old_l <- l ] s1 | s1 = [ &loop_l <- l ] s2 | s2 = bb2 ]
     | bb2 = bb2
@@ -70,7 +70,7 @@ module M_all_zero
                 MutBorrow.borrow_final <t_List> {r1} {MutBorrow.inherit_id (MutBorrow.get_id loop_l) 1}
                   (fun (_bor: MutBorrow.t t_List) ->
                     [ &next <- _bor ] [ &loop_l <- { loop_l with current = Cons r0 _bor.final } ] s2))
-          | s2 = [ &value <- { value with current = (0: UInt32.t) } ] s3
+          | s2 = [ &value <- { value with current = 0: UInt32.t } ] s3
           | s3 = -{resolve_refmut_u32 value}- s4
           | s4 = MutBorrow.borrow_final <t_List> {next.current} {MutBorrow.get_id next}
               (fun (_bor: MutBorrow.t t_List) -> [ &_21 <- _bor ] [ &next <- { next with current = _bor.final } ] s5)

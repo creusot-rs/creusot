@@ -5,25 +5,25 @@ module M_test_filter
   use seq.Seq
   use map.Map
   use int.Int
-  
+
   type t_Iter_bool
-  
+
   predicate inv_Iter_bool (_1: t_Iter_bool)
-  
+
   function view_Iter_bool (self: t_Iter_bool) : Slice64.slice bool
-  
+
   let iter_bool (self: Slice64.slice bool) (return (x: t_Iter_bool)) = any
     [ return (result: t_Iter_bool) ->
     {[@stop_split] [@expl:iter_bool ensures] ([@stop_split] [@expl:iter result type invariant] inv_Iter_bool result)
       /\ ([@stop_split] [@expl:iter ensures] view_Iter_bool result = self)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_closure0 [@inline:trivial] (_1: MutBorrow.t ()) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_closure0
-  
+
   predicate hist_inv_closure0 (self: ()) (result_state: ()) = true
-  
+
   let closure0 (self: MutBorrow.t ()) (b: bool) (return (x: bool)) = (! bb0
     [ bb0 = s0
       [ s0 = -{resolve_refmut_closure0 self}- s1
@@ -35,57 +35,57 @@ module M_test_filter
         = b)
       /\ ([@stop_split] [@expl:closure hist_inv post] hist_inv_closure0 self.current self.final)}
       (! return {result}) ]
-  
+
   type t_Filter_Iter_bool_closure0
-  
+
   predicate immutable_ref_ref_bool (_1: ()) = forall f: (), g: (). hist_inv_closure0 f g -> f = g
-  
+
   predicate inv_closure0 [@inline:trivial] (_1: ()) = true
-  
+
   meta "rewrite_def" predicate inv_closure0
-  
+
   predicate inv_ref_ref_bool [@inline:trivial] (_1: bool) = true
-  
+
   meta "rewrite_def" predicate inv_ref_ref_bool
-  
+
   predicate precondition_closure0 (self: ()) (args: bool) = let b = args in true
-  
+
   meta "rewrite_def" predicate precondition_closure0
-  
+
   predicate no_precondition_ref_ref_bool (_1: ()) =
     forall f: (), i: bool. inv_closure0 f /\ inv_ref_ref_bool i -> precondition_closure0 f i
-  
+
   predicate postcondition_mut_closure0 (self: ()) (args: bool) (result_state: ()) (result: bool) =
     let b = args in result = b /\ hist_inv_closure0 self result_state
-  
+
   meta "rewrite_def" predicate postcondition_mut_closure0
-  
+
   predicate precise_ref_ref_bool (_1: ()) =
     forall f1: (), f2: (), i: bool. not (postcondition_mut_closure0 f1 i f2 true
       /\ postcondition_mut_closure0 f1 i f2 false)
-  
+
   function iter_Filter_Iter_bool_closure0 (self: t_Filter_Iter_bool_closure0) : t_Iter_bool
-  
+
   function func_Filter_Iter_bool_closure0 (self: t_Filter_Iter_bool_closure0) : ()
-  
+
   predicate private_invariant_Iter_bool (f: t_Filter_Iter_bool_closure0)
-  
+
   predicate invariant_Filter_Iter_bool_closure0 [@inline:trivial] (self: t_Filter_Iter_bool_closure0) =
     inv_Iter_bool (iter_Filter_Iter_bool_closure0 self)
     /\ inv_closure0 (func_Filter_Iter_bool_closure0 self) /\ private_invariant_Iter_bool self
-  
+
   meta "rewrite_def" predicate invariant_Filter_Iter_bool_closure0
-  
+
   axiom invariant_Filter_Iter_bool_closure0_spec:
     forall self: t_Filter_Iter_bool_closure0 [invariant_Filter_Iter_bool_closure0 self]. invariant_Filter_Iter_bool_closure0 self
       -> inv_Iter_bool (iter_Filter_Iter_bool_closure0 self) /\ inv_closure0 (func_Filter_Iter_bool_closure0 self)
-  
+
   predicate inv_Filter_Iter_bool_closure0 (_1: t_Filter_Iter_bool_closure0)
-  
+
   axiom inv_axiom:
     forall _1: t_Filter_Iter_bool_closure0 [inv_Filter_Iter_bool_closure0 _1]. inv_Filter_Iter_bool_closure0 _1
       -> invariant_Filter_Iter_bool_closure0 _1
-  
+
   let filter_Iter_bool (self: t_Iter_bool) (predicate': ()) (return (x: t_Filter_Iter_bool_closure0)) =
   {[@stop_split] [@expl:filter_Iter_bool requires] ([@stop_split] [@expl:filter 'self' type invariant] inv_Iter_bool self)
     /\ ([@stop_split] [@expl:filter requires #0] immutable_ref_ref_bool predicate')
@@ -97,39 +97,39 @@ module M_test_filter
       /\ ([@stop_split] [@expl:filter ensures] iter_Filter_Iter_bool_closure0 result = self
       /\ func_Filter_Iter_bool_closure0 result = predicate')}
       (! return {result}) ]
-  
+
   type t_Option_ref_bool = None | Some bool
-  
+
   predicate invariant_refmut_Filter_Iter_bool_closure0 [@inline:trivial] (self: MutBorrow.t t_Filter_Iter_bool_closure0) =
     inv_Filter_Iter_bool_closure0 self.current /\ inv_Filter_Iter_bool_closure0 self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Filter_Iter_bool_closure0
-  
+
   predicate inv_refmut_Filter_Iter_bool_closure0 [@inline:trivial] (_1: MutBorrow.t t_Filter_Iter_bool_closure0) =
     invariant_refmut_Filter_Iter_bool_closure0 _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Filter_Iter_bool_closure0
-  
+
   predicate index_slice_bool [@inline:trivial] (self: Slice64.slice bool) (ix: int) = Seq.get (Slice64.view self) ix
-  
+
   meta "rewrite_def" predicate index_slice_bool
-  
+
   predicate produces_Iter_bool (self: t_Iter_bool) (visited: Seq.seq bool) (tl: t_Iter_bool) =
     Seq.length (Slice64.view (view_Iter_bool self)) = Seq.length visited + Seq.length (Slice64.view (view_Iter_bool tl))
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = index_slice_bool (view_Iter_bool self) i)
     /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_bool tl))
       -> index_slice_bool (view_Iter_bool tl) i = index_slice_bool (view_Iter_bool self) (Seq.length visited + i))
-  
+
   function produces_trans_Iter_bool (a: t_Iter_bool) (ab: Seq.seq bool) (b: t_Iter_bool) (bc: Seq.seq bool) (c: t_Iter_bool) : ()
-  
+
   axiom produces_trans_Iter_bool_spec:
     forall a: t_Iter_bool, ab: Seq.seq bool, b: t_Iter_bool, bc: Seq.seq bool, c: t_Iter_bool. produces_Iter_bool a ab b
       -> produces_Iter_bool b bc c -> produces_Iter_bool a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Iter_bool (self: t_Iter_bool) : ()
-  
+
   axiom produces_refl_Iter_bool_spec: forall self: t_Iter_bool. produces_Iter_bool self (Seq.empty: Seq.seq bool) self
-  
+
   predicate produces_inner_Iter_bool [@inline:trivial] (this: t_Filter_Iter_bool_closure0) (visited: Seq.seq bool) (succ: t_Filter_Iter_bool_closure0) (s: Seq.seq bool) (f: Map.map int int) =
     produces_Iter_bool (iter_Filter_Iter_bool_closure0 this) s (iter_Filter_Iter_bool_closure0 succ)
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> 0 <= (@) f i /\ (@) f i < Seq.length s)
@@ -138,47 +138,47 @@ module M_test_filter
     /\ (forall i: int. 0 <= i /\ i < Seq.length s
       -> (exists j: int. 0 <= j /\ j < Seq.length visited /\ (@) f j = i)
       = postcondition_mut_closure0 (func_Filter_Iter_bool_closure0 this) (Seq.get s i) (func_Filter_Iter_bool_closure0 this) true)
-  
+
   meta "rewrite_def" predicate produces_inner_Iter_bool
-  
+
   predicate produces_Filter_Iter_bool_closure0 (self: t_Filter_Iter_bool_closure0) (visited: Seq.seq bool) (succ: t_Filter_Iter_bool_closure0) =
     private_invariant_Iter_bool self
     -> hist_inv_closure0 (func_Filter_Iter_bool_closure0 self) (func_Filter_Iter_bool_closure0 succ)
     /\ (exists s: Seq.seq bool, f: Map.map int int. produces_inner_Iter_bool self visited succ s f)
-  
+
   function produces_trans_Filter_Iter_bool_closure0 (a: t_Filter_Iter_bool_closure0) (ab: Seq.seq bool) (b: t_Filter_Iter_bool_closure0) (bc: Seq.seq bool) (c: t_Filter_Iter_bool_closure0) : ()
-  
+
   axiom produces_trans_Filter_Iter_bool_closure0_spec:
     forall a: t_Filter_Iter_bool_closure0, ab: Seq.seq bool, b: t_Filter_Iter_bool_closure0, bc: Seq.seq bool, c: t_Filter_Iter_bool_closure0. produces_Filter_Iter_bool_closure0 a ab b
       -> produces_Filter_Iter_bool_closure0 b bc c -> produces_Filter_Iter_bool_closure0 a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Filter_Iter_bool_closure0 (self: t_Filter_Iter_bool_closure0) : ()
-  
+
   axiom produces_refl_Filter_Iter_bool_closure0_spec:
     forall self: t_Filter_Iter_bool_closure0. produces_Filter_Iter_bool_closure0 self (Seq.empty: Seq.seq bool) self
-  
+
   predicate resolve_refmut_Iter_bool [@inline:trivial] (_1: MutBorrow.t t_Iter_bool) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Iter_bool
-  
+
   predicate is_empty_log_bool (self: Seq.seq bool)
-  
+
   axiom is_empty_log_bool_def: forall self: Seq.seq bool [is_empty_log_bool self]. is_empty_log_bool self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_bool_spec: forall self: Seq.seq bool [is_empty_log_bool self]. is_empty_log_bool self
       = (self = (Seq.empty: Seq.seq bool))
-  
+
   predicate completed_Iter_bool (self: MutBorrow.t t_Iter_bool) =
     resolve_refmut_Iter_bool self /\ is_empty_log_bool (Slice64.view (view_Iter_bool self.current))
-  
+
   predicate completed_Filter_Iter_bool_closure0 (self: MutBorrow.t t_Filter_Iter_bool_closure0) =
     (exists s: Seq.seq bool, e: MutBorrow.t t_Iter_bool. produces_Iter_bool (iter_Filter_Iter_bool_closure0 self.current) s e.current
         /\ completed_Iter_bool e
         /\ (forall i: int. 0 <= i /\ i < Seq.length s
           -> postcondition_mut_closure0 (func_Filter_Iter_bool_closure0 self.current) (Seq.get s i) (func_Filter_Iter_bool_closure0 self.final) false))
     /\ func_Filter_Iter_bool_closure0 self.current = func_Filter_Iter_bool_closure0 self.final
-  
+
   let next_Filter_Iter_bool_closure0 (self: MutBorrow.t t_Filter_Iter_bool_closure0) (return (x: t_Option_ref_bool)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Filter_Iter_bool_closure0 self}
     any
@@ -187,64 +187,64 @@ module M_test_filter
         | Some v -> produces_Filter_Iter_bool_closure0 self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_Filter_Iter_bool_closure0 [@inline:trivial] (_1: MutBorrow.t t_Filter_Iter_bool_closure0) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Filter_Iter_bool_closure0
-  
+
   let unwrap_ref_bool (self: t_Option_ref_bool) (return (x: bool)) = {[@stop_split] [@expl:unwrap requires] self
     <> None}
     any [ return (result: bool) -> {[@stop_split] [@expl:unwrap ensures] Some result = self} (! return {result}) ]
-  
+
   type tup2_ref_ref_bool_ref_ref_bool = { f0: bool; f1: bool }
-  
+
   predicate deep_model_bool [@inline:trivial] (self: bool) = self
-  
+
   meta "rewrite_def" predicate deep_model_bool
-  
+
   predicate deep_model_ref_bool [@inline:trivial] (self: bool) = deep_model_bool self
-  
+
   meta "rewrite_def" predicate deep_model_ref_bool
-  
+
   predicate deep_model_ref_ref_bool [@inline:trivial] (self: bool) = deep_model_ref_bool self
-  
+
   meta "rewrite_def" predicate deep_model_ref_ref_bool
-  
+
   let eq_ref_bool (self: bool) (other: bool) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result
       = (deep_model_ref_ref_bool self = deep_model_ref_ref_bool other)}
       (! return {result}) ]
-  
+
   predicate resolve_Filter_Iter_bool_closure0 (_1: t_Filter_Iter_bool_closure0)
-  
+
   type tup2_ref_Option_ref_bool_ref_Option_ref_bool = { f0'0: t_Option_ref_bool; f1'0: t_Option_ref_bool }
-  
+
   type t_Option_bool = None'0 | Some'0 bool
-  
+
   function deep_model_Option_ref_bool [@inline:trivial] (self: t_Option_ref_bool) : t_Option_bool = match self with
       | Some t -> Some'0 (deep_model_ref_bool t)
       | None -> None'0
       end
-  
+
   meta "rewrite_def" function deep_model_Option_ref_bool
-  
+
   function deep_model_ref_Option_ref_bool [@inline:trivial] (self: t_Option_ref_bool) : t_Option_bool =
     deep_model_Option_ref_bool self
-  
+
   meta "rewrite_def" function deep_model_ref_Option_ref_bool
-  
+
   let eq_Option_ref_bool (self: t_Option_ref_bool) (other: t_Option_ref_bool) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result
       = (deep_model_ref_Option_ref_bool self = deep_model_ref_Option_ref_bool other)}
       (! return {result}) ]
-  
+
   type t_AssertKind = Eq | Ne | Match
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let test_filter (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = bb0'0
@@ -396,27 +396,27 @@ module M_test_filter_map
   use seq.Seq
   use map.Map
   use int.Int
-  
+
   type t_Iter_bool
-  
+
   predicate inv_Iter_bool (_1: t_Iter_bool)
-  
+
   function view_Iter_bool (self: t_Iter_bool) : Slice64.slice bool
-  
+
   let iter_bool (self: Slice64.slice bool) (return (x: t_Iter_bool)) = any
     [ return (result: t_Iter_bool) ->
     {[@stop_split] [@expl:iter_bool ensures] ([@stop_split] [@expl:iter result type invariant] inv_Iter_bool result)
       /\ ([@stop_split] [@expl:iter ensures] view_Iter_bool result = self)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_closure0 [@inline:trivial] (_1: MutBorrow.t ()) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_closure0
-  
+
   type t_Option_bool = None | Some bool
-  
+
   predicate hist_inv_closure0 (self: ()) (result_state: ()) = true
-  
+
   let closure0 (self: MutBorrow.t ()) (b: bool) (return (x: t_Option_bool)) = (! bb0
     [ bb0 = s0
       [ s0 = -{resolve_refmut_closure0 self}- s1 | s1 = any [ br0 -> {b = false} (! bb2) | br1 -> {b} (! bb1) ] ]
@@ -432,52 +432,52 @@ module M_test_filter_map
         = (if b then Some false else None))
       /\ ([@stop_split] [@expl:closure hist_inv post] hist_inv_closure0 self.current self.final)}
       (! return {result}) ]
-  
+
   type t_FilterMap_Iter_bool_closure0
-  
+
   predicate immutable_ref_bool (f: ()) = forall g: (). hist_inv_closure0 f g -> f = g
-  
+
   predicate inv_ref_bool [@inline:trivial] (_1: bool) = true
-  
+
   meta "rewrite_def" predicate inv_ref_bool
-  
+
   predicate precondition_closure0 (self: ()) (args: bool) = let b = args in true
-  
+
   meta "rewrite_def" predicate precondition_closure0
-  
+
   predicate no_precondition_ref_bool (f: ()) = forall i: bool. inv_ref_bool i -> precondition_closure0 f i
-  
+
   predicate postcondition_mut_closure0 (self: ()) (args: bool) (result_state: ()) (result: t_Option_bool) =
     let b = args in result = (if b then Some false else None) /\ hist_inv_closure0 self result_state
-  
+
   meta "rewrite_def" predicate postcondition_mut_closure0
-  
+
   predicate precise_ref_bool (f1: ()) =
     forall f2: (), i: bool. not ((exists b: bool. postcondition_mut_closure0 f1 i f2 (Some b))
       /\ postcondition_mut_closure0 f1 i f2 (None))
-  
+
   function iter_FilterMap_Iter_bool_closure0 (self: t_FilterMap_Iter_bool_closure0) : t_Iter_bool
-  
+
   predicate inv_closure0 [@inline:trivial] (_1: ()) = true
-  
+
   meta "rewrite_def" predicate inv_closure0
-  
+
   function func_FilterMap_Iter_bool_closure0 (self: t_FilterMap_Iter_bool_closure0) : ()
-  
+
   predicate private_invariant_bool (f: t_FilterMap_Iter_bool_closure0)
-  
+
   predicate invariant_FilterMap_Iter_bool_closure0 [@inline:trivial] (self: t_FilterMap_Iter_bool_closure0) =
     inv_Iter_bool (iter_FilterMap_Iter_bool_closure0 self)
     /\ inv_closure0 (func_FilterMap_Iter_bool_closure0 self) /\ private_invariant_bool self
-  
+
   meta "rewrite_def" predicate invariant_FilterMap_Iter_bool_closure0
-  
+
   predicate inv_FilterMap_Iter_bool_closure0 (_1: t_FilterMap_Iter_bool_closure0)
-  
+
   axiom inv_axiom:
     forall _1: t_FilterMap_Iter_bool_closure0 [inv_FilterMap_Iter_bool_closure0 _1]. inv_FilterMap_Iter_bool_closure0 _1
       -> invariant_FilterMap_Iter_bool_closure0 _1
-  
+
   let filter_map_Iter_bool (self: t_Iter_bool) (f: ()) (return (x: t_FilterMap_Iter_bool_closure0)) =
   {[@stop_split] [@expl:filter_map_Iter_bool requires] ([@stop_split] [@expl:filter_map 'self' type invariant] inv_Iter_bool self)
     /\ ([@stop_split] [@expl:filter_map requires #0] immutable_ref_bool f)
@@ -489,37 +489,37 @@ module M_test_filter_map
       /\ ([@stop_split] [@expl:filter_map ensures] iter_FilterMap_Iter_bool_closure0 result = self
       /\ func_FilterMap_Iter_bool_closure0 result = f)}
       (! return {result}) ]
-  
+
   predicate invariant_refmut_FilterMap_Iter_bool_closure0 [@inline:trivial] (self: MutBorrow.t t_FilterMap_Iter_bool_closure0) =
     inv_FilterMap_Iter_bool_closure0 self.current /\ inv_FilterMap_Iter_bool_closure0 self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_FilterMap_Iter_bool_closure0
-  
+
   predicate inv_refmut_FilterMap_Iter_bool_closure0 [@inline:trivial] (_1: MutBorrow.t t_FilterMap_Iter_bool_closure0) =
     invariant_refmut_FilterMap_Iter_bool_closure0 _1
-  
+
   meta "rewrite_def" predicate inv_refmut_FilterMap_Iter_bool_closure0
-  
+
   predicate index_slice_bool [@inline:trivial] (self: Slice64.slice bool) (ix: int) = Seq.get (Slice64.view self) ix
-  
+
   meta "rewrite_def" predicate index_slice_bool
-  
+
   predicate produces_Iter_bool (self: t_Iter_bool) (visited: Seq.seq bool) (tl: t_Iter_bool) =
     Seq.length (Slice64.view (view_Iter_bool self)) = Seq.length visited + Seq.length (Slice64.view (view_Iter_bool tl))
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = index_slice_bool (view_Iter_bool self) i)
     /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_bool tl))
       -> index_slice_bool (view_Iter_bool tl) i = index_slice_bool (view_Iter_bool self) (Seq.length visited + i))
-  
+
   function produces_trans_Iter_bool (a: t_Iter_bool) (ab: Seq.seq bool) (b: t_Iter_bool) (bc: Seq.seq bool) (c: t_Iter_bool) : ()
-  
+
   axiom produces_trans_Iter_bool_spec:
     forall a: t_Iter_bool, ab: Seq.seq bool, b: t_Iter_bool, bc: Seq.seq bool, c: t_Iter_bool. produces_Iter_bool a ab b
       -> produces_Iter_bool b bc c -> produces_Iter_bool a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Iter_bool (self: t_Iter_bool) : ()
-  
+
   axiom produces_refl_Iter_bool_spec: forall self: t_Iter_bool. produces_Iter_bool self (Seq.empty: Seq.seq bool) self
-  
+
   predicate produces_inner_Iter_bool [@inline:trivial] (this: t_FilterMap_Iter_bool_closure0) (visited: Seq.seq bool) (succ: t_FilterMap_Iter_bool_closure0) (s: Seq.seq bool) (f: Map.map int int) =
     produces_Iter_bool (iter_FilterMap_Iter_bool_closure0 this) s (iter_FilterMap_Iter_bool_closure0 succ)
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> 0 <= (@) f i /\ (@) f i < Seq.length s)
@@ -529,47 +529,47 @@ module M_test_filter_map
     /\ (forall j: int. 0 <= j /\ j < Seq.length s
       -> (not (exists i: int. 0 <= i /\ i < Seq.length visited /\ (@) f i = j))
       = postcondition_mut_closure0 (func_FilterMap_Iter_bool_closure0 this) (Seq.get s j) (func_FilterMap_Iter_bool_closure0 this) (None))
-  
+
   meta "rewrite_def" predicate produces_inner_Iter_bool
-  
+
   predicate produces_FilterMap_Iter_bool_closure0 (self: t_FilterMap_Iter_bool_closure0) (visited: Seq.seq bool) (succ: t_FilterMap_Iter_bool_closure0) =
     private_invariant_bool self
     -> hist_inv_closure0 (func_FilterMap_Iter_bool_closure0 self) (func_FilterMap_Iter_bool_closure0 succ)
     /\ (exists s: Seq.seq bool, f: Map.map int int. produces_inner_Iter_bool self visited succ s f)
-  
+
   function produces_trans_FilterMap_Iter_bool_closure0 (a: t_FilterMap_Iter_bool_closure0) (ab: Seq.seq bool) (b: t_FilterMap_Iter_bool_closure0) (bc: Seq.seq bool) (c: t_FilterMap_Iter_bool_closure0) : ()
-  
+
   axiom produces_trans_FilterMap_Iter_bool_closure0_spec:
     forall a: t_FilterMap_Iter_bool_closure0, ab: Seq.seq bool, b: t_FilterMap_Iter_bool_closure0, bc: Seq.seq bool, c: t_FilterMap_Iter_bool_closure0. produces_FilterMap_Iter_bool_closure0 a ab b
       -> produces_FilterMap_Iter_bool_closure0 b bc c -> produces_FilterMap_Iter_bool_closure0 a (Seq.(++) ab bc) c
-  
+
   function produces_refl_FilterMap_Iter_bool_closure0 (self: t_FilterMap_Iter_bool_closure0) : ()
-  
+
   axiom produces_refl_FilterMap_Iter_bool_closure0_spec:
     forall self: t_FilterMap_Iter_bool_closure0. produces_FilterMap_Iter_bool_closure0 self (Seq.empty: Seq.seq bool) self
-  
+
   predicate resolve_refmut_Iter_bool [@inline:trivial] (_1: MutBorrow.t t_Iter_bool) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Iter_bool
-  
+
   predicate is_empty_log_bool (self: Seq.seq bool)
-  
+
   axiom is_empty_log_bool_def: forall self: Seq.seq bool [is_empty_log_bool self]. is_empty_log_bool self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_bool_spec: forall self: Seq.seq bool [is_empty_log_bool self]. is_empty_log_bool self
       = (self = (Seq.empty: Seq.seq bool))
-  
+
   predicate completed_Iter_bool (self: MutBorrow.t t_Iter_bool) =
     resolve_refmut_Iter_bool self /\ is_empty_log_bool (Slice64.view (view_Iter_bool self.current))
-  
+
   predicate completed_FilterMap_Iter_bool_closure0 (self: MutBorrow.t t_FilterMap_Iter_bool_closure0) =
     (exists s: Seq.seq bool, e: MutBorrow.t t_Iter_bool. produces_Iter_bool (iter_FilterMap_Iter_bool_closure0 self.current) s e.current
         /\ completed_Iter_bool e
         /\ (forall i: int. 0 <= i /\ i < Seq.length s
           -> postcondition_mut_closure0 (func_FilterMap_Iter_bool_closure0 self.current) (Seq.get s i) (func_FilterMap_Iter_bool_closure0 self.final) (None)))
     /\ func_FilterMap_Iter_bool_closure0 self.current = func_FilterMap_Iter_bool_closure0 self.final
-  
+
   let next_FilterMap_Iter_bool_closure0 (self: MutBorrow.t t_FilterMap_Iter_bool_closure0) (return (x: t_Option_bool)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_FilterMap_Iter_bool_closure0 self}
     any
@@ -578,48 +578,48 @@ module M_test_filter_map
         | Some v -> produces_FilterMap_Iter_bool_closure0 self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_FilterMap_Iter_bool_closure0 [@inline:trivial] (_1: MutBorrow.t t_FilterMap_Iter_bool_closure0) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_FilterMap_Iter_bool_closure0
-  
+
   let unwrap_bool (self: t_Option_bool) (return (x: bool)) = {[@stop_split] [@expl:unwrap requires] self <> None}
     any [ return (result: bool) -> {[@stop_split] [@expl:unwrap ensures] Some result = self} (! return {result}) ]
-  
+
   type tup2_ref_bool_ref_bool = { f0: bool; f1: bool }
-  
+
   predicate resolve_FilterMap_Iter_bool_closure0 (_1: t_FilterMap_Iter_bool_closure0)
-  
+
   type tup2_ref_Option_bool_ref_Option_bool = { f0'0: t_Option_bool; f1'0: t_Option_bool }
-  
+
   predicate deep_model_bool [@inline:trivial] (self: bool) = self
-  
+
   meta "rewrite_def" predicate deep_model_bool
-  
+
   function deep_model_Option_bool [@inline:trivial] (self: t_Option_bool) : t_Option_bool = match self with
       | Some t -> Some (deep_model_bool t)
       | None -> None
       end
-  
+
   meta "rewrite_def" function deep_model_Option_bool
-  
+
   function deep_model_ref_Option_bool [@inline:trivial] (self: t_Option_bool) : t_Option_bool =
     deep_model_Option_bool self
-  
+
   meta "rewrite_def" function deep_model_ref_Option_bool
-  
+
   let eq_Option_bool (self: t_Option_bool) (other: t_Option_bool) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result
       = (deep_model_ref_Option_bool self = deep_model_ref_Option_bool other)}
       (! return {result}) ]
-  
+
   type t_AssertKind = Eq | Ne | Match
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let test_filter_map (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = bb0'0
@@ -771,66 +771,66 @@ module M_test_mut_ref
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_Iter_i32
-  
+
   predicate inv_Iter_i32 (_1: t_Iter_i32)
-  
+
   function view_Iter_i32 (self: t_Iter_i32) : Slice64.slice Int32.t
-  
+
   let iter_i32 (self: Slice64.slice Int32.t) (return (x: t_Iter_i32)) = any
     [ return (result: t_Iter_i32) ->
     {[@stop_split] [@expl:iter_i32 ensures] ([@stop_split] [@expl:iter result type invariant] inv_Iter_i32 result)
       /\ ([@stop_split] [@expl:iter ensures] view_Iter_i32 result = self)}
       (! return {result}) ]
-  
+
   type t_Option_ref_i32 = None | Some Int32.t
-  
+
   predicate invariant_refmut_Iter_i32 [@inline:trivial] (self: MutBorrow.t t_Iter_i32) =
     inv_Iter_i32 self.current /\ inv_Iter_i32 self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Iter_i32
-  
+
   predicate inv_refmut_Iter_i32 [@inline:trivial] (_1: MutBorrow.t t_Iter_i32) = invariant_refmut_Iter_i32 _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Iter_i32
-  
+
   function index_slice_i32 [@inline:trivial] (self: Slice64.slice Int32.t) (ix: int) : Int32.t =
     Seq.get (Slice64.view self) ix
-  
+
   meta "rewrite_def" function index_slice_i32
-  
+
   predicate produces_Iter_i32 (self: t_Iter_i32) (visited: Seq.seq Int32.t) (tl: t_Iter_i32) =
     Seq.length (Slice64.view (view_Iter_i32 self)) = Seq.length visited + Seq.length (Slice64.view (view_Iter_i32 tl))
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = index_slice_i32 (view_Iter_i32 self) i)
     /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_i32 tl))
       -> index_slice_i32 (view_Iter_i32 tl) i = index_slice_i32 (view_Iter_i32 self) (Seq.length visited + i))
-  
+
   function produces_trans_Iter_i32 (a: t_Iter_i32) (ab: Seq.seq Int32.t) (b: t_Iter_i32) (bc: Seq.seq Int32.t) (c: t_Iter_i32) : ()
-  
+
   axiom produces_trans_Iter_i32_spec:
     forall a: t_Iter_i32, ab: Seq.seq Int32.t, b: t_Iter_i32, bc: Seq.seq Int32.t, c: t_Iter_i32. produces_Iter_i32 a ab b
       -> produces_Iter_i32 b bc c -> produces_Iter_i32 a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Iter_i32 (self: t_Iter_i32) : ()
-  
+
   axiom produces_refl_Iter_i32_spec: forall self: t_Iter_i32. produces_Iter_i32 self (Seq.empty: Seq.seq Int32.t) self
-  
+
   predicate resolve_refmut_Iter_i32 [@inline:trivial] (_1: MutBorrow.t t_Iter_i32) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Iter_i32
-  
+
   predicate is_empty_log_i32 (self: Seq.seq Int32.t)
-  
+
   axiom is_empty_log_i32_def: forall self: Seq.seq Int32.t [is_empty_log_i32 self]. is_empty_log_i32 self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_i32_spec: forall self: Seq.seq Int32.t [is_empty_log_i32 self]. is_empty_log_i32 self
       = (self = (Seq.empty: Seq.seq Int32.t))
-  
+
   predicate completed_Iter_i32 (self: MutBorrow.t t_Iter_i32) =
     resolve_refmut_Iter_i32 self /\ is_empty_log_i32 (Slice64.view (view_Iter_i32 self.current))
-  
+
   let next_Iter_i32 (self: MutBorrow.t t_Iter_i32) (return (x: t_Option_ref_i32)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Iter_i32 self}
     any
@@ -839,44 +839,44 @@ module M_test_mut_ref
         | Some v -> produces_Iter_i32 self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   type tup2_ref_Option_ref_i32_ref_Option_ref_i32 = { f0: t_Option_ref_i32; f1: t_Option_ref_i32 }
-  
+
   type t_Option_Int = None'0 | Some'0 int
-  
+
   function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
-  
+
   meta "rewrite_def" function deep_model_i32
-  
+
   function deep_model_ref_i32 [@inline:trivial] (self: Int32.t) : int = deep_model_i32 self
-  
+
   meta "rewrite_def" function deep_model_ref_i32
-  
+
   function deep_model_Option_ref_i32 [@inline:trivial] (self: t_Option_ref_i32) : t_Option_Int = match self with
       | Some t -> Some'0 (deep_model_ref_i32 t)
       | None -> None'0
       end
-  
+
   meta "rewrite_def" function deep_model_Option_ref_i32
-  
+
   function deep_model_ref_Option_ref_i32 [@inline:trivial] (self: t_Option_ref_i32) : t_Option_Int =
     deep_model_Option_ref_i32 self
-  
+
   meta "rewrite_def" function deep_model_ref_Option_ref_i32
-  
+
   let eq_Option_ref_i32 (self: t_Option_ref_i32) (other: t_Option_ref_i32) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result
       = (deep_model_ref_Option_ref_i32 self = deep_model_ref_Option_ref_i32 other)}
       (! return {result}) ]
-  
+
   predicate resolve_Iter_i32 (_1: t_Iter_i32)
-  
+
   type t_AssertKind = Eq | Ne | Match
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let test_mut_ref (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = bb0'0

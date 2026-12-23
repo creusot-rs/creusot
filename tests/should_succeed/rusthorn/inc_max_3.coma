@@ -2,23 +2,23 @@ module M_inc_max_3
   use creusot.int.UInt32
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
-  
+
   let swap (mma: MutBorrow.t (MutBorrow.t UInt32.t)) (mmb: MutBorrow.t (MutBorrow.t UInt32.t)) (return (x: ())) = any
     [ return (result: ()) -> {[@stop_split] [@expl:swap ensures] mma.final = mmb.current /\ mmb.final = mma.current}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_refmut_u32 [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t UInt32.t)) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_refmut_u32
-  
+
   predicate resolve_refmut_u32 [@inline:trivial] (_1: MutBorrow.t UInt32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_u32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let inc_max_3 (ma: MutBorrow.t UInt32.t) (mb: MutBorrow.t UInt32.t) (mc: MutBorrow.t UInt32.t) (return (x: ())) =
   {[@stop_split] [@expl:inc_max_3 requires] UInt32.le ma.current (1000000: UInt32.t)
     /\ UInt32.le mb.current (1000000: UInt32.t) /\ UInt32.le mc.current (1000000: UInt32.t)}
@@ -80,9 +80,9 @@ module M_inc_max_3
       | s6 = -{resolve_refmut_refmut_u32 _36}- s7
       | s7 = bb12 ]
     | bb12 = s0
-      [ s0 = UInt32.add {ma.current} {(2: UInt32.t)} (fun (_x: UInt32.t) -> [ &ma <- { ma with current = _x } ] s1)
+      [ s0 = UInt32.add {ma.current} {2: UInt32.t} (fun (_x: UInt32.t) -> [ &ma <- { ma with current = _x } ] s1)
       | s1 = -{resolve_refmut_u32 ma}- s2
-      | s2 = UInt32.add {mb.current} {(1: UInt32.t)} (fun (_x: UInt32.t) -> [ &mb <- { mb with current = _x } ] s3)
+      | s2 = UInt32.add {mb.current} {1: UInt32.t} (fun (_x: UInt32.t) -> [ &mb <- { mb with current = _x } ] s3)
       | s3 = -{resolve_refmut_u32 mb}- s4
       | s4 = return {_ret} ] ]
     [ & _ret: () = Any.any_l ()
@@ -115,7 +115,7 @@ module M_test_inc_max_3
   use creusot.prelude.MutBorrow
   use creusot.int.UInt32
   use creusot.prelude.Any
-  
+
   let inc_max_3 (ma: MutBorrow.t UInt32.t) (mb: MutBorrow.t UInt32.t) (mc: MutBorrow.t UInt32.t) (return (x: ())) =
   {[@stop_split] [@expl:inc_max_3 requires] UInt32.le ma.current (1000000: UInt32.t)
     /\ UInt32.le mb.current (1000000: UInt32.t) /\ UInt32.le mc.current (1000000: UInt32.t)}
@@ -123,15 +123,15 @@ module M_test_inc_max_3
     [ return (result: ()) -> {[@stop_split] [@expl:inc_max_3 ensures] ma.final <> mb.final
       /\ mb.final <> mc.final /\ mc.final <> ma.final}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_u32 [@inline:trivial] (_1: MutBorrow.t UInt32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_u32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let test_inc_max_3 (a: UInt32.t) (b: UInt32.t) (c: UInt32.t) (return (x: ())) =
   {[@stop_split] [@expl:test_inc_max_3 requires] UInt32.le a (1000000: UInt32.t)
     /\ UInt32.le b (1000000: UInt32.t) /\ UInt32.le c (1000000: UInt32.t)}

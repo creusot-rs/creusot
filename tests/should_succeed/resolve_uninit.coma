@@ -2,15 +2,15 @@ module M_init_join
   use creusot.prelude.MutBorrow
   use creusot.int.Int32
   use creusot.prelude.Any
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let init_join (b: bool) (x: Int32.t) (return (x'0: ())) = (! bb0
     [ bb0 = any [ br0 -> {b = false} (! bb2) | br1 -> {b} (! bb1) ]
     | bb1 = s0
@@ -37,7 +37,7 @@ module M_init_join
       | s3 = -{resolve_refmut_i32 _12}- s4
       | s4 = bb3 ]
     | bb3 = s0
-      [ s0 = [ &y <- { y with current = (5: Int32.t) } ] s1
+      [ s0 = [ &y <- { y with current = 5: Int32.t } ] s1
       | s1 = -{resolve_refmut_i32 y}- s2
       | s2 = [ &_14 <- x = (5: Int32.t) ] s3
       | s3 = any [ br0 -> {_14 = false} (! bb5) | br1 -> {_14} (! bb4) ] ]
@@ -58,37 +58,37 @@ module M_init_join
 end
 module M_maybe_uninit
   use creusot.prelude.Any
-  
+
   type t_T
-  
+
   predicate precondition_default (self: ()) (args: ())
-  
+
   axiom precondition_fndef: forall args: () [precondition_default () args]. (let () = args in true)
       -> precondition_default () args
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate postcondition_default (self: ()) (args: ()) (result: t_T)
-  
+
   axiom postcondition_fndef:
     forall args: (), result: t_T [postcondition_default () args result]. postcondition_default () args result
       -> (let () = args in inv_T result)
-  
+
   predicate postcondition_once_default (self: ()) (args: ()) (result: t_T) = postcondition_default self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_default
-  
+
   let default_T (return (x: t_T)) = {[@stop_split] [@expl:default requires] precondition_default () ()}
     any
     [ return (result: t_T) -> {[@stop_split] [@expl:default ensures] postcondition_once_default () () result}
       (! return {result}) ]
-  
+
   predicate resolve_T (_1: t_T)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let maybe_uninit_T (b: bool) (y: t_T) (return (x: t_T)) =
   {[@stop_split] [@expl:maybe_uninit 'y' type invariant] inv_T y}
     (! bb0

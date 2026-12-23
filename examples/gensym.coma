@@ -6,149 +6,149 @@ module M_impl_GenSym__get (* GenSym *)
   use map.Const
   use set.Set
   use int.Int
-  
+
   type namespace_other
-  
+
   type t_Namespace = Namespace_GEN_SYM int | Other namespace_other
-  
+
   type t_NonAtomicInvariant_GenSymInner
-  
+
   type t_PCell_PeanoInt
-  
+
   type t_GenSym = { sym: t_PCell_PeanoInt; inv: t_NonAtomicInvariant_GenSymInner }
-  
+
   let deref_Ghost_NonAtomicInvariant_GenSymInner (self: t_NonAtomicInvariant_GenSymInner)
     (return (x: t_NonAtomicInvariant_GenSymInner)) = any
     [ return (result: t_NonAtomicInvariant_GenSymInner) -> {[@stop_split] [@expl:deref ensures] result = self}
       (! return {result}) ]
-  
+
   type t_Tokens
-  
+
   let into_inner_Tokens (self: t_Tokens) (return (x: t_Tokens)) = any
     [ return (result: t_Tokens) -> {[@stop_split] [@expl:into_inner ensures] result = self} (! return {result}) ]
-  
+
   type t_Perm_PCell_PeanoInt
-  
+
   type t_Authority_FMap_u64_Excl_unit
-  
+
   type t_GenSymInner = { perm: t_Perm_PCell_PeanoInt; auth: t_Authority_FMap_u64_Excl_unit }
-  
+
   type t_Id
-  
+
   type tup2_PCell_PeanoInt_Id = { f0: t_PCell_PeanoInt; f1: t_Id }
-  
+
   type t_OpenGuard_GenSymInner = { f0'0: tup2_PCell_PeanoInt_Id }
-  
+
   type t_Guarded_refmut_GenSymInner_OpenGuard_GenSymInner = {
     inner: MutBorrow.t t_GenSymInner;
     _guard: t_OpenGuard_GenSymInner;
     _initial: MutBorrow.t t_GenSymInner }
-  
+
   predicate contains_Namespace [@inline:trivial] (self: Set.set t_Namespace) (e: t_Namespace) = Set.mem e self
-  
+
   meta "rewrite_def" predicate contains_Namespace
-  
+
   function view_Tokens (self: t_Tokens) : Set.set t_Namespace
-  
+
   predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (view_Tokens self) namespace
-  
+
   function namespace_GenSymInner (self: t_NonAtomicInvariant_GenSymInner) : t_Namespace
-  
+
   function ward_PCell_PeanoInt (self: t_Perm_PCell_PeanoInt) : t_PCell_PeanoInt
-  
+
   function id_FMap_u64_Excl_unit (self: t_Authority_FMap_u64_Excl_unit) : t_Id
-  
+
   function public_GenSymInner (self: t_GenSymInner) : tup2_PCell_PeanoInt_Id = { f0 = ward_PCell_PeanoInt self.perm;
                                                                                  f1 = id_FMap_u64_Excl_unit self.auth }
-  
+
   type t_PeanoInt = { f0'1: UInt64.t }
-  
+
   function view_PeanoInt [@inline:trivial] (self: t_PeanoInt) : UInt64.t = self.f0'1
-  
+
   meta "rewrite_def" function view_PeanoInt
-  
+
   function val_unsized_PCell_PeanoInt (self: t_Perm_PCell_PeanoInt) : t_PeanoInt
-  
+
   function val_PCell_PeanoInt [@inline:trivial] (self: t_Perm_PCell_PeanoInt) : t_PeanoInt =
     val_unsized_PCell_PeanoInt self
-  
+
   meta "rewrite_def" function val_PCell_PeanoInt
-  
+
   type t_FMap_u64_Excl_unit
-  
+
   type t_Excl_unit = { f0'2: () }
-  
+
   type t_Option_Excl_unit = None | Some t_Excl_unit
-  
+
   function to_mapping_u64 (self: t_FMap_u64_Excl_unit) : Map.map UInt64.t t_Option_Excl_unit
-  
+
   function lookup_u64 [@inline:trivial] (self: t_FMap_u64_Excl_unit) (k: UInt64.t) : t_Option_Excl_unit =
     (@) (to_mapping_u64 self) k
-  
+
   meta "rewrite_def" function lookup_u64
-  
+
   predicate contains_u64 [@inline:trivial] (self: t_FMap_u64_Excl_unit) (k: UInt64.t) = lookup_u64 self k <> None
-  
+
   meta "rewrite_def" predicate contains_u64
-  
+
   function view_Authority_FMap_u64_Excl_unit (self: t_Authority_FMap_u64_Excl_unit) : t_FMap_u64_Excl_unit
-  
+
   predicate protocol_GenSymInner [@inline:trivial] (self: t_GenSymInner) =
     forall i: UInt64.t. (UInt64.t'int i < UInt64.t'int (view_PeanoInt (val_PCell_PeanoInt self.perm)))
       = contains_u64 (view_Authority_FMap_u64_Excl_unit self.auth) i
-  
+
   meta "rewrite_def" predicate protocol_GenSymInner
-  
+
   predicate guards_ref_OpenGuard_GenSymInner [@inline:trivial] (self: t_OpenGuard_GenSymInner) (b: t_GenSymInner) =
     public_GenSymInner b = self.f0'0 /\ protocol_GenSymInner b
-  
+
   meta "rewrite_def" predicate guards_ref_OpenGuard_GenSymInner
-  
+
   predicate guards_OpenGuard_GenSymInner [@inline:trivial] (self: t_OpenGuard_GenSymInner) (initial: MutBorrow.t t_GenSymInner) (current': MutBorrow.t t_GenSymInner) =
     guards_ref_OpenGuard_GenSymInner self current'.current /\ initial.final = current'.final
-  
+
   meta "rewrite_def" predicate guards_OpenGuard_GenSymInner
-  
+
   predicate invariant_Guarded_refmut_GenSymInner_OpenGuard_GenSymInner [@inline:trivial] (self: t_Guarded_refmut_GenSymInner_OpenGuard_GenSymInner) =
     guards_OpenGuard_GenSymInner self._guard self._initial self.inner
-  
+
   meta "rewrite_def" predicate invariant_Guarded_refmut_GenSymInner_OpenGuard_GenSymInner
-  
+
   predicate invariant_Authority_FMap_u64_Excl_unit (self: t_Authority_FMap_u64_Excl_unit)
-  
+
   predicate inv_Authority_FMap_u64_Excl_unit (_1: t_Authority_FMap_u64_Excl_unit)
-  
+
   axiom inv_axiom:
     forall _1: t_Authority_FMap_u64_Excl_unit [inv_Authority_FMap_u64_Excl_unit _1]. inv_Authority_FMap_u64_Excl_unit _1
       -> invariant_Authority_FMap_u64_Excl_unit _1
-  
+
   predicate inv_GenSymInner (_1: t_GenSymInner)
-  
+
   axiom inv_axiom'0 [@rewrite]: forall _1: t_GenSymInner [inv_GenSymInner _1]. inv_GenSymInner _1
       = inv_Authority_FMap_u64_Excl_unit _1.auth
-  
+
   predicate invariant_refmut_GenSymInner [@inline:trivial] (self: MutBorrow.t t_GenSymInner) =
     inv_GenSymInner self.current /\ inv_GenSymInner self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_GenSymInner
-  
+
   predicate inv_refmut_GenSymInner [@inline:trivial] (_1: MutBorrow.t t_GenSymInner) = invariant_refmut_GenSymInner _1
-  
+
   meta "rewrite_def" predicate inv_refmut_GenSymInner
-  
+
   predicate inv_Guarded_refmut_GenSymInner_OpenGuard_GenSymInner (_1: t_Guarded_refmut_GenSymInner_OpenGuard_GenSymInner)
-  
+
   axiom inv_axiom'1 [@rewrite]:
     forall _1: t_Guarded_refmut_GenSymInner_OpenGuard_GenSymInner [inv_Guarded_refmut_GenSymInner_OpenGuard_GenSymInner _1]. inv_Guarded_refmut_GenSymInner_OpenGuard_GenSymInner _1
       = (invariant_Guarded_refmut_GenSymInner_OpenGuard_GenSymInner _1 /\ inv_refmut_GenSymInner _1.inner)
-  
+
   function guard_refmut_GenSymInner [@inline:trivial] (self: t_Guarded_refmut_GenSymInner_OpenGuard_GenSymInner) : t_OpenGuard_GenSymInner
    = self._guard
-  
+
   meta "rewrite_def" function guard_refmut_GenSymInner
-  
+
   function public_GenSymInner'0 (self: t_NonAtomicInvariant_GenSymInner) : tup2_PCell_PeanoInt_Id
-  
+
   let open_GenSymInner (self: t_NonAtomicInvariant_GenSymInner) (tokens: t_Tokens)
     (return (x: t_Guarded_refmut_GenSymInner_OpenGuard_GenSymInner)) =
   {[@stop_split] [@expl:open requires] contains tokens (namespace_GenSymInner self)}
@@ -157,17 +157,17 @@ module M_impl_GenSym__get (* GenSym *)
     {[@stop_split] [@expl:open_GenSymInner ensures] ([@stop_split] [@expl:open result type invariant] inv_Guarded_refmut_GenSymInner_OpenGuard_GenSymInner result)
       /\ ([@stop_split] [@expl:open ensures] (guard_refmut_GenSymInner result).f0'0 = public_GenSymInner'0 self)}
       (! return {result}) ]
-  
+
   predicate invariant_Ghost_refmut_GenSymInner [@inline:trivial] (self: MutBorrow.t t_GenSymInner) =
     inv_refmut_GenSymInner self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_refmut_GenSymInner
-  
+
   predicate inv_Ghost_refmut_GenSymInner [@inline:trivial] (_1: MutBorrow.t t_GenSymInner) =
     invariant_Ghost_refmut_GenSymInner _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_refmut_GenSymInner
-  
+
   let new_refmut_GenSymInner (x: MutBorrow.t t_GenSymInner) (return (x'0: MutBorrow.t t_GenSymInner)) =
   {[@stop_split] [@expl:new 'x' type invariant] inv_refmut_GenSymInner x}
     any
@@ -175,27 +175,27 @@ module M_impl_GenSym__get (* GenSym *)
     {[@stop_split] [@expl:new_refmut_GenSymInner ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_refmut_GenSymInner result)
       /\ ([@stop_split] [@expl:new ensures] result = x)}
       (! return {result}) ]
-  
+
   predicate invariant_refmut_Ghost_refmut_GenSymInner [@inline:trivial] (self: MutBorrow.t (MutBorrow.t t_GenSymInner)) =
     inv_Ghost_refmut_GenSymInner self.current /\ inv_Ghost_refmut_GenSymInner self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Ghost_refmut_GenSymInner
-  
+
   predicate inv_refmut_Ghost_refmut_GenSymInner [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t t_GenSymInner)) =
     invariant_refmut_Ghost_refmut_GenSymInner _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Ghost_refmut_GenSymInner
-  
+
   predicate invariant_refmut_refmut_GenSymInner [@inline:trivial] (self: MutBorrow.t (MutBorrow.t t_GenSymInner)) =
     inv_refmut_GenSymInner self.current /\ inv_refmut_GenSymInner self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_refmut_GenSymInner
-  
+
   predicate inv_refmut_refmut_GenSymInner [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t t_GenSymInner)) =
     invariant_refmut_refmut_GenSymInner _1
-  
+
   meta "rewrite_def" predicate inv_refmut_refmut_GenSymInner
-  
+
   let deref_mut_Ghost_refmut_GenSymInner (self: MutBorrow.t (MutBorrow.t t_GenSymInner))
     (return (x: MutBorrow.t (MutBorrow.t t_GenSymInner))) =
   {[@stop_split] [@expl:deref_mut 'self' type invariant] inv_refmut_Ghost_refmut_GenSymInner self}
@@ -204,27 +204,27 @@ module M_impl_GenSym__get (* GenSym *)
     {[@stop_split] [@expl:deref_mut_Ghost_refmut_GenSymInner ensures] ([@stop_split] [@expl:deref_mut result type invariant] inv_refmut_refmut_GenSymInner result)
       /\ ([@stop_split] [@expl:deref_mut ensures] result = self)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_refmut_GenSymInner [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t t_GenSymInner)) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_refmut_GenSymInner
-  
+
   predicate resolve_refmut_Perm_PCell_PeanoInt [@inline:trivial] (_1: MutBorrow.t t_Perm_PCell_PeanoInt) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Perm_PCell_PeanoInt
-  
+
   let new_refmut_Perm_PCell_PeanoInt (x: MutBorrow.t t_Perm_PCell_PeanoInt)
     (return (x'0: MutBorrow.t t_Perm_PCell_PeanoInt)) = any
     [ return (result: MutBorrow.t t_Perm_PCell_PeanoInt) -> {[@stop_split] [@expl:new ensures] result = x}
       (! return {result}) ]
-  
+
   function fin_Ghost_refmut_Perm_PCell_PeanoInt [@inline:trivial] (self: MutBorrow.t t_Perm_PCell_PeanoInt) : t_Perm_PCell_PeanoInt
    = self.final
-  
+
   meta "rewrite_def" function fin_Ghost_refmut_Perm_PCell_PeanoInt
-  
+
   let borrow_mut_PeanoInt (self: t_PCell_PeanoInt) (perm'0: MutBorrow.t t_Perm_PCell_PeanoInt)
     (return (x: MutBorrow.t t_PeanoInt)) = {[@stop_split] [@expl:borrow_mut requires] self
     = ward_PCell_PeanoInt perm'0.current}
@@ -236,120 +236,120 @@ module M_impl_GenSym__get (* GenSym *)
       /\ ([@stop_split] [@expl:borrow_mut ensures #2] result.final
       = val_unsized_PCell_PeanoInt (fin_Ghost_refmut_Perm_PCell_PeanoInt perm'0))}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_PeanoInt [@inline:trivial] (_1: MutBorrow.t t_PeanoInt) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_PeanoInt
-  
+
   let to_u64 (self: t_PeanoInt) (return (x: UInt64.t)) = any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:to_u64 ensures] result = self.f0'1} (! return {result}) ]
-  
+
   let incr (self: t_PeanoInt) (return (x: t_PeanoInt)) = any
     [ return (result: t_PeanoInt) -> {[@stop_split] [@expl:incr ensures] UInt64.t'int result.f0'1
       = UInt64.t'int self.f0'1 + 1}
       (! return {result}) ]
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function len_u64 (self: t_FMap_u64_Excl_unit) : int
-  
+
   axiom len_u64_spec: forall self: t_FMap_u64_Excl_unit [len_u64 self]. ge_log_Int (len_u64 self) 0
-  
+
   function add_u64 (self: t_FMap_u64_Excl_unit) (k: UInt64.t) (v: t_Excl_unit) : t_FMap_u64_Excl_unit
-  
+
   axiom add_u64_spec:
     forall self: t_FMap_u64_Excl_unit, k: UInt64.t, v: t_Excl_unit [add_u64 self k v]. to_mapping_u64 (add_u64 self k v)
       = Map.set (to_mapping_u64 self) k (Some v)
-  
+
   axiom add_u64_spec'0:
     forall self: t_FMap_u64_Excl_unit, k: UInt64.t, v: t_Excl_unit [add_u64 self k v]. len_u64 (add_u64 self k v)
       = (if contains_u64 self k then len_u64 self else len_u64 self + 1)
-  
+
   constant empty_u64 : t_FMap_u64_Excl_unit
-  
+
   axiom empty_u64_spec: len_u64 empty_u64 = 0
-  
+
   axiom empty_u64_spec'0: to_mapping_u64 empty_u64 = Const.const (None)
-  
+
   function singleton_u64 (k: UInt64.t) (v: t_Excl_unit) : t_FMap_u64_Excl_unit = add_u64 empty_u64 k v
-  
+
   type t_Fragment_FMap_u64_Excl_unit
-  
+
   predicate invariant_refmut_Authority_FMap_u64_Excl_unit [@inline:trivial] (self: MutBorrow.t t_Authority_FMap_u64_Excl_unit) =
     inv_Authority_FMap_u64_Excl_unit self.current /\ inv_Authority_FMap_u64_Excl_unit self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Authority_FMap_u64_Excl_unit
-  
+
   predicate inv_refmut_Authority_FMap_u64_Excl_unit [@inline:trivial] (_1: MutBorrow.t t_Authority_FMap_u64_Excl_unit) =
     invariant_refmut_Authority_FMap_u64_Excl_unit _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Authority_FMap_u64_Excl_unit
-  
+
   type t_Option_FMap_u64_Excl_unit = None'0 | Some'0 t_FMap_u64_Excl_unit
-  
+
   type t_Option_Option_Excl_unit = None'1 | Some'1 t_Option_Excl_unit
-  
+
   type tup2_Option_Excl_unit_Option_Excl_unit = { f0'3: t_Option_Excl_unit; f1'3: t_Option_Excl_unit }
-  
+
   function map_Option_Excl_unit (self: t_Option_Excl_unit) (f: Map.map t_Excl_unit t_Option_Excl_unit) : t_Option_Option_Excl_unit
    = match self with
       | None -> None'1
       | Some x -> Some'1 ((@) f x)
       end
-  
+
   function op_Excl_unit (self: t_Excl_unit) (_other: t_Excl_unit) : t_Option_Excl_unit = None
-  
+
   function commutative_Excl_unit (a: t_Excl_unit) (b: t_Excl_unit) : ()
-  
+
   axiom commutative_Excl_unit_spec: forall a: t_Excl_unit, b: t_Excl_unit. op_Excl_unit a b = op_Excl_unit b a
-  
+
   function op_Option_Excl_unit (self: t_Option_Excl_unit) (other: t_Option_Excl_unit) : t_Option_Option_Excl_unit =
     match { f0'3 = self; f1'3 = other } with
       | {f0'3 = None} -> Some'1 other
       | {f1'3 = None} -> Some'1 self
       | {f0'3 = Some x; f1'3 = Some y} -> map_Option_Excl_unit (op_Excl_unit x y) (fun (z: t_Excl_unit) -> Some z)
       end
-  
+
   function commutative_Option_Excl_unit (a: t_Option_Excl_unit) (b: t_Option_Excl_unit) : ()
-  
+
   axiom commutative_Option_Excl_unit_spec: forall a: t_Option_Excl_unit, b: t_Option_Excl_unit. op_Option_Excl_unit a b
       = op_Option_Excl_unit b a
-  
+
   function total_op_u64 (self: t_FMap_u64_Excl_unit) (other: t_FMap_u64_Excl_unit) : t_FMap_u64_Excl_unit
-  
+
   axiom total_op_u64_spec:
     forall self: t_FMap_u64_Excl_unit, other: t_FMap_u64_Excl_unit [total_op_u64 self other]. (forall k: UInt64.t. op_Option_Excl_unit (lookup_u64 self k) (lookup_u64 other k)
           <> None'1)
       -> (forall k: UInt64.t. Some'1 (lookup_u64 (total_op_u64 self other) k)
         = op_Option_Excl_unit (lookup_u64 self k) (lookup_u64 other k))
-  
+
   function op_FMap_u64_Excl_unit (self: t_FMap_u64_Excl_unit) (other: t_FMap_u64_Excl_unit) : t_Option_FMap_u64_Excl_unit
    = if forall k: UInt64.t. op_Option_Excl_unit (lookup_u64 self k) (lookup_u64 other k) <> None'1 then
       Some'0 (total_op_u64 self other)
     else
       None'0
-  
-  
+
+
   function commutative_FMap_u64_Excl_unit (a: t_FMap_u64_Excl_unit) (b: t_FMap_u64_Excl_unit) : ()
-  
+
   axiom commutative_FMap_u64_Excl_unit_spec:
     forall a: t_FMap_u64_Excl_unit, b: t_FMap_u64_Excl_unit. op_FMap_u64_Excl_unit a b = op_FMap_u64_Excl_unit b a
-  
+
   predicate inv_Fragment_FMap_u64_Excl_unit (_1: t_Fragment_FMap_u64_Excl_unit)
-  
+
   constant any_FMap_u64_Excl_unit : t_FMap_u64_Excl_unit
-  
+
   function unwrap_Option_FMap_u64_Excl_unit (self: t_Option_FMap_u64_Excl_unit) : t_FMap_u64_Excl_unit = match self with
       | Some'0 x -> x
       | None'0 -> any_FMap_u64_Excl_unit
       end
-  
+
   function view_Fragment_FMap_u64_Excl_unit (self: t_Fragment_FMap_u64_Excl_unit) : t_FMap_u64_Excl_unit
-  
+
   function id_FMap_u64_Excl_unit'0 (self: t_Fragment_FMap_u64_Excl_unit) : t_Id
-  
+
   let add_fragment_FMap_u64_Excl_unit (self: MutBorrow.t t_Authority_FMap_u64_Excl_unit) (frag: t_FMap_u64_Excl_unit)
     (return (x: t_Fragment_FMap_u64_Excl_unit)) =
   {[@stop_split] [@expl:add_fragment_FMap_u64_Excl_unit requires] ([@stop_split] [@expl:add_fragment 'self' type invariant] inv_refmut_Authority_FMap_u64_Excl_unit self)
@@ -365,37 +365,37 @@ module M_impl_GenSym__get (* GenSym *)
         = id_FMap_u64_Excl_unit self.current
       /\ id_FMap_u64_Excl_unit self.final = id_FMap_u64_Excl_unit self.current)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_GenSymInner [@inline:trivial] (_1: MutBorrow.t t_GenSymInner) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_GenSymInner
-  
+
   predicate resolve_Ghost_refmut_GenSymInner [@inline:trivial] (self: MutBorrow.t t_GenSymInner) =
     resolve_refmut_GenSymInner self
-  
+
   meta "rewrite_def" predicate resolve_Ghost_refmut_GenSymInner
-  
+
   predicate resolve_Ghost_refmut_GenSymInner'0 [@inline:trivial] (_1: MutBorrow.t t_GenSymInner) =
     resolve_Ghost_refmut_GenSymInner _1
-  
+
   meta "rewrite_def" predicate resolve_Ghost_refmut_GenSymInner'0
-  
+
   predicate resolve_Guarded_refmut_GenSymInner_OpenGuard_GenSymInner (_1: t_Guarded_refmut_GenSymInner_OpenGuard_GenSymInner)
-  
+
   axiom resolve_axiom [@rewrite]:
     forall _1: t_Guarded_refmut_GenSymInner_OpenGuard_GenSymInner [resolve_Guarded_refmut_GenSymInner_OpenGuard_GenSymInner _1]. resolve_Guarded_refmut_GenSymInner_OpenGuard_GenSymInner _1
       = resolve_refmut_GenSymInner _1.inner
-  
+
   predicate invariant_Ghost_Fragment_FMap_u64_Excl_unit [@inline:trivial] (self: t_Fragment_FMap_u64_Excl_unit) =
     inv_Fragment_FMap_u64_Excl_unit self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_Fragment_FMap_u64_Excl_unit
-  
+
   predicate inv_Ghost_Fragment_FMap_u64_Excl_unit [@inline:trivial] (_1: t_Fragment_FMap_u64_Excl_unit) =
     invariant_Ghost_Fragment_FMap_u64_Excl_unit _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_Fragment_FMap_u64_Excl_unit
-  
+
   let new_Fragment_FMap_u64_Excl_unit (x: t_Fragment_FMap_u64_Excl_unit) (return (x'0: t_Fragment_FMap_u64_Excl_unit)) =
   {[@stop_split] [@expl:new 'x' type invariant] inv_Fragment_FMap_u64_Excl_unit x}
     any
@@ -403,7 +403,7 @@ module M_impl_GenSym__get (* GenSym *)
     {[@stop_split] [@expl:new_Fragment_FMap_u64_Excl_unit ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_Fragment_FMap_u64_Excl_unit result)
       /\ ([@stop_split] [@expl:new ensures] result = x)}
       (! return {result}) ]
-  
+
   let into_inner_Fragment_FMap_u64_Excl_unit (self: t_Fragment_FMap_u64_Excl_unit)
     (return (x: t_Fragment_FMap_u64_Excl_unit)) =
   {[@stop_split] [@expl:into_inner 'self' type invariant] inv_Ghost_Fragment_FMap_u64_Excl_unit self}
@@ -412,25 +412,25 @@ module M_impl_GenSym__get (* GenSym *)
     {[@stop_split] [@expl:into_inner_Fragment_FMap_u64_Excl_unit ensures] ([@stop_split] [@expl:into_inner result type invariant] inv_Fragment_FMap_u64_Excl_unit result)
       /\ ([@stop_split] [@expl:into_inner ensures] result = self)}
       (! return {result}) ]
-  
+
   type t_UniqueSym = { f0'4: t_Fragment_FMap_u64_Excl_unit; f1'4: UInt64.t }
-  
+
   predicate invariant_UniqueSym (self: t_UniqueSym) =
     forall k: UInt64.t. (k = self.f1'4) = contains_u64 (view_Fragment_FMap_u64_Excl_unit self.f0'4) k
-  
+
   predicate inv_UniqueSym (_1: t_UniqueSym)
-  
+
   axiom inv_axiom'2 [@rewrite]: forall _1: t_UniqueSym [inv_UniqueSym _1]. inv_UniqueSym _1
       = (invariant_UniqueSym _1 /\ inv_Fragment_FMap_u64_Excl_unit _1.f0'4)
-  
+
   predicate invariant_Ghost_UniqueSym [@inline:trivial] (self: t_UniqueSym) = inv_UniqueSym self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_UniqueSym
-  
+
   predicate inv_Ghost_UniqueSym [@inline:trivial] (_1: t_UniqueSym) = invariant_Ghost_UniqueSym _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_UniqueSym
-  
+
   let new_UniqueSym (x: t_UniqueSym) (return (x'0: t_UniqueSym)) =
   {[@stop_split] [@expl:new 'x' type invariant] inv_UniqueSym x}
     any
@@ -438,38 +438,38 @@ module M_impl_GenSym__get (* GenSym *)
     {[@stop_split] [@expl:new_UniqueSym ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_UniqueSym result)
       /\ ([@stop_split] [@expl:new ensures] result = x)}
       (! return {result}) ]
-  
+
   type tup2_u64_Ghost_UniqueSym = { f0'5: UInt64.t; f1'5: t_UniqueSym }
-  
+
   predicate invariant_GenSym (self: t_GenSym) =
     (public_GenSymInner'0 self.inv).f0 = self.sym /\ namespace_GenSymInner self.inv = Namespace_GEN_SYM 0
-  
+
   predicate inv_GenSym (_1: t_GenSym)
-  
+
   axiom inv_axiom'3 [@rewrite]: forall _1: t_GenSym [inv_GenSym _1]. inv_GenSym _1 = invariant_GenSym _1
-  
+
   predicate invariant_ref_GenSym [@inline:trivial] (self: t_GenSym) = inv_GenSym self
-  
+
   meta "rewrite_def" predicate invariant_ref_GenSym
-  
+
   predicate inv_ref_GenSym [@inline:trivial] (_1: t_GenSym) = invariant_ref_GenSym _1
-  
+
   meta "rewrite_def" predicate inv_ref_GenSym
-  
+
   predicate inv_tup2_u64_Ghost_UniqueSym [@inline:trivial] (_1: tup2_u64_Ghost_UniqueSym) = inv_Ghost_UniqueSym _1.f1'5
-  
+
   meta "rewrite_def" predicate inv_tup2_u64_Ghost_UniqueSym
-  
+
   function id (self: t_UniqueSym) : t_Id = id_FMap_u64_Excl_unit'0 self.f0'4
-  
+
   function id'0 (self: t_GenSym) : t_Id = (public_GenSymInner'0 self.inv).f1
-  
+
   function view_UniqueSym (self: t_UniqueSym) : UInt64.t = self.f1'4
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let get (self: t_GenSym) (tokens: t_Tokens) (return (x: tup2_u64_Ghost_UniqueSym)) =
   {[@stop_split] [@expl:get requires] ([@stop_split] [@expl:get 'self' type invariant] inv_ref_GenSym self)
     /\ ([@stop_split] [@expl:get requires] contains tokens (Namespace_GEN_SYM 0))}
@@ -591,153 +591,153 @@ module M_impl_GenSym__new (* GenSym *)
   use map.Const
   use map.Map
   use int.Int
-  
+
   type namespace_other
-  
+
   type t_Namespace = Namespace_GEN_SYM int | Other namespace_other
-  
+
   type t_PeanoInt = { f0: UInt64.t }
-  
+
   let new (return (x: t_PeanoInt)) = any
     [ return (result: t_PeanoInt) -> {[@stop_split] [@expl:new ensures] result.f0 = (0: UInt64.t)} (! return {result}) ]
-  
+
   type t_PCell_PeanoInt
-  
+
   type t_Perm_PCell_PeanoInt
-  
+
   type tup2_PCell_PeanoInt_Ghost_Perm_PCell_PeanoInt = { f0'0: t_PCell_PeanoInt; f1'0: t_Perm_PCell_PeanoInt }
-  
+
   function ward_PCell_PeanoInt (self: t_Perm_PCell_PeanoInt) : t_PCell_PeanoInt
-  
+
   function val_unsized_PCell_PeanoInt (self: t_Perm_PCell_PeanoInt) : t_PeanoInt
-  
+
   function val_PCell_PeanoInt [@inline:trivial] (self: t_Perm_PCell_PeanoInt) : t_PeanoInt =
     val_unsized_PCell_PeanoInt self
-  
+
   meta "rewrite_def" function val_PCell_PeanoInt
-  
+
   let new_PeanoInt (value: t_PeanoInt) (return (x: tup2_PCell_PeanoInt_Ghost_Perm_PCell_PeanoInt)) = any
     [ return (result: tup2_PCell_PeanoInt_Ghost_Perm_PCell_PeanoInt) ->
     {[@stop_split] [@expl:new_PeanoInt ensures] ([@stop_split] [@expl:new ensures #0] result.f0'0
         = ward_PCell_PeanoInt result.f1'0)
       /\ ([@stop_split] [@expl:new ensures #1] val_PCell_PeanoInt result.f1'0 = value)}
       (! return {result}) ]
-  
+
   type t_Authority_FMap_u64_Excl_unit
-  
+
   predicate invariant_Authority_FMap_u64_Excl_unit (self: t_Authority_FMap_u64_Excl_unit)
-  
+
   predicate inv_Authority_FMap_u64_Excl_unit (_1: t_Authority_FMap_u64_Excl_unit)
-  
+
   axiom inv_axiom:
     forall _1: t_Authority_FMap_u64_Excl_unit [inv_Authority_FMap_u64_Excl_unit _1]. inv_Authority_FMap_u64_Excl_unit _1
       -> invariant_Authority_FMap_u64_Excl_unit _1
-  
+
   predicate invariant_Ghost_Authority_FMap_u64_Excl_unit [@inline:trivial] (self: t_Authority_FMap_u64_Excl_unit) =
     inv_Authority_FMap_u64_Excl_unit self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_Authority_FMap_u64_Excl_unit
-  
+
   predicate inv_Ghost_Authority_FMap_u64_Excl_unit [@inline:trivial] (_1: t_Authority_FMap_u64_Excl_unit) =
     invariant_Ghost_Authority_FMap_u64_Excl_unit _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_Authority_FMap_u64_Excl_unit
-  
+
   type t_FMap_u64_Excl_unit
-  
+
   function view_Authority_FMap_u64_Excl_unit (self: t_Authority_FMap_u64_Excl_unit) : t_FMap_u64_Excl_unit
-  
+
   type t_Option_FMap_u64_Excl_unit = None | Some t_FMap_u64_Excl_unit
-  
+
   type t_Excl_unit = { f0'1: () }
-  
+
   type t_Option_Excl_unit = None'0 | Some'0 t_Excl_unit
-  
+
   type t_Option_Option_Excl_unit = None'1 | Some'1 t_Option_Excl_unit
-  
+
   type tup2_Option_Excl_unit_Option_Excl_unit = { f0'2: t_Option_Excl_unit; f1'2: t_Option_Excl_unit }
-  
+
   function map_Option_Excl_unit (self: t_Option_Excl_unit) (f: Map.map t_Excl_unit t_Option_Excl_unit) : t_Option_Option_Excl_unit
    = match self with
       | None'0 -> None'1
       | Some'0 x -> Some'1 ((@) f x)
       end
-  
+
   function op_Excl_unit (self: t_Excl_unit) (_other: t_Excl_unit) : t_Option_Excl_unit = None'0
-  
+
   function commutative_Excl_unit (a: t_Excl_unit) (b: t_Excl_unit) : ()
-  
+
   axiom commutative_Excl_unit_spec: forall a: t_Excl_unit, b: t_Excl_unit. op_Excl_unit a b = op_Excl_unit b a
-  
+
   function op_Option_Excl_unit (self: t_Option_Excl_unit) (other: t_Option_Excl_unit) : t_Option_Option_Excl_unit =
     match { f0'2 = self; f1'2 = other } with
       | {f0'2 = None'0} -> Some'1 other
       | {f1'2 = None'0} -> Some'1 self
       | {f0'2 = Some'0 x; f1'2 = Some'0 y} -> map_Option_Excl_unit (op_Excl_unit x y) (fun (z: t_Excl_unit) -> Some'0 z)
       end
-  
+
   function commutative_Option_Excl_unit (a: t_Option_Excl_unit) (b: t_Option_Excl_unit) : ()
-  
+
   axiom commutative_Option_Excl_unit_spec: forall a: t_Option_Excl_unit, b: t_Option_Excl_unit. op_Option_Excl_unit a b
       = op_Option_Excl_unit b a
-  
+
   function to_mapping_u64 (self: t_FMap_u64_Excl_unit) : Map.map UInt64.t t_Option_Excl_unit
-  
+
   function lookup_u64 [@inline:trivial] (self: t_FMap_u64_Excl_unit) (k: UInt64.t) : t_Option_Excl_unit =
     (@) (to_mapping_u64 self) k
-  
+
   meta "rewrite_def" function lookup_u64
-  
+
   function total_op_u64 (self: t_FMap_u64_Excl_unit) (other: t_FMap_u64_Excl_unit) : t_FMap_u64_Excl_unit
-  
+
   axiom total_op_u64_spec:
     forall self: t_FMap_u64_Excl_unit, other: t_FMap_u64_Excl_unit [total_op_u64 self other]. (forall k: UInt64.t. op_Option_Excl_unit (lookup_u64 self k) (lookup_u64 other k)
           <> None'1)
       -> (forall k: UInt64.t. Some'1 (lookup_u64 (total_op_u64 self other) k)
         = op_Option_Excl_unit (lookup_u64 self k) (lookup_u64 other k))
-  
+
   function op_FMap_u64_Excl_unit (self: t_FMap_u64_Excl_unit) (other: t_FMap_u64_Excl_unit) : t_Option_FMap_u64_Excl_unit
    = if forall k: UInt64.t. op_Option_Excl_unit (lookup_u64 self k) (lookup_u64 other k) <> None'1 then
       Some (total_op_u64 self other)
     else
       None
-  
-  
+
+
   function commutative_FMap_u64_Excl_unit (a: t_FMap_u64_Excl_unit) (b: t_FMap_u64_Excl_unit) : ()
-  
+
   axiom commutative_FMap_u64_Excl_unit_spec:
     forall a: t_FMap_u64_Excl_unit, b: t_FMap_u64_Excl_unit. op_FMap_u64_Excl_unit a b = op_FMap_u64_Excl_unit b a
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function len_u64 (self: t_FMap_u64_Excl_unit) : int
-  
+
   axiom len_u64_spec: forall self: t_FMap_u64_Excl_unit [len_u64 self]. ge_log_Int (len_u64 self) 0
-  
+
   constant empty_u64 : t_FMap_u64_Excl_unit
-  
+
   axiom empty_u64_spec: len_u64 empty_u64 = 0
-  
+
   axiom empty_u64_spec'0: to_mapping_u64 empty_u64 = Const.const (None'0)
-  
+
   constant unit_FMap_u64_Excl_unit: t_FMap_u64_Excl_unit = empty_u64
-  
+
   axiom unit_FMap_u64_Excl_unit_spec:
     forall x: t_FMap_u64_Excl_unit [op_FMap_u64_Excl_unit x unit_FMap_u64_Excl_unit]. op_FMap_u64_Excl_unit x unit_FMap_u64_Excl_unit
       = Some x
-  
+
   let alloc_FMap_u64_Excl_unit (return (x: t_Authority_FMap_u64_Excl_unit)) = any
     [ return (result: t_Authority_FMap_u64_Excl_unit) ->
     {[@stop_split] [@expl:alloc_FMap_u64_Excl_unit ensures] ([@stop_split] [@expl:alloc result type invariant] inv_Ghost_Authority_FMap_u64_Excl_unit result)
       /\ ([@stop_split] [@expl:alloc ensures] view_Authority_FMap_u64_Excl_unit result = unit_FMap_u64_Excl_unit)}
       (! return {result}) ]
-  
+
   let into_inner_Perm_PCell_PeanoInt (self: t_Perm_PCell_PeanoInt) (return (x: t_Perm_PCell_PeanoInt)) = any
     [ return (result: t_Perm_PCell_PeanoInt) -> {[@stop_split] [@expl:into_inner ensures] result = self}
       (! return {result}) ]
-  
+
   let into_inner_Authority_FMap_u64_Excl_unit (self: t_Authority_FMap_u64_Excl_unit)
     (return (x: t_Authority_FMap_u64_Excl_unit)) =
   {[@stop_split] [@expl:into_inner 'self' type invariant] inv_Ghost_Authority_FMap_u64_Excl_unit self}
@@ -746,22 +746,22 @@ module M_impl_GenSym__new (* GenSym *)
     {[@stop_split] [@expl:into_inner_Authority_FMap_u64_Excl_unit ensures] ([@stop_split] [@expl:into_inner result type invariant] inv_Authority_FMap_u64_Excl_unit result)
       /\ ([@stop_split] [@expl:into_inner ensures] result = self)}
       (! return {result}) ]
-  
+
   type t_GenSymInner = { perm: t_Perm_PCell_PeanoInt; auth: t_Authority_FMap_u64_Excl_unit }
-  
+
   predicate inv_GenSymInner (_1: t_GenSymInner)
-  
+
   axiom inv_axiom'0 [@rewrite]: forall _1: t_GenSymInner [inv_GenSymInner _1]. inv_GenSymInner _1
       = inv_Authority_FMap_u64_Excl_unit _1.auth
-  
+
   predicate invariant_Ghost_GenSymInner [@inline:trivial] (self: t_GenSymInner) = inv_GenSymInner self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_GenSymInner
-  
+
   predicate inv_Ghost_GenSymInner [@inline:trivial] (_1: t_GenSymInner) = invariant_Ghost_GenSymInner _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_GenSymInner
-  
+
   let new_GenSymInner (x: t_GenSymInner) (return (x'0: t_GenSymInner)) =
   {[@stop_split] [@expl:new 'x' type invariant] inv_GenSymInner x}
     any
@@ -769,36 +769,36 @@ module M_impl_GenSym__new (* GenSym *)
     {[@stop_split] [@expl:new_GenSymInner ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_GenSymInner result)
       /\ ([@stop_split] [@expl:new ensures] result = x)}
       (! return {result}) ]
-  
+
   type t_NonAtomicInvariant_GenSymInner
-  
+
   function view_PeanoInt [@inline:trivial] (self: t_PeanoInt) : UInt64.t = self.f0
-  
+
   meta "rewrite_def" function view_PeanoInt
-  
+
   predicate contains_u64 [@inline:trivial] (self: t_FMap_u64_Excl_unit) (k: UInt64.t) = lookup_u64 self k <> None'0
-  
+
   meta "rewrite_def" predicate contains_u64
-  
+
   predicate protocol_GenSymInner [@inline:trivial] (self: t_GenSymInner) =
     forall i: UInt64.t. (UInt64.t'int i < UInt64.t'int (view_PeanoInt (val_PCell_PeanoInt self.perm)))
       = contains_u64 (view_Authority_FMap_u64_Excl_unit self.auth) i
-  
+
   meta "rewrite_def" predicate protocol_GenSymInner
-  
+
   type t_Id
-  
+
   type tup2_PCell_PeanoInt_Id = { f0'3: t_PCell_PeanoInt; f1'3: t_Id }
-  
+
   function public_GenSymInner (self: t_NonAtomicInvariant_GenSymInner) : tup2_PCell_PeanoInt_Id
-  
+
   function id_FMap_u64_Excl_unit (self: t_Authority_FMap_u64_Excl_unit) : t_Id
-  
+
   function public_GenSymInner'0 (self: t_GenSymInner) : tup2_PCell_PeanoInt_Id = { f0'3 = ward_PCell_PeanoInt self.perm;
                                                                                    f1'3 = id_FMap_u64_Excl_unit self.auth }
-  
+
   function namespace_GenSymInner (self: t_NonAtomicInvariant_GenSymInner) : t_Namespace
-  
+
   let new_GenSymInner'0 (value: t_GenSymInner) (namespace: t_Namespace) (return (x: t_NonAtomicInvariant_GenSymInner)) =
   {[@stop_split] [@expl:new_GenSymInner requires] ([@stop_split] [@expl:new 'value' type invariant] inv_Ghost_GenSymInner value)
     /\ ([@stop_split] [@expl:new requires] protocol_GenSymInner value)}
@@ -808,20 +808,20 @@ module M_impl_GenSym__new (* GenSym *)
         = public_GenSymInner'0 value)
       /\ ([@stop_split] [@expl:new ensures #1] namespace_GenSymInner result = namespace)}
       (! return {result}) ]
-  
+
   type t_GenSym = { sym: t_PCell_PeanoInt; inv: t_NonAtomicInvariant_GenSymInner }
-  
+
   predicate invariant_GenSym (self: t_GenSym) =
     (public_GenSymInner self.inv).f0'3 = self.sym /\ namespace_GenSymInner self.inv = Namespace_GEN_SYM 0
-  
+
   predicate inv_GenSym (_1: t_GenSym)
-  
+
   axiom inv_axiom'1 [@rewrite]: forall _1: t_GenSym [inv_GenSym _1]. inv_GenSym _1 = invariant_GenSym _1
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let new'0 (return (x: t_GenSym)) = (! bb0
     [ bb0 = s0
       [ s0 = new (fun (_x: t_PeanoInt) -> [ &_4 <- _x ] s1)
@@ -858,102 +858,102 @@ module M_impl_UniqueSym__is_unique (* UniqueSym *)
   use creusot.prelude.Any
   use creusot.int.UInt64
   use map.Map
-  
+
   type t_Fragment_FMap_u64_Excl_unit
-  
+
   type t_UniqueSym = { f0: t_Fragment_FMap_u64_Excl_unit; f1: UInt64.t }
-  
+
   predicate inv_Fragment_FMap_u64_Excl_unit (_1: t_Fragment_FMap_u64_Excl_unit)
-  
+
   predicate invariant_refmut_Fragment_FMap_u64_Excl_unit [@inline:trivial] (self: MutBorrow.t t_Fragment_FMap_u64_Excl_unit) =
     inv_Fragment_FMap_u64_Excl_unit self.current /\ inv_Fragment_FMap_u64_Excl_unit self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Fragment_FMap_u64_Excl_unit
-  
+
   predicate inv_refmut_Fragment_FMap_u64_Excl_unit [@inline:trivial] (_1: MutBorrow.t t_Fragment_FMap_u64_Excl_unit) =
     invariant_refmut_Fragment_FMap_u64_Excl_unit _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Fragment_FMap_u64_Excl_unit
-  
+
   predicate invariant_ref_Fragment_FMap_u64_Excl_unit [@inline:trivial] (self: t_Fragment_FMap_u64_Excl_unit) =
     inv_Fragment_FMap_u64_Excl_unit self
-  
+
   meta "rewrite_def" predicate invariant_ref_Fragment_FMap_u64_Excl_unit
-  
+
   predicate inv_ref_Fragment_FMap_u64_Excl_unit [@inline:trivial] (_1: t_Fragment_FMap_u64_Excl_unit) =
     invariant_ref_Fragment_FMap_u64_Excl_unit _1
-  
+
   meta "rewrite_def" predicate inv_ref_Fragment_FMap_u64_Excl_unit
-  
+
   type t_Id
-  
+
   function id_FMap_u64_Excl_unit (self: t_Fragment_FMap_u64_Excl_unit) : t_Id
-  
+
   type t_FMap_u64_Excl_unit
-  
+
   type t_Option_FMap_u64_Excl_unit = None | Some t_FMap_u64_Excl_unit
-  
+
   type t_Excl_unit = { f0'0: () }
-  
+
   type t_Option_Excl_unit = None'0 | Some'0 t_Excl_unit
-  
+
   type t_Option_Option_Excl_unit = None'1 | Some'1 t_Option_Excl_unit
-  
+
   type tup2_Option_Excl_unit_Option_Excl_unit = { f0'1: t_Option_Excl_unit; f1'1: t_Option_Excl_unit }
-  
+
   function map_Option_Excl_unit (self: t_Option_Excl_unit) (f: Map.map t_Excl_unit t_Option_Excl_unit) : t_Option_Option_Excl_unit
    = match self with
       | None'0 -> None'1
       | Some'0 x -> Some'1 ((@) f x)
       end
-  
+
   function op_Excl_unit (self: t_Excl_unit) (_other: t_Excl_unit) : t_Option_Excl_unit = None'0
-  
+
   function commutative_Excl_unit (a: t_Excl_unit) (b: t_Excl_unit) : ()
-  
+
   axiom commutative_Excl_unit_spec: forall a: t_Excl_unit, b: t_Excl_unit. op_Excl_unit a b = op_Excl_unit b a
-  
+
   function op_Option_Excl_unit (self: t_Option_Excl_unit) (other: t_Option_Excl_unit) : t_Option_Option_Excl_unit =
     match { f0'1 = self; f1'1 = other } with
       | {f0'1 = None'0} -> Some'1 other
       | {f1'1 = None'0} -> Some'1 self
       | {f0'1 = Some'0 x; f1'1 = Some'0 y} -> map_Option_Excl_unit (op_Excl_unit x y) (fun (z: t_Excl_unit) -> Some'0 z)
       end
-  
+
   function commutative_Option_Excl_unit (a: t_Option_Excl_unit) (b: t_Option_Excl_unit) : ()
-  
+
   axiom commutative_Option_Excl_unit_spec: forall a: t_Option_Excl_unit, b: t_Option_Excl_unit. op_Option_Excl_unit a b
       = op_Option_Excl_unit b a
-  
+
   function to_mapping_u64 (self: t_FMap_u64_Excl_unit) : Map.map UInt64.t t_Option_Excl_unit
-  
+
   function lookup_u64 [@inline:trivial] (self: t_FMap_u64_Excl_unit) (k: UInt64.t) : t_Option_Excl_unit =
     (@) (to_mapping_u64 self) k
-  
+
   meta "rewrite_def" function lookup_u64
-  
+
   function total_op_u64 (self: t_FMap_u64_Excl_unit) (other: t_FMap_u64_Excl_unit) : t_FMap_u64_Excl_unit
-  
+
   axiom total_op_u64_spec:
     forall self: t_FMap_u64_Excl_unit, other: t_FMap_u64_Excl_unit [total_op_u64 self other]. (forall k: UInt64.t. op_Option_Excl_unit (lookup_u64 self k) (lookup_u64 other k)
           <> None'1)
       -> (forall k: UInt64.t. Some'1 (lookup_u64 (total_op_u64 self other) k)
         = op_Option_Excl_unit (lookup_u64 self k) (lookup_u64 other k))
-  
+
   function op_FMap_u64_Excl_unit (self: t_FMap_u64_Excl_unit) (other: t_FMap_u64_Excl_unit) : t_Option_FMap_u64_Excl_unit
    = if forall k: UInt64.t. op_Option_Excl_unit (lookup_u64 self k) (lookup_u64 other k) <> None'1 then
       Some (total_op_u64 self other)
     else
       None
-  
-  
+
+
   function commutative_FMap_u64_Excl_unit (a: t_FMap_u64_Excl_unit) (b: t_FMap_u64_Excl_unit) : ()
-  
+
   axiom commutative_FMap_u64_Excl_unit_spec:
     forall a: t_FMap_u64_Excl_unit, b: t_FMap_u64_Excl_unit. op_FMap_u64_Excl_unit a b = op_FMap_u64_Excl_unit b a
-  
+
   function view_Fragment_FMap_u64_Excl_unit (self: t_Fragment_FMap_u64_Excl_unit) : t_FMap_u64_Excl_unit
-  
+
   let valid_op_lemma_FMap_u64_Excl_unit (self: MutBorrow.t t_Fragment_FMap_u64_Excl_unit)
     (other: t_Fragment_FMap_u64_Excl_unit) (return (x: ())) =
   {[@stop_split] [@expl:valid_op_lemma_FMap_u64_Excl_unit requires] ([@stop_split] [@expl:valid_op_lemma 'self' type invariant] inv_refmut_Fragment_FMap_u64_Excl_unit self)
@@ -966,48 +966,48 @@ module M_impl_UniqueSym__is_unique (* UniqueSym *)
       /\ ([@stop_split] [@expl:valid_op_lemma ensures #1] op_FMap_u64_Excl_unit (view_Fragment_FMap_u64_Excl_unit self.current) (view_Fragment_FMap_u64_Excl_unit other)
       <> None)}
       (! return {result}) ]
-  
+
   predicate contains_u64 [@inline:trivial] (self: t_FMap_u64_Excl_unit) (k: UInt64.t) = lookup_u64 self k <> None'0
-  
+
   meta "rewrite_def" predicate contains_u64
-  
+
   predicate invariant_UniqueSym (self: t_UniqueSym) =
     forall k: UInt64.t. (k = self.f1) = contains_u64 (view_Fragment_FMap_u64_Excl_unit self.f0) k
-  
+
   predicate inv_UniqueSym (_1: t_UniqueSym)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_UniqueSym [inv_UniqueSym _1]. inv_UniqueSym _1
       = (invariant_UniqueSym _1 /\ inv_Fragment_FMap_u64_Excl_unit _1.f0)
-  
+
   predicate invariant_refmut_UniqueSym [@inline:trivial] (self: MutBorrow.t t_UniqueSym) =
     inv_UniqueSym self.current /\ inv_UniqueSym self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_UniqueSym
-  
+
   predicate inv_refmut_UniqueSym [@inline:trivial] (_1: MutBorrow.t t_UniqueSym) = invariant_refmut_UniqueSym _1
-  
+
   meta "rewrite_def" predicate inv_refmut_UniqueSym
-  
+
   predicate resolve_refmut_UniqueSym [@inline:trivial] (_1: MutBorrow.t t_UniqueSym) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_UniqueSym
-  
+
   predicate invariant_ref_UniqueSym [@inline:trivial] (self: t_UniqueSym) = inv_UniqueSym self
-  
+
   meta "rewrite_def" predicate invariant_ref_UniqueSym
-  
+
   predicate inv_ref_UniqueSym [@inline:trivial] (_1: t_UniqueSym) = invariant_ref_UniqueSym _1
-  
+
   meta "rewrite_def" predicate inv_ref_UniqueSym
-  
+
   function id (self: t_UniqueSym) : t_Id = id_FMap_u64_Excl_unit self.f0
-  
+
   function view_UniqueSym (self: t_UniqueSym) : UInt64.t = self.f1
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let is_unique (self: MutBorrow.t t_UniqueSym) (other: t_UniqueSym) (return (x: ())) =
   {[@stop_split] [@expl:is_unique requires] ([@stop_split] [@expl:is_unique 'self' type invariant] inv_refmut_UniqueSym self)
     /\ ([@stop_split] [@expl:is_unique 'other' type invariant] inv_ref_UniqueSym other)
@@ -1041,125 +1041,125 @@ module M_use_gensym
   use creusot.int.UInt64
   use set.Set
   use map.Map
-  
+
   type namespace_other
-  
+
   type t_Namespace = Namespace_GEN_SYM int | Other namespace_other
-  
+
   type t_PCell_PeanoInt
-  
+
   type t_NonAtomicInvariant_GenSymInner
-  
+
   type t_GenSym = { sym: t_PCell_PeanoInt; inv: t_NonAtomicInvariant_GenSymInner }
-  
+
   type t_Id
-  
+
   type tup2_PCell_PeanoInt_Id = { f0: t_PCell_PeanoInt; f1: t_Id }
-  
+
   function public_GenSymInner (self: t_NonAtomicInvariant_GenSymInner) : tup2_PCell_PeanoInt_Id
-  
+
   function namespace_GenSymInner (self: t_NonAtomicInvariant_GenSymInner) : t_Namespace
-  
+
   predicate invariant_GenSym (self: t_GenSym) =
     (public_GenSymInner self.inv).f0 = self.sym /\ namespace_GenSymInner self.inv = Namespace_GEN_SYM 0
-  
+
   predicate inv_GenSym (_1: t_GenSym)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_GenSym [inv_GenSym _1]. inv_GenSym _1 = invariant_GenSym _1
-  
+
   let new (return (x: t_GenSym)) = any
     [ return (result: t_GenSym) -> {[@stop_split] [@expl:new result type invariant] inv_GenSym result}
       (! return {result}) ]
-  
+
   type t_Tokens
-  
+
   let deref_mut_Ghost_Tokens (self: MutBorrow.t t_Tokens) (return (x: MutBorrow.t t_Tokens)) = any
     [ return (result: MutBorrow.t t_Tokens) -> {[@stop_split] [@expl:deref_mut ensures] result = self}
       (! return {result}) ]
-  
+
   let reborrow (self: MutBorrow.t t_Tokens) (return (x: t_Tokens)) = any
     [ return (result: t_Tokens) -> {[@stop_split] [@expl:reborrow ensures] result = self.current
       /\ self.final = self.current}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_Tokens [@inline:trivial] (_1: MutBorrow.t t_Tokens) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Tokens
-  
+
   let new_Tokens (x: t_Tokens) (return (x'0: t_Tokens)) = any
     [ return (result: t_Tokens) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
-  
+
   type t_Fragment_FMap_u64_Excl_unit
-  
+
   type t_UniqueSym = { f0'0: t_Fragment_FMap_u64_Excl_unit; f1'0: UInt64.t }
-  
+
   type tup2_u64_Ghost_UniqueSym = { f0'1: UInt64.t; f1'1: t_UniqueSym }
-  
+
   predicate invariant_ref_GenSym [@inline:trivial] (self: t_GenSym) = inv_GenSym self
-  
+
   meta "rewrite_def" predicate invariant_ref_GenSym
-  
+
   predicate inv_ref_GenSym [@inline:trivial] (_1: t_GenSym) = invariant_ref_GenSym _1
-  
+
   meta "rewrite_def" predicate inv_ref_GenSym
-  
+
   predicate contains_Namespace [@inline:trivial] (self: Set.set t_Namespace) (e: t_Namespace) = Set.mem e self
-  
+
   meta "rewrite_def" predicate contains_Namespace
-  
+
   function view_Tokens (self: t_Tokens) : Set.set t_Namespace
-  
+
   predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (view_Tokens self) namespace
-  
+
   type t_FMap_u64_Excl_unit
-  
+
   type t_Excl_unit = { f0'2: () }
-  
+
   type t_Option_Excl_unit = None | Some t_Excl_unit
-  
+
   function to_mapping_u64 (self: t_FMap_u64_Excl_unit) : Map.map UInt64.t t_Option_Excl_unit
-  
+
   function lookup_u64 [@inline:trivial] (self: t_FMap_u64_Excl_unit) (k: UInt64.t) : t_Option_Excl_unit =
     (@) (to_mapping_u64 self) k
-  
+
   meta "rewrite_def" function lookup_u64
-  
+
   predicate contains_u64 [@inline:trivial] (self: t_FMap_u64_Excl_unit) (k: UInt64.t) = lookup_u64 self k <> None
-  
+
   meta "rewrite_def" predicate contains_u64
-  
+
   function view_Fragment_FMap_u64_Excl_unit (self: t_Fragment_FMap_u64_Excl_unit) : t_FMap_u64_Excl_unit
-  
+
   predicate invariant_UniqueSym (self: t_UniqueSym) =
     forall k: UInt64.t. (k = self.f1'0) = contains_u64 (view_Fragment_FMap_u64_Excl_unit self.f0'0) k
-  
+
   predicate inv_Fragment_FMap_u64_Excl_unit (_1: t_Fragment_FMap_u64_Excl_unit)
-  
+
   predicate inv_UniqueSym (_1: t_UniqueSym)
-  
+
   axiom inv_axiom'0 [@rewrite]: forall _1: t_UniqueSym [inv_UniqueSym _1]. inv_UniqueSym _1
       = (invariant_UniqueSym _1 /\ inv_Fragment_FMap_u64_Excl_unit _1.f0'0)
-  
+
   predicate invariant_Ghost_UniqueSym [@inline:trivial] (self: t_UniqueSym) = inv_UniqueSym self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_UniqueSym
-  
+
   predicate inv_Ghost_UniqueSym [@inline:trivial] (_1: t_UniqueSym) = invariant_Ghost_UniqueSym _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_UniqueSym
-  
+
   predicate inv_tup2_u64_Ghost_UniqueSym [@inline:trivial] (_1: tup2_u64_Ghost_UniqueSym) = inv_Ghost_UniqueSym _1.f1'1
-  
+
   meta "rewrite_def" predicate inv_tup2_u64_Ghost_UniqueSym
-  
+
   function id_FMap_u64_Excl_unit (self: t_Fragment_FMap_u64_Excl_unit) : t_Id
-  
+
   function id (self: t_UniqueSym) : t_Id = id_FMap_u64_Excl_unit self.f0'0
-  
+
   function id'0 (self: t_GenSym) : t_Id = (public_GenSymInner self.inv).f1
-  
+
   function view_UniqueSym (self: t_UniqueSym) : UInt64.t = self.f1'0
-  
+
   let get (self: t_GenSym) (tokens: t_Tokens) (return (x: tup2_u64_Ghost_UniqueSym)) =
   {[@stop_split] [@expl:get requires] ([@stop_split] [@expl:get 'self' type invariant] inv_ref_GenSym self)
     /\ ([@stop_split] [@expl:get requires] contains tokens (Namespace_GEN_SYM 0))}
@@ -1169,26 +1169,26 @@ module M_use_gensym
       /\ ([@stop_split] [@expl:get ensures #0] id result.f1'1 = id'0 self)
       /\ ([@stop_split] [@expl:get ensures #1] view_UniqueSym result.f1'1 = result.f0'1)}
       (! return {result}) ]
-  
+
   predicate invariant_refmut_Ghost_UniqueSym [@inline:trivial] (self: MutBorrow.t t_UniqueSym) =
     inv_Ghost_UniqueSym self.current /\ inv_Ghost_UniqueSym self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Ghost_UniqueSym
-  
+
   predicate inv_refmut_Ghost_UniqueSym [@inline:trivial] (_1: MutBorrow.t t_UniqueSym) =
     invariant_refmut_Ghost_UniqueSym _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Ghost_UniqueSym
-  
+
   predicate invariant_refmut_UniqueSym [@inline:trivial] (self: MutBorrow.t t_UniqueSym) =
     inv_UniqueSym self.current /\ inv_UniqueSym self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_UniqueSym
-  
+
   predicate inv_refmut_UniqueSym [@inline:trivial] (_1: MutBorrow.t t_UniqueSym) = invariant_refmut_UniqueSym _1
-  
+
   meta "rewrite_def" predicate inv_refmut_UniqueSym
-  
+
   let deref_mut_Ghost_UniqueSym (self: MutBorrow.t t_UniqueSym) (return (x: MutBorrow.t t_UniqueSym)) =
   {[@stop_split] [@expl:deref_mut 'self' type invariant] inv_refmut_Ghost_UniqueSym self}
     any
@@ -1196,38 +1196,38 @@ module M_use_gensym
     {[@stop_split] [@expl:deref_mut_Ghost_UniqueSym ensures] ([@stop_split] [@expl:deref_mut result type invariant] inv_refmut_UniqueSym result)
       /\ ([@stop_split] [@expl:deref_mut ensures] result = self)}
       (! return {result}) ]
-  
+
   predicate resolve_Fragment_FMap_u64_Excl_unit (_1: t_Fragment_FMap_u64_Excl_unit)
-  
+
   predicate resolve_UniqueSym (_1: t_UniqueSym)
-  
+
   axiom resolve_axiom [@rewrite]: forall _1: t_UniqueSym [resolve_UniqueSym _1]. resolve_UniqueSym _1
       = resolve_Fragment_FMap_u64_Excl_unit _1.f0'0
-  
+
   predicate resolve_Ghost_UniqueSym [@inline:trivial] (self: t_UniqueSym) = resolve_UniqueSym self
-  
+
   meta "rewrite_def" predicate resolve_Ghost_UniqueSym
-  
+
   predicate resolve_Ghost_UniqueSym'0 [@inline:trivial] (_1: t_UniqueSym) = resolve_Ghost_UniqueSym _1
-  
+
   meta "rewrite_def" predicate resolve_Ghost_UniqueSym'0
-  
+
   predicate invariant_ref_Ghost_UniqueSym [@inline:trivial] (self: t_UniqueSym) = inv_Ghost_UniqueSym self
-  
+
   meta "rewrite_def" predicate invariant_ref_Ghost_UniqueSym
-  
+
   predicate inv_ref_Ghost_UniqueSym [@inline:trivial] (_1: t_UniqueSym) = invariant_ref_Ghost_UniqueSym _1
-  
+
   meta "rewrite_def" predicate inv_ref_Ghost_UniqueSym
-  
+
   predicate invariant_ref_UniqueSym [@inline:trivial] (self: t_UniqueSym) = inv_UniqueSym self
-  
+
   meta "rewrite_def" predicate invariant_ref_UniqueSym
-  
+
   predicate inv_ref_UniqueSym [@inline:trivial] (_1: t_UniqueSym) = invariant_ref_UniqueSym _1
-  
+
   meta "rewrite_def" predicate inv_ref_UniqueSym
-  
+
   let deref_Ghost_UniqueSym (self: t_UniqueSym) (return (x: t_UniqueSym)) =
   {[@stop_split] [@expl:deref 'self' type invariant] inv_ref_Ghost_UniqueSym self}
     any
@@ -1235,7 +1235,7 @@ module M_use_gensym
     {[@stop_split] [@expl:deref_Ghost_UniqueSym ensures] ([@stop_split] [@expl:deref result type invariant] inv_ref_UniqueSym result)
       /\ ([@stop_split] [@expl:deref ensures] result = self)}
       (! return {result}) ]
-  
+
   let is_unique (self: MutBorrow.t t_UniqueSym) (other: t_UniqueSym) (return (x: ())) =
   {[@stop_split] [@expl:is_unique requires] ([@stop_split] [@expl:is_unique 'self' type invariant] inv_refmut_UniqueSym self)
     /\ ([@stop_split] [@expl:is_unique 'other' type invariant] inv_ref_UniqueSym other)
@@ -1244,18 +1244,18 @@ module M_use_gensym
     [ return (result: ()) -> {[@stop_split] [@expl:is_unique ensures] view_UniqueSym self.current
       <> view_UniqueSym other}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_UniqueSym [@inline:trivial] (_1: MutBorrow.t t_UniqueSym) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_UniqueSym
-  
+
   let new_unit (x: ()) (return (x'0: ())) = any
     [ return (result: ()) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let use_gensym (tokens: t_Tokens) (return (x: ())) =
   {[@stop_split] [@expl:use_gensym requires] contains tokens (Namespace_GEN_SYM 0)}
     (! bb0
