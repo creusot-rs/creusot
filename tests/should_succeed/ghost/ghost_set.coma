@@ -3,65 +3,65 @@ module M_ghost_map
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
   use set.Fset
-  
+
   let new_i32 (return (x: Fset.fset Int32.t)) = any
     [ return (result: Fset.fset Int32.t) -> {[@stop_split] [@expl:new ensures] Fset.is_empty result}
       (! return {result}) ]
-  
+
   predicate contains_i32 [@inline:trivial] (self: Fset.fset Int32.t) (e: Int32.t) = Fset.mem e self
-  
+
   meta "rewrite_def" predicate contains_i32
-  
+
   let deref_mut_Ghost_FSet_i32 (self: MutBorrow.t (Fset.fset Int32.t)) (return (x: MutBorrow.t (Fset.fset Int32.t))) =
   any
     [ return (result: MutBorrow.t (Fset.fset Int32.t)) -> {[@stop_split] [@expl:deref_mut ensures] result = self}
       (! return {result}) ]
-  
+
   function add_i32 [@inline:trivial] (self: Fset.fset Int32.t) (e: Int32.t) : Fset.fset Int32.t = Fset.add e self
-  
+
   meta "rewrite_def" function add_i32
-  
+
   let insert_i32 (self: MutBorrow.t (Fset.fset Int32.t)) (value: Int32.t) (return (x: bool)) = any
     [ return (result: bool) ->
     {[@stop_split] [@expl:insert_i32 ensures] ([@stop_split] [@expl:insert ensures #0] self.final
         = add_i32 self.current value)
       /\ ([@stop_split] [@expl:insert ensures #1] result = (not contains_i32 self.current value))}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_FSet_i32 [@inline:trivial] (_1: MutBorrow.t (Fset.fset Int32.t)) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_FSet_i32
-  
+
   let deref_Ghost_FSet_i32 (self: Fset.fset Int32.t) (return (x: Fset.fset Int32.t)) = any
     [ return (result: Fset.fset Int32.t) -> {[@stop_split] [@expl:deref ensures] result = self} (! return {result}) ]
-  
+
   let len_i32 (self: Fset.fset Int32.t) (return (x: int)) = any
     [ return (result: int) -> {[@stop_split] [@expl:len ensures] result = Fset.cardinal self} (! return {result}) ]
-  
+
   type tup3_i32_i32_i32 = { f0: Int32.t; f1: Int32.t; f2: Int32.t }
-  
+
   function remove_i32 [@inline:trivial] (self: Fset.fset Int32.t) (e: Int32.t) : Fset.fset Int32.t = Fset.remove e self
-  
+
   meta "rewrite_def" function remove_i32
-  
+
   let delete_i32 (self: MutBorrow.t (Fset.fset Int32.t)) (value: Int32.t) (return (x: bool)) = any
     [ return (result: bool) ->
     {[@stop_split] [@expl:delete_i32 ensures] ([@stop_split] [@expl:delete ensures #0] self.final
         = remove_i32 self.current value)
       /\ ([@stop_split] [@expl:delete ensures #1] result = contains_i32 self.current value)}
       (! return {result}) ]
-  
+
   let contains_i32'0 (self: Fset.fset Int32.t) (value: Int32.t) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:contains ensures] result = contains_i32 self value}
       (! return {result}) ]
-  
+
   let new_unit (x: ()) (return (x'0: ())) = any
     [ return (result: ()) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let ghost_map (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = new_i32 (fun (_x: Fset.fset Int32.t) -> [ &set <- _x ] s1)
@@ -72,13 +72,13 @@ module M_ghost_map
       | s4 = MutBorrow.borrow_final <Fset.fset Int32.t> {_9.current} {MutBorrow.get_id _9}
           (fun (_bor: MutBorrow.t (Fset.fset Int32.t)) ->
             [ &_8 <- _bor ] [ &_9 <- { _9 with current = _bor.final } ] s5)
-      | s5 = insert_i32 {_8} {(1: Int32.t)} (fun (_x: bool) -> [ &_7 <- _x ] s6)
+      | s5 = insert_i32 {_8} {1: Int32.t} (fun (_x: bool) -> [ &_7 <- _x ] s6)
       | s6 = -{resolve_refmut_FSet_i32 _9}- s7
       | s7 = deref_Ghost_FSet_i32 {set} (fun (_x: Fset.fset Int32.t) -> [ &_13 <- _x ] s8)
       | s8 = len_i32 {_13} (fun (_x: int) -> [ &length1 <- _x ] s9)
       | s9 = {[@expl:assertion] contains_i32 set (1: Int32.t) /\ not contains_i32 set (2: Int32.t)} s10
       | s10 = {[@expl:assertion] length1 = 1} s11
-      | s11 = [ &_24 <- { f0 = (1: Int32.t); f1 = (2: Int32.t); f2 = (3: Int32.t) } ] s12
+      | s11 = [ &_24 <- { f0 = 1: Int32.t; f1 = 2: Int32.t; f2 = 3: Int32.t } ] s12
       | s12 = [ &x1 <- _24.f0 ] s13
       | s13 = [ &x2 <- _24.f1 ] s14
       | s14 = [ &x3 <- _24.f2 ] s15
@@ -88,7 +88,7 @@ module M_ghost_map
       | s17 = MutBorrow.borrow_final <Fset.fset Int32.t> {_27.current} {MutBorrow.get_id _27}
           (fun (_bor: MutBorrow.t (Fset.fset Int32.t)) ->
             [ &_26 <- _bor ] [ &_27 <- { _27 with current = _bor.final } ] s18)
-      | s18 = insert_i32 {_26} {(2: Int32.t)} (fun (_x: bool) -> [ &inserted_true <- _x ] s19)
+      | s18 = insert_i32 {_26} {2: Int32.t} (fun (_x: bool) -> [ &inserted_true <- _x ] s19)
       | s19 = -{resolve_refmut_FSet_i32 _27}- s20
       | s20 = MutBorrow.borrow_mut <Fset.fset Int32.t> {set}
           (fun (_bor: MutBorrow.t (Fset.fset Int32.t)) -> [ &_32 <- _bor ] [ &set <- _bor.final ] s21)
@@ -96,7 +96,7 @@ module M_ghost_map
       | s22 = MutBorrow.borrow_final <Fset.fset Int32.t> {_31.current} {MutBorrow.get_id _31}
           (fun (_bor: MutBorrow.t (Fset.fset Int32.t)) ->
             [ &_30 <- _bor ] [ &_31 <- { _31 with current = _bor.final } ] s23)
-      | s23 = insert_i32 {_30} {(2: Int32.t)} (fun (_x: bool) -> [ &inserted_false <- _x ] s24)
+      | s23 = insert_i32 {_30} {2: Int32.t} (fun (_x: bool) -> [ &inserted_false <- _x ] s24)
       | s24 = -{resolve_refmut_FSet_i32 _31}- s25
       | s25 = deref_Ghost_FSet_i32 {set} (fun (_x: Fset.fset Int32.t) -> [ &_35 <- _x ] s26)
       | s26 = len_i32 {_35} (fun (_x: int) -> [ &length2 <- _x ] s27)

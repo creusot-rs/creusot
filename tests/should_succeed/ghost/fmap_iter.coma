@@ -5,85 +5,85 @@ module M_complicated_identity
   use map.Map
   use map.Const
   use int.Int
-  
+
   type t_FMap_K_V
-  
+
   type t_K
-  
+
   type t_V
-  
+
   type t_Option_V = None | Some t_V
-  
+
   function to_mapping_K (self: t_FMap_K_V) : Map.map t_K t_Option_V
-  
+
   function lookup_K [@inline:trivial] (self: t_FMap_K_V) (k: t_K) : t_Option_V = (@) (to_mapping_K self) k
-  
+
   meta "rewrite_def" function lookup_K
-  
+
   predicate contains_K [@inline:trivial] (self: t_FMap_K_V) (k: t_K) = lookup_K self k <> None
-  
+
   meta "rewrite_def" predicate contains_K
-  
+
   predicate inv_K (_1: t_K)
-  
+
   predicate inv_V (_1: t_V)
-  
+
   constant any_V : t_V
-  
+
   function unwrap_Option_V (self: t_Option_V) : t_V = match self with
       | Some x -> x
       | None -> any_V
       end
-  
+
   function index_FMap_K_V [@inline:trivial] (self: t_FMap_K_V) (key: t_K) : t_V = unwrap_Option_V (lookup_K self key)
-  
+
   meta "rewrite_def" function index_FMap_K_V
-  
+
   predicate invariant_FMap_K_V [@inline:trivial] (self: t_FMap_K_V) =
     forall k: t_K. contains_K self k -> inv_K k /\ inv_V (index_FMap_K_V self k)
-  
+
   meta "rewrite_def" predicate invariant_FMap_K_V
-  
+
   predicate inv_FMap_K_V (_1: t_FMap_K_V)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_FMap_K_V [inv_FMap_K_V _1]. inv_FMap_K_V _1 = invariant_FMap_K_V _1
-  
+
   predicate invariant_Ghost_FMap_K_V [@inline:trivial] (self: t_FMap_K_V) = inv_FMap_K_V self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_FMap_K_V
-  
+
   predicate inv_Ghost_FMap_K_V [@inline:trivial] (_1: t_FMap_K_V) = invariant_Ghost_FMap_K_V _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_FMap_K_V
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function len_K (self: t_FMap_K_V) : int
-  
+
   axiom len_K_spec: forall self: t_FMap_K_V [len_K self]. ge_log_Int (len_K self) 0
-  
+
   predicate ext_eq_K (self: t_FMap_K_V) (other: t_FMap_K_V) = forall k: t_K. lookup_K self k = lookup_K other k
-  
+
   axiom ext_eq_K_spec: forall self: t_FMap_K_V, other: t_FMap_K_V [self = other]. ext_eq_K self other = (self = other)
-  
+
   constant empty_K : t_FMap_K_V
-  
+
   axiom empty_K_spec: len_K empty_K = 0
-  
+
   axiom empty_K_spec'0: to_mapping_K empty_K = Const.const (None)
-  
+
   predicate is_empty_K (self: t_FMap_K_V) = ext_eq_K self empty_K
-  
+
   axiom is_empty_K_spec: forall self: t_FMap_K_V [is_empty_K self]. is_empty_K self = (len_K self = 0)
-  
+
   let new_K (return (x: t_FMap_K_V)) = any
     [ return (result: t_FMap_K_V) ->
     {[@stop_split] [@expl:new_K ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_FMap_K_V result)
       /\ ([@stop_split] [@expl:new ensures] is_empty_K result)}
       (! return {result}) ]
-  
+
   let into_inner_FMap_K_V (self: t_FMap_K_V) (return (x: t_FMap_K_V)) =
   {[@stop_split] [@expl:into_inner 'self' type invariant] inv_Ghost_FMap_K_V self}
     any
@@ -91,13 +91,13 @@ module M_complicated_identity
     {[@stop_split] [@expl:into_inner_FMap_K_V ensures] ([@stop_split] [@expl:into_inner result type invariant] inv_FMap_K_V result)
       /\ ([@stop_split] [@expl:into_inner ensures] result = self)}
       (! return {result}) ]
-  
+
   type t_Iter_K_V
-  
+
   predicate inv_Iter_K_V (_1: t_Iter_K_V)
-  
+
   function view_Iter_K_V (self: t_Iter_K_V) : t_FMap_K_V
-  
+
   let into_iter_FMap_K_V (self: t_FMap_K_V) (return (x: t_Iter_K_V)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_FMap_K_V self}
     any
@@ -107,43 +107,43 @@ module M_complicated_identity
       /\ ([@stop_split] [@expl:into_iter ensures #1] forall k: t_K, v: t_V. (lookup_K self k = Some v)
         = (lookup_K (view_Iter_K_V result) k = Some v))}
       (! return {result}) ]
-  
+
   type tup2_K_V = { f0: t_K; f1: t_V }
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate well_founded_relation_Int [@inline:trivial] (self: int) (other: int) =
     ge_log_Int self 0 /\ gt_log_Int self other
-  
+
   meta "rewrite_def" predicate well_founded_relation_Int
-  
+
   type t_Option_tup2_K_V = None'0 | Some'0 tup2_K_V
-  
+
   predicate invariant_refmut_Iter_K_V [@inline:trivial] (self: MutBorrow.t t_Iter_K_V) =
     inv_Iter_K_V self.current /\ inv_Iter_K_V self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Iter_K_V
-  
+
   predicate inv_refmut_Iter_K_V [@inline:trivial] (_1: MutBorrow.t t_Iter_K_V) = invariant_refmut_Iter_K_V _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Iter_K_V
-  
+
   predicate inv_tup2_K_V [@inline:trivial] (_1: tup2_K_V) = inv_K _1.f0 /\ inv_V _1.f1
-  
+
   meta "rewrite_def" predicate inv_tup2_K_V
-  
+
   predicate inv_Option_tup2_K_V (_1: t_Option_tup2_K_V)
-  
+
   axiom inv_axiom'0 [@rewrite]: forall _1: t_Option_tup2_K_V [inv_Option_tup2_K_V _1]. inv_Option_tup2_K_V _1
       = match _1 with
         | None'0 -> true
         | Some'0 f0'0 -> inv_tup2_K_V f0'0
         end
-  
+
   type t_Option_ref_tup2_K_V = None'1 | Some'1 tup2_K_V
-  
+
   predicate produces_Iter_K_V (self: t_Iter_K_V) (visited: Seq.seq tup2_K_V) (o: t_Iter_K_V) =
     (forall i: int, j: int. 0 <= i /\ i < j /\ j < Seq.length visited
         -> (Seq.get visited i).f0 <> (Seq.get visited j).f0)
@@ -152,27 +152,27 @@ module M_complicated_identity
     /\ len_K (view_Iter_K_V self) = Seq.length visited + len_K (view_Iter_K_V o)
     /\ (forall k: t_K. (forall i: int. 0 <= i /\ i < Seq.length visited -> (Seq.get visited i).f0 <> k)
       -> lookup_K (view_Iter_K_V o) k = lookup_K (view_Iter_K_V self) k)
-  
+
   function produces_trans_Iter_K_V (a: t_Iter_K_V) (ab: Seq.seq tup2_K_V) (b: t_Iter_K_V) (bc: Seq.seq tup2_K_V) (c: t_Iter_K_V) : ()
-  
+
   axiom produces_trans_Iter_K_V_spec:
     forall a: t_Iter_K_V, ab: Seq.seq tup2_K_V, b: t_Iter_K_V, bc: Seq.seq tup2_K_V, c: t_Iter_K_V. produces_Iter_K_V a ab b
       -> produces_Iter_K_V b bc c -> produces_Iter_K_V a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Iter_K_V (self: t_Iter_K_V) : ()
-  
+
   axiom produces_refl_Iter_K_V_spec: forall self: t_Iter_K_V. produces_Iter_K_V self (Seq.empty: Seq.seq tup2_K_V) self
-  
+
   predicate completed_Iter_K_V (self: MutBorrow.t t_Iter_K_V) = is_empty_K (view_Iter_K_V self.current)
-  
+
   function add_K (self: t_FMap_K_V) (k: t_K) (v: t_V) : t_FMap_K_V
-  
+
   axiom add_K_spec: forall self: t_FMap_K_V, k: t_K, v: t_V [add_K self k v]. to_mapping_K (add_K self k v)
       = Map.set (to_mapping_K self) k (Some v)
-  
+
   axiom add_K_spec'0: forall self: t_FMap_K_V, k: t_K, v: t_V [add_K self k v]. len_K (add_K self k v)
       = (if contains_K self k then len_K self else len_K self + 1)
-  
+
   let next_Iter_K_V (self: MutBorrow.t t_Iter_K_V) (return (x: t_Option_tup2_K_V)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Iter_K_V self}
     any
@@ -184,28 +184,28 @@ module M_complicated_identity
         /\ view_Iter_K_V self.current = add_K (view_Iter_K_V self.final) k v
         end)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_Iter_K_V [@inline:trivial] (_1: MutBorrow.t t_Iter_K_V) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Iter_K_V
-  
+
   predicate invariant_ref_tup2_K_V [@inline:trivial] (self: tup2_K_V) = inv_tup2_K_V self
-  
+
   meta "rewrite_def" predicate invariant_ref_tup2_K_V
-  
+
   predicate inv_ref_tup2_K_V [@inline:trivial] (_1: tup2_K_V) = invariant_ref_tup2_K_V _1
-  
+
   meta "rewrite_def" predicate inv_ref_tup2_K_V
-  
+
   predicate invariant_Seq_tup2_K_V [@inline:trivial] (self: Seq.seq tup2_K_V) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_tup2_K_V (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_tup2_K_V
-  
+
   predicate inv_Seq_tup2_K_V [@inline:trivial] (_1: Seq.seq tup2_K_V) = invariant_Seq_tup2_K_V _1
-  
+
   meta "rewrite_def" predicate inv_Seq_tup2_K_V
-  
+
   let elim_Some (_x: t_Option_tup2_K_V) (return (f0'0: tup2_K_V)) = any
     [ _k (f0'0: tup2_K_V) -> {Some'0 f0'0 = _x} (! return {f0'0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -213,24 +213,24 @@ module M_complicated_identity
         | _ -> false
         end}
       any) ]
-  
+
   predicate invariant_refmut_FMap_K_V [@inline:trivial] (self: MutBorrow.t t_FMap_K_V) =
     inv_FMap_K_V self.current /\ inv_FMap_K_V self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_FMap_K_V
-  
+
   predicate inv_refmut_FMap_K_V [@inline:trivial] (_1: MutBorrow.t t_FMap_K_V) = invariant_refmut_FMap_K_V _1
-  
+
   meta "rewrite_def" predicate inv_refmut_FMap_K_V
-  
+
   predicate inv_Option_V (_1: t_Option_V)
-  
+
   axiom inv_axiom'1 [@rewrite]: forall _1: t_Option_V [inv_Option_V _1]. inv_Option_V _1
       = match _1 with
         | None -> true
         | Some f0'0 -> inv_V f0'0
         end
-  
+
   let insert_K (self: MutBorrow.t t_FMap_K_V) (key: t_K) (value: t_V) (return (x: t_Option_V)) =
   {[@stop_split] [@expl:insert_K requires] ([@stop_split] [@expl:insert 'self' type invariant] inv_refmut_FMap_K_V self)
     /\ ([@stop_split] [@expl:insert 'key' type invariant] inv_K key)
@@ -241,48 +241,48 @@ module M_complicated_identity
       /\ ([@stop_split] [@expl:insert ensures #0] self.final = add_K self.current key value)
       /\ ([@stop_split] [@expl:insert ensures #1] result = lookup_K self.current key)}
       (! return {result}) ]
-  
+
   predicate resolve_V (_1: t_V)
-  
+
   predicate resolve_Option_V (_1: t_Option_V)
-  
+
   axiom resolve_axiom [@rewrite]: forall _1: t_Option_V [resolve_Option_V _1]. resolve_Option_V _1
       = match _1 with
         | None -> true
         | Some x0 -> resolve_V x0
         end
-  
+
   predicate resolve_K (_1: t_K)
-  
+
   predicate resolve_tup2_K_V [@inline:trivial] (_1: tup2_K_V) = resolve_K _1.f0 /\ resolve_V _1.f1
-  
+
   meta "rewrite_def" predicate resolve_tup2_K_V
-  
+
   predicate resolve_Option_tup2_K_V (_1: t_Option_tup2_K_V)
-  
+
   axiom resolve_axiom'0 [@rewrite]:
     forall _1: t_Option_tup2_K_V [resolve_Option_tup2_K_V _1]. resolve_Option_tup2_K_V _1
       = match _1 with
         | None'0 -> true
         | Some'0 x0 -> resolve_tup2_K_V x0
         end
-  
+
   predicate resolve_FMap_K_V (self: t_FMap_K_V) =
     forall k: t_K, v: t_V. lookup_K self k = Some v -> resolve_K k /\ resolve_V v
-  
+
   predicate resolve_FMap_K_V'0 (_1: t_FMap_K_V)
-  
+
   axiom resolve_axiom'1 [@rewrite]: forall _1: t_FMap_K_V [resolve_FMap_K_V'0 _1]. resolve_FMap_K_V'0 _1
       = resolve_FMap_K_V _1
-  
+
   predicate resolve_Iter_K_V [@inline:trivial] (self: t_Iter_K_V) = resolve_FMap_K_V'0 (view_Iter_K_V self)
-  
+
   meta "rewrite_def" predicate resolve_Iter_K_V
-  
+
   predicate resolve_Iter_K_V'0 (_1: t_Iter_K_V)
-  
+
   axiom resolve_axiom'2: forall _1: t_Iter_K_V [resolve_Iter_K_V'0 _1]. resolve_Iter_K_V'0 _1 -> resolve_Iter_K_V _1
-  
+
   let new_FMap_K_V (x: t_FMap_K_V) (return (x'0: t_FMap_K_V)) =
   {[@stop_split] [@expl:new 'x' type invariant] inv_FMap_K_V x}
     any
@@ -290,11 +290,11 @@ module M_complicated_identity
     {[@stop_split] [@expl:new_FMap_K_V ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_FMap_K_V result)
       /\ ([@stop_split] [@expl:new ensures] result = x)}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let complicated_identity_K (m: t_FMap_K_V) (return (x: t_FMap_K_V)) =
   {[@stop_split] [@expl:complicated_identity 'm' type invariant] inv_Ghost_FMap_K_V m}
     (! bb0
@@ -386,27 +386,27 @@ module M_merge_fmaps
   use seq.Seq
   use map.Const
   use int.Int
-  
+
   type t_V
-  
+
   type tup2_V_V = { f0: t_V; f1: t_V }
-  
+
   type t_FMap_K_V
-  
+
   type t_Option_V = None | Some t_V
-  
+
   type tup2_Option_V_Option_V = { f0'0: t_Option_V; f1'0: t_Option_V }
-  
+
   type t_K
-  
+
   function to_mapping_K (self: t_FMap_K_V) : Map.map t_K t_Option_V
-  
+
   function lookup_K [@inline:trivial] (self: t_FMap_K_V) (k: t_K) : t_Option_V = (@) (to_mapping_K self) k
-  
+
   meta "rewrite_def" function lookup_K
-  
+
   function merge_K (self: t_FMap_K_V) (m: t_FMap_K_V) (f: Map.map tup2_V_V t_V) : t_FMap_K_V
-  
+
   axiom merge_K_spec:
     forall self: t_FMap_K_V, m: t_FMap_K_V, f: Map.map tup2_V_V t_V [merge_K self m f]. forall k: t_K [lookup_K (merge_K self m f) k]. match { f0'0 = lookup_K self k;
                                                                                                                                                f1'0 = lookup_K m k } with
@@ -414,43 +414,43 @@ module M_merge_fmaps
           | {f0'0 = x; f1'0 = None} -> lookup_K (merge_K self m f) k = x
           | {f0'0 = Some x; f1'0 = Some y} -> lookup_K (merge_K self m f) k = Some ((@) f { f0 = x; f1 = y })
           end
-  
+
   predicate contains_K [@inline:trivial] (self: t_FMap_K_V) (k: t_K) = lookup_K self k <> None
-  
+
   meta "rewrite_def" predicate contains_K
-  
+
   predicate inv_K (_1: t_K)
-  
+
   predicate inv_V (_1: t_V)
-  
+
   constant any_V : t_V
-  
+
   function unwrap_Option_V (self: t_Option_V) : t_V = match self with
       | Some x -> x
       | None -> any_V
       end
-  
+
   function index_FMap_K_V [@inline:trivial] (self: t_FMap_K_V) (key: t_K) : t_V = unwrap_Option_V (lookup_K self key)
-  
+
   meta "rewrite_def" function index_FMap_K_V
-  
+
   predicate invariant_FMap_K_V [@inline:trivial] (self: t_FMap_K_V) =
     forall k: t_K. contains_K self k -> inv_K k /\ inv_V (index_FMap_K_V self k)
-  
+
   meta "rewrite_def" predicate invariant_FMap_K_V
-  
+
   predicate inv_FMap_K_V (_1: t_FMap_K_V)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_FMap_K_V [inv_FMap_K_V _1]. inv_FMap_K_V _1 = invariant_FMap_K_V _1
-  
+
   predicate invariant_Ghost_FMap_K_V [@inline:trivial] (self: t_FMap_K_V) = inv_FMap_K_V self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_FMap_K_V
-  
+
   predicate inv_Ghost_FMap_K_V [@inline:trivial] (_1: t_FMap_K_V) = invariant_Ghost_FMap_K_V _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_FMap_K_V
-  
+
   let into_inner_FMap_K_V (self: t_FMap_K_V) (return (x: t_FMap_K_V)) =
   {[@stop_split] [@expl:into_inner 'self' type invariant] inv_Ghost_FMap_K_V self}
     any
@@ -458,21 +458,21 @@ module M_merge_fmaps
     {[@stop_split] [@expl:into_inner_FMap_K_V ensures] ([@stop_split] [@expl:into_inner result type invariant] inv_FMap_K_V result)
       /\ ([@stop_split] [@expl:into_inner ensures] result = self)}
       (! return {result}) ]
-  
+
   type t_Iter_K_V
-  
+
   predicate inv_Iter_K_V (_1: t_Iter_K_V)
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function len_K (self: t_FMap_K_V) : int
-  
+
   axiom len_K_spec: forall self: t_FMap_K_V [len_K self]. ge_log_Int (len_K self) 0
-  
+
   function view_Iter_K_V (self: t_Iter_K_V) : t_FMap_K_V
-  
+
   let into_iter_FMap_K_V (self: t_FMap_K_V) (return (x: t_Iter_K_V)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_FMap_K_V self}
     any
@@ -482,43 +482,43 @@ module M_merge_fmaps
       /\ ([@stop_split] [@expl:into_iter ensures #1] forall k: t_K, v: t_V. (lookup_K self k = Some v)
         = (lookup_K (view_Iter_K_V result) k = Some v))}
       (! return {result}) ]
-  
+
   type tup2_K_V = { f0'1: t_K; f1'1: t_V }
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate well_founded_relation_Int [@inline:trivial] (self: int) (other: int) =
     ge_log_Int self 0 /\ gt_log_Int self other
-  
+
   meta "rewrite_def" predicate well_founded_relation_Int
-  
+
   type t_Option_tup2_K_V = None'0 | Some'0 tup2_K_V
-  
+
   predicate invariant_refmut_Iter_K_V [@inline:trivial] (self: MutBorrow.t t_Iter_K_V) =
     inv_Iter_K_V self.current /\ inv_Iter_K_V self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Iter_K_V
-  
+
   predicate inv_refmut_Iter_K_V [@inline:trivial] (_1: MutBorrow.t t_Iter_K_V) = invariant_refmut_Iter_K_V _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Iter_K_V
-  
+
   predicate inv_tup2_K_V [@inline:trivial] (_1: tup2_K_V) = inv_K _1.f0'1 /\ inv_V _1.f1'1
-  
+
   meta "rewrite_def" predicate inv_tup2_K_V
-  
+
   predicate inv_Option_tup2_K_V (_1: t_Option_tup2_K_V)
-  
+
   axiom inv_axiom'0 [@rewrite]: forall _1: t_Option_tup2_K_V [inv_Option_tup2_K_V _1]. inv_Option_tup2_K_V _1
       = match _1 with
         | None'0 -> true
         | Some'0 f0'2 -> inv_tup2_K_V f0'2
         end
-  
+
   type t_Option_ref_tup2_K_V = None'1 | Some'1 tup2_K_V
-  
+
   predicate produces_Iter_K_V (self: t_Iter_K_V) (visited: Seq.seq tup2_K_V) (o: t_Iter_K_V) =
     (forall i: int, j: int. 0 <= i /\ i < j /\ j < Seq.length visited
         -> (Seq.get visited i).f0'1 <> (Seq.get visited j).f0'1)
@@ -528,41 +528,41 @@ module M_merge_fmaps
     /\ len_K (view_Iter_K_V self) = Seq.length visited + len_K (view_Iter_K_V o)
     /\ (forall k: t_K. (forall i: int. 0 <= i /\ i < Seq.length visited -> (Seq.get visited i).f0'1 <> k)
       -> lookup_K (view_Iter_K_V o) k = lookup_K (view_Iter_K_V self) k)
-  
+
   function produces_trans_Iter_K_V (a: t_Iter_K_V) (ab: Seq.seq tup2_K_V) (b: t_Iter_K_V) (bc: Seq.seq tup2_K_V) (c: t_Iter_K_V) : ()
-  
+
   axiom produces_trans_Iter_K_V_spec:
     forall a: t_Iter_K_V, ab: Seq.seq tup2_K_V, b: t_Iter_K_V, bc: Seq.seq tup2_K_V, c: t_Iter_K_V. produces_Iter_K_V a ab b
       -> produces_Iter_K_V b bc c -> produces_Iter_K_V a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Iter_K_V (self: t_Iter_K_V) : ()
-  
+
   axiom produces_refl_Iter_K_V_spec: forall self: t_Iter_K_V. produces_Iter_K_V self (Seq.empty: Seq.seq tup2_K_V) self
-  
+
   predicate ext_eq_K (self: t_FMap_K_V) (other: t_FMap_K_V) = forall k: t_K. lookup_K self k = lookup_K other k
-  
+
   axiom ext_eq_K_spec: forall self: t_FMap_K_V, other: t_FMap_K_V [self = other]. ext_eq_K self other = (self = other)
-  
+
   constant empty_K : t_FMap_K_V
-  
+
   axiom empty_K_spec: len_K empty_K = 0
-  
+
   axiom empty_K_spec'0: to_mapping_K empty_K = Const.const (None)
-  
+
   predicate is_empty_K (self: t_FMap_K_V) = ext_eq_K self empty_K
-  
+
   axiom is_empty_K_spec: forall self: t_FMap_K_V [is_empty_K self]. is_empty_K self = (len_K self = 0)
-  
+
   predicate completed_Iter_K_V (self: MutBorrow.t t_Iter_K_V) = is_empty_K (view_Iter_K_V self.current)
-  
+
   function add_K (self: t_FMap_K_V) (k: t_K) (v: t_V) : t_FMap_K_V
-  
+
   axiom add_K_spec: forall self: t_FMap_K_V, k: t_K, v: t_V [add_K self k v]. to_mapping_K (add_K self k v)
       = Map.set (to_mapping_K self) k (Some v)
-  
+
   axiom add_K_spec'0: forall self: t_FMap_K_V, k: t_K, v: t_V [add_K self k v]. len_K (add_K self k v)
       = (if contains_K self k then len_K self else len_K self + 1)
-  
+
   let next_Iter_K_V (self: MutBorrow.t t_Iter_K_V) (return (x: t_Option_tup2_K_V)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Iter_K_V self}
     any
@@ -575,28 +575,28 @@ module M_merge_fmaps
         /\ view_Iter_K_V self.current = add_K (view_Iter_K_V self.final) k v
         end)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_Iter_K_V [@inline:trivial] (_1: MutBorrow.t t_Iter_K_V) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Iter_K_V
-  
+
   predicate invariant_ref_tup2_K_V [@inline:trivial] (self: tup2_K_V) = inv_tup2_K_V self
-  
+
   meta "rewrite_def" predicate invariant_ref_tup2_K_V
-  
+
   predicate inv_ref_tup2_K_V [@inline:trivial] (_1: tup2_K_V) = invariant_ref_tup2_K_V _1
-  
+
   meta "rewrite_def" predicate inv_ref_tup2_K_V
-  
+
   predicate invariant_Seq_tup2_K_V [@inline:trivial] (self: Seq.seq tup2_K_V) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_tup2_K_V (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_tup2_K_V
-  
+
   predicate inv_Seq_tup2_K_V [@inline:trivial] (_1: Seq.seq tup2_K_V) = invariant_Seq_tup2_K_V _1
-  
+
   meta "rewrite_def" predicate inv_Seq_tup2_K_V
-  
+
   let elim_Some (_x: t_Option_tup2_K_V) (return (f0'2: tup2_K_V)) = any
     [ _k (f0'2: tup2_K_V) -> {Some'0 f0'2 = _x} (! return {f0'2})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -604,24 +604,24 @@ module M_merge_fmaps
         | _ -> false
         end}
       any) ]
-  
+
   predicate invariant_refmut_FMap_K_V [@inline:trivial] (self: MutBorrow.t t_FMap_K_V) =
     inv_FMap_K_V self.current /\ inv_FMap_K_V self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_FMap_K_V
-  
+
   predicate inv_refmut_FMap_K_V [@inline:trivial] (_1: MutBorrow.t t_FMap_K_V) = invariant_refmut_FMap_K_V _1
-  
+
   meta "rewrite_def" predicate inv_refmut_FMap_K_V
-  
+
   predicate inv_Option_V (_1: t_Option_V)
-  
+
   axiom inv_axiom'1 [@rewrite]: forall _1: t_Option_V [inv_Option_V _1]. inv_Option_V _1
       = match _1 with
         | None -> true
         | Some f0'2 -> inv_V f0'2
         end
-  
+
   let insert_K (self: MutBorrow.t t_FMap_K_V) (key: t_K) (value: t_V) (return (x: t_Option_V)) =
   {[@stop_split] [@expl:insert_K requires] ([@stop_split] [@expl:insert 'self' type invariant] inv_refmut_FMap_K_V self)
     /\ ([@stop_split] [@expl:insert 'key' type invariant] inv_K key)
@@ -632,48 +632,48 @@ module M_merge_fmaps
       /\ ([@stop_split] [@expl:insert ensures #0] self.final = add_K self.current key value)
       /\ ([@stop_split] [@expl:insert ensures #1] result = lookup_K self.current key)}
       (! return {result}) ]
-  
+
   predicate resolve_V (_1: t_V)
-  
+
   predicate resolve_Option_V (_1: t_Option_V)
-  
+
   axiom resolve_axiom [@rewrite]: forall _1: t_Option_V [resolve_Option_V _1]. resolve_Option_V _1
       = match _1 with
         | None -> true
         | Some x0 -> resolve_V x0
         end
-  
+
   predicate resolve_K (_1: t_K)
-  
+
   predicate resolve_tup2_K_V [@inline:trivial] (_1: tup2_K_V) = resolve_K _1.f0'1 /\ resolve_V _1.f1'1
-  
+
   meta "rewrite_def" predicate resolve_tup2_K_V
-  
+
   predicate resolve_Option_tup2_K_V (_1: t_Option_tup2_K_V)
-  
+
   axiom resolve_axiom'0 [@rewrite]:
     forall _1: t_Option_tup2_K_V [resolve_Option_tup2_K_V _1]. resolve_Option_tup2_K_V _1
       = match _1 with
         | None'0 -> true
         | Some'0 x0 -> resolve_tup2_K_V x0
         end
-  
+
   predicate resolve_FMap_K_V (self: t_FMap_K_V) =
     forall k: t_K, v: t_V. lookup_K self k = Some v -> resolve_K k /\ resolve_V v
-  
+
   predicate resolve_FMap_K_V'0 (_1: t_FMap_K_V)
-  
+
   axiom resolve_axiom'1 [@rewrite]: forall _1: t_FMap_K_V [resolve_FMap_K_V'0 _1]. resolve_FMap_K_V'0 _1
       = resolve_FMap_K_V _1
-  
+
   predicate resolve_Iter_K_V [@inline:trivial] (self: t_Iter_K_V) = resolve_FMap_K_V'0 (view_Iter_K_V self)
-  
+
   meta "rewrite_def" predicate resolve_Iter_K_V
-  
+
   predicate resolve_Iter_K_V'0 (_1: t_Iter_K_V)
-  
+
   axiom resolve_axiom'2: forall _1: t_Iter_K_V [resolve_Iter_K_V'0 _1]. resolve_Iter_K_V'0 _1 -> resolve_Iter_K_V _1
-  
+
   let new_FMap_K_V (x: t_FMap_K_V) (return (x'0: t_FMap_K_V)) =
   {[@stop_split] [@expl:new 'x' type invariant] inv_FMap_K_V x}
     any
@@ -681,11 +681,11 @@ module M_merge_fmaps
     {[@stop_split] [@expl:new_FMap_K_V ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_FMap_K_V result)
       /\ ([@stop_split] [@expl:new ensures] result = x)}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let merge_fmaps_K (m1: t_FMap_K_V) (m2: t_FMap_K_V) (return (x: t_FMap_K_V)) =
   {[@stop_split] [@expl:merge_fmaps_K requires] ([@stop_split] [@expl:merge_fmaps 'm1' type invariant] inv_Ghost_FMap_K_V m1)
     /\ ([@stop_split] [@expl:merge_fmaps 'm2' type invariant] inv_Ghost_FMap_K_V m2)}

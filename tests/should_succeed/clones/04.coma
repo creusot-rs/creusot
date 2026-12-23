@@ -1,21 +1,21 @@
 module M_f
   use creusot.prelude.Any
   use creusot.int.UInt32
-  
+
   predicate gt_log_u32 [@inline:trivial] (self: UInt32.t) (other: UInt32.t) = UInt32.lt other self
-  
+
   meta "rewrite_def" predicate gt_log_u32
-  
+
   predicate a (x: UInt32.t) = gt_log_u32 x (0: UInt32.t)
-  
+
   predicate b (x: UInt32.t) = gt_log_u32 x (10: UInt32.t) /\ a x
-  
+
   predicate c (x: UInt32.t) = UInt32.lt x (50: UInt32.t) /\ b x
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let f (x: UInt32.t) (return (x'0: ())) = {[@stop_split] [@expl:f requires] c x}
     (! bb0
     [ bb0 = return {_ret} ] [ & _ret: () = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]

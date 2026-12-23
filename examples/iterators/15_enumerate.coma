@@ -4,46 +4,46 @@ module M_common__trait_ExactSizeIterator__is_empty
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_Self
-  
+
   predicate inv_Self (_1: t_Self)
-  
+
   predicate invariant_ref_Self [@inline:trivial] (self: t_Self) = inv_Self self
-  
+
   meta "rewrite_def" predicate invariant_ref_Self
-  
+
   predicate inv_ref_Self [@inline:trivial] (_1: t_Self) = invariant_ref_Self _1
-  
+
   meta "rewrite_def" predicate inv_ref_Self
-  
+
   predicate precondition_len (self: ()) (args: t_Self)
-  
+
   axiom precondition_fndef: forall args: t_Self [precondition_len () args]. (let self = args in inv_ref_Self self)
       -> precondition_len () args
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   type t_Item
-  
+
   predicate produces_Self (self: t_Self) (visited: Seq.seq t_Item) (o: t_Self)
-  
+
   function produces_trans_Self (a: t_Self) (ab: Seq.seq t_Item) (b: t_Self) (bc: Seq.seq t_Item) (c: t_Self) : ()
-  
+
   axiom produces_trans_Self_spec:
     forall a: t_Self, ab: Seq.seq t_Item, b: t_Self, bc: Seq.seq t_Item, c: t_Self. produces_Self a ab b
       -> produces_Self b bc c -> produces_Self a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Self (self: t_Self) : ()
-  
+
   axiom produces_refl_Self_spec: forall self: t_Self. produces_Self self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate completed_Self (self: MutBorrow.t t_Self)
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_Self) (result: tup2_usize_Option_usize)
-  
+
   axiom postcondition_fndef:
     forall args: t_Self, result: tup2_usize_Option_usize [postcondition_size_hint () args result]. postcondition_size_hint () args result
       -> (let self = args in (forall s: Seq.seq t_Item, i: MutBorrow.t t_Self. produces_Self self s i.current
@@ -52,44 +52,44 @@ module M_common__trait_ExactSizeIterator__is_empty
         | Some r -> forall s: Seq.seq t_Item, i: t_Self. produces_Self self s i -> Seq.length s <= UInt64.t'int r
         | None -> true
         end)
-  
+
   predicate precondition_size_hint (self: ()) (args: t_Self)
-  
+
   axiom precondition_fndef'0:
     forall args: t_Self [precondition_size_hint () args]. (let self = args in inv_ref_Self self)
       -> precondition_size_hint () args
-  
+
   predicate postcondition_once_size_hint (self: ()) (args: t_Self) (result: tup2_usize_Option_usize) =
     postcondition_size_hint self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_size_hint
-  
+
   let size_hint_Self (self: t_Self) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint requires] precondition_size_hint () self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_once_size_hint () self result}
       (! return {result}) ]
-  
+
   predicate postcondition_len (self: ()) (args: t_Self) (result: UInt64.t)
-  
+
   axiom postcondition_fndef'0:
     forall args: t_Self, result: UInt64.t [postcondition_len () args result]. postcondition_len () args result
       -> (let self = args in postcondition_size_hint () self { f0 = result; f1 = Some result })
-  
+
   predicate postcondition_once_len (self: ()) (args: t_Self) (result: UInt64.t) = postcondition_len self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_len
-  
+
   let len_Self (self: t_Self) (return (x: UInt64.t)) = {[@stop_split] [@expl:len requires] precondition_len () self}
     any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] postcondition_once_len () self result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let is_empty_Self (self: t_Self) (return (x: bool)) =
   {[@stop_split] [@expl:is_empty 'self' type invariant] inv_ref_Self self}
     (! bb0
@@ -108,31 +108,31 @@ module M_common__trait_ExactSizeIterator__len
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_Self
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   type t_Item
-  
+
   predicate produces_Self (self: t_Self) (visited: Seq.seq t_Item) (o: t_Self)
-  
+
   function produces_trans_Self (a: t_Self) (ab: Seq.seq t_Item) (b: t_Self) (bc: Seq.seq t_Item) (c: t_Self) : ()
-  
+
   axiom produces_trans_Self_spec:
     forall a: t_Self, ab: Seq.seq t_Item, b: t_Self, bc: Seq.seq t_Item, c: t_Self. produces_Self a ab b
       -> produces_Self b bc c -> produces_Self a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Self (self: t_Self) : ()
-  
+
   axiom produces_refl_Self_spec: forall self: t_Self. produces_Self self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate completed_Self (self: MutBorrow.t t_Self)
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_Self) (result: tup2_usize_Option_usize)
-  
+
   axiom postcondition_fndef:
     forall args: t_Self, result: tup2_usize_Option_usize [postcondition_size_hint () args result]. postcondition_size_hint () args result
       -> (let self = args in (forall s: Seq.seq t_Item, i: MutBorrow.t t_Self. produces_Self self s i.current
@@ -141,70 +141,70 @@ module M_common__trait_ExactSizeIterator__len
         | Some r -> forall s: Seq.seq t_Item, i: t_Self. produces_Self self s i -> Seq.length s <= UInt64.t'int r
         | None -> true
         end)
-  
+
   predicate inv_Self (_1: t_Self)
-  
+
   predicate invariant_ref_Self [@inline:trivial] (self: t_Self) = inv_Self self
-  
+
   meta "rewrite_def" predicate invariant_ref_Self
-  
+
   predicate inv_ref_Self [@inline:trivial] (_1: t_Self) = invariant_ref_Self _1
-  
+
   meta "rewrite_def" predicate inv_ref_Self
-  
+
   predicate precondition_size_hint (self: ()) (args: t_Self)
-  
+
   axiom precondition_fndef: forall args: t_Self [precondition_size_hint () args]. (let self = args in inv_ref_Self self)
       -> precondition_size_hint () args
-  
+
   predicate postcondition_once_size_hint (self: ()) (args: t_Self) (result: tup2_usize_Option_usize) =
     postcondition_size_hint self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_size_hint
-  
+
   let size_hint_Self (self: t_Self) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint requires] precondition_size_hint () self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_once_size_hint () self result}
       (! return {result}) ]
-  
+
   function size_hint_exact_Self (self: t_Self) (r: tup2_usize_Option_usize) : ()
-  
+
   axiom size_hint_exact_Self_spec: forall self: t_Self, r: tup2_usize_Option_usize. postcondition_size_hint () self r
       -> r.f1 = Some (r.f0)
-  
+
   type tup2_ref_Option_usize_ref_Option_usize = { f0'0: t_Option_usize; f1'0: t_Option_usize }
-  
+
   type t_Option_Int = None'0 | Some'0 int
-  
+
   function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
-  
+
   meta "rewrite_def" function deep_model_usize
-  
+
   function deep_model_Option_usize [@inline:trivial] (self: t_Option_usize) : t_Option_Int = match self with
       | Some t -> Some'0 (deep_model_usize t)
       | None -> None'0
       end
-  
+
   meta "rewrite_def" function deep_model_Option_usize
-  
+
   function deep_model_ref_Option_usize [@inline:trivial] (self: t_Option_usize) : t_Option_Int =
     deep_model_Option_usize self
-  
+
   meta "rewrite_def" function deep_model_ref_Option_usize
-  
+
   let eq_Option_usize (self: t_Option_usize) (other: t_Option_usize) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result
       = (deep_model_ref_Option_usize self = deep_model_ref_Option_usize other)}
       (! return {result}) ]
-  
+
   type t_AssertKind = Eq | Ne | Match
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let len_Self (self: t_Self) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:len 'self' type invariant] inv_ref_Self self}
     (! bb0
@@ -249,44 +249,44 @@ module M_enumerate
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_I
-  
+
   type t_Enumerate_I = { iter: t_I; count: UInt64.t }
-  
+
   predicate inv_I (_1: t_I)
-  
+
   type t_Item
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate completed_I (self: MutBorrow.t t_I)
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   predicate invariant_Enumerate_I (self: t_Enumerate_I) =
     (forall s: Seq.seq t_Item, i: t_I [produces_I self.iter s i]. produces_I self.iter s i
         -> UInt64.t'int self.count + Seq.length s < UInt64.t'int const_MAX)
     /\ (forall i: MutBorrow.t t_I. completed_I i -> produces_I i.current (Seq.empty: Seq.seq t_Item) i.final)
-  
+
   predicate inv_Enumerate_I (_1: t_Enumerate_I)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Enumerate_I [inv_Enumerate_I _1]. inv_Enumerate_I _1
       = (invariant_Enumerate_I _1 /\ inv_I _1.iter)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let enumerate_I (iter'0: t_I) (return (x: t_Enumerate_I)) =
   {[@stop_split] [@expl:enumerate_I requires] ([@stop_split] [@expl:enumerate 'iter' type invariant] inv_I iter'0)
     /\ ([@stop_split] [@expl:enumerate requires #0] forall i: MutBorrow.t t_I. completed_I i
@@ -294,7 +294,7 @@ module M_enumerate
     /\ ([@stop_split] [@expl:enumerate requires #1] forall s: Seq.seq t_Item, i: t_I. produces_I iter'0 s i
       -> Seq.length s < UInt64.t'int const_MAX)}
     (! bb0
-    [ bb0 = s0 [ s0 = [ &_ret <- { iter = iter'0; count = (0: UInt64.t) } ] s1 | s1 = return {_ret} ] ]
+    [ bb0 = s0 [ s0 = [ &_ret <- { iter = iter'0; count = 0: UInt64.t } ] s1 | s1 = return {_ret} ] ]
     [ & _ret: t_Enumerate_I = Any.any_l () | & iter'0: t_I = iter'0 ])
     [ return (result: t_Enumerate_I) ->
     {[@stop_split] [@expl:enumerate_I ensures] ([@stop_split] [@expl:enumerate result type invariant] inv_Enumerate_I result)
@@ -307,32 +307,32 @@ module M_impl_ExactSizeIterator_for_Enumerate_I__is_empty (* <Enumerate<I> as co
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_I
-  
+
   type t_Enumerate_I = { iter: t_I; count: UInt64.t }
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   type t_Item
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate completed_I (self: MutBorrow.t t_I)
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_I) (result: tup2_usize_Option_usize)
-  
+
   axiom postcondition_fndef:
     forall args: t_I, result: tup2_usize_Option_usize [postcondition_size_hint () args result]. postcondition_size_hint () args result
       -> (let self = args in (forall s: Seq.seq t_Item, i: MutBorrow.t t_I. produces_I self s i.current /\ completed_I i
@@ -341,88 +341,88 @@ module M_impl_ExactSizeIterator_for_Enumerate_I__is_empty (* <Enumerate<I> as co
         | Some r -> forall s: Seq.seq t_Item, i: t_I. produces_I self s i -> Seq.length s <= UInt64.t'int r
         | None -> true
         end)
-  
+
   predicate inv_I (_1: t_I)
-  
+
   predicate invariant_ref_I [@inline:trivial] (self: t_I) = inv_I self
-  
+
   meta "rewrite_def" predicate invariant_ref_I
-  
+
   predicate inv_ref_I [@inline:trivial] (_1: t_I) = invariant_ref_I _1
-  
+
   meta "rewrite_def" predicate inv_ref_I
-  
+
   predicate precondition_size_hint (self: ()) (args: t_I)
-  
+
   axiom precondition_fndef: forall args: t_I [precondition_size_hint () args]. (let self = args in inv_ref_I self)
       -> precondition_size_hint () args
-  
+
   predicate postcondition_once_size_hint (self: ()) (args: t_I) (result: tup2_usize_Option_usize) =
     postcondition_size_hint self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_size_hint
-  
+
   let size_hint_I (self: t_I) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint requires] precondition_size_hint () self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_once_size_hint () self result}
       (! return {result}) ]
-  
+
   function size_hint_exact_I (self: t_I) (r: tup2_usize_Option_usize) : ()
-  
+
   axiom size_hint_exact_I_spec: forall self: t_I, r: tup2_usize_Option_usize. postcondition_size_hint () self r
       -> r.f1 = Some (r.f0)
-  
+
   predicate precondition_is_empty (self: ()) (args: t_I)
-  
+
   axiom precondition_fndef'0: forall args: t_I [precondition_is_empty () args]. (let self = args in inv_ref_I self)
       -> precondition_is_empty () args
-  
+
   predicate postcondition_is_empty (self: ()) (args: t_I) (result: bool)
-  
+
   axiom postcondition_fndef'0:
     forall args: t_I, result: bool [postcondition_is_empty () args result]. postcondition_is_empty () args result
       -> (let self = args in exists l: UInt64.t. postcondition_size_hint () self { f0 = l; f1 = Some l }
         /\ result = (l = (0: UInt64.t)))
-  
+
   predicate postcondition_once_is_empty (self: ()) (args: t_I) (result: bool) = postcondition_is_empty self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_is_empty
-  
+
   let is_empty_I (self: t_I) (return (x: bool)) =
   {[@stop_split] [@expl:is_empty requires] precondition_is_empty () self}
     any
     [ return (result: bool) -> {[@stop_split] [@expl:is_empty ensures] postcondition_once_is_empty () self result}
       (! return {result}) ]
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   predicate invariant_Enumerate_I (self: t_Enumerate_I) =
     (forall s: Seq.seq t_Item, i: t_I [produces_I self.iter s i]. produces_I self.iter s i
         -> UInt64.t'int self.count + Seq.length s < UInt64.t'int const_MAX)
     /\ (forall i: MutBorrow.t t_I. completed_I i -> produces_I i.current (Seq.empty: Seq.seq t_Item) i.final)
-  
+
   predicate inv_Enumerate_I (_1: t_Enumerate_I)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Enumerate_I [inv_Enumerate_I _1]. inv_Enumerate_I _1
       = (invariant_Enumerate_I _1 /\ inv_I _1.iter)
-  
+
   predicate invariant_ref_Enumerate_I [@inline:trivial] (self: t_Enumerate_I) = inv_Enumerate_I self
-  
+
   meta "rewrite_def" predicate invariant_ref_Enumerate_I
-  
+
   predicate inv_ref_Enumerate_I [@inline:trivial] (_1: t_Enumerate_I) = invariant_ref_Enumerate_I _1
-  
+
   meta "rewrite_def" predicate inv_ref_Enumerate_I
-  
+
   predicate postcondition_size_hint'0 (self: ()) (args: t_Enumerate_I) (result: tup2_usize_Option_usize) =
     let self'0 = args in postcondition_size_hint () self'0.iter result
-  
+
   meta "rewrite_def" predicate postcondition_size_hint'0
-  
+
   type tup2_usize_Item = { f0'0: UInt64.t; f1'0: t_Item }
-  
+
   predicate produces_Enumerate_I (self: t_Enumerate_I) (visited: Seq.seq tup2_usize_Item) (o: t_Enumerate_I) =
     Seq.length visited = UInt64.t'int o.count - UInt64.t'int self.count
     /\ (exists s: Seq.seq t_Item. produces_I self.iter s o.iter
@@ -430,30 +430,30 @@ module M_impl_ExactSizeIterator_for_Enumerate_I__is_empty (* <Enumerate<I> as co
       /\ (forall i: int. 0 <= i /\ i < Seq.length s
         -> UInt64.t'int (Seq.get visited i).f0'0 = UInt64.t'int self.count + i
         /\ (Seq.get visited i).f1'0 = Seq.get s i))
-  
+
   function produces_trans_Enumerate_I (a: t_Enumerate_I) (ab: Seq.seq tup2_usize_Item) (b: t_Enumerate_I) (bc: Seq.seq tup2_usize_Item) (c: t_Enumerate_I) : ()
    = ()
-  
+
   axiom produces_trans_Enumerate_I_spec:
     forall a: t_Enumerate_I, ab: Seq.seq tup2_usize_Item, b: t_Enumerate_I, bc: Seq.seq tup2_usize_Item, c: t_Enumerate_I. produces_Enumerate_I a ab b
       -> produces_Enumerate_I b bc c -> produces_Enumerate_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Enumerate_I (self: t_Enumerate_I) : () = ()
-  
+
   axiom produces_refl_Enumerate_I_spec:
     forall self: t_Enumerate_I. produces_Enumerate_I self (Seq.empty: Seq.seq tup2_usize_Item) self
-  
+
   let size_hint_Enumerate_I (self: t_Enumerate_I) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint 'self' type invariant] inv_ref_Enumerate_I self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_size_hint () self.iter result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let is_empty_Enumerate_I (self: t_Enumerate_I) (return (x: bool)) =
   {[@stop_split] [@expl:is_empty 'self' type invariant] inv_ref_Enumerate_I self}
     (! bb0
@@ -471,32 +471,32 @@ module M_impl_ExactSizeIterator_for_Enumerate_I__len (* <Enumerate<I> as common:
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_I
-  
+
   type t_Enumerate_I = { iter: t_I; count: UInt64.t }
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   type t_Item
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate completed_I (self: MutBorrow.t t_I)
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_I) (result: tup2_usize_Option_usize)
-  
+
   axiom postcondition_fndef:
     forall args: t_I, result: tup2_usize_Option_usize [postcondition_size_hint () args result]. postcondition_size_hint () args result
       -> (let self = args in (forall s: Seq.seq t_Item, i: MutBorrow.t t_I. produces_I self s i.current /\ completed_I i
@@ -505,86 +505,86 @@ module M_impl_ExactSizeIterator_for_Enumerate_I__len (* <Enumerate<I> as common:
         | Some r -> forall s: Seq.seq t_Item, i: t_I. produces_I self s i -> Seq.length s <= UInt64.t'int r
         | None -> true
         end)
-  
+
   predicate inv_I (_1: t_I)
-  
+
   predicate invariant_ref_I [@inline:trivial] (self: t_I) = inv_I self
-  
+
   meta "rewrite_def" predicate invariant_ref_I
-  
+
   predicate inv_ref_I [@inline:trivial] (_1: t_I) = invariant_ref_I _1
-  
+
   meta "rewrite_def" predicate inv_ref_I
-  
+
   predicate precondition_size_hint (self: ()) (args: t_I)
-  
+
   axiom precondition_fndef: forall args: t_I [precondition_size_hint () args]. (let self = args in inv_ref_I self)
       -> precondition_size_hint () args
-  
+
   predicate postcondition_once_size_hint (self: ()) (args: t_I) (result: tup2_usize_Option_usize) =
     postcondition_size_hint self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_size_hint
-  
+
   let size_hint_I (self: t_I) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint requires] precondition_size_hint () self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_once_size_hint () self result}
       (! return {result}) ]
-  
+
   function size_hint_exact_I (self: t_I) (r: tup2_usize_Option_usize) : ()
-  
+
   axiom size_hint_exact_I_spec: forall self: t_I, r: tup2_usize_Option_usize. postcondition_size_hint () self r
       -> r.f1 = Some (r.f0)
-  
+
   predicate precondition_len (self: ()) (args: t_I)
-  
+
   axiom precondition_fndef'0: forall args: t_I [precondition_len () args]. (let self = args in inv_ref_I self)
       -> precondition_len () args
-  
+
   predicate postcondition_len (self: ()) (args: t_I) (result: UInt64.t)
-  
+
   axiom postcondition_fndef'0:
     forall args: t_I, result: UInt64.t [postcondition_len () args result]. postcondition_len () args result
       -> (let self = args in postcondition_size_hint () self { f0 = result; f1 = Some result })
-  
+
   predicate postcondition_once_len (self: ()) (args: t_I) (result: UInt64.t) = postcondition_len self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_len
-  
+
   let len_I (self: t_I) (return (x: UInt64.t)) = {[@stop_split] [@expl:len requires] precondition_len () self}
     any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] postcondition_once_len () self result}
       (! return {result}) ]
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   predicate invariant_Enumerate_I (self: t_Enumerate_I) =
     (forall s: Seq.seq t_Item, i: t_I [produces_I self.iter s i]. produces_I self.iter s i
         -> UInt64.t'int self.count + Seq.length s < UInt64.t'int const_MAX)
     /\ (forall i: MutBorrow.t t_I. completed_I i -> produces_I i.current (Seq.empty: Seq.seq t_Item) i.final)
-  
+
   predicate inv_Enumerate_I (_1: t_Enumerate_I)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Enumerate_I [inv_Enumerate_I _1]. inv_Enumerate_I _1
       = (invariant_Enumerate_I _1 /\ inv_I _1.iter)
-  
+
   predicate invariant_ref_Enumerate_I [@inline:trivial] (self: t_Enumerate_I) = inv_Enumerate_I self
-  
+
   meta "rewrite_def" predicate invariant_ref_Enumerate_I
-  
+
   predicate inv_ref_Enumerate_I [@inline:trivial] (_1: t_Enumerate_I) = invariant_ref_Enumerate_I _1
-  
+
   meta "rewrite_def" predicate inv_ref_Enumerate_I
-  
+
   predicate postcondition_size_hint'0 (self: ()) (args: t_Enumerate_I) (result: tup2_usize_Option_usize) =
     let self'0 = args in postcondition_size_hint () self'0.iter result
-  
+
   meta "rewrite_def" predicate postcondition_size_hint'0
-  
+
   type tup2_usize_Item = { f0'0: UInt64.t; f1'0: t_Item }
-  
+
   predicate produces_Enumerate_I (self: t_Enumerate_I) (visited: Seq.seq tup2_usize_Item) (o: t_Enumerate_I) =
     Seq.length visited = UInt64.t'int o.count - UInt64.t'int self.count
     /\ (exists s: Seq.seq t_Item. produces_I self.iter s o.iter
@@ -592,30 +592,30 @@ module M_impl_ExactSizeIterator_for_Enumerate_I__len (* <Enumerate<I> as common:
       /\ (forall i: int. 0 <= i /\ i < Seq.length s
         -> UInt64.t'int (Seq.get visited i).f0'0 = UInt64.t'int self.count + i
         /\ (Seq.get visited i).f1'0 = Seq.get s i))
-  
+
   function produces_trans_Enumerate_I (a: t_Enumerate_I) (ab: Seq.seq tup2_usize_Item) (b: t_Enumerate_I) (bc: Seq.seq tup2_usize_Item) (c: t_Enumerate_I) : ()
    = ()
-  
+
   axiom produces_trans_Enumerate_I_spec:
     forall a: t_Enumerate_I, ab: Seq.seq tup2_usize_Item, b: t_Enumerate_I, bc: Seq.seq tup2_usize_Item, c: t_Enumerate_I. produces_Enumerate_I a ab b
       -> produces_Enumerate_I b bc c -> produces_Enumerate_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Enumerate_I (self: t_Enumerate_I) : () = ()
-  
+
   axiom produces_refl_Enumerate_I_spec:
     forall self: t_Enumerate_I. produces_Enumerate_I self (Seq.empty: Seq.seq tup2_usize_Item) self
-  
+
   let size_hint_Enumerate_I (self: t_Enumerate_I) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint 'self' type invariant] inv_ref_Enumerate_I self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_size_hint () self.iter result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let len_Enumerate_I (self: t_Enumerate_I) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:len 'self' type invariant] inv_ref_Enumerate_I self}
     (! bb0
@@ -630,32 +630,32 @@ module M_impl_ExactSizeIterator_for_Enumerate_I__size_hint_exact (* <Enumerate<I
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_I
-  
+
   type t_Enumerate_I = { iter: t_I; count: UInt64.t }
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   type t_Item
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate completed_I (self: MutBorrow.t t_I)
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_I) (result: tup2_usize_Option_usize)
-  
+
   axiom postcondition_fndef:
     forall args: t_I, result: tup2_usize_Option_usize [postcondition_size_hint () args result]. postcondition_size_hint () args result
       -> (let self = args in (forall s: Seq.seq t_Item, i: MutBorrow.t t_I. produces_I self s i.current /\ completed_I i
@@ -664,14 +664,14 @@ module M_impl_ExactSizeIterator_for_Enumerate_I__size_hint_exact (* <Enumerate<I
         | Some r -> forall s: Seq.seq t_Item, i: t_I. produces_I self s i -> Seq.length s <= UInt64.t'int r
         | None -> true
         end)
-  
+
   predicate postcondition_size_hint'0 (self: ()) (args: t_Enumerate_I) (result: tup2_usize_Option_usize) =
     let self'0 = args in postcondition_size_hint () self'0.iter result
-  
+
   meta "rewrite_def" predicate postcondition_size_hint'0
-  
+
   type tup2_usize_Item = { f0'0: UInt64.t; f1'0: t_Item }
-  
+
   predicate produces_Enumerate_I (self: t_Enumerate_I) (visited: Seq.seq tup2_usize_Item) (o: t_Enumerate_I) =
     Seq.length visited = UInt64.t'int o.count - UInt64.t'int self.count
     /\ (exists s: Seq.seq t_Item. produces_I self.iter s o.iter
@@ -679,88 +679,88 @@ module M_impl_ExactSizeIterator_for_Enumerate_I__size_hint_exact (* <Enumerate<I
       /\ (forall i: int. 0 <= i /\ i < Seq.length s
         -> UInt64.t'int (Seq.get visited i).f0'0 = UInt64.t'int self.count + i
         /\ (Seq.get visited i).f1'0 = Seq.get s i))
-  
+
   function produces_trans_Enumerate_I (a: t_Enumerate_I) (ab: Seq.seq tup2_usize_Item) (b: t_Enumerate_I) (bc: Seq.seq tup2_usize_Item) (c: t_Enumerate_I) : ()
    = ()
-  
+
   axiom produces_trans_Enumerate_I_spec:
     forall a: t_Enumerate_I, ab: Seq.seq tup2_usize_Item, b: t_Enumerate_I, bc: Seq.seq tup2_usize_Item, c: t_Enumerate_I. produces_Enumerate_I a ab b
       -> produces_Enumerate_I b bc c -> produces_Enumerate_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Enumerate_I (self: t_Enumerate_I) : () = ()
-  
+
   axiom produces_refl_Enumerate_I_spec:
     forall self: t_Enumerate_I. produces_Enumerate_I self (Seq.empty: Seq.seq tup2_usize_Item) self
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   predicate invariant_Enumerate_I (self: t_Enumerate_I) =
     (forall s: Seq.seq t_Item, i: t_I [produces_I self.iter s i]. produces_I self.iter s i
         -> UInt64.t'int self.count + Seq.length s < UInt64.t'int const_MAX)
     /\ (forall i: MutBorrow.t t_I. completed_I i -> produces_I i.current (Seq.empty: Seq.seq t_Item) i.final)
-  
+
   predicate inv_I (_1: t_I)
-  
+
   predicate inv_Enumerate_I (_1: t_Enumerate_I)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Enumerate_I [inv_Enumerate_I _1]. inv_Enumerate_I _1
       = (invariant_Enumerate_I _1 /\ inv_I _1.iter)
-  
+
   predicate invariant_ref_Enumerate_I [@inline:trivial] (self: t_Enumerate_I) = inv_Enumerate_I self
-  
+
   meta "rewrite_def" predicate invariant_ref_Enumerate_I
-  
+
   predicate inv_ref_Enumerate_I [@inline:trivial] (_1: t_Enumerate_I) = invariant_ref_Enumerate_I _1
-  
+
   meta "rewrite_def" predicate inv_ref_Enumerate_I
-  
+
   predicate invariant_ref_I [@inline:trivial] (self: t_I) = inv_I self
-  
+
   meta "rewrite_def" predicate invariant_ref_I
-  
+
   predicate inv_ref_I [@inline:trivial] (_1: t_I) = invariant_ref_I _1
-  
+
   meta "rewrite_def" predicate inv_ref_I
-  
+
   predicate precondition_size_hint (self: ()) (args: t_I)
-  
+
   axiom precondition_fndef: forall args: t_I [precondition_size_hint () args]. (let self = args in inv_ref_I self)
       -> precondition_size_hint () args
-  
+
   predicate postcondition_once_size_hint (self: ()) (args: t_I) (result: tup2_usize_Option_usize) =
     postcondition_size_hint self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_size_hint
-  
+
   let size_hint_I (self: t_I) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint requires] precondition_size_hint () self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_once_size_hint () self result}
       (! return {result}) ]
-  
+
   let size_hint_Enumerate_I (self: t_Enumerate_I) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint 'self' type invariant] inv_ref_Enumerate_I self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_size_hint () self.iter result}
       (! return {result}) ]
-  
+
   function size_hint_exact_I (self: t_I) (r: tup2_usize_Option_usize) : ()
-  
+
   axiom size_hint_exact_I_spec: forall self: t_I, r: tup2_usize_Option_usize. postcondition_size_hint () self r
       -> r.f1 = Some (r.f0)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant self : t_Enumerate_I
-  
+
   constant r : tup2_usize_Option_usize
-  
+
   function size_hint_exact_Enumerate_I (self: t_Enumerate_I) (r: tup2_usize_Option_usize) : ()
-  
+
   goal vc_size_hint_exact_Enumerate_I: postcondition_size_hint'0 () self r
     -> ([@stop_split] [@expl:size_hint_exact requires] postcondition_size_hint () self.iter r)
     /\ (([@stop_split] [@expl:size_hint_exact ensures] r.f1 = Some (r.f0))
@@ -772,56 +772,56 @@ module M_impl_Iterator_for_Enumerate_I__next (* <Enumerate<I> as common::Iterato
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_I
-  
+
   type t_Enumerate_I = { iter: t_I; count: UInt64.t }
-  
+
   predicate inv_I (_1: t_I)
-  
+
   type t_Item
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   type t_Option_Item = None | Some t_Item
-  
+
   predicate invariant_refmut_I [@inline:trivial] (self: MutBorrow.t t_I) = inv_I self.current /\ inv_I self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_I
-  
+
   predicate inv_refmut_I [@inline:trivial] (_1: MutBorrow.t t_I) = invariant_refmut_I _1
-  
+
   meta "rewrite_def" predicate inv_refmut_I
-  
+
   predicate precondition_next (self: ()) (args: MutBorrow.t t_I)
-  
+
   axiom precondition_fndef:
     forall args: MutBorrow.t t_I [precondition_next () args]. (let self = args in inv_refmut_I self)
       -> precondition_next () args
-  
+
   predicate inv_Item (_1: t_Item)
-  
+
   predicate inv_Option_Item (_1: t_Option_Item)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Option_Item [inv_Option_Item _1]. inv_Option_Item _1
       = match _1 with
         | None -> true
         | Some f0 -> inv_Item f0
         end
-  
+
   predicate completed_I (self: MutBorrow.t t_I)
-  
+
   predicate postcondition_next (self: ()) (args: MutBorrow.t t_I) (result: t_Option_Item)
-  
+
   axiom postcondition_fndef:
     forall args: MutBorrow.t t_I, result: t_Option_Item [postcondition_next () args result]. postcondition_next () args result
       -> (let self = args in inv_Option_Item result
@@ -829,18 +829,18 @@ module M_impl_Iterator_for_Enumerate_I__next (* <Enumerate<I> as common::Iterato
         | None -> completed_I self
         | Some v -> produces_I self.current (Seq.singleton v) self.final
         end)
-  
+
   predicate postcondition_once_next (self: ()) (args: MutBorrow.t t_I) (result: t_Option_Item) =
     postcondition_next self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_next
-  
+
   let next_I (self: MutBorrow.t t_I) (return (x: t_Option_Item)) =
   {[@stop_split] [@expl:next requires] precondition_next () self}
     any
     [ return (result: t_Option_Item) -> {[@stop_split] [@expl:next ensures] postcondition_once_next () self result}
       (! return {result}) ]
-  
+
   let elim_Some (_x: t_Option_Item) (return (f0: t_Item)) = any
     [ _k (f0: t_Item) -> {Some f0 = _x} (! return {f0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -848,78 +848,78 @@ module M_impl_Iterator_for_Enumerate_I__next (* <Enumerate<I> as common::Iterato
         | _ -> false
         end}
       any) ]
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   predicate invariant_Enumerate_I (self: t_Enumerate_I) =
     (forall s: Seq.seq t_Item, i: t_I [produces_I self.iter s i]. produces_I self.iter s i
         -> UInt64.t'int self.count + Seq.length s < UInt64.t'int const_MAX)
     /\ (forall i: MutBorrow.t t_I. completed_I i -> produces_I i.current (Seq.empty: Seq.seq t_Item) i.final)
-  
+
   predicate inv_Enumerate_I (_1: t_Enumerate_I)
-  
+
   axiom inv_axiom'0 [@rewrite]: forall _1: t_Enumerate_I [inv_Enumerate_I _1]. inv_Enumerate_I _1
       = (invariant_Enumerate_I _1 /\ inv_I _1.iter)
-  
+
   predicate invariant_refmut_Enumerate_I [@inline:trivial] (self: MutBorrow.t t_Enumerate_I) =
     inv_Enumerate_I self.current /\ inv_Enumerate_I self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Enumerate_I
-  
+
   predicate inv_refmut_Enumerate_I [@inline:trivial] (_1: MutBorrow.t t_Enumerate_I) = invariant_refmut_Enumerate_I _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Enumerate_I
-  
+
   predicate resolve_refmut_Enumerate_I [@inline:trivial] (_1: MutBorrow.t t_Enumerate_I) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Enumerate_I
-  
+
   type tup2_usize_Item = { f0: UInt64.t; f1: t_Item }
-  
+
   type t_Option_tup2_usize_Item = None'0 | Some'0 tup2_usize_Item
-  
+
   predicate resolve_Item (_1: t_Item)
-  
+
   predicate resolve_Option_Item (_1: t_Option_Item)
-  
+
   axiom resolve_axiom [@rewrite]: forall _1: t_Option_Item [resolve_Option_Item _1]. resolve_Option_Item _1
       = match _1 with
         | None -> true
         | Some x0 -> resolve_Item x0
         end
-  
+
   predicate inv_tup2_usize_Item [@inline:trivial] (_1: tup2_usize_Item) = inv_Item _1.f1
-  
+
   meta "rewrite_def" predicate inv_tup2_usize_Item
-  
+
   predicate inv_Option_tup2_usize_Item (_1: t_Option_tup2_usize_Item)
-  
+
   axiom inv_axiom'1 [@rewrite]:
     forall _1: t_Option_tup2_usize_Item [inv_Option_tup2_usize_Item _1]. inv_Option_tup2_usize_Item _1
       = match _1 with
         | None'0 -> true
         | Some'0 f0'0 -> inv_tup2_usize_Item f0'0
         end
-  
+
   predicate resolve_refmut_usize [@inline:trivial] (_1: MutBorrow.t UInt64.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_usize
-  
+
   predicate completed_Enumerate_I (self: MutBorrow.t t_Enumerate_I) =
     completed_I (MutBorrow.borrow_logic self.current.iter self.final.iter (MutBorrow.inherit_id (MutBorrow.get_id self) 0))
     /\ resolve_refmut_usize (MutBorrow.borrow_logic self.current.count self.final.count (MutBorrow.inherit_id (MutBorrow.get_id self) 1))
-  
+
   predicate produces_Enumerate_I (self: t_Enumerate_I) (visited: Seq.seq tup2_usize_Item) (o: t_Enumerate_I) =
     Seq.length visited = UInt64.t'int o.count - UInt64.t'int self.count
     /\ (exists s: Seq.seq t_Item. produces_I self.iter s o.iter
       /\ Seq.length visited = Seq.length s
       /\ (forall i: int. 0 <= i /\ i < Seq.length s
         -> UInt64.t'int (Seq.get visited i).f0 = UInt64.t'int self.count + i /\ (Seq.get visited i).f1 = Seq.get s i))
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let next_Enumerate_I (self: MutBorrow.t t_Enumerate_I) (return (x: t_Option_tup2_usize_Item)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Enumerate_I self}
     (! bb0
@@ -934,7 +934,7 @@ module M_impl_Iterator_for_Enumerate_I__next (* <Enumerate<I> as common::Iterato
     | bb4 = s0
       [ s0 = elim_Some {_2} (fun (r0: t_Item) -> [ &x <- r0 ] s1)
       | s1 = [ &n <- self.current.count ] s2
-      | s2 = UInt64.add {self.current.count} {(1: UInt64.t)}
+      | s2 = UInt64.add {self.current.count} {1: UInt64.t}
           (fun (_x: UInt64.t) -> [ &self <- { self with current = { self.current with count = _x } } ] s3)
       | s3 = s4 [ _ck -> (! {[@expl:type invariant] inv_refmut_Enumerate_I self} any) ]
       | s4 = -{resolve_refmut_Enumerate_I self}- s5
@@ -967,41 +967,41 @@ module M_impl_Iterator_for_Enumerate_I__produces_refl (* <Enumerate<I> as common
   use creusot.int.UInt64
   use seq.Seq
   use int.Int
-  
+
   type t_I
-  
+
   type t_Enumerate_I = { iter: t_I; count: UInt64.t }
-  
+
   type t_Item
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   type tup2_usize_Item = { f0: UInt64.t; f1: t_Item }
-  
+
   predicate produces_Enumerate_I (self: t_Enumerate_I) (visited: Seq.seq tup2_usize_Item) (o: t_Enumerate_I) =
     Seq.length visited = UInt64.t'int o.count - UInt64.t'int self.count
     /\ (exists s: Seq.seq t_Item. produces_I self.iter s o.iter
       /\ Seq.length visited = Seq.length s
       /\ (forall i: int. 0 <= i /\ i < Seq.length s
         -> UInt64.t'int (Seq.get visited i).f0 = UInt64.t'int self.count + i /\ (Seq.get visited i).f1 = Seq.get s i))
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant self : t_Enumerate_I
-  
+
   function produces_refl_Enumerate_I (self: t_Enumerate_I) : ()
-  
+
   goal vc_produces_refl_Enumerate_I:
     [@stop_split] [@expl:produces_refl ensures] produces_Enumerate_I self (Seq.empty: Seq.seq tup2_usize_Item) self
 end
@@ -1009,49 +1009,49 @@ module M_impl_Iterator_for_Enumerate_I__produces_trans (* <Enumerate<I> as commo
   use creusot.int.UInt64
   use seq.Seq
   use int.Int
-  
+
   type t_I
-  
+
   type t_Enumerate_I = { iter: t_I; count: UInt64.t }
-  
+
   type t_Item
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   type tup2_usize_Item = { f0: UInt64.t; f1: t_Item }
-  
+
   predicate produces_Enumerate_I (self: t_Enumerate_I) (visited: Seq.seq tup2_usize_Item) (o: t_Enumerate_I) =
     Seq.length visited = UInt64.t'int o.count - UInt64.t'int self.count
     /\ (exists s: Seq.seq t_Item. produces_I self.iter s o.iter
       /\ Seq.length visited = Seq.length s
       /\ (forall i: int. 0 <= i /\ i < Seq.length s
         -> UInt64.t'int (Seq.get visited i).f0 = UInt64.t'int self.count + i /\ (Seq.get visited i).f1 = Seq.get s i))
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant a : t_Enumerate_I
-  
+
   constant ab : Seq.seq tup2_usize_Item
-  
+
   constant b : t_Enumerate_I
-  
+
   constant bc : Seq.seq tup2_usize_Item
-  
+
   constant c : t_Enumerate_I
-  
+
   function produces_trans_Enumerate_I (a: t_Enumerate_I) (ab: Seq.seq tup2_usize_Item) (b: t_Enumerate_I) (bc: Seq.seq tup2_usize_Item) (c: t_Enumerate_I) : ()
-  
+
   goal vc_produces_trans_Enumerate_I: produces_Enumerate_I a ab b
     -> produces_Enumerate_I b bc c
     -> ([@stop_split] [@expl:produces_trans ensures] produces_Enumerate_I a (Seq.(++) ab bc) c)
@@ -1062,47 +1062,47 @@ module M_impl_Iterator_for_Enumerate_I__size_hint (* <Enumerate<I> as common::It
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_I
-  
+
   type t_Enumerate_I = { iter: t_I; count: UInt64.t }
-  
+
   type t_Item
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   predicate inv_I (_1: t_I)
-  
+
   predicate invariant_ref_I [@inline:trivial] (self: t_I) = inv_I self
-  
+
   meta "rewrite_def" predicate invariant_ref_I
-  
+
   predicate inv_ref_I [@inline:trivial] (_1: t_I) = invariant_ref_I _1
-  
+
   meta "rewrite_def" predicate inv_ref_I
-  
+
   predicate precondition_size_hint (self: ()) (args: t_I)
-  
+
   axiom precondition_fndef: forall args: t_I [precondition_size_hint () args]. (let self = args in inv_ref_I self)
       -> precondition_size_hint () args
-  
+
   predicate completed_I (self: MutBorrow.t t_I)
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_I) (result: tup2_usize_Option_usize)
-  
+
   axiom postcondition_fndef:
     forall args: t_I, result: tup2_usize_Option_usize [postcondition_size_hint () args result]. postcondition_size_hint () args result
       -> (let self = args in (forall s: Seq.seq t_Item, i: MutBorrow.t t_I. produces_I self s i.current /\ completed_I i
@@ -1111,43 +1111,43 @@ module M_impl_Iterator_for_Enumerate_I__size_hint (* <Enumerate<I> as common::It
         | Some r -> forall s: Seq.seq t_Item, i: t_I. produces_I self s i -> Seq.length s <= UInt64.t'int r
         | None -> true
         end)
-  
+
   predicate postcondition_once_size_hint (self: ()) (args: t_I) (result: tup2_usize_Option_usize) =
     postcondition_size_hint self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_size_hint
-  
+
   let size_hint_I (self: t_I) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint requires] precondition_size_hint () self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_once_size_hint () self result}
       (! return {result}) ]
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   predicate invariant_Enumerate_I (self: t_Enumerate_I) =
     (forall s: Seq.seq t_Item, i: t_I [produces_I self.iter s i]. produces_I self.iter s i
         -> UInt64.t'int self.count + Seq.length s < UInt64.t'int const_MAX)
     /\ (forall i: MutBorrow.t t_I. completed_I i -> produces_I i.current (Seq.empty: Seq.seq t_Item) i.final)
-  
+
   predicate inv_Enumerate_I (_1: t_Enumerate_I)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Enumerate_I [inv_Enumerate_I _1]. inv_Enumerate_I _1
       = (invariant_Enumerate_I _1 /\ inv_I _1.iter)
-  
+
   predicate invariant_ref_Enumerate_I [@inline:trivial] (self: t_Enumerate_I) = inv_Enumerate_I self
-  
+
   meta "rewrite_def" predicate invariant_ref_Enumerate_I
-  
+
   predicate inv_ref_Enumerate_I [@inline:trivial] (_1: t_Enumerate_I) = invariant_ref_Enumerate_I _1
-  
+
   meta "rewrite_def" predicate inv_ref_Enumerate_I
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let size_hint_Enumerate_I (self: t_Enumerate_I) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint 'self' type invariant] inv_ref_Enumerate_I self}
     (! bb0
@@ -1163,54 +1163,54 @@ module M_impl_Iterator_for_Enumerate_I__size_hint__refines (* <Enumerate<I> as c
   use creusot.int.UInt64
   use seq.Seq
   use int.Int
-  
+
   type t_I
-  
+
   type t_Enumerate_I = { iter: t_I; count: UInt64.t }
-  
+
   type t_Item
-  
+
   predicate produces_I (self: t_I) (visited: Seq.seq t_Item) (o: t_I)
-  
+
   function produces_trans_I (a: t_I) (ab: Seq.seq t_Item) (b: t_I) (bc: Seq.seq t_Item) (c: t_I) : ()
-  
+
   axiom produces_trans_I_spec: forall a: t_I, ab: Seq.seq t_Item, b: t_I, bc: Seq.seq t_Item, c: t_I. produces_I a ab b
       -> produces_I b bc c -> produces_I a (Seq.(++) ab bc) c
-  
+
   function produces_refl_I (self: t_I) : ()
-  
+
   axiom produces_refl_I_spec: forall self: t_I. produces_I self (Seq.empty: Seq.seq t_Item) self
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   predicate completed_I (self: MutBorrow.t t_I)
-  
+
   predicate invariant_Enumerate_I (self: t_Enumerate_I) =
     (forall s: Seq.seq t_Item, i: t_I [produces_I self.iter s i]. produces_I self.iter s i
         -> UInt64.t'int self.count + Seq.length s < UInt64.t'int const_MAX)
     /\ (forall i: MutBorrow.t t_I. completed_I i -> produces_I i.current (Seq.empty: Seq.seq t_Item) i.final)
-  
+
   predicate inv_I (_1: t_I)
-  
+
   predicate inv_Enumerate_I (_1: t_Enumerate_I)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Enumerate_I [inv_Enumerate_I _1]. inv_Enumerate_I _1
       = (invariant_Enumerate_I _1 /\ inv_I _1.iter)
-  
+
   predicate invariant_ref_Enumerate_I [@inline:trivial] (self: t_Enumerate_I) = inv_Enumerate_I self
-  
+
   meta "rewrite_def" predicate invariant_ref_Enumerate_I
-  
+
   predicate inv_ref_Enumerate_I [@inline:trivial] (_1: t_Enumerate_I) = invariant_ref_Enumerate_I _1
-  
+
   meta "rewrite_def" predicate inv_ref_Enumerate_I
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_I) (result: tup2_usize_Option_usize)
-  
+
   axiom postcondition_fndef:
     forall args: t_I, result: tup2_usize_Option_usize [postcondition_size_hint () args result]. postcondition_size_hint () args result
       -> (let self = args in (forall s: Seq.seq t_Item, i: MutBorrow.t t_I. produces_I self s i.current /\ completed_I i
@@ -1219,34 +1219,34 @@ module M_impl_Iterator_for_Enumerate_I__size_hint__refines (* <Enumerate<I> as c
         | Some r -> forall s: Seq.seq t_Item, i: t_I. produces_I self s i -> Seq.length s <= UInt64.t'int r
         | None -> true
         end)
-  
+
   predicate invariant_ref_I [@inline:trivial] (self: t_I) = inv_I self
-  
+
   meta "rewrite_def" predicate invariant_ref_I
-  
+
   predicate inv_ref_I [@inline:trivial] (_1: t_I) = invariant_ref_I _1
-  
+
   meta "rewrite_def" predicate inv_ref_I
-  
+
   predicate precondition_size_hint (self: ()) (args: t_I)
-  
+
   axiom precondition_fndef: forall args: t_I [precondition_size_hint () args]. (let self = args in inv_ref_I self)
       -> precondition_size_hint () args
-  
+
   predicate postcondition_once_size_hint (self: ()) (args: t_I) (result: tup2_usize_Option_usize) =
     postcondition_size_hint self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_size_hint
-  
+
   let size_hint_I (self: t_I) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint requires] precondition_size_hint () self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_once_size_hint () self result}
       (! return {result}) ]
-  
+
   type tup2_usize_Item = { f0'0: UInt64.t; f1'0: t_Item }
-  
+
   predicate produces_Enumerate_I (self: t_Enumerate_I) (visited: Seq.seq tup2_usize_Item) (o: t_Enumerate_I) =
     Seq.length visited = UInt64.t'int o.count - UInt64.t'int self.count
     /\ (exists s: Seq.seq t_Item. produces_I self.iter s o.iter
@@ -1254,19 +1254,19 @@ module M_impl_Iterator_for_Enumerate_I__size_hint__refines (* <Enumerate<I> as c
       /\ (forall i: int. 0 <= i /\ i < Seq.length s
         -> UInt64.t'int (Seq.get visited i).f0'0 = UInt64.t'int self.count + i
         /\ (Seq.get visited i).f1'0 = Seq.get s i))
-  
+
   predicate resolve_refmut_usize [@inline:trivial] (_1: MutBorrow.t UInt64.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_usize
-  
+
   predicate completed_Enumerate_I (self: MutBorrow.t t_Enumerate_I) =
     completed_I (MutBorrow.borrow_logic self.current.iter self.final.iter (MutBorrow.inherit_id (MutBorrow.get_id self) 0))
     /\ resolve_refmut_usize (MutBorrow.borrow_logic self.current.count self.final.count (MutBorrow.inherit_id (MutBorrow.get_id self) 1))
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   goal refines: forall self: t_Enumerate_I. inv_ref_Enumerate_I self
       -> inv_ref_Enumerate_I self
       /\ (forall result: tup2_usize_Option_usize. postcondition_size_hint () self.iter result

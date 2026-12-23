@@ -1,57 +1,57 @@
 module M_trait_Trait__goo
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
-  
+
   type t_Self
-  
+
   predicate inv_Self (_1: t_Self)
-  
+
   predicate invariant_refmut_Self [@inline:trivial] (self: MutBorrow.t t_Self) =
     inv_Self self.current /\ inv_Self self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Self
-  
+
   predicate inv_refmut_Self [@inline:trivial] (_1: MutBorrow.t t_Self) = invariant_refmut_Self _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Self
-  
+
   predicate precondition_f (self: ()) (args: MutBorrow.t t_Self)
-  
+
   axiom precondition_fndef:
     forall args: MutBorrow.t t_Self [precondition_f () args]. (let self = args in inv_refmut_Self self)
       -> precondition_f () args
-  
+
   type t_FMap_DeepModelTy_DeepModelTy
-  
+
   function deep_model_Self (self: t_Self) : t_FMap_DeepModelTy_DeepModelTy
-  
+
   function deep_model_refmut_Self [@inline:trivial] (self: MutBorrow.t t_Self) : t_FMap_DeepModelTy_DeepModelTy =
     deep_model_Self self.current
-  
+
   meta "rewrite_def" function deep_model_refmut_Self
-  
+
   predicate postcondition_f (self: ()) (args: MutBorrow.t t_Self) (result: ())
-  
+
   axiom postcondition_fndef:
     forall args: MutBorrow.t t_Self, result: () [postcondition_f () args result]. postcondition_f () args result
       -> (let self = args in deep_model_refmut_Self self = deep_model_refmut_Self self)
-  
+
   predicate postcondition_once_f (self: ()) (args: MutBorrow.t t_Self) (result: ()) = postcondition_f self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_f
-  
+
   let f_Self (self: MutBorrow.t t_Self) (return (x: ())) = {[@stop_split] [@expl:f requires] precondition_f () self}
     any
     [ return (result: ()) -> {[@stop_split] [@expl:f ensures] postcondition_once_f () self result} (! return {result}) ]
-  
+
   predicate resolve_refmut_Self [@inline:trivial] (_1: MutBorrow.t t_Self) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Self
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let goo_Self (self: MutBorrow.t t_Self) (return (x: ())) =
   {[@stop_split] [@expl:goo 'self' type invariant] inv_refmut_Self self}
     (! bb0

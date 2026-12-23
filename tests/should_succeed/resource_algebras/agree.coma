@@ -1,64 +1,64 @@
 module M_agreement
   use creusot.prelude.Any
   use creusot.int.Int32
-  
+
   type t_Resource_Ag_i32
-  
+
   type t_Id
-  
+
   function id_Ag_i32 (self: t_Resource_Ag_i32) : t_Id
-  
+
   type t_Ag_i32 = { f0: Int32.t }
-  
+
   type t_Option_Ag_i32 = None | Some t_Ag_i32
-  
+
   function op_Ag_i32 (self: t_Ag_i32) (other: t_Ag_i32) : t_Option_Ag_i32 = if self.f0 = other.f0 then
       Some self
     else
       None
-  
-  
+
+
   function commutative_Ag_i32 (a: t_Ag_i32) (b: t_Ag_i32) : ()
-  
+
   axiom commutative_Ag_i32_spec: forall a: t_Ag_i32, b: t_Ag_i32. op_Ag_i32 a b = op_Ag_i32 b a
-  
+
   predicate incl_Ag_i32 (self: t_Ag_i32) (other: t_Ag_i32) = self.f0 = other.f0
-  
+
   axiom incl_Ag_i32_spec: forall self: t_Ag_i32, other: t_Ag_i32 [incl_Ag_i32 self other]. incl_Ag_i32 self other
       = (exists factor: t_Ag_i32. op_Ag_i32 self factor = Some other)
-  
+
   function incl_transitive_Ag_i32 (a: t_Ag_i32) (b: t_Ag_i32) (c: t_Ag_i32) : ()
-  
+
   axiom incl_transitive_Ag_i32_spec: forall a: t_Ag_i32, b: t_Ag_i32, c: t_Ag_i32. incl_Ag_i32 a b
       -> incl_Ag_i32 b c -> incl_Ag_i32 a c
-  
+
   function associative_some_Ag_i32 (a: t_Ag_i32) (b: t_Ag_i32) (c: t_Ag_i32) (ab: t_Ag_i32) (bc: t_Ag_i32) : ()
-  
+
   axiom associative_some_Ag_i32_spec:
     forall a: t_Ag_i32, b: t_Ag_i32, c: t_Ag_i32, ab: t_Ag_i32, bc: t_Ag_i32. op_Ag_i32 a b = Some ab
       -> op_Ag_i32 b c = Some bc -> op_Ag_i32 a bc = op_Ag_i32 ab c
-  
+
   function associative_none_Ag_i32 (a: t_Ag_i32) (b: t_Ag_i32) (c: t_Ag_i32) (bc: t_Ag_i32) : ()
-  
+
   axiom associative_none_Ag_i32_spec: forall a: t_Ag_i32, b: t_Ag_i32, c: t_Ag_i32, bc: t_Ag_i32. op_Ag_i32 a b = None
       -> op_Ag_i32 b c = Some bc -> op_Ag_i32 a bc = None
-  
+
   function incl_op_Ag_i32 (self: t_Ag_i32) (other: t_Ag_i32) (comb: t_Ag_i32) : ()
-  
+
   axiom incl_op_Ag_i32_spec: forall self: t_Ag_i32, other: t_Ag_i32, comb: t_Ag_i32. op_Ag_i32 self other = Some comb
       -> incl_Ag_i32 self comb
-  
+
   predicate eq_Ag_i32 [@inline:trivial] (self: t_Ag_i32) (other: t_Ag_i32) = self = other
-  
+
   meta "rewrite_def" predicate eq_Ag_i32
-  
+
   axiom eq_Ag_i32_spec: forall self: t_Ag_i32, other: t_Ag_i32 [eq_Ag_i32 self other]. eq_Ag_i32 self other
       = (self = other)
-  
+
   predicate incl_eq_Ag_i32 (self: t_Ag_i32) (other: t_Ag_i32) = eq_Ag_i32 self other \/ incl_Ag_i32 self other
-  
+
   function val_Ag_i32 (self: t_Resource_Ag_i32) : t_Ag_i32
-  
+
   let join_shared_Ag_i32 (self: t_Resource_Ag_i32) (other: t_Resource_Ag_i32) (return (x: t_Resource_Ag_i32)) =
   {[@stop_split] [@expl:join_shared requires] id_Ag_i32 self = id_Ag_i32 other}
     any
@@ -68,11 +68,11 @@ module M_agreement
       /\ ([@stop_split] [@expl:join_shared ensures #1] incl_eq_Ag_i32 (val_Ag_i32 self) (val_Ag_i32 result)
       /\ incl_eq_Ag_i32 (val_Ag_i32 other) (val_Ag_i32 result))}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let agreement (x: t_Resource_Ag_i32) (y: t_Resource_Ag_i32) (return (x'0: ())) =
   {[@stop_split] [@expl:agreement requires] id_Ag_i32 x = id_Ag_i32 y}
     (! bb0

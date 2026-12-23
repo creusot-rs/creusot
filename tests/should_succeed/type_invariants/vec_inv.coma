@@ -5,90 +5,90 @@ module M_vec
   use seq.Seq
   use creusot.int.UInt64
   use int.Int
-  
+
   type t_Vec_refmut_SumTo10_Global
-  
+
   type t_SumTo10 = { a: Int32.t; b: Int32.t }
-  
+
   predicate invariant_SumTo10 (self: t_SumTo10) = Int32.to_int self.a + Int32.to_int self.b = 10
-  
+
   predicate inv_SumTo10 (_1: t_SumTo10)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_SumTo10 [inv_SumTo10 _1]. inv_SumTo10 _1 = invariant_SumTo10 _1
-  
+
   predicate invariant_refmut_SumTo10 [@inline:trivial] (self: MutBorrow.t t_SumTo10) =
     inv_SumTo10 self.current /\ inv_SumTo10 self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_SumTo10
-  
+
   predicate inv_refmut_SumTo10 [@inline:trivial] (_1: MutBorrow.t t_SumTo10) = invariant_refmut_SumTo10 _1
-  
+
   meta "rewrite_def" predicate inv_refmut_SumTo10
-  
+
   predicate invariant_ref_refmut_SumTo10 [@inline:trivial] (self: MutBorrow.t t_SumTo10) = inv_refmut_SumTo10 self
-  
+
   meta "rewrite_def" predicate invariant_ref_refmut_SumTo10
-  
+
   predicate inv_ref_refmut_SumTo10 [@inline:trivial] (_1: MutBorrow.t t_SumTo10) = invariant_ref_refmut_SumTo10 _1
-  
+
   meta "rewrite_def" predicate inv_ref_refmut_SumTo10
-  
+
   predicate invariant_Seq_refmut_SumTo10 [@inline:trivial] (self: Seq.seq (MutBorrow.t t_SumTo10)) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_refmut_SumTo10 (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_refmut_SumTo10
-  
+
   predicate inv_Seq_refmut_SumTo10 [@inline:trivial] (_1: Seq.seq (MutBorrow.t t_SumTo10)) =
     invariant_Seq_refmut_SumTo10 _1
-  
+
   meta "rewrite_def" predicate inv_Seq_refmut_SumTo10
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_refmut_SumTo10_Global (self: t_Vec_refmut_SumTo10_Global) : Seq.seq (MutBorrow.t t_SumTo10)
-  
+
   axiom view_Vec_refmut_SumTo10_Global_spec:
     forall self: t_Vec_refmut_SumTo10_Global [view_Vec_refmut_SumTo10_Global self]. Seq.length (view_Vec_refmut_SumTo10_Global self)
       <= UInt64.t'int const_MAX
-  
+
   predicate invariant_Vec_refmut_SumTo10_Global (self: t_Vec_refmut_SumTo10_Global) =
     inv_Seq_refmut_SumTo10 (view_Vec_refmut_SumTo10_Global self)
-  
+
   predicate inv_Vec_refmut_SumTo10_Global (_1: t_Vec_refmut_SumTo10_Global)
-  
+
   axiom inv_axiom'0:
     forall _1: t_Vec_refmut_SumTo10_Global [inv_Vec_refmut_SumTo10_Global _1]. inv_Vec_refmut_SumTo10_Global _1
       -> invariant_Vec_refmut_SumTo10_Global _1
-  
+
   predicate resolve_refmut_SumTo10 [@inline:trivial] (_1: MutBorrow.t t_SumTo10) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_SumTo10
-  
+
   function index_Vec_refmut_SumTo10_Global [@inline:trivial] (self: t_Vec_refmut_SumTo10_Global) (ix: int) : MutBorrow.t t_SumTo10
    = Seq.get (view_Vec_refmut_SumTo10_Global self) ix
-  
+
   meta "rewrite_def" function index_Vec_refmut_SumTo10_Global
-  
+
   predicate resolve_Vec_refmut_SumTo10_Global [@inline:trivial] (self: t_Vec_refmut_SumTo10_Global) =
     forall i: int. 0 <= i /\ i < Seq.length (view_Vec_refmut_SumTo10_Global self)
       -> resolve_refmut_SumTo10 (index_Vec_refmut_SumTo10_Global self i)
-  
+
   meta "rewrite_def" predicate resolve_Vec_refmut_SumTo10_Global
-  
+
   predicate resolve_Vec_refmut_SumTo10_Global'0 (_1: t_Vec_refmut_SumTo10_Global)
-  
+
   axiom resolve_axiom:
     forall _1: t_Vec_refmut_SumTo10_Global [resolve_Vec_refmut_SumTo10_Global'0 _1]. resolve_Vec_refmut_SumTo10_Global'0 _1
       -> resolve_Vec_refmut_SumTo10_Global _1
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let vec (x: t_Vec_refmut_SumTo10_Global) (return (x'0: ())) =
   {[@stop_split] [@expl:vec requires] ([@stop_split] [@expl:vec 'x' type invariant] inv_Vec_refmut_SumTo10_Global x)
     /\ ([@stop_split] [@expl:vec requires] gt_log_Int (Seq.length (view_Vec_refmut_SumTo10_Global x)) 0)}

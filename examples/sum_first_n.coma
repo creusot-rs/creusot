@@ -5,25 +5,25 @@ module M_sum_first_n
   use seq.Seq
   use int.ComputerDivision
   use int.Int
-  
+
   type t_RangeInclusive_u32
-  
+
   predicate inv_RangeInclusive_u32 (_1: t_RangeInclusive_u32)
-  
+
   function start_log_RangeInclusive_u32 (self: t_RangeInclusive_u32) : UInt32.t
-  
+
   function end_log_RangeInclusive_u32 (self: t_RangeInclusive_u32) : UInt32.t
-  
+
   function deep_model_u32 [@inline:trivial] (self: UInt32.t) : int = UInt32.t'int self
-  
+
   meta "rewrite_def" function deep_model_u32
-  
+
   predicate is_empty_log_RangeInclusive_u32 (self: t_RangeInclusive_u32)
-  
+
   axiom is_empty_log_RangeInclusive_u32_spec:
     forall self: t_RangeInclusive_u32 [is_empty_log_RangeInclusive_u32 self]. not is_empty_log_RangeInclusive_u32 self
       -> deep_model_u32 (start_log_RangeInclusive_u32 self) <= deep_model_u32 (end_log_RangeInclusive_u32 self)
-  
+
   let new_u32 (start: UInt32.t) (end': UInt32.t) (return (x: t_RangeInclusive_u32)) = any
     [ return (result: t_RangeInclusive_u32) ->
     {[@stop_split] [@expl:new_u32 ensures] ([@stop_split] [@expl:new result type invariant] inv_RangeInclusive_u32 result)
@@ -32,7 +32,7 @@ module M_sum_first_n
       /\ ([@stop_split] [@expl:new ensures #2] deep_model_u32 start <= deep_model_u32 end'
       -> not is_empty_log_RangeInclusive_u32 result)}
       (! return {result}) ]
-  
+
   let into_iter_RangeInclusive_u32 (self: t_RangeInclusive_u32) (return (x: t_RangeInclusive_u32)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_RangeInclusive_u32 self}
     any
@@ -40,36 +40,36 @@ module M_sum_first_n
     {[@stop_split] [@expl:into_iter_RangeInclusive_u32 ensures] ([@stop_split] [@expl:into_iter result type invariant] inv_RangeInclusive_u32 result)
       /\ ([@stop_split] [@expl:into_iter ensures] result = self)}
       (! return {result}) ]
-  
+
   type t_Option_u32 = None | Some UInt32.t
-  
+
   predicate invariant_refmut_RangeInclusive_u32 [@inline:trivial] (self: MutBorrow.t t_RangeInclusive_u32) =
     inv_RangeInclusive_u32 self.current /\ inv_RangeInclusive_u32 self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_RangeInclusive_u32
-  
+
   predicate inv_refmut_RangeInclusive_u32 [@inline:trivial] (_1: MutBorrow.t t_RangeInclusive_u32) =
     invariant_refmut_RangeInclusive_u32 _1
-  
+
   meta "rewrite_def" predicate inv_refmut_RangeInclusive_u32
-  
+
   predicate is_empty_log_u32 (self: Seq.seq UInt32.t)
-  
+
   axiom is_empty_log_u32_def: forall self: Seq.seq UInt32.t [is_empty_log_u32 self]. is_empty_log_u32 self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_u32_spec: forall self: Seq.seq UInt32.t [is_empty_log_u32 self]. is_empty_log_u32 self
       = (self = (Seq.empty: Seq.seq UInt32.t))
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate steps_u32 [@inline:trivial] (self: UInt32.t) (count: int) (other: UInt32.t) =
     UInt32.t'int self + count = UInt32.t'int other
-  
+
   meta "rewrite_def" predicate steps_u32
-  
+
   predicate produces_RangeInclusive_u32 (self: t_RangeInclusive_u32) (visited: Seq.seq UInt32.t) (o: t_RangeInclusive_u32) =
     (if is_empty_log_RangeInclusive_u32 self then
         is_empty_log_u32 visited /\ is_empty_log_RangeInclusive_u32 o
@@ -80,25 +80,25 @@ module M_sum_first_n
         else
           steps_u32 (start_log_RangeInclusive_u32 self) (Seq.length visited) (start_log_RangeInclusive_u32 o)
           /\ end_log_RangeInclusive_u32 self = end_log_RangeInclusive_u32 o
-      
+
       )
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> steps_u32 (start_log_RangeInclusive_u32 self) i (Seq.get visited i))
-  
+
   function produces_trans_RangeInclusive_u32 (a: t_RangeInclusive_u32) (ab: Seq.seq UInt32.t) (b: t_RangeInclusive_u32) (bc: Seq.seq UInt32.t) (c: t_RangeInclusive_u32) : ()
-  
+
   axiom produces_trans_RangeInclusive_u32_spec:
     forall a: t_RangeInclusive_u32, ab: Seq.seq UInt32.t, b: t_RangeInclusive_u32, bc: Seq.seq UInt32.t, c: t_RangeInclusive_u32. produces_RangeInclusive_u32 a ab b
       -> produces_RangeInclusive_u32 b bc c -> produces_RangeInclusive_u32 a (Seq.(++) ab bc) c
-  
+
   function produces_refl_RangeInclusive_u32 (self: t_RangeInclusive_u32) : ()
-  
+
   axiom produces_refl_RangeInclusive_u32_spec:
     forall self: t_RangeInclusive_u32. produces_RangeInclusive_u32 self (Seq.empty: Seq.seq UInt32.t) self
-  
+
   predicate completed_RangeInclusive_u32 (self: MutBorrow.t t_RangeInclusive_u32) =
     is_empty_log_RangeInclusive_u32 self.current /\ is_empty_log_RangeInclusive_u32 self.final
-  
+
   let next_RangeInclusive_u32 (self: MutBorrow.t t_RangeInclusive_u32) (return (x: t_Option_u32)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_RangeInclusive_u32 self}
     any
@@ -107,16 +107,16 @@ module M_sum_first_n
         | Some v -> produces_RangeInclusive_u32 self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_RangeInclusive_u32 [@inline:trivial] (_1: MutBorrow.t t_RangeInclusive_u32) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_RangeInclusive_u32
-  
+
   predicate inv_Seq_u32 [@inline:trivial] (_1: Seq.seq UInt32.t) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_u32
-  
+
   let elim_Some (_x: t_Option_u32) (return (f0: UInt32.t)) = any
     [ _k (f0: UInt32.t) -> {Some f0 = _x} (! return {f0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -124,19 +124,19 @@ module M_sum_first_n
         | _ -> false
         end}
       any) ]
-  
+
   predicate resolve_RangeInclusive_u32 (_1: t_RangeInclusive_u32)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let sum_first_n (n: UInt32.t) (return (x: UInt32.t)) = {[@stop_split] [@expl:sum_first_n requires] UInt32.t'int n
     < 1000}
     (! bb0
     [ bb0 = s0
-      [ s0 = [ &sum <- (0: UInt32.t) ] s1
-      | s1 = new_u32 {(1: UInt32.t)} {n} (fun (_x: t_RangeInclusive_u32) -> [ &_9 <- _x ] s2)
+      [ s0 = [ &sum <- 0: UInt32.t ] s1
+      | s1 = new_u32 {1: UInt32.t} {n} (fun (_x: t_RangeInclusive_u32) -> [ &_9 <- _x ] s2)
       | s2 = into_iter_RangeInclusive_u32 {_9} (fun (_x: t_RangeInclusive_u32) -> [ &_8 <- _x ] s3)
       | s3 = [ &iter <- _8 ] s4
       | s4 = [ &iter_old <- iter ] s5

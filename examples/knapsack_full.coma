@@ -5,29 +5,29 @@ module M_knapsack01_dyn
   use seq.Seq
   use int.MinMax
   use int.Int
-  
+
   type t_Vec_usize_Global
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_usize_Global (self: t_Vec_usize_Global) : Seq.seq UInt64.t
-  
+
   axiom view_Vec_usize_Global_spec:
     forall self: t_Vec_usize_Global [view_Vec_usize_Global self]. Seq.length (view_Vec_usize_Global self)
       <= UInt64.t'int const_MAX
-  
+
   function index_Vec_usize_Global [@inline:trivial] (self: t_Vec_usize_Global) (ix: int) : UInt64.t =
     Seq.get (view_Vec_usize_Global self) ix
-  
+
   meta "rewrite_def" function index_Vec_usize_Global
-  
+
   predicate postcondition_clone (self: ()) (args: UInt64.t) (result: UInt64.t) = let self'0 = args in result = self'0
-  
+
   meta "rewrite_def" predicate postcondition_clone
-  
+
   let clone_usize (self: UInt64.t) (return (x: UInt64.t)) = any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:clone ensures] result = self} (! return {result}) ]
-  
+
   let from_elem_global_usize (elem: UInt64.t) (n: UInt64.t) (return (x: t_Vec_usize_Global)) = any
     [ return (result: t_Vec_usize_Global) ->
     {[@stop_split] [@expl:from_elem_global_usize ensures] ([@stop_split] [@expl:from_elem_global ensures #0] Seq.length (view_Vec_usize_Global result)
@@ -35,87 +35,87 @@ module M_knapsack01_dyn
       /\ ([@stop_split] [@expl:from_elem_global ensures #1] forall i: int. 0 <= i /\ i < UInt64.t'int n
         -> index_Vec_usize_Global result i = elem \/ postcondition_clone () elem (index_Vec_usize_Global result i))}
       (! return {result}) ]
-  
+
   type t_Vec_Item_Name_Global
-  
+
   type t_Name
-  
+
   type t_Item_Name = { name: t_Name; weight: UInt64.t; value: UInt64.t }
-  
+
   predicate inv_Name (_1: t_Name)
-  
+
   predicate inv_Item_Name (_1: t_Item_Name)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Item_Name [inv_Item_Name _1]. inv_Item_Name _1 = inv_Name _1.name
-  
+
   predicate invariant_ref_Item_Name [@inline:trivial] (self: t_Item_Name) = inv_Item_Name self
-  
+
   meta "rewrite_def" predicate invariant_ref_Item_Name
-  
+
   predicate inv_ref_Item_Name [@inline:trivial] (_1: t_Item_Name) = invariant_ref_Item_Name _1
-  
+
   meta "rewrite_def" predicate inv_ref_Item_Name
-  
+
   predicate invariant_Seq_Item_Name [@inline:trivial] (self: Seq.seq t_Item_Name) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_Item_Name (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_Item_Name
-  
+
   predicate inv_Seq_Item_Name [@inline:trivial] (_1: Seq.seq t_Item_Name) = invariant_Seq_Item_Name _1
-  
+
   meta "rewrite_def" predicate inv_Seq_Item_Name
-  
+
   function view_Vec_Item_Name_Global (self: t_Vec_Item_Name_Global) : Seq.seq t_Item_Name
-  
+
   axiom view_Vec_Item_Name_Global_spec:
     forall self: t_Vec_Item_Name_Global [view_Vec_Item_Name_Global self]. Seq.length (view_Vec_Item_Name_Global self)
       <= UInt64.t'int const_MAX
-  
+
   predicate invariant_Vec_Item_Name_Global (self: t_Vec_Item_Name_Global) =
     inv_Seq_Item_Name (view_Vec_Item_Name_Global self)
-  
+
   predicate inv_Vec_Item_Name_Global (_1: t_Vec_Item_Name_Global)
-  
+
   axiom inv_axiom'0: forall _1: t_Vec_Item_Name_Global [inv_Vec_Item_Name_Global _1]. inv_Vec_Item_Name_Global _1
       -> invariant_Vec_Item_Name_Global _1
-  
+
   predicate invariant_ref_Vec_Item_Name_Global [@inline:trivial] (self: t_Vec_Item_Name_Global) =
     inv_Vec_Item_Name_Global self
-  
+
   meta "rewrite_def" predicate invariant_ref_Vec_Item_Name_Global
-  
+
   predicate inv_ref_Vec_Item_Name_Global [@inline:trivial] (_1: t_Vec_Item_Name_Global) =
     invariant_ref_Vec_Item_Name_Global _1
-  
+
   meta "rewrite_def" predicate inv_ref_Vec_Item_Name_Global
-  
+
   let len_Item_Name (self: t_Vec_Item_Name_Global) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:len 'self' type invariant] inv_ref_Vec_Item_Name_Global self}
     any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] UInt64.t'int result
       = Seq.length (view_Vec_Item_Name_Global self)}
       (! return {result}) ]
-  
+
   type t_Vec_Vec_usize_Global_Global
-  
+
   function view_Vec_Vec_usize_Global_Global (self: t_Vec_Vec_usize_Global_Global) : Seq.seq t_Vec_usize_Global
-  
+
   axiom view_Vec_Vec_usize_Global_Global_spec:
     forall self: t_Vec_Vec_usize_Global_Global [view_Vec_Vec_usize_Global_Global self]. Seq.length (view_Vec_Vec_usize_Global_Global self)
       <= UInt64.t'int const_MAX
-  
+
   function index_Vec_Vec_usize_Global_Global [@inline:trivial] (self: t_Vec_Vec_usize_Global_Global) (ix: int) : t_Vec_usize_Global
    = Seq.get (view_Vec_Vec_usize_Global_Global self) ix
-  
+
   meta "rewrite_def" function index_Vec_Vec_usize_Global_Global
-  
+
   predicate postcondition_clone'0 (self: ()) (args: t_Vec_usize_Global) (result: t_Vec_usize_Global) =
     let self'0 = args in Seq.length (view_Vec_usize_Global self'0) = Seq.length (view_Vec_usize_Global result)
     /\ (forall i: int. 0 <= i /\ i < Seq.length (view_Vec_usize_Global self'0)
       -> postcondition_clone () (Seq.get (view_Vec_usize_Global self'0) i) (Seq.get (view_Vec_usize_Global result) i))
-  
+
   meta "rewrite_def" predicate postcondition_clone'0
-  
+
   let clone_Vec_usize_Global (self: t_Vec_usize_Global) (return (x: t_Vec_usize_Global)) = any
     [ return (result: t_Vec_usize_Global) ->
     {[@stop_split] [@expl:clone_Vec_usize_Global ensures] ([@stop_split] [@expl:clone ensures #0] Seq.length (view_Vec_usize_Global self)
@@ -123,7 +123,7 @@ module M_knapsack01_dyn
       /\ ([@stop_split] [@expl:clone ensures #1] forall i: int. 0 <= i /\ i < Seq.length (view_Vec_usize_Global self)
         -> postcondition_clone () (Seq.get (view_Vec_usize_Global self) i) (Seq.get (view_Vec_usize_Global result) i))}
       (! return {result}) ]
-  
+
   let from_elem_global_Vec_usize_Global (elem: t_Vec_usize_Global) (n: UInt64.t)
     (return (x: t_Vec_Vec_usize_Global_Global)) = any
     [ return (result: t_Vec_Vec_usize_Global_Global) ->
@@ -133,66 +133,66 @@ module M_knapsack01_dyn
         -> index_Vec_Vec_usize_Global_Global result i = elem
         \/ postcondition_clone'0 () elem (index_Vec_Vec_usize_Global_Global result i))}
       (! return {result}) ]
-  
+
   type t_Range_usize = { start: UInt64.t; end': UInt64.t }
-  
+
   let into_iter_Range_usize (self: t_Range_usize) (return (x: t_Range_usize)) = any
     [ return (result: t_Range_usize) -> {[@stop_split] [@expl:into_iter ensures] result = self} (! return {result}) ]
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
-  
+
   meta "rewrite_def" function deep_model_usize
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate steps_usize [@inline:trivial] (self: UInt64.t) (count: int) (other: UInt64.t) =
     UInt64.t'int self + count = UInt64.t'int other
-  
+
   meta "rewrite_def" predicate steps_usize
-  
+
   predicate produces_Range_usize (self: t_Range_usize) (visited: Seq.seq UInt64.t) (o: t_Range_usize) =
     self.end' = o.end'
     /\ deep_model_usize self.start <= deep_model_usize o.start
     /\ (gt_log_Int (Seq.length visited) 0 -> deep_model_usize o.start <= deep_model_usize o.end')
     /\ steps_usize self.start (Seq.length visited) o.start
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> steps_usize self.start i (Seq.get visited i))
-  
+
   function produces_trans_Range_usize (a: t_Range_usize) (ab: Seq.seq UInt64.t) (b: t_Range_usize) (bc: Seq.seq UInt64.t) (c: t_Range_usize) : ()
-  
+
   axiom produces_trans_Range_usize_spec:
     forall a: t_Range_usize, ab: Seq.seq UInt64.t, b: t_Range_usize, bc: Seq.seq UInt64.t, c: t_Range_usize. produces_Range_usize a ab b
       -> produces_Range_usize b bc c -> produces_Range_usize a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Range_usize (self: t_Range_usize) : ()
-  
+
   axiom produces_refl_Range_usize_spec:
     forall self: t_Range_usize. produces_Range_usize self (Seq.empty: Seq.seq UInt64.t) self
-  
+
   predicate resolve_refmut_Range_usize [@inline:trivial] (_1: MutBorrow.t t_Range_usize) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Range_usize
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate completed_Range_usize (self: MutBorrow.t t_Range_usize) =
     resolve_refmut_Range_usize self
     /\ ge_log_Int (deep_model_usize self.current.start) (deep_model_usize self.current.end')
-  
+
   let next_Range_usize (self: MutBorrow.t t_Range_usize) (return (x: t_Option_usize)) = any
     [ return (result: t_Option_usize) -> {[@stop_split] [@expl:next ensures] match result with
         | None -> completed_Range_usize self
         | Some v -> produces_Range_usize self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   predicate subseq_rev_Item_Name (s1: Seq.seq t_Item_Name) (i1: int) (s2: Seq.seq t_Item_Name) (i2: int)
-  
+
   axiom subseq_rev_Item_Name_def:
     forall s1: Seq.seq t_Item_Name, i1: int, s2: Seq.seq t_Item_Name, i2: int [subseq_rev_Item_Name s1 i1 s2 i2]. 0
           <= i1
@@ -205,25 +205,25 @@ module M_knapsack01_dyn
         i1 < Seq.length s1 /\ Seq.get s1 i1 = Seq.get s2 (i2 - 1) /\ subseq_rev_Item_Name s1 (i1 + 1) s2 (i2 - 1)
         \/ subseq_rev_Item_Name s1 i1 s2 (i2 - 1)
       )
-  
+
   function sum_weights_Name (s: Seq.seq t_Item_Name) (i: int) : int
-  
+
   axiom sum_weights_Name_def: forall s: Seq.seq t_Item_Name, i: int [sum_weights_Name s i]. 0 <= i /\ i <= Seq.length s
       -> sum_weights_Name s i
       = (if i = Seq.length s then 0 else UInt64.t'int (Seq.get s i).weight + sum_weights_Name s (i + 1))
-  
+
   axiom sum_weights_Name_spec: forall s: Seq.seq t_Item_Name, i: int [sum_weights_Name s i]. 0 <= i /\ i <= Seq.length s
       -> ge_log_Int (sum_weights_Name s i) 0
-  
+
   function sum_values_Name (s: Seq.seq t_Item_Name) (i: int) : int
-  
+
   axiom sum_values_Name_def: forall s: Seq.seq t_Item_Name, i: int [sum_values_Name s i]. ge_log_Int i 0
         /\ i <= Seq.length s
       -> sum_values_Name s i
       = (if i = Seq.length s then 0 else UInt64.t'int (Seq.get s i).value + sum_values_Name s (i + 1))
-  
+
   function m_Name (items: Seq.seq t_Item_Name) (i: int) (w: int) : int
-  
+
   axiom m_Name_def: forall items: Seq.seq t_Item_Name, i: int, w: int [m_Name items i w]. 0 <= i
         /\ i <= Seq.length items
       -> 0 <= w
@@ -236,23 +236,23 @@ module M_knapsack01_dyn
         else
           MinMax.max (m_Name items (i - 1) w) (m_Name items (i - 1) (w - UInt64.t'int (Seq.get items (i - 1)).weight)
           + UInt64.t'int (Seq.get items (i - 1)).value)
-      
+
       )
-  
+
   axiom m_Name_spec: forall items: Seq.seq t_Item_Name, i: int, w: int [m_Name items i w]. 0 <= i
         /\ i <= Seq.length items -> 0 <= w -> ge_log_Int (m_Name items i w) 0
-  
+
   axiom m_Name_spec'0: forall items: Seq.seq t_Item_Name, i: int, w: int [m_Name items i w]. 0 <= i
         /\ i <= Seq.length items
       -> 0 <= w
       -> (forall s: Seq.seq t_Item_Name, j: int. 0 <= j
           /\ j <= Seq.length s /\ subseq_rev_Item_Name s j items i /\ sum_weights_Name s j <= w
         -> sum_values_Name s j <= m_Name items i w)
-  
+
   predicate inv_Seq_usize [@inline:trivial] (_1: Seq.seq UInt64.t) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_usize
-  
+
   let elim_Some (_x: t_Option_usize) (return (f0: UInt64.t)) = any
     [ _k (f0: UInt64.t) -> {Some f0 = _x} (! return {f0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -260,17 +260,17 @@ module M_knapsack01_dyn
         | _ -> false
         end}
       any) ]
-  
+
   predicate in_bounds_usize [@inline:trivial] (self: UInt64.t) (seq: Seq.seq t_Item_Name) =
     UInt64.t'int self < Seq.length seq
-  
+
   meta "rewrite_def" predicate in_bounds_usize
-  
+
   predicate has_value_usize [@inline:trivial] (self: UInt64.t) (seq: Seq.seq t_Item_Name) (out: t_Item_Name) =
     Seq.get seq (UInt64.t'int self) = out
-  
+
   meta "rewrite_def" predicate has_value_usize
-  
+
   let index_Vec_Item_Name_Global (self: t_Vec_Item_Name_Global) (index: UInt64.t) (return (x: t_Item_Name)) =
   {[@stop_split] [@expl:index_Vec_Item_Name_Global requires] ([@stop_split] [@expl:index 'self' type invariant] inv_ref_Vec_Item_Name_Global self)
     /\ ([@stop_split] [@expl:index requires] in_bounds_usize index (view_Vec_Item_Name_Global self))}
@@ -279,21 +279,21 @@ module M_knapsack01_dyn
     {[@stop_split] [@expl:index_Vec_Item_Name_Global ensures] ([@stop_split] [@expl:index result type invariant] inv_ref_Item_Name result)
       /\ ([@stop_split] [@expl:index ensures] has_value_usize index (view_Vec_Item_Name_Global self) result)}
       (! return {result}) ]
-  
+
   type t_RangeInclusive_usize
-  
+
   predicate inv_RangeInclusive_usize (_1: t_RangeInclusive_usize)
-  
+
   function start_log_RangeInclusive_usize (self: t_RangeInclusive_usize) : UInt64.t
-  
+
   function end_log_RangeInclusive_usize (self: t_RangeInclusive_usize) : UInt64.t
-  
+
   predicate is_empty_log_RangeInclusive_usize (self: t_RangeInclusive_usize)
-  
+
   axiom is_empty_log_RangeInclusive_usize_spec:
     forall self: t_RangeInclusive_usize [is_empty_log_RangeInclusive_usize self]. not is_empty_log_RangeInclusive_usize self
       -> deep_model_usize (start_log_RangeInclusive_usize self) <= deep_model_usize (end_log_RangeInclusive_usize self)
-  
+
   let new_usize (start'0: UInt64.t) (end''0: UInt64.t) (return (x: t_RangeInclusive_usize)) = any
     [ return (result: t_RangeInclusive_usize) ->
     {[@stop_split] [@expl:new_usize ensures] ([@stop_split] [@expl:new result type invariant] inv_RangeInclusive_usize result)
@@ -302,7 +302,7 @@ module M_knapsack01_dyn
       /\ ([@stop_split] [@expl:new ensures #2] deep_model_usize start'0 <= deep_model_usize end''0
       -> not is_empty_log_RangeInclusive_usize result)}
       (! return {result}) ]
-  
+
   let into_iter_RangeInclusive_usize (self: t_RangeInclusive_usize) (return (x: t_RangeInclusive_usize)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_RangeInclusive_usize self}
     any
@@ -310,25 +310,25 @@ module M_knapsack01_dyn
     {[@stop_split] [@expl:into_iter_RangeInclusive_usize ensures] ([@stop_split] [@expl:into_iter result type invariant] inv_RangeInclusive_usize result)
       /\ ([@stop_split] [@expl:into_iter ensures] result = self)}
       (! return {result}) ]
-  
+
   predicate invariant_refmut_RangeInclusive_usize [@inline:trivial] (self: MutBorrow.t t_RangeInclusive_usize) =
     inv_RangeInclusive_usize self.current /\ inv_RangeInclusive_usize self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_RangeInclusive_usize
-  
+
   predicate inv_refmut_RangeInclusive_usize [@inline:trivial] (_1: MutBorrow.t t_RangeInclusive_usize) =
     invariant_refmut_RangeInclusive_usize _1
-  
+
   meta "rewrite_def" predicate inv_refmut_RangeInclusive_usize
-  
+
   predicate is_empty_log_usize (self: Seq.seq UInt64.t)
-  
+
   axiom is_empty_log_usize_def: forall self: Seq.seq UInt64.t [is_empty_log_usize self]. is_empty_log_usize self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_usize_spec: forall self: Seq.seq UInt64.t [is_empty_log_usize self]. is_empty_log_usize self
       = (self = (Seq.empty: Seq.seq UInt64.t))
-  
+
   predicate produces_RangeInclusive_usize (self: t_RangeInclusive_usize) (visited: Seq.seq UInt64.t) (o: t_RangeInclusive_usize) =
     (if is_empty_log_RangeInclusive_usize self then
         is_empty_log_usize visited /\ is_empty_log_RangeInclusive_usize o
@@ -340,25 +340,25 @@ module M_knapsack01_dyn
         else
           steps_usize (start_log_RangeInclusive_usize self) (Seq.length visited) (start_log_RangeInclusive_usize o)
           /\ end_log_RangeInclusive_usize self = end_log_RangeInclusive_usize o
-      
+
       )
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> steps_usize (start_log_RangeInclusive_usize self) i (Seq.get visited i))
-  
+
   function produces_trans_RangeInclusive_usize (a: t_RangeInclusive_usize) (ab: Seq.seq UInt64.t) (b: t_RangeInclusive_usize) (bc: Seq.seq UInt64.t) (c: t_RangeInclusive_usize) : ()
-  
+
   axiom produces_trans_RangeInclusive_usize_spec:
     forall a: t_RangeInclusive_usize, ab: Seq.seq UInt64.t, b: t_RangeInclusive_usize, bc: Seq.seq UInt64.t, c: t_RangeInclusive_usize. produces_RangeInclusive_usize a ab b
       -> produces_RangeInclusive_usize b bc c -> produces_RangeInclusive_usize a (Seq.(++) ab bc) c
-  
+
   function produces_refl_RangeInclusive_usize (self: t_RangeInclusive_usize) : ()
-  
+
   axiom produces_refl_RangeInclusive_usize_spec:
     forall self: t_RangeInclusive_usize. produces_RangeInclusive_usize self (Seq.empty: Seq.seq UInt64.t) self
-  
+
   predicate completed_RangeInclusive_usize (self: MutBorrow.t t_RangeInclusive_usize) =
     is_empty_log_RangeInclusive_usize self.current /\ is_empty_log_RangeInclusive_usize self.final
-  
+
   let next_RangeInclusive_usize (self: MutBorrow.t t_RangeInclusive_usize) (return (x: t_Option_usize)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_RangeInclusive_usize self}
     any
@@ -367,22 +367,22 @@ module M_knapsack01_dyn
         | Some v -> produces_RangeInclusive_usize self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_RangeInclusive_usize [@inline:trivial] (_1: MutBorrow.t t_RangeInclusive_usize) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_RangeInclusive_usize
-  
+
   predicate in_bounds_usize'0 [@inline:trivial] (self: UInt64.t) (seq: Seq.seq t_Vec_usize_Global) =
     UInt64.t'int self < Seq.length seq
-  
+
   meta "rewrite_def" predicate in_bounds_usize'0
-  
+
   predicate has_value_usize'0 [@inline:trivial] (self: UInt64.t) (seq: Seq.seq t_Vec_usize_Global) (out: t_Vec_usize_Global) =
     Seq.get seq (UInt64.t'int self) = out
-  
+
   meta "rewrite_def" predicate has_value_usize'0
-  
+
   let index_Vec_Vec_usize_Global_Global'0 (self: t_Vec_Vec_usize_Global_Global) (index: UInt64.t)
     (return (x: t_Vec_usize_Global)) =
   {[@stop_split] [@expl:index requires] in_bounds_usize'0 index (view_Vec_Vec_usize_Global_Global self)}
@@ -390,34 +390,34 @@ module M_knapsack01_dyn
     [ return (result: t_Vec_usize_Global) ->
     {[@stop_split] [@expl:index ensures] has_value_usize'0 index (view_Vec_Vec_usize_Global_Global self) result}
       (! return {result}) ]
-  
+
   predicate in_bounds_usize'1 [@inline:trivial] (self: UInt64.t) (seq: Seq.seq UInt64.t) =
     UInt64.t'int self < Seq.length seq
-  
+
   meta "rewrite_def" predicate in_bounds_usize'1
-  
+
   predicate has_value_usize'1 [@inline:trivial] (self: UInt64.t) (seq: Seq.seq UInt64.t) (out: UInt64.t) =
     Seq.get seq (UInt64.t'int self) = out
-  
+
   meta "rewrite_def" predicate has_value_usize'1
-  
+
   let index_Vec_usize_Global'0 (self: t_Vec_usize_Global) (index: UInt64.t) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:index requires] in_bounds_usize'1 index (view_Vec_usize_Global self)}
     any
     [ return (result: UInt64.t) ->
     {[@stop_split] [@expl:index ensures] has_value_usize'1 index (view_Vec_usize_Global self) result}
       (! return {result}) ]
-  
+
   let max (a: UInt64.t) (b: UInt64.t) (return (x: UInt64.t)) = any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:max ensures] UInt64.t'int result
       = MinMax.max (UInt64.t'int a) (UInt64.t'int b)}
       (! return {result}) ]
-  
+
   predicate resolve_elswhere_usize [@inline:trivial] (self: UInt64.t) (old': Seq.seq t_Vec_usize_Global) (fin: Seq.seq t_Vec_usize_Global) =
     forall i: int. 0 <= i /\ i <> UInt64.t'int self /\ i < Seq.length old' -> Seq.get old' i = Seq.get fin i
-  
+
   meta "rewrite_def" predicate resolve_elswhere_usize
-  
+
   let index_mut_Vec_Vec_usize_Global_Global (self: MutBorrow.t t_Vec_Vec_usize_Global_Global) (index: UInt64.t)
     (return (x: MutBorrow.t t_Vec_usize_Global)) =
   {[@stop_split] [@expl:index_mut requires] in_bounds_usize'0 index (view_Vec_Vec_usize_Global_Global self.current)}
@@ -429,12 +429,12 @@ module M_knapsack01_dyn
       /\ ([@stop_split] [@expl:index_mut ensures #3] Seq.length (view_Vec_Vec_usize_Global_Global self.final)
       = Seq.length (view_Vec_Vec_usize_Global_Global self.current))}
       (! return {result}) ]
-  
+
   predicate resolve_elswhere_usize'0 [@inline:trivial] (self: UInt64.t) (old': Seq.seq UInt64.t) (fin: Seq.seq UInt64.t) =
     forall i: int. 0 <= i /\ i <> UInt64.t'int self /\ i < Seq.length old' -> Seq.get old' i = Seq.get fin i
-  
+
   meta "rewrite_def" predicate resolve_elswhere_usize'0
-  
+
   let index_mut_Vec_usize_Global (self: MutBorrow.t t_Vec_usize_Global) (index: UInt64.t)
     (return (x: MutBorrow.t UInt64.t)) =
   {[@stop_split] [@expl:index_mut requires] in_bounds_usize'1 index (view_Vec_usize_Global self.current)}
@@ -446,83 +446,83 @@ module M_knapsack01_dyn
       /\ ([@stop_split] [@expl:index_mut ensures #3] Seq.length (view_Vec_usize_Global self.final)
       = Seq.length (view_Vec_usize_Global self.current))}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_usize [@inline:trivial] (_1: MutBorrow.t UInt64.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_usize
-  
+
   predicate resolve_refmut_Vec_usize_Global [@inline:trivial] (_1: MutBorrow.t t_Vec_usize_Global) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Vec_usize_Global
-  
+
   predicate resolve_RangeInclusive_usize (_1: t_RangeInclusive_usize)
-  
+
   type t_Vec_ref_Item_Name_Global
-  
+
   predicate invariant_ref_ref_Item_Name [@inline:trivial] (self: t_Item_Name) = inv_ref_Item_Name self
-  
+
   meta "rewrite_def" predicate invariant_ref_ref_Item_Name
-  
+
   predicate inv_ref_ref_Item_Name [@inline:trivial] (_1: t_Item_Name) = invariant_ref_ref_Item_Name _1
-  
+
   meta "rewrite_def" predicate inv_ref_ref_Item_Name
-  
+
   predicate invariant_Seq_ref_Item_Name [@inline:trivial] (self: Seq.seq t_Item_Name) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_ref_Item_Name (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_ref_Item_Name
-  
+
   predicate inv_Seq_ref_Item_Name [@inline:trivial] (_1: Seq.seq t_Item_Name) = invariant_Seq_ref_Item_Name _1
-  
+
   meta "rewrite_def" predicate inv_Seq_ref_Item_Name
-  
+
   function view_Vec_ref_Item_Name_Global (self: t_Vec_ref_Item_Name_Global) : Seq.seq t_Item_Name
-  
+
   axiom view_Vec_ref_Item_Name_Global_spec:
     forall self: t_Vec_ref_Item_Name_Global [view_Vec_ref_Item_Name_Global self]. Seq.length (view_Vec_ref_Item_Name_Global self)
       <= UInt64.t'int const_MAX
-  
+
   predicate invariant_Vec_ref_Item_Name_Global (self: t_Vec_ref_Item_Name_Global) =
     inv_Seq_ref_Item_Name (view_Vec_ref_Item_Name_Global self)
-  
+
   predicate inv_Vec_ref_Item_Name_Global (_1: t_Vec_ref_Item_Name_Global)
-  
+
   axiom inv_axiom'1:
     forall _1: t_Vec_ref_Item_Name_Global [inv_Vec_ref_Item_Name_Global _1]. inv_Vec_ref_Item_Name_Global _1
       -> invariant_Vec_ref_Item_Name_Global _1
-  
+
   predicate is_empty_log_ref_Item_Name (self: Seq.seq t_Item_Name)
-  
+
   axiom is_empty_log_ref_Item_Name_def:
     forall self: Seq.seq t_Item_Name [is_empty_log_ref_Item_Name self]. is_empty_log_ref_Item_Name self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_ref_Item_Name_spec:
     forall self: Seq.seq t_Item_Name [is_empty_log_ref_Item_Name self]. is_empty_log_ref_Item_Name self
       = (self = (Seq.empty: Seq.seq t_Item_Name))
-  
+
   let with_capacity_ref_Item_Name (capacity: UInt64.t) (return (x: t_Vec_ref_Item_Name_Global)) = any
     [ return (result: t_Vec_ref_Item_Name_Global) ->
     {[@stop_split] [@expl:with_capacity_ref_Item_Name ensures] ([@stop_split] [@expl:with_capacity result type invariant] inv_Vec_ref_Item_Name_Global result)
       /\ ([@stop_split] [@expl:with_capacity ensures] is_empty_log_ref_Item_Name (view_Vec_ref_Item_Name_Global result))}
       (! return {result}) ]
-  
+
   function index_Vec_ref_Item_Name_Global [@inline:trivial] (self: t_Vec_ref_Item_Name_Global) (ix: int) : t_Item_Name =
     Seq.get (view_Vec_ref_Item_Name_Global self) ix
-  
+
   meta "rewrite_def" function index_Vec_ref_Item_Name_Global
-  
+
   predicate invariant_refmut_Vec_ref_Item_Name_Global [@inline:trivial] (self: MutBorrow.t t_Vec_ref_Item_Name_Global) =
     inv_Vec_ref_Item_Name_Global self.current /\ inv_Vec_ref_Item_Name_Global self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Vec_ref_Item_Name_Global
-  
+
   predicate inv_refmut_Vec_ref_Item_Name_Global [@inline:trivial] (_1: MutBorrow.t t_Vec_ref_Item_Name_Global) =
     invariant_refmut_Vec_ref_Item_Name_Global _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Vec_ref_Item_Name_Global
-  
+
   let push_ref_Item_Name (self: MutBorrow.t t_Vec_ref_Item_Name_Global) (value'0: t_Item_Name) (return (x: ())) =
   {[@stop_split] [@expl:push_ref_Item_Name requires] ([@stop_split] [@expl:push 'self' type invariant] inv_refmut_Vec_ref_Item_Name_Global self)
     /\ ([@stop_split] [@expl:push 'value' type invariant] inv_ref_Item_Name value'0)}
@@ -530,16 +530,16 @@ module M_knapsack01_dyn
     [ return (result: ()) -> {[@stop_split] [@expl:push ensures] view_Vec_ref_Item_Name_Global self.final
       = Seq.snoc (view_Vec_ref_Item_Name_Global self.current) value'0}
       (! return {result}) ]
-  
+
   function index_Vec_Item_Name_Global'0 [@inline:trivial] (self: t_Vec_Item_Name_Global) (ix: int) : t_Item_Name =
     Seq.get (view_Vec_Item_Name_Global self) ix
-  
+
   meta "rewrite_def" function index_Vec_Item_Name_Global'0
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let knapsack01_dyn_Name (items: t_Vec_Item_Name_Global) (max_weight: UInt64.t)
     (return (x: t_Vec_ref_Item_Name_Global)) =
   {[@stop_split] [@expl:knapsack01_dyn_Name requires] ([@stop_split] [@expl:knapsack01_dyn 'items' type invariant] inv_ref_Vec_Item_Name_Global items)
@@ -550,14 +550,14 @@ module M_knapsack01_dyn
       -> UInt64.t'int (index_Vec_Item_Name_Global'0 items i).value <= 10000000)}
     (! bb0
     [ bb0 = s0
-      [ s0 = UInt64.add {max_weight} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &_18 <- _x ] s1)
-      | s1 = from_elem_global_usize {(0: UInt64.t)} {_18} (fun (_x: t_Vec_usize_Global) -> [ &_17 <- _x ] s2)
+      [ s0 = UInt64.add {max_weight} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &_18 <- _x ] s1)
+      | s1 = from_elem_global_usize {0: UInt64.t} {_18} (fun (_x: t_Vec_usize_Global) -> [ &_17 <- _x ] s2)
       | s2 = len_Item_Name {items} (fun (_x: UInt64.t) -> [ &_21 <- _x ] s3)
-      | s3 = UInt64.add {_21} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &_20 <- _x ] s4)
+      | s3 = UInt64.add {_21} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &_20 <- _x ] s4)
       | s4 = from_elem_global_Vec_usize_Global {_17} {_20}
           (fun (_x: t_Vec_Vec_usize_Global_Global) -> [ &best_value <- _x ] s5)
       | s5 = len_Item_Name {items} (fun (_x: UInt64.t) -> [ &_26 <- _x ] s6)
-      | s6 = [ &_25 <- { start = (0: UInt64.t); end' = _26 } ] s7
+      | s6 = [ &_25 <- { start = 0: UInt64.t; end' = _26 } ] s7
       | s7 = into_iter_Range_usize {_25} (fun (_x: t_Range_usize) -> [ &_24 <- _x ] s8)
       | s8 = [ &iter <- _24 ] s9
       | s9 = [ &iter_old <- iter ] s10
@@ -596,7 +596,7 @@ module M_knapsack01_dyn
           | s3 = [ &i <- __creusot_proc_iter_elem ] s4
           | s4 = index_Vec_Item_Name_Global {items} {i} (fun (_x: t_Item_Name) -> [ &_73 <- _x ] s5)
           | s5 = [ &it <- _73 ] s6
-          | s6 = new_usize {(0: UInt64.t)} {max_weight} (fun (_x: t_RangeInclusive_usize) -> [ &_77 <- _x ] s7)
+          | s6 = new_usize {0: UInt64.t} {max_weight} (fun (_x: t_RangeInclusive_usize) -> [ &_77 <- _x ] s7)
           | s7 = into_iter_RangeInclusive_usize {_77} (fun (_x: t_RangeInclusive_usize) -> [ &_76 <- _x ] s8)
           | s8 = [ &iter'0 <- _76 ] s9
           | s9 = [ &iter_old'0 <- iter'0 ] s10
@@ -668,7 +668,7 @@ module M_knapsack01_dyn
               [ s0 = MutBorrow.borrow_mut <t_Vec_Vec_usize_Global_Global> {best_value}
                   (fun (_bor: MutBorrow.t t_Vec_Vec_usize_Global_Global) ->
                     [ &_158 <- _bor ] [ &best_value <- _bor.final ] s1)
-              | s1 = UInt64.add {i} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &_159 <- _x ] s2)
+              | s1 = UInt64.add {i} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &_159 <- _x ] s2)
               | s2 = index_mut_Vec_Vec_usize_Global_Global {_158} {_159}
                   (fun (_x: MutBorrow.t t_Vec_usize_Global) -> [ &_157 <- _x ] s3)
               | s3 = MutBorrow.borrow_final <t_Vec_usize_Global> {_157.current} {MutBorrow.get_id _157}
@@ -717,10 +717,10 @@ module M_knapsack01_dyn
         [ s0 = [ &_190 <- UInt64.lt (0: UInt64.t) j ] s1
         | s1 = any [ br0 -> {_190 = false} (! bb56) | br1 -> {_190} (! bb46) ] ]
         [ bb46 = s0
-          [ s0 = UInt64.sub {j} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &j <- _x ] s1)
+          [ s0 = UInt64.sub {j} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &j <- _x ] s1)
           | s1 = index_Vec_Item_Name_Global {items} {j} (fun (_x: t_Item_Name) -> [ &_193 <- _x ] s2)
           | s2 = [ &it'0 <- _193 ] s3
-          | s3 = UInt64.add {j} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &_202 <- _x ] s4)
+          | s3 = UInt64.add {j} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &_202 <- _x ] s4)
           | s4 = index_Vec_Vec_usize_Global_Global'0 {best_value} {_202}
               (fun (_x: t_Vec_usize_Global) -> [ &_200 <- _x ] s5)
           | s5 = index_Vec_usize_Global'0 {_200} {left_weight} (fun (_x: UInt64.t) -> [ &_198 <- _x ] s6)
@@ -820,17 +820,17 @@ module M_m
   use creusot.int.UInt64
   use int.MinMax
   use int.Int
-  
+
   type t_Name
-  
+
   type t_Item_Name = { name: t_Name; weight: UInt64.t; value: UInt64.t }
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate subseq_rev_Item_Name (s1: Seq.seq t_Item_Name) (i1: int) (s2: Seq.seq t_Item_Name) (i2: int)
-  
+
   axiom subseq_rev_Item_Name_def:
     forall s1: Seq.seq t_Item_Name, i1: int, s2: Seq.seq t_Item_Name, i2: int [subseq_rev_Item_Name s1 i1 s2 i2]. 0
           <= i1
@@ -843,44 +843,44 @@ module M_m
         i1 < Seq.length s1 /\ Seq.get s1 i1 = Seq.get s2 (i2 - 1) /\ subseq_rev_Item_Name s1 (i1 + 1) s2 (i2 - 1)
         \/ subseq_rev_Item_Name s1 i1 s2 (i2 - 1)
       )
-  
+
   function sum_weights_Name (s: Seq.seq t_Item_Name) (i: int) : int
-  
+
   axiom sum_weights_Name_def: forall s: Seq.seq t_Item_Name, i: int [sum_weights_Name s i]. 0 <= i /\ i <= Seq.length s
       -> sum_weights_Name s i
       = (if i = Seq.length s then 0 else UInt64.t'int (Seq.get s i).weight + sum_weights_Name s (i + 1))
-  
+
   axiom sum_weights_Name_spec: forall s: Seq.seq t_Item_Name, i: int [sum_weights_Name s i]. 0 <= i /\ i <= Seq.length s
       -> ge_log_Int (sum_weights_Name s i) 0
-  
+
   function sum_values_Name (s: Seq.seq t_Item_Name) (i: int) : int
-  
+
   axiom sum_values_Name_def: forall s: Seq.seq t_Item_Name, i: int [sum_values_Name s i]. ge_log_Int i 0
         /\ i <= Seq.length s
       -> sum_values_Name s i
       = (if i = Seq.length s then 0 else UInt64.t'int (Seq.get s i).value + sum_values_Name s (i + 1))
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate well_founded_relation_Int [@inline:trivial] (self: int) (other: int) =
     ge_log_Int self 0 /\ gt_log_Int self other
-  
+
   meta "rewrite_def" predicate well_founded_relation_Int
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant items : Seq.seq t_Item_Name
-  
+
   constant i : int
-  
+
   constant w : int
-  
+
   function m_Name (items: Seq.seq t_Item_Name) (i: int) (w: int) : int
-  
+
   goal vc_m_Name: 0 <= i /\ i <= Seq.length items
     -> 0 <= w
     -> (if i = 0 then
@@ -928,18 +928,18 @@ module M_m
         /\ ([@stop_split] [@expl:m ensures #1] forall s: Seq.seq t_Item_Name, j: int. 0 <= j
             /\ j <= Seq.length s /\ subseq_rev_Item_Name s j items i /\ sum_weights_Name s j <= w
           -> sum_values_Name s j <= result))))
-    
+
     )
 end
 module M_max
   use creusot.int.UInt64
   use creusot.prelude.Any
   use int.MinMax
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let max (a: UInt64.t) (b: UInt64.t) (return (x: UInt64.t)) = (! bb0
     [ bb0 = s0 [ s0 = [ &_6 <- UInt64.lt a b ] s1 | s1 = any [ br0 -> {_6 = false} (! bb2) | br1 -> {_6} (! bb1) ] ]
     | bb1 = s0 [ s0 = [ &_ret <- b ] s1 | s1 = return {_ret} ]
@@ -952,36 +952,36 @@ end
 module M_subseq_rev
   use seq.Seq
   use int.Int
-  
+
   type t_T
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate well_founded_relation_Int [@inline:trivial] (self: int) (other: int) =
     ge_log_Int self 0 /\ gt_log_Int self other
-  
+
   meta "rewrite_def" predicate well_founded_relation_Int
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant s1 : Seq.seq t_T
-  
+
   constant i1 : int
-  
+
   constant s2 : Seq.seq t_T
-  
+
   constant i2 : int
-  
+
   predicate subseq_rev_T (s1: Seq.seq t_T) (i1: int) (s2: Seq.seq t_T) (i2: int)
-  
+
   goal vc_subseq_rev_T: 0 <= i1 /\ i1 <= Seq.length s1
     -> 0 <= i2 /\ i2 <= Seq.length s2
     -> (if i2 = 0 then
@@ -1006,47 +1006,47 @@ module M_subseq_rev
               /\ i1 <= Seq.length s1)
             /\ ([@stop_split] [@expl:subseq_rev requires #1] 0 <= i2 - 1 /\ i2 - 1 <= Seq.length s2))
           /\ ([@expl:variant decreases] well_founded_relation_Int i2 (i2 - 1))
-      
+
       else
         ([@stop_split] [@expl:subseq_rev requires] ([@stop_split] [@expl:subseq_rev requires #0] 0 <= i1
             /\ i1 <= Seq.length s1)
           /\ ([@stop_split] [@expl:subseq_rev requires #1] 0 <= i2 - 1 /\ i2 - 1 <= Seq.length s2))
         /\ ([@expl:variant decreases] well_founded_relation_Int i2 (i2 - 1))
-    
+
     )
 end
 module M_sum_values
   use seq.Seq
   use creusot.int.UInt64
   use int.Int
-  
+
   type t_Name
-  
+
   type t_Item_Name = { name: t_Name; weight: UInt64.t; value: UInt64.t }
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate well_founded_relation_Int [@inline:trivial] (self: int) (other: int) =
     ge_log_Int self 0 /\ gt_log_Int self other
-  
+
   meta "rewrite_def" predicate well_founded_relation_Int
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant s : Seq.seq t_Item_Name
-  
+
   constant i : int
-  
+
   function sum_values_Name (s: Seq.seq t_Item_Name) (i: int) : int
-  
+
   goal vc_sum_values_Name: ge_log_Int i 0 /\ i <= Seq.length s
     -> (if i = Seq.length s then
       true
@@ -1059,34 +1059,34 @@ module M_sum_weights
   use seq.Seq
   use creusot.int.UInt64
   use int.Int
-  
+
   type t_Name
-  
+
   type t_Item_Name = { name: t_Name; weight: UInt64.t; value: UInt64.t }
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate well_founded_relation_Int [@inline:trivial] (self: int) (other: int) =
     ge_log_Int self 0 /\ gt_log_Int self other
-  
+
   meta "rewrite_def" predicate well_founded_relation_Int
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant s : Seq.seq t_Item_Name
-  
+
   constant i : int
-  
+
   function sum_weights_Name (s: Seq.seq t_Item_Name) (i: int) : int
-  
+
   goal vc_sum_weights_Name: 0 <= i /\ i <= Seq.length s
     -> (if i = Seq.length s then
       [@stop_split] [@expl:sum_weights ensures] ge_log_Int 0 0

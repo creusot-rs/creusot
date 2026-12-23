@@ -5,110 +5,110 @@ module M_chars
   use creusot.int.UInt64
   use seq.Seq
   use int.Int
-  
+
   constant const_MAX: Char.t = Char.of_int 1114111
-  
+
   type t_Range_char = { start: Char.t; end': Char.t }
-  
+
   type t_Option_char = None | Some Char.t
-  
+
   function deep_model_char [@inline:trivial] (self: Char.t) : int = Char.to_int self
-  
+
   meta "rewrite_def" function deep_model_char
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate steps_char [@inline:trivial] (self: Char.t) (count: int) (other: Char.t) =
     (Char.to_int self < 55296 /\ Char.to_int other < 55296
         \/ ge_log_Int (Char.to_int self) 57344 /\ ge_log_Int (Char.to_int other) 57344
       -> Char.to_int self + count = Char.to_int other)
     /\ (Char.to_int self < 55296 /\ 57344 <= Char.to_int other -> Char.to_int self + count + 2048 = Char.to_int other)
     /\ (Char.to_int other < 55296 /\ 57344 <= Char.to_int self -> Char.to_int self + count - 2048 = Char.to_int other)
-  
+
   meta "rewrite_def" predicate steps_char
-  
+
   predicate produces_Range_char (self: t_Range_char) (visited: Seq.seq Char.t) (o: t_Range_char) =
     self.end' = o.end'
     /\ deep_model_char self.start <= deep_model_char o.start
     /\ (gt_log_Int (Seq.length visited) 0 -> deep_model_char o.start <= deep_model_char o.end')
     /\ steps_char self.start (Seq.length visited) o.start
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> steps_char self.start i (Seq.get visited i))
-  
+
   function produces_trans_Range_char (a: t_Range_char) (ab: Seq.seq Char.t) (b: t_Range_char) (bc: Seq.seq Char.t) (c: t_Range_char) : ()
-  
+
   axiom produces_trans_Range_char_spec:
     forall a: t_Range_char, ab: Seq.seq Char.t, b: t_Range_char, bc: Seq.seq Char.t, c: t_Range_char. produces_Range_char a ab b
       -> produces_Range_char b bc c -> produces_Range_char a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Range_char (self: t_Range_char) : ()
-  
+
   axiom produces_refl_Range_char_spec:
     forall self: t_Range_char. produces_Range_char self (Seq.empty: Seq.seq Char.t) self
-  
+
   predicate resolve_refmut_Range_char [@inline:trivial] (_1: MutBorrow.t t_Range_char) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Range_char
-  
+
   predicate completed_Range_char (self: MutBorrow.t t_Range_char) =
     resolve_refmut_Range_char self
     /\ ge_log_Int (deep_model_char self.current.start) (deep_model_char self.current.end')
-  
+
   let next_Range_char (self: MutBorrow.t t_Range_char) (return (x: t_Option_char)) = any
     [ return (result: t_Option_char) -> {[@stop_split] [@expl:next ensures] match result with
         | None -> completed_Range_char self
         | Some v -> produces_Range_char self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   type tup2_ref_Option_char_ref_Option_char = { f0: t_Option_char; f1: t_Option_char }
-  
+
   type t_Option_Int = None'0 | Some'0 int
-  
+
   function deep_model_Option_char [@inline:trivial] (self: t_Option_char) : t_Option_Int = match self with
       | Some t -> Some'0 (deep_model_char t)
       | None -> None'0
       end
-  
+
   meta "rewrite_def" function deep_model_Option_char
-  
+
   function deep_model_ref_Option_char [@inline:trivial] (self: t_Option_char) : t_Option_Int =
     deep_model_Option_char self
-  
+
   meta "rewrite_def" function deep_model_ref_Option_char
-  
+
   let eq_Option_char (self: t_Option_char) (other: t_Option_char) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result
       = (deep_model_ref_Option_char self = deep_model_ref_Option_char other)}
       (! return {result}) ]
-  
+
   let backward_char (start'0: Char.t) (count: UInt64.t) (return (x: Char.t)) =
   {[@stop_split] [@expl:backward requires] exists r: Char.t. steps_char start'0 (- UInt64.t'int count) r}
     any
     [ return (result: Char.t) ->
     {[@stop_split] [@expl:backward ensures] steps_char start'0 (- UInt64.t'int count) result}
       (! return {result}) ]
-  
+
   type tup2_ref_char_ref_char = { f0'0: Char.t; f1'0: Char.t }
-  
+
   let backward_checked_char (start'0: Char.t) (count: UInt64.t) (return (x: t_Option_char)) = any
     [ return (result: t_Option_char) -> {[@stop_split] [@expl:backward_checked ensures] match result with
         | None -> forall end''0: Char.t. not steps_char start'0 (- UInt64.t'int count) end''0
         | Some end''0 -> steps_char start'0 (- UInt64.t'int count) end''0
         end}
       (! return {result}) ]
-  
+
   type t_AssertKind = Eq | Ne | Match
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let chars (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = [ &r <- { start = Char.of_int 55295; end' = const_MAX } ] s1
@@ -144,7 +144,7 @@ module M_chars
       | s6 = eq_Option_char {left_val'0} {right_val'0} (fun (_x: bool) -> [ &_32 <- _x ] s7)
       | s7 = any [ br0 -> {_32 = false} (! bb8) | br1 -> {_32} (! bb7) ] ]
     | bb7 = s0
-      [ s0 = backward_char {Char.of_int 57344} {(1: UInt64.t)} (fun (_x: Char.t) -> [ &_47 <- _x ] s1)
+      [ s0 = backward_char {Char.of_int 57344} {1: UInt64.t} (fun (_x: Char.t) -> [ &_47 <- _x ] s1)
       | s1 = bb0'0
         [ bb0'0 = s0'0 [ s0'0 = [ &_ret'0 <- Char.of_int 55295 ] s1'0 | s1'0 = _const_ret {_ret'0} ] ]
         [ & _ret'0: Char.t = Any.any_l () ] [ _const_ret (_const: Char.t) -> [ &_108 <- _const ] s2 ]
@@ -168,7 +168,7 @@ module M_chars
       | s7 = eq_Option_char {left_val'2} {right_val'2} (fun (_x: bool) -> [ &_74 <- _x ] s8)
       | s8 = any [ br0 -> {_74 = false} (! bb15) | br1 -> {_74} (! bb14) ] ]
     | bb14 = s0
-      [ s0 = backward_checked_char {Char.of_int 0} {(1: UInt64.t)} (fun (_x: t_Option_char) -> [ &_89 <- _x ] s1)
+      [ s0 = backward_checked_char {Char.of_int 0} {1: UInt64.t} (fun (_x: t_Option_char) -> [ &_89 <- _x ] s1)
       | s1 = bb0'0
         [ bb0'0 = s0'0 [ s0'0 = [ &_1 <- None ] s1'0 | s1'0 = [ &_ret'0 <- _1 ] s2'0 | s2'0 = _const_ret {_ret'0} ] ]
         [ & _ret'0: t_Option_char = Any.any_l () | & _1: t_Option_char = Any.any_l () ]
@@ -264,69 +264,69 @@ module M_test_split_at
   use seq.Seq
   use map.Map
   use int.Int
-  
+
   function view_str (self: string) : Seq.seq Char.t
-  
+
   type tup2_ref_str_ref_str = { f0: string; f1: string }
-  
+
   predicate is_empty_log_Seq_u8 (self: Seq.seq (Seq.seq UInt8.t))
-  
+
   axiom is_empty_log_Seq_u8_def:
     forall self: Seq.seq (Seq.seq UInt8.t) [is_empty_log_Seq_u8 self]. is_empty_log_Seq_u8 self = (Seq.length self = 0)
-  
+
   axiom is_empty_log_Seq_u8_spec:
     forall self: Seq.seq (Seq.seq UInt8.t) [is_empty_log_Seq_u8 self]. is_empty_log_Seq_u8 self
       = (self = (Seq.empty: Seq.seq (Seq.seq UInt8.t)))
-  
+
   type t_RangeFrom_Int = { start: int }
-  
+
   function index_Seq_Seq_u8 [@inline:trivial] (self: Seq.seq (Seq.seq UInt8.t)) (range: t_RangeFrom_Int) : Seq.seq (Seq.seq UInt8.t)
    = Seq.([..]) self range.start (Seq.length self)
-  
+
   meta "rewrite_def" function index_Seq_Seq_u8
-  
+
   function tail_Seq_u8 [@inline:trivial] (self: Seq.seq (Seq.seq UInt8.t)) : Seq.seq (Seq.seq UInt8.t) =
     index_Seq_Seq_u8 self { start = 1 }
-  
+
   meta "rewrite_def" function tail_Seq_u8
-  
+
   function flatten_u8 (self: Seq.seq (Seq.seq UInt8.t)) : Seq.seq UInt8.t
-  
+
   axiom flatten_u8_def: forall self: Seq.seq (Seq.seq UInt8.t) [flatten_u8 self]. flatten_u8 self
       = (if is_empty_log_Seq_u8 self then
         Seq.empty: Seq.seq UInt8.t
       else
         Seq.(++) (Seq.get self 0) (flatten_u8 (tail_Seq_u8 self))
       )
-  
+
   function map_char (self: Seq.seq Char.t) (m: Map.map Char.t (Seq.seq UInt8.t)) : Seq.seq (Seq.seq UInt8.t)
-  
+
   axiom map_char_spec:
     forall self: Seq.seq Char.t, m: Map.map Char.t (Seq.seq UInt8.t) [map_char self m]. Seq.length (map_char self m)
       = Seq.length self
-  
+
   axiom map_char_spec'0:
     forall self: Seq.seq Char.t, m: Map.map Char.t (Seq.seq UInt8.t) [map_char self m]. forall i: int. 0 <= i
           /\ i < Seq.length self -> Seq.get (map_char self m) i = (@) m (Seq.get self i)
-  
+
   function flat_map_char [@inline:trivial] (self: Seq.seq Char.t) (f: Map.map Char.t (Seq.seq UInt8.t)) : Seq.seq UInt8.t
    = flatten_u8 (map_char self f)
-  
+
   meta "rewrite_def" function flat_map_char
-  
+
   function to_utf8_char (self: Char.t) : Seq.seq UInt8.t
-  
+
   axiom to_utf8_char_spec: forall self: Char.t [to_utf8_char self]. 1 <= Seq.length (to_utf8_char self)
       /\ Seq.length (to_utf8_char self) <= 4
-  
+
   axiom to_utf8_char_spec'0: forall self: Char.t [to_utf8_char self]. (Char.to_int self <= 127)
       = (Seq.length (to_utf8_char self) = 1)
-  
+
   axiom to_utf8_char_spec'1: forall self: Char.t [to_utf8_char self]. Char.to_int self <= 127
       -> UInt8.t'int (Seq.get (to_utf8_char self) 0) = Char.to_int self
-  
+
   function to_bytes (self: Seq.seq Char.t) : Seq.seq UInt8.t = flat_map_char self (fun (c: Char.t) -> to_utf8_char c)
-  
+
   let split_at (self: string) (mid: UInt64.t) (return (x: tup2_ref_str_ref_str)) =
   {[@stop_split] [@expl:split_at requires] exists i0: int. 0 <= i0
       /\ i0 <= Seq.length (view_str self) /\ Seq.length (to_bytes (Seq.([..]) (view_str self) 0 i0)) = UInt64.t'int mid}
@@ -336,28 +336,28 @@ module M_test_split_at
         = view_str self)
       /\ ([@stop_split] [@expl:split_at ensures #1] Seq.length (to_bytes (view_str result.f0)) = UInt64.t'int mid)}
       (! return {result}) ]
-  
+
   predicate is_empty_log_char (self: Seq.seq Char.t)
-  
+
   axiom is_empty_log_char_def: forall self: Seq.seq Char.t [is_empty_log_char self]. is_empty_log_char self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_char_spec: forall self: Seq.seq Char.t [is_empty_log_char self]. is_empty_log_char self
       = (self = (Seq.empty: Seq.seq Char.t))
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let test_split_at (s: string) (return (x: tup2_ref_str_ref_str)) =
   {[@stop_split] [@expl:test_split_at requires] ([@stop_split] [@expl:test_split_at requires #0] view_str s
       = Seq.create 1 [|Char.of_int 195|])
     /\ ([@stop_split] [@expl:test_split_at requires #1] to_utf8_char (Char.of_int 195)
-    = Seq.create 2 [|(195: UInt8.t);(131: UInt8.t)|])}
+    = Seq.create 2 [|195: UInt8.t;131: UInt8.t|])}
     (! bb0
     [ bb0 = s0
       [ s0 = {[@expl:assertion] Seq.([..]) (view_str s) 0 1 = view_str s} s1
-      | s1 = split_at {s} {(2: UInt64.t)} (fun (_x: tup2_ref_str_ref_str) -> [ &_ret <- _x ] s2)
+      | s1 = split_at {s} {2: UInt64.t} (fun (_x: tup2_ref_str_ref_str) -> [ &_ret <- _x ] s2)
       | s2 = return {_ret} ] ] [ & _ret: tup2_ref_str_ref_str = Any.any_l () | & s: string = s ])
     [ return (result: tup2_ref_str_ref_str) -> {[@stop_split] [@expl:test_split_at ensures] view_str result.f0
         = view_str s
@@ -372,81 +372,81 @@ module M_test_str_len
   use seq.Seq
   use map.Map
   use int.Int
-  
+
   predicate is_empty_log_Seq_u8 (self: Seq.seq (Seq.seq UInt8.t))
-  
+
   axiom is_empty_log_Seq_u8_def:
     forall self: Seq.seq (Seq.seq UInt8.t) [is_empty_log_Seq_u8 self]. is_empty_log_Seq_u8 self = (Seq.length self = 0)
-  
+
   axiom is_empty_log_Seq_u8_spec:
     forall self: Seq.seq (Seq.seq UInt8.t) [is_empty_log_Seq_u8 self]. is_empty_log_Seq_u8 self
       = (self = (Seq.empty: Seq.seq (Seq.seq UInt8.t)))
-  
+
   type t_RangeFrom_Int = { start: int }
-  
+
   function index_Seq_Seq_u8 [@inline:trivial] (self: Seq.seq (Seq.seq UInt8.t)) (range: t_RangeFrom_Int) : Seq.seq (Seq.seq UInt8.t)
    = Seq.([..]) self range.start (Seq.length self)
-  
+
   meta "rewrite_def" function index_Seq_Seq_u8
-  
+
   function tail_Seq_u8 [@inline:trivial] (self: Seq.seq (Seq.seq UInt8.t)) : Seq.seq (Seq.seq UInt8.t) =
     index_Seq_Seq_u8 self { start = 1 }
-  
+
   meta "rewrite_def" function tail_Seq_u8
-  
+
   function flatten_u8 (self: Seq.seq (Seq.seq UInt8.t)) : Seq.seq UInt8.t
-  
+
   axiom flatten_u8_def: forall self: Seq.seq (Seq.seq UInt8.t) [flatten_u8 self]. flatten_u8 self
       = (if is_empty_log_Seq_u8 self then
         Seq.empty: Seq.seq UInt8.t
       else
         Seq.(++) (Seq.get self 0) (flatten_u8 (tail_Seq_u8 self))
       )
-  
+
   function map_char (self: Seq.seq Char.t) (m: Map.map Char.t (Seq.seq UInt8.t)) : Seq.seq (Seq.seq UInt8.t)
-  
+
   axiom map_char_spec:
     forall self: Seq.seq Char.t, m: Map.map Char.t (Seq.seq UInt8.t) [map_char self m]. Seq.length (map_char self m)
       = Seq.length self
-  
+
   axiom map_char_spec'0:
     forall self: Seq.seq Char.t, m: Map.map Char.t (Seq.seq UInt8.t) [map_char self m]. forall i: int. 0 <= i
           /\ i < Seq.length self -> Seq.get (map_char self m) i = (@) m (Seq.get self i)
-  
+
   function flat_map_char [@inline:trivial] (self: Seq.seq Char.t) (f: Map.map Char.t (Seq.seq UInt8.t)) : Seq.seq UInt8.t
    = flatten_u8 (map_char self f)
-  
+
   meta "rewrite_def" function flat_map_char
-  
+
   function to_utf8_char (self: Char.t) : Seq.seq UInt8.t
-  
+
   axiom to_utf8_char_spec: forall self: Char.t [to_utf8_char self]. 1 <= Seq.length (to_utf8_char self)
       /\ Seq.length (to_utf8_char self) <= 4
-  
+
   axiom to_utf8_char_spec'0: forall self: Char.t [to_utf8_char self]. (Char.to_int self <= 127)
       = (Seq.length (to_utf8_char self) = 1)
-  
+
   axiom to_utf8_char_spec'1: forall self: Char.t [to_utf8_char self]. Char.to_int self <= 127
       -> UInt8.t'int (Seq.get (to_utf8_char self) 0) = Char.to_int self
-  
+
   function to_bytes (self: Seq.seq Char.t) : Seq.seq UInt8.t = flat_map_char self (fun (c: Char.t) -> to_utf8_char c)
-  
+
   function view_str (self: string) : Seq.seq Char.t
-  
+
   let len (self: string) (return (x: UInt64.t)) = any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] UInt64.t'int result
       = Seq.length (to_bytes (view_str self))}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let test_str_len (s: string) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:test_str_len requires] ([@stop_split] [@expl:test_str_len requires #0] view_str s
       = Seq.create 1 [|Char.of_int 195|])
     /\ ([@stop_split] [@expl:test_str_len requires #1] to_utf8_char (Char.of_int 195)
-    = Seq.create 2 [|(195: UInt8.t);(131: UInt8.t)|])}
+    = Seq.create 2 [|195: UInt8.t;131: UInt8.t|])}
     (! bb0
     [ bb0 = s0 [ s0 = len {s} (fun (_x: UInt64.t) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
     [ & _ret: UInt64.t = Any.any_l () | & s: string = s ])
@@ -461,97 +461,97 @@ module M_test_string_len
   use seq.Seq
   use map.Map
   use int.Int
-  
+
   type t_String
-  
+
   predicate inv_String (_1: t_String)
-  
+
   predicate resolve_String (_1: t_String)
-  
+
   predicate invariant_ref_String [@inline:trivial] (self: t_String) = inv_String self
-  
+
   meta "rewrite_def" predicate invariant_ref_String
-  
+
   predicate inv_ref_String [@inline:trivial] (_1: t_String) = invariant_ref_String _1
-  
+
   meta "rewrite_def" predicate inv_ref_String
-  
+
   predicate is_empty_log_Seq_u8 (self: Seq.seq (Seq.seq UInt8.t))
-  
+
   axiom is_empty_log_Seq_u8_def:
     forall self: Seq.seq (Seq.seq UInt8.t) [is_empty_log_Seq_u8 self]. is_empty_log_Seq_u8 self = (Seq.length self = 0)
-  
+
   axiom is_empty_log_Seq_u8_spec:
     forall self: Seq.seq (Seq.seq UInt8.t) [is_empty_log_Seq_u8 self]. is_empty_log_Seq_u8 self
       = (self = (Seq.empty: Seq.seq (Seq.seq UInt8.t)))
-  
+
   type t_RangeFrom_Int = { start: int }
-  
+
   function index_Seq_Seq_u8 [@inline:trivial] (self: Seq.seq (Seq.seq UInt8.t)) (range: t_RangeFrom_Int) : Seq.seq (Seq.seq UInt8.t)
    = Seq.([..]) self range.start (Seq.length self)
-  
+
   meta "rewrite_def" function index_Seq_Seq_u8
-  
+
   function tail_Seq_u8 [@inline:trivial] (self: Seq.seq (Seq.seq UInt8.t)) : Seq.seq (Seq.seq UInt8.t) =
     index_Seq_Seq_u8 self { start = 1 }
-  
+
   meta "rewrite_def" function tail_Seq_u8
-  
+
   function flatten_u8 (self: Seq.seq (Seq.seq UInt8.t)) : Seq.seq UInt8.t
-  
+
   axiom flatten_u8_def: forall self: Seq.seq (Seq.seq UInt8.t) [flatten_u8 self]. flatten_u8 self
       = (if is_empty_log_Seq_u8 self then
         Seq.empty: Seq.seq UInt8.t
       else
         Seq.(++) (Seq.get self 0) (flatten_u8 (tail_Seq_u8 self))
       )
-  
+
   function map_char (self: Seq.seq Char.t) (m: Map.map Char.t (Seq.seq UInt8.t)) : Seq.seq (Seq.seq UInt8.t)
-  
+
   axiom map_char_spec:
     forall self: Seq.seq Char.t, m: Map.map Char.t (Seq.seq UInt8.t) [map_char self m]. Seq.length (map_char self m)
       = Seq.length self
-  
+
   axiom map_char_spec'0:
     forall self: Seq.seq Char.t, m: Map.map Char.t (Seq.seq UInt8.t) [map_char self m]. forall i: int. 0 <= i
           /\ i < Seq.length self -> Seq.get (map_char self m) i = (@) m (Seq.get self i)
-  
+
   function flat_map_char [@inline:trivial] (self: Seq.seq Char.t) (f: Map.map Char.t (Seq.seq UInt8.t)) : Seq.seq UInt8.t
    = flatten_u8 (map_char self f)
-  
+
   meta "rewrite_def" function flat_map_char
-  
+
   function to_utf8_char (self: Char.t) : Seq.seq UInt8.t
-  
+
   axiom to_utf8_char_spec: forall self: Char.t [to_utf8_char self]. 1 <= Seq.length (to_utf8_char self)
       /\ Seq.length (to_utf8_char self) <= 4
-  
+
   axiom to_utf8_char_spec'0: forall self: Char.t [to_utf8_char self]. (Char.to_int self <= 127)
       = (Seq.length (to_utf8_char self) = 1)
-  
+
   axiom to_utf8_char_spec'1: forall self: Char.t [to_utf8_char self]. Char.to_int self <= 127
       -> UInt8.t'int (Seq.get (to_utf8_char self) 0) = Char.to_int self
-  
+
   function to_bytes (self: Seq.seq Char.t) : Seq.seq UInt8.t = flat_map_char self (fun (c: Char.t) -> to_utf8_char c)
-  
+
   function view_String (self: t_String) : Seq.seq Char.t
-  
+
   let len (self: t_String) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:len 'self' type invariant] inv_ref_String self}
     any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] UInt64.t'int result
       = Seq.length (to_bytes (view_String self))}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let test_string_len (s: t_String) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:test_string_len requires] ([@stop_split] [@expl:test_string_len 's' type invariant] inv_String s)
     /\ ([@stop_split] [@expl:test_string_len requires #0] view_String s = Seq.create 1 [|Char.of_int 195|])
     /\ ([@stop_split] [@expl:test_string_len requires #1] to_utf8_char (Char.of_int 195)
-    = Seq.create 2 [|(195: UInt8.t);(131: UInt8.t)|])}
+    = Seq.create 2 [|195: UInt8.t;131: UInt8.t|])}
     (! bb0
     [ bb0 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_String s} any) ]

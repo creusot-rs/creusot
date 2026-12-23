@@ -3,26 +3,26 @@ module M_dec
   use creusot.prelude.Any
   use creusot.prelude.MutBorrow
   use int.Int
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
-  constant const_MIN: Int32.t = (-2147483648: Int32.t)
-  
+
+  constant const_MIN: Int32.t = -2147483648: Int32.t
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let dec (x: MutBorrow.t Int32.t) (return (x'0: ())) =
   {[@stop_split] [@expl:dec requires] gt_log_Int (Int32.to_int x.current) (Int32.to_int const_MIN)}
     (! bb0
     [ bb0 = s0
-      [ s0 = Int32.sub {x.current} {(1: Int32.t)} (fun (_x: Int32.t) -> [ &x <- { x with current = _x } ] s1)
+      [ s0 = Int32.sub {x.current} {1: Int32.t} (fun (_x: Int32.t) -> [ &x <- { x with current = _x } ] s1)
       | s1 = -{resolve_refmut_i32 x}- s2
       | s2 = return {_ret} ] ] [ & _ret: () = Any.any_l () | & x: MutBorrow.t Int32.t = x ])
     [ return (result: ()) -> {[@stop_split] [@expl:dec ensures] Int32.to_int x.final = Int32.to_int x.current - 1}
@@ -33,51 +33,51 @@ module M_destruct
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
   use int.Int
-  
+
   type t_NonZero = { f0: Int32.t }
-  
+
   type tup2_NonZero_refmut_NonZero = { f0'0: t_NonZero; f1'0: MutBorrow.t t_NonZero }
-  
+
   predicate invariant_NonZero (self: t_NonZero) = Int32.to_int self.f0 <> 0
-  
+
   predicate inv_NonZero (_1: t_NonZero)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_NonZero [inv_NonZero _1]. inv_NonZero _1 = invariant_NonZero _1
-  
-  constant const_MAX: Int32.t = (2147483647: Int32.t)
-  
+
+  constant const_MAX: Int32.t = 2147483647: Int32.t
+
   let inc (x: MutBorrow.t Int32.t) (return (x'0: ())) = {[@stop_split] [@expl:inc requires] Int32.to_int x.current
     < Int32.to_int const_MAX}
     any
     [ return (result: ()) -> {[@stop_split] [@expl:inc ensures] Int32.to_int x.final = Int32.to_int x.current + 1}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   predicate invariant_refmut_NonZero [@inline:trivial] (self: MutBorrow.t t_NonZero) =
     inv_NonZero self.current /\ inv_NonZero self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_NonZero
-  
+
   predicate inv_refmut_NonZero [@inline:trivial] (_1: MutBorrow.t t_NonZero) = invariant_refmut_NonZero _1
-  
+
   meta "rewrite_def" predicate inv_refmut_NonZero
-  
+
   predicate resolve_refmut_NonZero [@inline:trivial] (_1: MutBorrow.t t_NonZero) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_NonZero
-  
+
   predicate inv_tup2_NonZero_refmut_NonZero [@inline:trivial] (_1: tup2_NonZero_refmut_NonZero) =
     inv_NonZero _1.f0'0 /\ inv_refmut_NonZero _1.f1'0
-  
+
   meta "rewrite_def" predicate inv_tup2_NonZero_refmut_NonZero
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let destruct (x: tup2_NonZero_refmut_NonZero) (return (x'0: ())) =
   {[@stop_split] [@expl:destruct requires] ([@stop_split] [@expl:destruct 'x' type invariant] inv_tup2_NonZero_refmut_NonZero x)
     /\ ([@stop_split] [@expl:destruct requires #0] Int32.to_int x.f1'0.current.f0 < Int32.to_int const_MAX)
@@ -87,7 +87,7 @@ module M_destruct
       [ s0 = [ &a <- x.f0'0 ] s1
       | s1 = s2 [ _ck -> (! {[@expl:type invariant] inv_NonZero a} any) ]
       | s2 = [ &b <- x.f1'0 ] s3
-      | s3 = [ &a <- { f0 = (0: Int32.t) } ] s4
+      | s3 = [ &a <- { f0 = 0: Int32.t } ] s4
       | s4 = MutBorrow.borrow_final <Int32.t> {b.current.f0} {MutBorrow.inherit_id (MutBorrow.get_id b) 0}
           (fun (_bor: MutBorrow.t Int32.t) -> [ &_10 <- _bor ] [ &b <- { b with current = { f0 = _bor.final } } ] s5)
       | s5 = MutBorrow.borrow_final <Int32.t> {_10.current} {MutBorrow.get_id _10}
@@ -110,44 +110,44 @@ module M_frozen_dead
   use creusot.int.Int32
   use creusot.prelude.Any
   use int.Int
-  
+
   type t_NonZero = { f0: Int32.t }
-  
+
   predicate invariant_NonZero (self: t_NonZero) = Int32.to_int self.f0 <> 0
-  
+
   predicate inv_NonZero (_1: t_NonZero)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_NonZero [inv_NonZero _1]. inv_NonZero _1 = invariant_NonZero _1
-  
+
   predicate invariant_refmut_NonZero [@inline:trivial] (self: MutBorrow.t t_NonZero) =
     inv_NonZero self.current /\ inv_NonZero self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_NonZero
-  
+
   predicate inv_refmut_NonZero [@inline:trivial] (_1: MutBorrow.t t_NonZero) = invariant_refmut_NonZero _1
-  
+
   meta "rewrite_def" predicate inv_refmut_NonZero
-  
+
   predicate resolve_refmut_NonZero [@inline:trivial] (_1: MutBorrow.t t_NonZero) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_NonZero
-  
-  constant const_MAX: Int32.t = (2147483647: Int32.t)
-  
+
+  constant const_MAX: Int32.t = 2147483647: Int32.t
+
   let inc (x: MutBorrow.t Int32.t) (return (x'0: ())) = {[@stop_split] [@expl:inc requires] Int32.to_int x.current
     < Int32.to_int const_MAX}
     any
     [ return (result: ()) -> {[@stop_split] [@expl:inc ensures] Int32.to_int x.final = Int32.to_int x.current + 1}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let frozen_dead (x: MutBorrow.t t_NonZero) (y: MutBorrow.t t_NonZero) (return (x'0: ())) =
   {[@stop_split] [@expl:frozen_dead requires] ([@stop_split] [@expl:frozen_dead 'x' type invariant] inv_refmut_NonZero x)
     /\ ([@stop_split] [@expl:frozen_dead 'y' type invariant] inv_refmut_NonZero y)
@@ -187,24 +187,24 @@ module M_hard
   use creusot.int.Int32
   use creusot.prelude.Any
   use int.Int
-  
+
   type t_NonZero = { f0: Int32.t }
-  
+
   predicate invariant_NonZero (self: t_NonZero) = Int32.to_int self.f0 <> 0
-  
+
   predicate inv_NonZero (_1: t_NonZero)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_NonZero [inv_NonZero _1]. inv_NonZero _1 = invariant_NonZero _1
-  
+
   predicate invariant_refmut_NonZero [@inline:trivial] (self: MutBorrow.t t_NonZero) =
     inv_NonZero self.current /\ inv_NonZero self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_NonZero
-  
+
   predicate inv_refmut_NonZero [@inline:trivial] (_1: MutBorrow.t t_NonZero) = invariant_refmut_NonZero _1
-  
+
   meta "rewrite_def" predicate inv_refmut_NonZero
-  
+
   let inner_mut (self: MutBorrow.t t_NonZero) (return (x: MutBorrow.t Int32.t)) =
   {[@stop_split] [@expl:inner_mut 'self' type invariant] inv_refmut_NonZero self}
     any
@@ -213,27 +213,27 @@ module M_hard
         = Int32.to_int result.current)
       /\ ([@stop_split] [@expl:inner_mut ensures #1] Int32.to_int self.final.f0 = Int32.to_int result.final)}
       (! return {result}) ]
-  
-  constant const_MAX: Int32.t = (2147483647: Int32.t)
-  
+
+  constant const_MAX: Int32.t = 2147483647: Int32.t
+
   let inc (x: MutBorrow.t Int32.t) (return (x'0: ())) = {[@stop_split] [@expl:inc requires] Int32.to_int x.current
     < Int32.to_int const_MAX}
     any
     [ return (result: ()) -> {[@stop_split] [@expl:inc ensures] Int32.to_int x.final = Int32.to_int x.current + 1}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   predicate resolve_refmut_NonZero [@inline:trivial] (_1: MutBorrow.t t_NonZero) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_NonZero
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let hard (x: MutBorrow.t t_NonZero) (return (x'0: ())) =
   {[@stop_split] [@expl:hard requires] ([@stop_split] [@expl:hard 'x' type invariant] inv_refmut_NonZero x)
     /\ ([@stop_split] [@expl:hard requires #0] Int32.to_int x.current.f0 < Int32.to_int const_MAX)
@@ -264,36 +264,36 @@ module M_impl_NonZero__inner_mut (* NonZero *)
   use creusot.prelude.MutBorrow
   use creusot.int.Int32
   use creusot.prelude.Any
-  
+
   type t_NonZero = { f0: Int32.t }
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   predicate invariant_NonZero (self: t_NonZero) = Int32.to_int self.f0 <> 0
-  
+
   predicate inv_NonZero (_1: t_NonZero)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_NonZero [inv_NonZero _1]. inv_NonZero _1 = invariant_NonZero _1
-  
+
   predicate invariant_refmut_NonZero [@inline:trivial] (self: MutBorrow.t t_NonZero) =
     inv_NonZero self.current /\ inv_NonZero self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_NonZero
-  
+
   predicate inv_refmut_NonZero [@inline:trivial] (_1: MutBorrow.t t_NonZero) = invariant_refmut_NonZero _1
-  
+
   meta "rewrite_def" predicate inv_refmut_NonZero
-  
+
   predicate resolve_refmut_NonZero [@inline:trivial] (_1: MutBorrow.t t_NonZero) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_NonZero
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let inner_mut (self: MutBorrow.t t_NonZero) (return (x: MutBorrow.t Int32.t)) =
   {[@stop_split] [@expl:inner_mut 'self' type invariant] inv_refmut_NonZero self}
     (! bb0
@@ -323,19 +323,19 @@ end
 module M_impl_NonZero__new (* NonZero *)
   use creusot.prelude.Any
   use creusot.int.Int32
-  
+
   type t_NonZero = { f0: Int32.t }
-  
+
   predicate invariant_NonZero (self: t_NonZero) = Int32.to_int self.f0 <> 0
-  
+
   predicate inv_NonZero (_1: t_NonZero)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_NonZero [inv_NonZero _1]. inv_NonZero _1 = invariant_NonZero _1
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let new (n: Int32.t) (return (x: t_NonZero)) = {[@stop_split] [@expl:new requires] Int32.to_int n <> 0}
     (! bb0
     [ bb0 = s0 [ s0 = [ &_ret <- { f0 = n } ] s1 | s1 = return {_ret} ] ]
@@ -350,56 +350,56 @@ module M_impl_SumTo10__foo (* SumTo10 *)
   use creusot.int.Int32
   use creusot.prelude.Any
   use int.Int
-  
+
   type t_SumTo10 = { a: Int32.t; b: Int32.t }
-  
-  constant const_MAX: Int32.t = (2147483647: Int32.t)
-  
+
+  constant const_MAX: Int32.t = 2147483647: Int32.t
+
   let inc (x: MutBorrow.t Int32.t) (return (x'0: ())) = {[@stop_split] [@expl:inc requires] Int32.to_int x.current
     < Int32.to_int const_MAX}
     any
     [ return (result: ()) -> {[@stop_split] [@expl:inc ensures] Int32.to_int x.final = Int32.to_int x.current + 1}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
-  constant const_MIN: Int32.t = (-2147483648: Int32.t)
-  
+
+  constant const_MIN: Int32.t = -2147483648: Int32.t
+
   let dec (x: MutBorrow.t Int32.t) (return (x'0: ())) =
   {[@stop_split] [@expl:dec requires] gt_log_Int (Int32.to_int x.current) (Int32.to_int const_MIN)}
     any
     [ return (result: ()) -> {[@stop_split] [@expl:dec ensures] Int32.to_int x.final = Int32.to_int x.current - 1}
       (! return {result}) ]
-  
+
   predicate invariant_SumTo10 (self: t_SumTo10) = Int32.to_int self.a + Int32.to_int self.b = 10
-  
+
   predicate inv_SumTo10 (_1: t_SumTo10)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_SumTo10 [inv_SumTo10 _1]. inv_SumTo10 _1 = invariant_SumTo10 _1
-  
+
   predicate invariant_refmut_SumTo10 [@inline:trivial] (self: MutBorrow.t t_SumTo10) =
     inv_SumTo10 self.current /\ inv_SumTo10 self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_SumTo10
-  
+
   predicate inv_refmut_SumTo10 [@inline:trivial] (_1: MutBorrow.t t_SumTo10) = invariant_refmut_SumTo10 _1
-  
+
   meta "rewrite_def" predicate inv_refmut_SumTo10
-  
+
   predicate resolve_refmut_SumTo10 [@inline:trivial] (_1: MutBorrow.t t_SumTo10) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_SumTo10
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let foo (self: MutBorrow.t t_SumTo10) (return (x: ())) =
   {[@stop_split] [@expl:foo requires] ([@stop_split] [@expl:foo 'self' type invariant] inv_refmut_SumTo10 self)
     /\ ([@stop_split] [@expl:foo requires] Int32.to_int self.current.a < Int32.to_int const_MAX)}
@@ -436,22 +436,22 @@ module M_inc
   use creusot.prelude.Any
   use creusot.prelude.MutBorrow
   use int.Int
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
-  constant const_MAX: Int32.t = (2147483647: Int32.t)
-  
+
+  constant const_MAX: Int32.t = 2147483647: Int32.t
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let inc (x: MutBorrow.t Int32.t) (return (x'0: ())) = {[@stop_split] [@expl:inc requires] Int32.to_int x.current
     < Int32.to_int const_MAX}
     (! bb0
     [ bb0 = s0
-      [ s0 = Int32.add {x.current} {(1: Int32.t)} (fun (_x: Int32.t) -> [ &x <- { x with current = _x } ] s1)
+      [ s0 = Int32.add {x.current} {1: Int32.t} (fun (_x: Int32.t) -> [ &x <- { x with current = _x } ] s1)
       | s1 = -{resolve_refmut_i32 x}- s2
       | s2 = return {_ret} ] ] [ & _ret: () = Any.any_l () | & x: MutBorrow.t Int32.t = x ])
     [ return (result: ()) -> {[@stop_split] [@expl:inc ensures] Int32.to_int x.final = Int32.to_int x.current + 1}
@@ -462,51 +462,51 @@ module M_partial_move
   use creusot.int.Int32
   use creusot.prelude.Any
   use int.Int
-  
+
   type t_NonZero = { f0: Int32.t }
-  
+
   type tup2_NonZero_refmut_NonZero = { f0'0: t_NonZero; f1'0: MutBorrow.t t_NonZero }
-  
+
   predicate invariant_NonZero (self: t_NonZero) = Int32.to_int self.f0 <> 0
-  
+
   predicate inv_NonZero (_1: t_NonZero)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_NonZero [inv_NonZero _1]. inv_NonZero _1 = invariant_NonZero _1
-  
-  constant const_MAX: Int32.t = (2147483647: Int32.t)
-  
+
+  constant const_MAX: Int32.t = 2147483647: Int32.t
+
   let inc (x: MutBorrow.t Int32.t) (return (x'0: ())) = {[@stop_split] [@expl:inc requires] Int32.to_int x.current
     < Int32.to_int const_MAX}
     any
     [ return (result: ()) -> {[@stop_split] [@expl:inc ensures] Int32.to_int x.final = Int32.to_int x.current + 1}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   predicate invariant_refmut_NonZero [@inline:trivial] (self: MutBorrow.t t_NonZero) =
     inv_NonZero self.current /\ inv_NonZero self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_NonZero
-  
+
   predicate inv_refmut_NonZero [@inline:trivial] (_1: MutBorrow.t t_NonZero) = invariant_refmut_NonZero _1
-  
+
   meta "rewrite_def" predicate inv_refmut_NonZero
-  
+
   predicate resolve_refmut_NonZero [@inline:trivial] (_1: MutBorrow.t t_NonZero) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_NonZero
-  
+
   predicate inv_tup2_NonZero_refmut_NonZero [@inline:trivial] (_1: tup2_NonZero_refmut_NonZero) =
     inv_NonZero _1.f0'0 /\ inv_refmut_NonZero _1.f1'0
-  
+
   meta "rewrite_def" predicate inv_tup2_NonZero_refmut_NonZero
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let partial_move (x: tup2_NonZero_refmut_NonZero) (return (x'0: ())) =
   {[@stop_split] [@expl:partial_move requires] ([@stop_split] [@expl:partial_move 'x' type invariant] inv_tup2_NonZero_refmut_NonZero x)
     /\ ([@stop_split] [@expl:partial_move requires #0] Int32.to_int x.f1'0.current.f0 < Int32.to_int const_MAX)
@@ -524,7 +524,7 @@ module M_partial_move
       | s5 = -{resolve_refmut_i32 _9}- s6
       | s6 = s7 [ _ck -> (! {[@expl:type invariant] inv_refmut_NonZero x.f1'0} any) ]
       | s7 = -{resolve_refmut_NonZero x.f1'0}- s8
-      | s8 = [ &a <- { f0 = (0: Int32.t) } ] s9
+      | s8 = [ &a <- { f0 = 0: Int32.t } ] s9
       | s9 = return {_ret} ] ]
     [ & _ret: () = Any.any_l ()
     | & x: tup2_NonZero_refmut_NonZero = x
@@ -538,44 +538,44 @@ module M_simple
   use creusot.int.Int32
   use creusot.prelude.Any
   use int.Int
-  
+
   type t_NonZero = { f0: Int32.t }
-  
-  constant const_MAX: Int32.t = (2147483647: Int32.t)
-  
+
+  constant const_MAX: Int32.t = 2147483647: Int32.t
+
   let inc (x: MutBorrow.t Int32.t) (return (x'0: ())) = {[@stop_split] [@expl:inc requires] Int32.to_int x.current
     < Int32.to_int const_MAX}
     any
     [ return (result: ()) -> {[@stop_split] [@expl:inc ensures] Int32.to_int x.final = Int32.to_int x.current + 1}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   predicate invariant_NonZero (self: t_NonZero) = Int32.to_int self.f0 <> 0
-  
+
   predicate inv_NonZero (_1: t_NonZero)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_NonZero [inv_NonZero _1]. inv_NonZero _1 = invariant_NonZero _1
-  
+
   predicate invariant_refmut_NonZero [@inline:trivial] (self: MutBorrow.t t_NonZero) =
     inv_NonZero self.current /\ inv_NonZero self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_NonZero
-  
+
   predicate inv_refmut_NonZero [@inline:trivial] (_1: MutBorrow.t t_NonZero) = invariant_refmut_NonZero _1
-  
+
   meta "rewrite_def" predicate inv_refmut_NonZero
-  
+
   predicate resolve_refmut_NonZero [@inline:trivial] (_1: MutBorrow.t t_NonZero) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_NonZero
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let simple (x: MutBorrow.t t_NonZero) (return (x'0: ())) =
   {[@stop_split] [@expl:simple requires] ([@stop_split] [@expl:simple 'x' type invariant] inv_refmut_NonZero x)
     /\ ([@stop_split] [@expl:simple requires #0] Int32.to_int x.current.f0 < Int32.to_int const_MAX)
@@ -602,56 +602,56 @@ module M_tuple
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
   use int.Int
-  
+
   type t_NonZero = { f0: Int32.t }
-  
+
   predicate invariant_NonZero (self: t_NonZero) = Int32.to_int self.f0 <> 0
-  
+
   predicate inv_NonZero (_1: t_NonZero)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_NonZero [inv_NonZero _1]. inv_NonZero _1 = invariant_NonZero _1
-  
+
   type tup2_NonZero_refmut_NonZero = { f0'0: t_NonZero; f1'0: MutBorrow.t t_NonZero }
-  
-  constant const_MAX: Int32.t = (2147483647: Int32.t)
-  
+
+  constant const_MAX: Int32.t = 2147483647: Int32.t
+
   let inc (x: MutBorrow.t Int32.t) (return (x'0: ())) = {[@stop_split] [@expl:inc requires] Int32.to_int x.current
     < Int32.to_int const_MAX}
     any
     [ return (result: ()) -> {[@stop_split] [@expl:inc ensures] Int32.to_int x.final = Int32.to_int x.current + 1}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   predicate invariant_refmut_NonZero [@inline:trivial] (self: MutBorrow.t t_NonZero) =
     inv_NonZero self.current /\ inv_NonZero self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_NonZero
-  
+
   predicate inv_refmut_NonZero [@inline:trivial] (_1: MutBorrow.t t_NonZero) = invariant_refmut_NonZero _1
-  
+
   meta "rewrite_def" predicate inv_refmut_NonZero
-  
+
   predicate inv_tup2_NonZero_refmut_NonZero [@inline:trivial] (_1: tup2_NonZero_refmut_NonZero) =
     inv_NonZero _1.f0'0 /\ inv_refmut_NonZero _1.f1'0
-  
+
   meta "rewrite_def" predicate inv_tup2_NonZero_refmut_NonZero
-  
+
   predicate resolve_refmut_NonZero [@inline:trivial] (_1: MutBorrow.t t_NonZero) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_NonZero
-  
+
   predicate resolve_tup2_NonZero_refmut_NonZero [@inline:trivial] (_1: tup2_NonZero_refmut_NonZero) =
     resolve_refmut_NonZero _1.f1'0
-  
+
   meta "rewrite_def" predicate resolve_tup2_NonZero_refmut_NonZero
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let tuple (x: tup2_NonZero_refmut_NonZero) (return (x'0: ())) =
   {[@stop_split] [@expl:tuple requires] ([@stop_split] [@expl:tuple 'x' type invariant] inv_tup2_NonZero_refmut_NonZero x)
     /\ ([@stop_split] [@expl:tuple requires #0] Int32.to_int x.f1'0.current.f0 < Int32.to_int const_MAX)
@@ -659,7 +659,7 @@ module M_tuple
     (! bb0
     [ bb0 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_NonZero x.f0'0} any) ]
-      | s1 = [ &x <- { x with f0'0 = { f0 = (0: Int32.t) } } ] s2
+      | s1 = [ &x <- { x with f0'0 = { f0 = 0: Int32.t } } ] s2
       | s2 = MutBorrow.borrow_final <Int32.t> {x.f1'0.current.f0} {MutBorrow.inherit_id (MutBorrow.get_id x.f1'0) 0}
           (fun (_bor: MutBorrow.t Int32.t) ->
             [ &_8 <- _bor ] [ &x <- { x with f1'0 = { x.f1'0 with current = { f0 = _bor.final } } } ] s3)

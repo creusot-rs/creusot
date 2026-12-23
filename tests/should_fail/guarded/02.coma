@@ -3,46 +3,46 @@ module M_f
   use creusot.int.Int32
   use creusot.prelude.Any
   use map.Map
-  
+
   type t_Guarded_refmut_i32_Mapping_i32_bool = {
     inner: MutBorrow.t Int32.t;
     _guard: Map.map Int32.t bool;
     _initial: MutBorrow.t Int32.t }
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   predicate guards_ref_Mapping_i32_bool [@inline:trivial] (self: Map.map Int32.t bool) (x: Int32.t) = (@) self x
-  
+
   meta "rewrite_def" predicate guards_ref_Mapping_i32_bool
-  
+
   predicate guards_Mapping_i32_bool [@inline:trivial] (self: Map.map Int32.t bool) (initial: MutBorrow.t Int32.t) (current': MutBorrow.t Int32.t) =
     guards_ref_Mapping_i32_bool self current'.current /\ initial.final = current'.final
-  
+
   meta "rewrite_def" predicate guards_Mapping_i32_bool
-  
+
   predicate invariant_Guarded_refmut_i32_Mapping_i32_bool [@inline:trivial] (self: t_Guarded_refmut_i32_Mapping_i32_bool) =
     guards_Mapping_i32_bool self._guard self._initial self.inner
-  
+
   meta "rewrite_def" predicate invariant_Guarded_refmut_i32_Mapping_i32_bool
-  
+
   predicate inv_Guarded_refmut_i32_Mapping_i32_bool (_1: t_Guarded_refmut_i32_Mapping_i32_bool)
-  
+
   axiom inv_axiom [@rewrite]:
     forall _1: t_Guarded_refmut_i32_Mapping_i32_bool [inv_Guarded_refmut_i32_Mapping_i32_bool _1]. inv_Guarded_refmut_i32_Mapping_i32_bool _1
       = invariant_Guarded_refmut_i32_Mapping_i32_bool _1
-  
+
   predicate resolve_Guarded_refmut_i32_Mapping_i32_bool (_1: t_Guarded_refmut_i32_Mapping_i32_bool)
-  
+
   axiom resolve_axiom [@rewrite]:
     forall _1: t_Guarded_refmut_i32_Mapping_i32_bool [resolve_Guarded_refmut_i32_Mapping_i32_bool _1]. resolve_Guarded_refmut_i32_Mapping_i32_bool _1
       = resolve_refmut_i32 _1.inner
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let f (g: t_Guarded_refmut_i32_Mapping_i32_bool) (return (x: MutBorrow.t Int32.t)) =
   {[@stop_split] [@expl:f 'g' type invariant] inv_Guarded_refmut_i32_Mapping_i32_bool g}
     (! bb0

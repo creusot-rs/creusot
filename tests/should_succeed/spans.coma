@@ -8,28 +8,28 @@ module M_bar [#"spans.rs" 24 0 24 33]
   let%span swell_founded = "../../creusot-std/src/logic/well_founded.rs" 43 8 43 33
   let%span sord = "../../creusot-std/src/logic/ord.rs" 70 8 70 21
   let%span sord'0 = "../../creusot-std/src/logic/ord.rs" 58 8 58 20
-  
+
   use creusot.int.UInt64
   use creusot.prelude.Any
   use int.Int
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = [%#sord] other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = [%#sord'0] other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate well_founded_relation_Int [@inline:trivial] (self: int) (other: int) =
     [%#swell_founded] ge_log_Int self 0 /\ gt_log_Int self other
-  
+
   meta "rewrite_def" predicate well_founded_relation_Int
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let bar [#"spans.rs" 24 0 24 33] (i: UInt64.t) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:bar requires] [%#sspans'4] UInt64.t'int i <= 0}
     (! bb0
@@ -37,10 +37,10 @@ module M_bar [#"spans.rs" 24 0 24 33]
       [ bb0 = {[@expl:loop variant] well_founded_relation_Int variant_old_bb1 ([%#sspans] UInt64.t'int i)} bb0invariant
       | bb0invariant = {[@expl:loop invariant] [%#sspans'1] UInt64.t'int i <= 0}
         (! [ &variant_old_bb1 <- [%#sspans] UInt64.t'int i ] s0)
-        [ s0 = [ &_11 <- UInt64.lt ([%#sspans'0] (0: UInt64.t)) i ] s1
+        [ s0 = [ &_11 <- UInt64.lt ([%#sspans'0] 0: UInt64.t) i ] s1
         | s1 = any [ br0 -> {_11 = false} (! bb4) | br1 -> {_11} (! bb3) ] ]
         [ bb3 = s0
-          [ s0 = UInt64.sub [%#sspans'3] {i} {[%#sspans'2] (1: UInt64.t)} (fun (_x: UInt64.t) -> [ &i <- _x ] s1)
+          [ s0 = UInt64.sub [%#sspans'3] {i} {[%#sspans'2] 1: UInt64.t} (fun (_x: UInt64.t) -> [ &i <- _x ] s1)
           | s1 = bb0 ] ] ]
     | bb4 = s0 [ s0 = [ &_ret <- i ] s1 | s1 = return {_ret} ] ]
     [ & _ret: UInt64.t = Any.any_l ()
@@ -55,30 +55,30 @@ module M_baz [#"spans.rs" 37 0 37 25]
   let%span swell_founded = "../../creusot-std/src/logic/well_founded.rs" 43 8 43 33
   let%span sord = "../../creusot-std/src/logic/ord.rs" 70 8 70 21
   let%span sord'0 = "../../creusot-std/src/logic/ord.rs" 58 8 58 20
-  
+
   use int.Int
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = [%#sord] other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = [%#sord'0] other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate well_founded_relation_Int [@inline:trivial] (self: int) (other: int) =
     [%#swell_founded] ge_log_Int self 0 /\ gt_log_Int self other
-  
+
   meta "rewrite_def" predicate well_founded_relation_Int
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant i : int
-  
+
   function baz [#"spans.rs" 37 0 37 25] (i: int) : int
-  
+
   goal vc_baz: ([%#sspans'0] 0 <= i)
     -> (if i <= 0 then
       [@stop_split] [@expl:baz ensures] [%#sspans'1] i = 0
@@ -97,30 +97,30 @@ module M_impl_NonNeg__decr [#"spans.rs" 60 4 60 29] (* NonNeg *)
   let%span sspans'3 = "spans.rs" 60 25 60 29
   let%span sspans'4 = "spans.rs" 59 14 59 38
   let%span sspans'5 = "spans.rs" 52 20 52 32
-  
+
   use creusot.int.UInt64
   use creusot.prelude.Any
   use int.Int
-  
+
   type t_NonNeg = { f0: UInt64.t }
-  
+
   predicate invariant_NonNeg [#"spans.rs" 51 4 51 30] (self: t_NonNeg) = [%#sspans'5] 0 <= UInt64.t'int self.f0
-  
+
   predicate inv_NonNeg (_1: t_NonNeg)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_NonNeg [inv_NonNeg _1]. inv_NonNeg _1 = invariant_NonNeg _1
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let decr [#"spans.rs" 60 4 60 29] (self: t_NonNeg) (return (x: t_NonNeg)) =
   {[@stop_split] [@expl:decr requires] ([@stop_split] [@expl:decr 'self' type invariant] [%#sspans'1] inv_NonNeg self)
     /\ ([@stop_split] [@expl:decr requires] [%#sspans'2] 0 < UInt64.t'int self.f0)}
     (! bb0
     [ bb0 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_NonNeg self} any) ]
-      | s1 = UInt64.sub [%#sspans'0] {self.f0} {[%#sspans] (1: UInt64.t)} (fun (_x: UInt64.t) -> [ &_6 <- _x ] s2)
+      | s1 = UInt64.sub [%#sspans'0] {self.f0} {[%#sspans] 1: UInt64.t} (fun (_x: UInt64.t) -> [ &_6 <- _x ] s2)
       | s2 = [ &_ret <- { f0 = _6 } ] s3
       | s3 = return {_ret} ] ]
     [ & _ret: t_NonNeg = Any.any_l () | & self: t_NonNeg = self | & _6: UInt64.t = Any.any_l () ])
@@ -132,13 +132,13 @@ end
 module M_impl_Tr_for_S__foo [#"spans.rs" 17 4 17 27] (* <S as Tr> *)
   let%span sspans = "spans.rs" 15 15 15 21
   let%span sspans'0 = "spans.rs" 16 14 16 30
-  
+
   use creusot.prelude.Any
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let foo_S [#"spans.rs" 17 4 17 27] (x: bool) (return (x'0: bool)) = {[@stop_split] [@expl:foo requires] [%#sspans] x
     /\ x}
     (! bb0
@@ -150,11 +150,11 @@ module M_impl_Tr_for_S__foo__refines [#"spans.rs" 17 4 17 27] (* <S as Tr> *)
   let%span sspans'0 = "spans.rs" 15 15 15 21
   let%span sspans'1 = "spans.rs" 16 14 16 30
   let%span sspans'2 = "spans.rs" 8 14 8 20
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   goal refines: forall x: bool. ([%#sspans] x)
       -> ([%#sspans'0] x /\ x) /\ (forall result: bool. ([%#sspans'1] result \/ result) -> ([%#sspans'2] result))
 end
@@ -162,13 +162,13 @@ module M_panics [#"spans.rs" 85 0 85 15]
   let%span sspans = "spans.rs" 86 4 86 12
   let%span sspans'0 = "spans.rs" 84 11 84 18
   let%span sspans'1 = "spans.rs" 92 4 92 9
-  
+
   predicate falsy [#"spans.rs" 91 0 91 22] = [%#sspans'1] false
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let panics [#"spans.rs" 85 0 85 15] (return (x: ())) = {[@stop_split] [@expl:panics requires] [%#sspans'0] falsy}
     (! bb0
     [ bb0 = {[@expl:panic_default_msg requires false] [%#sspans] false} any ])
@@ -190,19 +190,19 @@ module M_quux [#"spans.rs" 68 0 68 32]
   let%span swell_founded = "../../creusot-std/src/logic/well_founded.rs" 43 8 43 33
   let%span sord = "../../creusot-std/src/logic/ord.rs" 70 8 70 21
   let%span sord'0 = "../../creusot-std/src/logic/ord.rs" 58 8 58 20
-  
+
   use creusot.int.UInt64
   use creusot.prelude.Any
   use int.Int
-  
+
   type t_NonNeg = { f0: UInt64.t }
-  
+
   predicate invariant_NonNeg [#"spans.rs" 51 4 51 30] (self: t_NonNeg) = [%#sspans'10] 0 <= UInt64.t'int self.f0
-  
+
   predicate inv_NonNeg (_1: t_NonNeg)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_NonNeg [inv_NonNeg _1]. inv_NonNeg _1 = invariant_NonNeg _1
-  
+
   let decr (self: t_NonNeg) (return (x: t_NonNeg)) =
   {[@stop_split] [@expl:decr requires] ([@stop_split] [@expl:decr 'self' type invariant] [%#sspans'6] inv_NonNeg self)
     /\ ([@stop_split] [@expl:decr requires] [%#sspans'7] 0 < UInt64.t'int self.f0)}
@@ -211,37 +211,37 @@ module M_quux [#"spans.rs" 68 0 68 32]
     {[@stop_split] [@expl:decr ensures] ([@stop_split] [@expl:decr result type invariant] [%#sspans'8] inv_NonNeg result)
       /\ ([@stop_split] [@expl:decr ensures] [%#sspans'9] UInt64.t'int result.f0 = UInt64.t'int self.f0 - 1)}
       (! return {result}) ]
-  
+
   let quux (i: t_NonNeg) (return (x: t_NonNeg)) =
   {[@stop_split] [@expl:quux requires] ([@stop_split] [@expl:quux 'i' type invariant] [%#sspans'3] inv_NonNeg i)
     /\ ([@stop_split] [@expl:quux requires] [%#sspans'4] 0 <= UInt64.t'int i.f0)}
     any
     [ return (result: t_NonNeg) -> {[@stop_split] [@expl:quux result type invariant] [%#sspans'5] inv_NonNeg result}
       (! return {result}) ]
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = [%#sord] other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = [%#sord'0] other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate well_founded_relation_Int [@inline:trivial] (self: int) (other: int) =
     [%#swell_founded] ge_log_Int self 0 /\ gt_log_Int self other
-  
+
   meta "rewrite_def" predicate well_founded_relation_Int
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let quux'0 [#"spans.rs" 68 0 68 32] (i: t_NonNeg) (return (x: t_NonNeg)) =
   {[@stop_split] [@expl:quux requires] ([@stop_split] [@expl:quux 'i' type invariant] [%#sspans'3] inv_NonNeg i)
     /\ ([@stop_split] [@expl:quux requires] [%#sspans'4] 0 <= UInt64.t'int i.f0)}
     (! bb0
     [ bb0 = s0
-      [ s0 = [ &_6 <- i.f0 = ([%#sspans] (0: UInt64.t)) ] s1
+      [ s0 = [ &_6 <- i.f0 = ([%#sspans] 0: UInt64.t) ] s1
       | s1 = any [ br0 -> {_6 = false} (! bb2) | br1 -> {_6} (! bb1) ] ]
     | bb1 = s0 [ s0 = [ &_ret <- i ] s1 | s1 = return {_ret} ]
     | bb2 = s0
@@ -266,41 +266,41 @@ module M_slices [#"spans.rs" 73 0 73 32]
   let%span sspans'6 = "spans.rs" 76 4 76 8
   let%span sspans'7 = "spans.rs" 72 11 72 17
   let%span sslice = "../../creusot-std/src/std/slice.rs" 338 18 338 22
-  
+
   use creusot.int.UInt64
   use creusot.slice.Slice64
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   let len_usize (self: Slice64.slice UInt64.t) (return (x: UInt64.t)) = any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] [%#sslice] Seq.length (Slice64.view self)
       = UInt64.t'int result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let slices [#"spans.rs" 73 0 73 32] (i: UInt64.t) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:slices requires] [%#sspans'7] UInt64.t'int i < 3}
     (! bb0
     [ bb0 = s0
-      [ s0 = Slice64.create [%#sspans] <UInt64.t> {[%#sspans] (3: UInt64.t)}
-          {fun (_: int) -> [%#sspans'0] (0: UInt64.t)} (fun (_res: Slice64.array UInt64.t) -> [ &x <- _res ] s1)
+      [ s0 = Slice64.create [%#sspans] <UInt64.t> {[%#sspans] 3: UInt64.t} {fun (_: int) -> [%#sspans'0] 0: UInt64.t}
+          (fun (_res: Slice64.array UInt64.t) -> [ &x <- _res ] s1)
       | s1 = [ &_6 <- i ] s2
-      | s2 = [ &_7 <- UInt64.lt _6 ([%#sspans'1] (3: UInt64.t)) ] s3
+      | s2 = [ &_7 <- UInt64.lt _6 ([%#sspans'1] 3: UInt64.t) ] s3
       | s3 = {[@expl:index in bounds] [%#sspans'1] _7} s4
       | s4 = Slice64.get [%#sspans'1] <UInt64.t> {x} {_6} (fun (r: UInt64.t) -> [ &_5 <- r ] s5)
       | s5 = len_usize [%#sspans'2] {x} (fun (_x: UInt64.t) -> [ &_8 <- _x ] s6)
       | s6 = [ &_11 <- i ] s7
-      | s7 = [ &_12 <- UInt64.lt _11 ([%#sspans'3] (3: UInt64.t)) ] s8
+      | s7 = [ &_12 <- UInt64.lt _11 ([%#sspans'3] 3: UInt64.t) ] s8
       | s8 = {[@expl:index in bounds] [%#sspans'3] _12} s9
       | s9 = UInt64.add [%#sspans'4] {_5} {_8}
           (fun (_x: UInt64.t) ->
             Slice64.set [%#sspans'4] <UInt64.t> {x} {_11} {_x} (fun (r: Slice64.array UInt64.t) -> [ &x <- r ] s10))
-      | s10 = [ &_13 <- [%#sspans'5] (0: UInt64.t) ] s11
-      | s11 = [ &_14 <- UInt64.lt _13 ([%#sspans'6] (3: UInt64.t)) ] s12
+      | s10 = [ &_13 <- [%#sspans'5] 0: UInt64.t ] s11
+      | s11 = [ &_14 <- UInt64.lt _13 ([%#sspans'6] 3: UInt64.t) ] s12
       | s12 = {[@expl:index in bounds] [%#sspans'6] _14} s13
       | s13 = Slice64.get [%#sspans'6] <UInt64.t> {x} {_13} (fun (r: UInt64.t) -> [ &_ret <- r ] s14)
       | s14 = return {_ret} ] ]
@@ -321,22 +321,22 @@ module M_unwrap [#"spans.rs" 80 0 80 34]
   let%span sspans'0 = "spans.rs" 79 11 79 20
   let%span soption = "../../creusot-std/src/std/option.rs" 137 19 137 23
   let%span soption'0 = "../../creusot-std/src/std/option.rs" 138 34 138 38
-  
+
   use creusot.int.UInt8
   use creusot.prelude.Any
-  
+
   type t_Option_u8 = None | Some UInt8.t
-  
+
   let unwrap_u8 (self: t_Option_u8) (return (x: UInt8.t)) = {[@stop_split] [@expl:unwrap requires] [%#soption] self
     <> None}
     any
     [ return (result: UInt8.t) -> {[@stop_split] [@expl:unwrap ensures] [%#soption'0] Some result = self}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let unwrap [#"spans.rs" 80 0 80 34] (x: t_Option_u8) (return (x'0: UInt8.t)) =
   {[@stop_split] [@expl:unwrap requires] [%#sspans'0] x <> None}
     (! bb0

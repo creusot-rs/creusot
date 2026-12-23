@@ -2,27 +2,27 @@ module M_f
   use creusot.int.UInt32
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
-  
+
   type tup2_u32_u32 = { f0: UInt32.t; f1: UInt32.t }
-  
+
   type tup2_refmut_u32_refmut_u32 = { f0'0: MutBorrow.t UInt32.t; f1'0: MutBorrow.t UInt32.t }
-  
+
   let swap_refmut_u32 (x: tup2_refmut_u32_refmut_u32) (return (x'0: tup2_refmut_u32_refmut_u32)) = any
     [ return (result: tup2_refmut_u32_refmut_u32) -> {[@stop_split] [@expl:swap ensures] result
       = { f0'0 = x.f1'0; f1'0 = x.f0'0 }}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_u32 [@inline:trivial] (_1: MutBorrow.t UInt32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_u32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let f (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = [ &_3 <- { f0 = (0: UInt32.t); f1 = (0: UInt32.t) } ] s1
+      [ s0 = [ &_3 <- { f0 = 0: UInt32.t; f1 = 0: UInt32.t } ] s1
       | s1 = [ &a <- _3.f0 ] s2
       | s2 = [ &b <- _3.f1 ] s3
       | s3 = MutBorrow.borrow_mut <UInt32.t> {a}
@@ -35,7 +35,7 @@ module M_f
       | s7 = swap_refmut_u32 {_5} (fun (_x: tup2_refmut_u32_refmut_u32) -> [ &p <- _x ] s8)
       | s8 = -{resolve_refmut_u32 p.f1'0}- s9
       | s9 = -{resolve_refmut_u32 _8}- s10
-      | s10 = [ &p <- { p with f0'0 = { p.f0'0 with current = (10: UInt32.t) } } ] s11
+      | s10 = [ &p <- { p with f0'0 = { p.f0'0 with current = 10: UInt32.t } } ] s11
       | s11 = -{resolve_refmut_u32 p.f0'0}- s12
       | s12 = {[@expl:assertion] b = (10: UInt32.t)} s13
       | s13 = {[@expl:assertion] a = (0: UInt32.t)} s14
@@ -52,21 +52,21 @@ module M_f
 end
 module M_swap
   use creusot.prelude.Any
-  
+
   type t_T
-  
+
   type tup2_T_T = { f0: t_T; f1: t_T }
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate inv_tup2_T_T [@inline:trivial] (_1: tup2_T_T) = inv_T _1.f0 /\ inv_T _1.f1
-  
+
   meta "rewrite_def" predicate inv_tup2_T_T
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let swap_T (x: tup2_T_T) (return (x'0: tup2_T_T)) = {[@stop_split] [@expl:swap 'x' type invariant] inv_tup2_T_T x}
     (! bb0
     [ bb0 = s0 [ s0 = [ &_ret <- { f0 = x.f1; f1 = x.f0 } ] s1 | s1 = return {_ret} ] ]

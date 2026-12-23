@@ -6,115 +6,115 @@ module M_knuth_shuffle
   use seq.Seq
   use set.Set
   use int.Int
-  
+
   type t_Vec_T_Global
-  
+
   type t_T
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate invariant_ref_T [@inline:trivial] (self: t_T) = inv_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_T
-  
+
   predicate inv_ref_T [@inline:trivial] (_1: t_T) = invariant_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_T
-  
+
   predicate invariant_Seq_T [@inline:trivial] (self: Seq.seq t_T) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_T (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_T
-  
+
   predicate inv_Seq_T [@inline:trivial] (_1: Seq.seq t_T) = invariant_Seq_T _1
-  
+
   meta "rewrite_def" predicate inv_Seq_T
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_T_Global (self: t_Vec_T_Global) : Seq.seq t_T
-  
+
   axiom view_Vec_T_Global_spec:
     forall self: t_Vec_T_Global [view_Vec_T_Global self]. Seq.length (view_Vec_T_Global self) <= UInt64.t'int const_MAX
-  
+
   predicate invariant_Vec_T_Global (self: t_Vec_T_Global) = inv_Seq_T (view_Vec_T_Global self)
-  
+
   predicate inv_Vec_T_Global (_1: t_Vec_T_Global)
-  
+
   axiom inv_axiom: forall _1: t_Vec_T_Global [inv_Vec_T_Global _1]. inv_Vec_T_Global _1 -> invariant_Vec_T_Global _1
-  
+
   predicate invariant_ref_Vec_T_Global [@inline:trivial] (self: t_Vec_T_Global) = inv_Vec_T_Global self
-  
+
   meta "rewrite_def" predicate invariant_ref_Vec_T_Global
-  
+
   predicate inv_ref_Vec_T_Global [@inline:trivial] (_1: t_Vec_T_Global) = invariant_ref_Vec_T_Global _1
-  
+
   meta "rewrite_def" predicate inv_ref_Vec_T_Global
-  
+
   let len_T (self: t_Vec_T_Global) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:len 'self' type invariant] inv_ref_Vec_T_Global self}
     any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] UInt64.t'int result
       = Seq.length (view_Vec_T_Global self)}
       (! return {result}) ]
-  
+
   type t_Range_usize = { start: UInt64.t; end': UInt64.t }
-  
+
   let into_iter_Range_usize (self: t_Range_usize) (return (x: t_Range_usize)) = any
     [ return (result: t_Range_usize) -> {[@stop_split] [@expl:into_iter ensures] result = self} (! return {result}) ]
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
-  
+
   meta "rewrite_def" function deep_model_usize
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate steps_usize [@inline:trivial] (self: UInt64.t) (count: int) (other: UInt64.t) =
     UInt64.t'int self + count = UInt64.t'int other
-  
+
   meta "rewrite_def" predicate steps_usize
-  
+
   predicate produces_Range_usize (self: t_Range_usize) (visited: Seq.seq UInt64.t) (o: t_Range_usize) =
     self.end' = o.end'
     /\ deep_model_usize self.start <= deep_model_usize o.start
     /\ (gt_log_Int (Seq.length visited) 0 -> deep_model_usize o.start <= deep_model_usize o.end')
     /\ steps_usize self.start (Seq.length visited) o.start
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> steps_usize self.start i (Seq.get visited i))
-  
+
   function produces_trans_Range_usize (a: t_Range_usize) (ab: Seq.seq UInt64.t) (b: t_Range_usize) (bc: Seq.seq UInt64.t) (c: t_Range_usize) : ()
-  
+
   axiom produces_trans_Range_usize_spec:
     forall a: t_Range_usize, ab: Seq.seq UInt64.t, b: t_Range_usize, bc: Seq.seq UInt64.t, c: t_Range_usize. produces_Range_usize a ab b
       -> produces_Range_usize b bc c -> produces_Range_usize a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Range_usize (self: t_Range_usize) : ()
-  
+
   axiom produces_refl_Range_usize_spec:
     forall self: t_Range_usize. produces_Range_usize self (Seq.empty: Seq.seq UInt64.t) self
-  
+
   predicate resolve_refmut_Range_usize [@inline:trivial] (_1: MutBorrow.t t_Range_usize) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Range_usize
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate completed_Range_usize (self: MutBorrow.t t_Range_usize) =
     resolve_refmut_Range_usize self
     /\ ge_log_Int (deep_model_usize self.current.start) (deep_model_usize self.current.end')
-  
+
   let next_Range_usize (self: MutBorrow.t t_Range_usize) (return (x: t_Option_usize)) = any
     [ return (result: t_Option_usize) -> {[@stop_split] [@expl:next ensures] match result with
         | None -> completed_Range_usize self
         | Some v -> produces_Range_usize self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   predicate exchange_T (self: Seq.seq t_T) (other: Seq.seq t_T) (i: int) (j: int) =
     Seq.length self = Seq.length other
     /\ 0 <= i
@@ -124,48 +124,48 @@ module M_knuth_shuffle
     /\ Seq.get other j = Seq.get self i
     /\ Seq.get other i = Seq.get self j
     /\ (forall k: int. 0 <= k /\ k < Seq.length self /\ k <> i /\ k <> j -> Seq.get other k = Seq.get self k)
-  
+
   function count_in_range (self: Set.set int) (a: int) (b: int) : int
-  
+
   axiom count_in_range_spec: forall self: Set.set int, a: int, b: int [count_in_range self a b]. a <= b
       -> 0 <= count_in_range self a b /\ count_in_range self a b <= b - a
-  
+
   function count_T (self: Seq.seq t_T) (a: int) (b: int) (t: t_T) : int = count_in_range (fun (i: int) -> Seq.get self i
     = t) a b
-  
+
   axiom count_T_spec: forall self: Seq.seq t_T, a: int, b: int, t: t_T [count_T self a b t]. a <= b
       -> 0 <= count_T self a b t /\ count_T self a b t <= b - a
-  
+
   function permutation_of_exchange_T (s1: Seq.seq t_T) (s2: Seq.seq t_T) (i: int) (j: int) : ()
-  
+
   axiom permutation_of_exchange_T_spec: forall s1: Seq.seq t_T, s2: Seq.seq t_T, i: int, j: int. exchange_T s1 s2 i j
       -> Seq.length s1 = Seq.length s2
-  
+
   axiom permutation_of_exchange_T_spec'0: forall s1: Seq.seq t_T, s2: Seq.seq t_T, i: int, j: int. exchange_T s1 s2 i j
       -> (forall t: t_T. count_T s1 0 (Seq.length s1) t = count_T s2 0 (Seq.length s2) t)
-  
+
   predicate permutation_of_T (self: Seq.seq t_T) (other: Seq.seq t_T) =
     Seq.length self = Seq.length other
     /\ (forall t: t_T. count_T self 0 (Seq.length self) t = count_T other 0 (Seq.length other) t)
-  
+
   axiom permutation_of_T_spec:
     forall self: Seq.seq t_T, other: Seq.seq t_T [permutation_of_T self other]. forall i: int, j: int. exchange_T self other i j
         -> permutation_of_T self other
-  
+
   predicate inv_Seq_usize [@inline:trivial] (_1: Seq.seq UInt64.t) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_usize
-  
+
   predicate invariant_refmut_Vec_T_Global [@inline:trivial] (self: MutBorrow.t t_Vec_T_Global) =
     inv_Vec_T_Global self.current /\ inv_Vec_T_Global self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Vec_T_Global
-  
+
   predicate inv_refmut_Vec_T_Global [@inline:trivial] (_1: MutBorrow.t t_Vec_T_Global) =
     invariant_refmut_Vec_T_Global _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Vec_T_Global
-  
+
   let elim_Some (_x: t_Option_usize) (return (f0: UInt64.t)) = any
     [ _k (f0: UInt64.t) -> {Some f0 = _x} (! return {f0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -173,29 +173,29 @@ module M_knuth_shuffle
         | _ -> false
         end}
       any) ]
-  
+
   let rand_in_range (l: UInt64.t) (u: UInt64.t) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:rand_in_range requires] UInt64.t'int l <= UInt64.t'int u}
     any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:rand_in_range ensures] UInt64.t'int l <= UInt64.t'int result
       /\ UInt64.t'int result < UInt64.t'int u}
       (! return {result}) ]
-  
+
   predicate invariant_slice_T (self: Slice64.slice t_T) = inv_Seq_T (Slice64.view self)
-  
+
   predicate inv_slice_T [@inline:trivial] (_1: Slice64.slice t_T) = invariant_slice_T _1
-  
+
   meta "rewrite_def" predicate inv_slice_T
-  
+
   predicate invariant_refmut_slice_T [@inline:trivial] (self: MutBorrow.t (Slice64.slice t_T)) =
     inv_slice_T self.current /\ inv_slice_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_slice_T
-  
+
   predicate inv_refmut_slice_T [@inline:trivial] (_1: MutBorrow.t (Slice64.slice t_T)) = invariant_refmut_slice_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_slice_T
-  
+
   let deref_mut_Vec_T_Global (self: MutBorrow.t t_Vec_T_Global) (return (x: MutBorrow.t (Slice64.slice t_T))) =
   {[@stop_split] [@expl:deref_mut 'self' type invariant] inv_refmut_Vec_T_Global self}
     any
@@ -206,7 +206,7 @@ module M_knuth_shuffle
         = Seq.length (view_Vec_T_Global self.current))
       /\ ([@stop_split] [@expl:deref_mut ensures #2] Slice64.view result.final = view_Vec_T_Global self.final)}
       (! return {result}) ]
-  
+
   let swap_T (self: MutBorrow.t (Slice64.slice t_T)) (a: UInt64.t) (b: UInt64.t) (return (x: ())) =
   {[@stop_split] [@expl:swap_T requires] ([@stop_split] [@expl:swap 'self' type invariant] inv_refmut_slice_T self)
     /\ ([@stop_split] [@expl:swap requires #0] UInt64.t'int a < Seq.length (Slice64.view self.current))
@@ -215,26 +215,26 @@ module M_knuth_shuffle
     [ return (result: ()) ->
     {[@stop_split] [@expl:swap ensures] exchange_T (Slice64.view self.final) (Slice64.view self.current) (UInt64.t'int a) (UInt64.t'int b)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_slice_T [@inline:trivial] (_1: MutBorrow.t (Slice64.slice t_T)) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_slice_T
-  
+
   predicate resolve_refmut_Vec_T_Global [@inline:trivial] (_1: MutBorrow.t t_Vec_T_Global) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Vec_T_Global
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let knuth_shuffle_T (v: MutBorrow.t t_Vec_T_Global) (return (x: ())) =
   {[@stop_split] [@expl:knuth_shuffle 'v' type invariant] inv_refmut_Vec_T_Global v}
     (! bb0
     [ bb0 = s0
       [ s0 = [ &old_v <- v ] s1
       | s1 = len_T {v.current} (fun (_x: UInt64.t) -> [ &_9 <- _x ] s2)
-      | s2 = [ &_8 <- { start = (0: UInt64.t); end' = _9 } ] s3
+      | s2 = [ &_8 <- { start = 0: UInt64.t; end' = _9 } ] s3
       | s3 = into_iter_Range_usize {_8} (fun (_x: t_Range_usize) -> [ &_7 <- _x ] s4)
       | s4 = [ &iter <- _7 ] s5
       | s5 = [ &iter_old <- iter ] s6
@@ -263,14 +263,14 @@ module M_knuth_shuffle
           | s3 = [ &n <- __creusot_proc_iter_elem ] s4
           | s4 = len_T {v.current} (fun (_x: UInt64.t) -> [ &_44 <- _x ] s5)
           | s5 = UInt64.sub {_44} {n} (fun (_x: UInt64.t) -> [ &upper <- _x ] s6)
-          | s6 = rand_in_range {(0: UInt64.t)} {upper} (fun (_x: UInt64.t) -> [ &i <- _x ] s7)
+          | s6 = rand_in_range {0: UInt64.t} {upper} (fun (_x: UInt64.t) -> [ &i <- _x ] s7)
           | s7 = MutBorrow.borrow_mut <t_Vec_T_Global> {v.current}
               (fun (_bor: MutBorrow.t t_Vec_T_Global) ->
                 [ &_52 <- _bor ] -{inv_Vec_T_Global _bor.final}-
                 [ &v <- { v with current = _bor.final } ] s8)
             [ _ck -> (! {[@expl:type invariant] inv_Vec_T_Global v.current} any) ]
           | s8 = deref_mut_Vec_T_Global {_52} (fun (_x: MutBorrow.t (Slice64.slice t_T)) -> [ &_51 <- _x ] s9)
-          | s9 = UInt64.sub {upper} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &_54 <- _x ] s10)
+          | s9 = UInt64.sub {upper} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &_54 <- _x ] s10)
           | s10 = MutBorrow.borrow_final <Slice64.slice t_T> {_51.current} {MutBorrow.get_id _51}
               (fun (_bor: MutBorrow.t (Slice64.slice t_T)) ->
                 [ &_50 <- _bor ] -{inv_slice_T _bor.final}-

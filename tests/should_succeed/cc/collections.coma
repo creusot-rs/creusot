@@ -4,31 +4,31 @@ module M_hashset_difference
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_HashSet_T_RandomState_Global
-  
+
   type t_Difference_T_RandomState_Global
-  
+
   predicate inv_HashSet_T_RandomState_Global (_1: t_HashSet_T_RandomState_Global)
-  
+
   predicate invariant_ref_HashSet_T_RandomState_Global [@inline:trivial] (self: t_HashSet_T_RandomState_Global) =
     inv_HashSet_T_RandomState_Global self
-  
+
   meta "rewrite_def" predicate invariant_ref_HashSet_T_RandomState_Global
-  
+
   predicate inv_ref_HashSet_T_RandomState_Global [@inline:trivial] (_1: t_HashSet_T_RandomState_Global) =
     invariant_ref_HashSet_T_RandomState_Global _1
-  
+
   meta "rewrite_def" predicate inv_ref_HashSet_T_RandomState_Global
-  
+
   predicate inv_Difference_T_RandomState_Global (_1: t_Difference_T_RandomState_Global)
-  
+
   type t_DeepModelTy
-  
+
   function view_Difference_T_RandomState_Global (self: t_Difference_T_RandomState_Global) : Fset.fset t_DeepModelTy
-  
+
   function view_HashSet_T_RandomState_Global (self: t_HashSet_T_RandomState_Global) : Fset.fset t_DeepModelTy
-  
+
   let difference_T (self: t_HashSet_T_RandomState_Global) (other: t_HashSet_T_RandomState_Global)
     (return (x: t_Difference_T_RandomState_Global)) =
   {[@stop_split] [@expl:difference_T requires] ([@stop_split] [@expl:difference 'self' type invariant] inv_ref_HashSet_T_RandomState_Global self)
@@ -39,22 +39,22 @@ module M_hashset_difference
       /\ ([@stop_split] [@expl:difference ensures] view_Difference_T_RandomState_Global result
       = Fset.diff (view_HashSet_T_RandomState_Global self) (view_HashSet_T_RandomState_Global other))}
       (! return {result}) ]
-  
+
   type t_Copied_Difference_T_RandomState_Global
-  
+
   function iter_Copied_Difference_T_RandomState_Global (self: t_Copied_Difference_T_RandomState_Global) : t_Difference_T_RandomState_Global
-  
+
   predicate invariant_Copied_Difference_T_RandomState_Global [@inline:trivial] (self: t_Copied_Difference_T_RandomState_Global) =
     inv_Difference_T_RandomState_Global (iter_Copied_Difference_T_RandomState_Global self)
-  
+
   meta "rewrite_def" predicate invariant_Copied_Difference_T_RandomState_Global
-  
+
   predicate inv_Copied_Difference_T_RandomState_Global (_1: t_Copied_Difference_T_RandomState_Global)
-  
+
   axiom inv_axiom:
     forall _1: t_Copied_Difference_T_RandomState_Global [inv_Copied_Difference_T_RandomState_Global _1]. inv_Copied_Difference_T_RandomState_Global _1
       -> invariant_Copied_Difference_T_RandomState_Global _1
-  
+
   let copied_Difference_T_RandomState_Global (self: t_Difference_T_RandomState_Global)
     (return (x: t_Copied_Difference_T_RandomState_Global)) =
   {[@stop_split] [@expl:copied 'self' type invariant] inv_Difference_T_RandomState_Global self}
@@ -63,17 +63,17 @@ module M_hashset_difference
     {[@stop_split] [@expl:copied_Difference_T_RandomState_Global ensures] ([@stop_split] [@expl:copied result type invariant] inv_Copied_Difference_T_RandomState_Global result)
       /\ ([@stop_split] [@expl:copied ensures] iter_Copied_Difference_T_RandomState_Global result = self)}
       (! return {result}) ]
-  
+
   predicate precondition_into_iter (self: ()) (args: t_Copied_Difference_T_RandomState_Global) =
     let self'0 = args in inv_Copied_Difference_T_RandomState_Global self'0
-  
+
   meta "rewrite_def" predicate precondition_into_iter
-  
+
   predicate precondition_from_iter (self: ()) (args: t_Copied_Difference_T_RandomState_Global) =
     let iter = args in inv_Copied_Difference_T_RandomState_Global iter /\ precondition_into_iter () iter
-  
+
   meta "rewrite_def" predicate precondition_from_iter
-  
+
   let into_iter_Copied_Difference_T_RandomState_Global (self: t_Copied_Difference_T_RandomState_Global)
     (return (x: t_Copied_Difference_T_RandomState_Global)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_Copied_Difference_T_RandomState_Global self}
@@ -82,27 +82,27 @@ module M_hashset_difference
     {[@stop_split] [@expl:into_iter_Copied_Difference_T_RandomState_Global ensures] ([@stop_split] [@expl:into_iter result type invariant] inv_Copied_Difference_T_RandomState_Global result)
       /\ ([@stop_split] [@expl:into_iter ensures] result = self)}
       (! return {result}) ]
-  
+
   predicate postcondition_into_iter (self: ()) (args: t_Copied_Difference_T_RandomState_Global) (result: t_Copied_Difference_T_RandomState_Global) =
     let self'0 = args in inv_Copied_Difference_T_RandomState_Global result /\ result = self'0
-  
+
   meta "rewrite_def" predicate postcondition_into_iter
-  
+
   type t_T
-  
+
   predicate contains_DeepModelTy [@inline:trivial] (self: Fset.fset t_DeepModelTy) (e: t_DeepModelTy) = Fset.mem e self
-  
+
   meta "rewrite_def" predicate contains_DeepModelTy
-  
+
   function deep_model_T (self: t_T) : t_DeepModelTy
-  
+
   function deep_model_ref_T [@inline:trivial] (self: t_T) : t_DeepModelTy = deep_model_T self
-  
+
   meta "rewrite_def" function deep_model_ref_T
-  
+
   predicate contains_ref_T (self: Seq.seq t_T) (x: t_T) =
     exists i: int. 0 <= i /\ i < Seq.length self /\ Seq.get self i = x
-  
+
   predicate set_produces_ref_T (start: t_Difference_T_RandomState_Global) (visited: Seq.seq t_T) (end': t_Difference_T_RandomState_Global) =
     Fset.cardinal (view_Difference_T_RandomState_Global start)
       = Seq.length visited + Fset.cardinal (view_Difference_T_RandomState_Global end')
@@ -120,69 +120,69 @@ module M_hashset_difference
         /\ 0 <= j
         /\ j < Seq.length visited /\ deep_model_ref_T (Seq.get visited i) = deep_model_ref_T (Seq.get visited j)
       -> i = j)
-  
+
   predicate produces_Difference_T_RandomState_Global (self: t_Difference_T_RandomState_Global) (visited: Seq.seq t_T) (o: t_Difference_T_RandomState_Global) =
     set_produces_ref_T self visited o
-  
+
   function produces_trans_Difference_T_RandomState_Global (a: t_Difference_T_RandomState_Global) (ab: Seq.seq t_T) (b: t_Difference_T_RandomState_Global) (bc: Seq.seq t_T) (c: t_Difference_T_RandomState_Global) : ()
-  
+
   axiom produces_trans_Difference_T_RandomState_Global_spec:
     forall a: t_Difference_T_RandomState_Global, ab: Seq.seq t_T, b: t_Difference_T_RandomState_Global, bc: Seq.seq t_T, c: t_Difference_T_RandomState_Global. produces_Difference_T_RandomState_Global a ab b
       -> produces_Difference_T_RandomState_Global b bc c
       -> produces_Difference_T_RandomState_Global a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Difference_T_RandomState_Global (self: t_Difference_T_RandomState_Global) : ()
-  
+
   axiom produces_refl_Difference_T_RandomState_Global_spec:
     forall self: t_Difference_T_RandomState_Global. produces_Difference_T_RandomState_Global self (Seq.empty: Seq.seq t_T) self
-  
+
   predicate produces_Copied_Difference_T_RandomState_Global (self: t_Copied_Difference_T_RandomState_Global) (visited: Seq.seq t_T) (o: t_Copied_Difference_T_RandomState_Global) =
     exists s: Seq.seq t_T. produces_Difference_T_RandomState_Global (iter_Copied_Difference_T_RandomState_Global self) s (iter_Copied_Difference_T_RandomState_Global o)
       /\ Seq.length visited = Seq.length s
       /\ (forall i: int. 0 <= i /\ i < Seq.length s -> Seq.get visited i = Seq.get s i)
-  
+
   function produces_trans_Copied_Difference_T_RandomState_Global (a: t_Copied_Difference_T_RandomState_Global) (ab: Seq.seq t_T) (b: t_Copied_Difference_T_RandomState_Global) (bc: Seq.seq t_T) (c: t_Copied_Difference_T_RandomState_Global) : ()
-  
+
   axiom produces_trans_Copied_Difference_T_RandomState_Global_spec:
     forall a: t_Copied_Difference_T_RandomState_Global, ab: Seq.seq t_T, b: t_Copied_Difference_T_RandomState_Global, bc: Seq.seq t_T, c: t_Copied_Difference_T_RandomState_Global. produces_Copied_Difference_T_RandomState_Global a ab b
       -> produces_Copied_Difference_T_RandomState_Global b bc c
       -> produces_Copied_Difference_T_RandomState_Global a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Copied_Difference_T_RandomState_Global (self: t_Copied_Difference_T_RandomState_Global) : ()
-  
+
   axiom produces_refl_Copied_Difference_T_RandomState_Global_spec:
     forall self: t_Copied_Difference_T_RandomState_Global. produces_Copied_Difference_T_RandomState_Global self (Seq.empty: Seq.seq t_T) self
-  
+
   predicate resolve_refmut_Difference_T_RandomState_Global [@inline:trivial] (_1: MutBorrow.t t_Difference_T_RandomState_Global) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Difference_T_RandomState_Global
-  
+
   predicate completed_Difference_T_RandomState_Global (self: MutBorrow.t t_Difference_T_RandomState_Global) =
     resolve_refmut_Difference_T_RandomState_Global self
     /\ Fset.is_empty (view_Difference_T_RandomState_Global self.current)
-  
+
   predicate completed_Copied_Difference_T_RandomState_Global (self: MutBorrow.t t_Copied_Difference_T_RandomState_Global) =
     exists inner: MutBorrow.t t_Difference_T_RandomState_Global. inner.current
         = iter_Copied_Difference_T_RandomState_Global self.current
       /\ inner.final = iter_Copied_Difference_T_RandomState_Global self.final
       /\ completed_Difference_T_RandomState_Global inner
-  
+
   predicate resolve_Difference_T_RandomState_Global (_1: t_Difference_T_RandomState_Global)
-  
+
   predicate resolve_Copied_Difference_T_RandomState_Global [@inline:trivial] (self: t_Copied_Difference_T_RandomState_Global) =
     resolve_Difference_T_RandomState_Global (iter_Copied_Difference_T_RandomState_Global self)
-  
+
   meta "rewrite_def" predicate resolve_Copied_Difference_T_RandomState_Global
-  
+
   predicate resolve_Copied_Difference_T_RandomState_Global'0 (_1: t_Copied_Difference_T_RandomState_Global)
-  
+
   axiom resolve_axiom:
     forall _1: t_Copied_Difference_T_RandomState_Global [resolve_Copied_Difference_T_RandomState_Global'0 _1]. resolve_Copied_Difference_T_RandomState_Global'0 _1
       -> resolve_Copied_Difference_T_RandomState_Global _1
-  
+
   predicate contains_T (self: Seq.seq t_T) (x: t_T) = exists i: int. 0 <= i /\ i < Seq.length self /\ Seq.get self i = x
-  
+
   let from_iter_HashSet_T_RandomState_Global (iter: t_Copied_Difference_T_RandomState_Global)
     (return (x: t_HashSet_T_RandomState_Global)) =
   {[@stop_split] [@expl:from_iter_HashSet_T_RandomState_Global requires] ([@stop_split] [@expl:from_iter 'iter' type invariant] inv_Copied_Difference_T_RandomState_Global iter)
@@ -197,7 +197,7 @@ module M_hashset_difference
         /\ (forall x: t_DeepModelTy. contains_DeepModelTy (view_HashSet_T_RandomState_Global result) x
           = (exists x1: t_T. deep_model_T x1 = x /\ contains_T prod x1)))}
       (! return {result}) ]
-  
+
   predicate postcondition_from_iter (self: ()) (args: t_Copied_Difference_T_RandomState_Global) (result: t_HashSet_T_RandomState_Global) =
     let iter = args in inv_HashSet_T_RandomState_Global result
     /\ (exists into_iter: t_Copied_Difference_T_RandomState_Global, prod: Seq.seq t_T, done': MutBorrow.t t_Copied_Difference_T_RandomState_Global. postcondition_into_iter () iter into_iter
@@ -206,9 +206,9 @@ module M_hashset_difference
       /\ resolve_Copied_Difference_T_RandomState_Global'0 done'.final
       /\ (forall x: t_DeepModelTy. contains_DeepModelTy (view_HashSet_T_RandomState_Global result) x
         = (exists x1: t_T. deep_model_T x1 = x /\ contains_T prod x1)))
-  
+
   meta "rewrite_def" predicate postcondition_from_iter
-  
+
   let collect_Copied_Difference_T_RandomState_Global (self: t_Copied_Difference_T_RandomState_Global)
     (return (x: t_HashSet_T_RandomState_Global)) =
   {[@stop_split] [@expl:collect_Copied_Difference_T_RandomState_Global requires] ([@stop_split] [@expl:collect 'self' type invariant] inv_Copied_Difference_T_RandomState_Global self)
@@ -218,11 +218,11 @@ module M_hashset_difference
     {[@stop_split] [@expl:collect_Copied_Difference_T_RandomState_Global ensures] ([@stop_split] [@expl:collect result type invariant] inv_HashSet_T_RandomState_Global result)
       /\ ([@stop_split] [@expl:collect ensures] postcondition_from_iter () self result)}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let hashset_difference_T (xs: t_HashSet_T_RandomState_Global) (ys: t_HashSet_T_RandomState_Global)
     (return (x: t_HashSet_T_RandomState_Global)) =
   {[@stop_split] [@expl:hashset_difference_T requires] ([@stop_split] [@expl:hashset_difference 'xs' type invariant] inv_ref_HashSet_T_RandomState_Global xs)
@@ -252,31 +252,31 @@ module M_hashset_intersection
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_HashSet_T_RandomState_Global
-  
+
   type t_Intersection_T_RandomState_Global
-  
+
   predicate inv_HashSet_T_RandomState_Global (_1: t_HashSet_T_RandomState_Global)
-  
+
   predicate invariant_ref_HashSet_T_RandomState_Global [@inline:trivial] (self: t_HashSet_T_RandomState_Global) =
     inv_HashSet_T_RandomState_Global self
-  
+
   meta "rewrite_def" predicate invariant_ref_HashSet_T_RandomState_Global
-  
+
   predicate inv_ref_HashSet_T_RandomState_Global [@inline:trivial] (_1: t_HashSet_T_RandomState_Global) =
     invariant_ref_HashSet_T_RandomState_Global _1
-  
+
   meta "rewrite_def" predicate inv_ref_HashSet_T_RandomState_Global
-  
+
   predicate inv_Intersection_T_RandomState_Global (_1: t_Intersection_T_RandomState_Global)
-  
+
   type t_DeepModelTy
-  
+
   function view_Intersection_T_RandomState_Global (self: t_Intersection_T_RandomState_Global) : Fset.fset t_DeepModelTy
-  
+
   function view_HashSet_T_RandomState_Global (self: t_HashSet_T_RandomState_Global) : Fset.fset t_DeepModelTy
-  
+
   let intersection_T (self: t_HashSet_T_RandomState_Global) (other: t_HashSet_T_RandomState_Global)
     (return (x: t_Intersection_T_RandomState_Global)) =
   {[@stop_split] [@expl:intersection_T requires] ([@stop_split] [@expl:intersection 'self' type invariant] inv_ref_HashSet_T_RandomState_Global self)
@@ -287,22 +287,22 @@ module M_hashset_intersection
       /\ ([@stop_split] [@expl:intersection ensures] view_Intersection_T_RandomState_Global result
       = Fset.inter (view_HashSet_T_RandomState_Global self) (view_HashSet_T_RandomState_Global other))}
       (! return {result}) ]
-  
+
   type t_Copied_Intersection_T_RandomState_Global
-  
+
   function iter_Copied_Intersection_T_RandomState_Global (self: t_Copied_Intersection_T_RandomState_Global) : t_Intersection_T_RandomState_Global
-  
+
   predicate invariant_Copied_Intersection_T_RandomState_Global [@inline:trivial] (self: t_Copied_Intersection_T_RandomState_Global) =
     inv_Intersection_T_RandomState_Global (iter_Copied_Intersection_T_RandomState_Global self)
-  
+
   meta "rewrite_def" predicate invariant_Copied_Intersection_T_RandomState_Global
-  
+
   predicate inv_Copied_Intersection_T_RandomState_Global (_1: t_Copied_Intersection_T_RandomState_Global)
-  
+
   axiom inv_axiom:
     forall _1: t_Copied_Intersection_T_RandomState_Global [inv_Copied_Intersection_T_RandomState_Global _1]. inv_Copied_Intersection_T_RandomState_Global _1
       -> invariant_Copied_Intersection_T_RandomState_Global _1
-  
+
   let copied_Intersection_T_RandomState_Global (self: t_Intersection_T_RandomState_Global)
     (return (x: t_Copied_Intersection_T_RandomState_Global)) =
   {[@stop_split] [@expl:copied 'self' type invariant] inv_Intersection_T_RandomState_Global self}
@@ -311,17 +311,17 @@ module M_hashset_intersection
     {[@stop_split] [@expl:copied_Intersection_T_RandomState_Global ensures] ([@stop_split] [@expl:copied result type invariant] inv_Copied_Intersection_T_RandomState_Global result)
       /\ ([@stop_split] [@expl:copied ensures] iter_Copied_Intersection_T_RandomState_Global result = self)}
       (! return {result}) ]
-  
+
   predicate precondition_into_iter (self: ()) (args: t_Copied_Intersection_T_RandomState_Global) =
     let self'0 = args in inv_Copied_Intersection_T_RandomState_Global self'0
-  
+
   meta "rewrite_def" predicate precondition_into_iter
-  
+
   predicate precondition_from_iter (self: ()) (args: t_Copied_Intersection_T_RandomState_Global) =
     let iter = args in inv_Copied_Intersection_T_RandomState_Global iter /\ precondition_into_iter () iter
-  
+
   meta "rewrite_def" predicate precondition_from_iter
-  
+
   let into_iter_Copied_Intersection_T_RandomState_Global (self: t_Copied_Intersection_T_RandomState_Global)
     (return (x: t_Copied_Intersection_T_RandomState_Global)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_Copied_Intersection_T_RandomState_Global self}
@@ -330,27 +330,27 @@ module M_hashset_intersection
     {[@stop_split] [@expl:into_iter_Copied_Intersection_T_RandomState_Global ensures] ([@stop_split] [@expl:into_iter result type invariant] inv_Copied_Intersection_T_RandomState_Global result)
       /\ ([@stop_split] [@expl:into_iter ensures] result = self)}
       (! return {result}) ]
-  
+
   predicate postcondition_into_iter (self: ()) (args: t_Copied_Intersection_T_RandomState_Global) (result: t_Copied_Intersection_T_RandomState_Global) =
     let self'0 = args in inv_Copied_Intersection_T_RandomState_Global result /\ result = self'0
-  
+
   meta "rewrite_def" predicate postcondition_into_iter
-  
+
   type t_T
-  
+
   predicate contains_DeepModelTy [@inline:trivial] (self: Fset.fset t_DeepModelTy) (e: t_DeepModelTy) = Fset.mem e self
-  
+
   meta "rewrite_def" predicate contains_DeepModelTy
-  
+
   function deep_model_T (self: t_T) : t_DeepModelTy
-  
+
   function deep_model_ref_T [@inline:trivial] (self: t_T) : t_DeepModelTy = deep_model_T self
-  
+
   meta "rewrite_def" function deep_model_ref_T
-  
+
   predicate contains_ref_T (self: Seq.seq t_T) (x: t_T) =
     exists i: int. 0 <= i /\ i < Seq.length self /\ Seq.get self i = x
-  
+
   predicate set_produces_ref_T (start: t_Intersection_T_RandomState_Global) (visited: Seq.seq t_T) (end': t_Intersection_T_RandomState_Global) =
     Fset.cardinal (view_Intersection_T_RandomState_Global start)
       = Seq.length visited + Fset.cardinal (view_Intersection_T_RandomState_Global end')
@@ -368,69 +368,69 @@ module M_hashset_intersection
         /\ 0 <= j
         /\ j < Seq.length visited /\ deep_model_ref_T (Seq.get visited i) = deep_model_ref_T (Seq.get visited j)
       -> i = j)
-  
+
   predicate produces_Intersection_T_RandomState_Global (self: t_Intersection_T_RandomState_Global) (visited: Seq.seq t_T) (o: t_Intersection_T_RandomState_Global) =
     set_produces_ref_T self visited o
-  
+
   function produces_trans_Intersection_T_RandomState_Global (a: t_Intersection_T_RandomState_Global) (ab: Seq.seq t_T) (b: t_Intersection_T_RandomState_Global) (bc: Seq.seq t_T) (c: t_Intersection_T_RandomState_Global) : ()
-  
+
   axiom produces_trans_Intersection_T_RandomState_Global_spec:
     forall a: t_Intersection_T_RandomState_Global, ab: Seq.seq t_T, b: t_Intersection_T_RandomState_Global, bc: Seq.seq t_T, c: t_Intersection_T_RandomState_Global. produces_Intersection_T_RandomState_Global a ab b
       -> produces_Intersection_T_RandomState_Global b bc c
       -> produces_Intersection_T_RandomState_Global a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Intersection_T_RandomState_Global (self: t_Intersection_T_RandomState_Global) : ()
-  
+
   axiom produces_refl_Intersection_T_RandomState_Global_spec:
     forall self: t_Intersection_T_RandomState_Global. produces_Intersection_T_RandomState_Global self (Seq.empty: Seq.seq t_T) self
-  
+
   predicate produces_Copied_Intersection_T_RandomState_Global (self: t_Copied_Intersection_T_RandomState_Global) (visited: Seq.seq t_T) (o: t_Copied_Intersection_T_RandomState_Global) =
     exists s: Seq.seq t_T. produces_Intersection_T_RandomState_Global (iter_Copied_Intersection_T_RandomState_Global self) s (iter_Copied_Intersection_T_RandomState_Global o)
       /\ Seq.length visited = Seq.length s
       /\ (forall i: int. 0 <= i /\ i < Seq.length s -> Seq.get visited i = Seq.get s i)
-  
+
   function produces_trans_Copied_Intersection_T_RandomState_Global (a: t_Copied_Intersection_T_RandomState_Global) (ab: Seq.seq t_T) (b: t_Copied_Intersection_T_RandomState_Global) (bc: Seq.seq t_T) (c: t_Copied_Intersection_T_RandomState_Global) : ()
-  
+
   axiom produces_trans_Copied_Intersection_T_RandomState_Global_spec:
     forall a: t_Copied_Intersection_T_RandomState_Global, ab: Seq.seq t_T, b: t_Copied_Intersection_T_RandomState_Global, bc: Seq.seq t_T, c: t_Copied_Intersection_T_RandomState_Global. produces_Copied_Intersection_T_RandomState_Global a ab b
       -> produces_Copied_Intersection_T_RandomState_Global b bc c
       -> produces_Copied_Intersection_T_RandomState_Global a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Copied_Intersection_T_RandomState_Global (self: t_Copied_Intersection_T_RandomState_Global) : ()
-  
+
   axiom produces_refl_Copied_Intersection_T_RandomState_Global_spec:
     forall self: t_Copied_Intersection_T_RandomState_Global. produces_Copied_Intersection_T_RandomState_Global self (Seq.empty: Seq.seq t_T) self
-  
+
   predicate resolve_refmut_Intersection_T_RandomState_Global [@inline:trivial] (_1: MutBorrow.t t_Intersection_T_RandomState_Global) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Intersection_T_RandomState_Global
-  
+
   predicate completed_Intersection_T_RandomState_Global (self: MutBorrow.t t_Intersection_T_RandomState_Global) =
     resolve_refmut_Intersection_T_RandomState_Global self
     /\ Fset.is_empty (view_Intersection_T_RandomState_Global self.current)
-  
+
   predicate completed_Copied_Intersection_T_RandomState_Global (self: MutBorrow.t t_Copied_Intersection_T_RandomState_Global) =
     exists inner: MutBorrow.t t_Intersection_T_RandomState_Global. inner.current
         = iter_Copied_Intersection_T_RandomState_Global self.current
       /\ inner.final = iter_Copied_Intersection_T_RandomState_Global self.final
       /\ completed_Intersection_T_RandomState_Global inner
-  
+
   predicate resolve_Intersection_T_RandomState_Global (_1: t_Intersection_T_RandomState_Global)
-  
+
   predicate resolve_Copied_Intersection_T_RandomState_Global [@inline:trivial] (self: t_Copied_Intersection_T_RandomState_Global) =
     resolve_Intersection_T_RandomState_Global (iter_Copied_Intersection_T_RandomState_Global self)
-  
+
   meta "rewrite_def" predicate resolve_Copied_Intersection_T_RandomState_Global
-  
+
   predicate resolve_Copied_Intersection_T_RandomState_Global'0 (_1: t_Copied_Intersection_T_RandomState_Global)
-  
+
   axiom resolve_axiom:
     forall _1: t_Copied_Intersection_T_RandomState_Global [resolve_Copied_Intersection_T_RandomState_Global'0 _1]. resolve_Copied_Intersection_T_RandomState_Global'0 _1
       -> resolve_Copied_Intersection_T_RandomState_Global _1
-  
+
   predicate contains_T (self: Seq.seq t_T) (x: t_T) = exists i: int. 0 <= i /\ i < Seq.length self /\ Seq.get self i = x
-  
+
   let from_iter_HashSet_T_RandomState_Global (iter: t_Copied_Intersection_T_RandomState_Global)
     (return (x: t_HashSet_T_RandomState_Global)) =
   {[@stop_split] [@expl:from_iter_HashSet_T_RandomState_Global requires] ([@stop_split] [@expl:from_iter 'iter' type invariant] inv_Copied_Intersection_T_RandomState_Global iter)
@@ -445,7 +445,7 @@ module M_hashset_intersection
         /\ (forall x: t_DeepModelTy. contains_DeepModelTy (view_HashSet_T_RandomState_Global result) x
           = (exists x1: t_T. deep_model_T x1 = x /\ contains_T prod x1)))}
       (! return {result}) ]
-  
+
   predicate postcondition_from_iter (self: ()) (args: t_Copied_Intersection_T_RandomState_Global) (result: t_HashSet_T_RandomState_Global) =
     let iter = args in inv_HashSet_T_RandomState_Global result
     /\ (exists into_iter: t_Copied_Intersection_T_RandomState_Global, prod: Seq.seq t_T, done': MutBorrow.t t_Copied_Intersection_T_RandomState_Global. postcondition_into_iter () iter into_iter
@@ -454,9 +454,9 @@ module M_hashset_intersection
       /\ resolve_Copied_Intersection_T_RandomState_Global'0 done'.final
       /\ (forall x: t_DeepModelTy. contains_DeepModelTy (view_HashSet_T_RandomState_Global result) x
         = (exists x1: t_T. deep_model_T x1 = x /\ contains_T prod x1)))
-  
+
   meta "rewrite_def" predicate postcondition_from_iter
-  
+
   let collect_Copied_Intersection_T_RandomState_Global (self: t_Copied_Intersection_T_RandomState_Global)
     (return (x: t_HashSet_T_RandomState_Global)) =
   {[@stop_split] [@expl:collect_Copied_Intersection_T_RandomState_Global requires] ([@stop_split] [@expl:collect 'self' type invariant] inv_Copied_Intersection_T_RandomState_Global self)
@@ -466,11 +466,11 @@ module M_hashset_intersection
     {[@stop_split] [@expl:collect_Copied_Intersection_T_RandomState_Global ensures] ([@stop_split] [@expl:collect result type invariant] inv_HashSet_T_RandomState_Global result)
       /\ ([@stop_split] [@expl:collect ensures] postcondition_from_iter () self result)}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let hashset_intersection_T (xs: t_HashSet_T_RandomState_Global) (ys: t_HashSet_T_RandomState_Global)
     (return (x: t_HashSet_T_RandomState_Global)) =
   {[@stop_split] [@expl:hashset_intersection_T requires] ([@stop_split] [@expl:hashset_intersection 'xs' type invariant] inv_ref_HashSet_T_RandomState_Global xs)
@@ -501,21 +501,21 @@ module M_roundtrip_hashmap_into_iter
   use map.Map
   use map.Const
   use int.Int
-  
+
   type t_HashMap_K_V_RandomState_Global
-  
+
   type t_IntoIter_K_V_Global
-  
+
   predicate inv_HashMap_K_V_RandomState_Global (_1: t_HashMap_K_V_RandomState_Global)
-  
+
   predicate inv_IntoIter_K_V_Global (_1: t_IntoIter_K_V_Global)
-  
+
   type t_FMap_DeepModelTy_V
-  
+
   function view_HashMap_K_V_RandomState_Global (self: t_HashMap_K_V_RandomState_Global) : t_FMap_DeepModelTy_V
-  
+
   function view_IntoIter_K_V_Global (self: t_IntoIter_K_V_Global) : t_FMap_DeepModelTy_V
-  
+
   let into_iter_HashMap_K_V_RandomState_Global (self: t_HashMap_K_V_RandomState_Global)
     (return (x: t_IntoIter_K_V_Global)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_HashMap_K_V_RandomState_Global self}
@@ -525,17 +525,17 @@ module M_roundtrip_hashmap_into_iter
       /\ ([@stop_split] [@expl:into_iter ensures] view_HashMap_K_V_RandomState_Global self
       = view_IntoIter_K_V_Global result)}
       (! return {result}) ]
-  
+
   predicate precondition_into_iter (self: ()) (args: t_IntoIter_K_V_Global) =
     let self'0 = args in inv_IntoIter_K_V_Global self'0
-  
+
   meta "rewrite_def" predicate precondition_into_iter
-  
+
   predicate precondition_from_iter (self: ()) (args: t_IntoIter_K_V_Global) =
     let iter = args in inv_IntoIter_K_V_Global iter /\ precondition_into_iter () iter
-  
+
   meta "rewrite_def" predicate precondition_from_iter
-  
+
   let into_iter_IntoIter_K_V_Global (self: t_IntoIter_K_V_Global) (return (x: t_IntoIter_K_V_Global)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_IntoIter_K_V_Global self}
     any
@@ -543,43 +543,43 @@ module M_roundtrip_hashmap_into_iter
     {[@stop_split] [@expl:into_iter_IntoIter_K_V_Global ensures] ([@stop_split] [@expl:into_iter result type invariant] inv_IntoIter_K_V_Global result)
       /\ ([@stop_split] [@expl:into_iter ensures] result = self)}
       (! return {result}) ]
-  
+
   predicate postcondition_into_iter (self: ()) (args: t_IntoIter_K_V_Global) (result: t_IntoIter_K_V_Global) =
     let self'0 = args in inv_IntoIter_K_V_Global result /\ result = self'0
-  
+
   meta "rewrite_def" predicate postcondition_into_iter
-  
+
   type t_K
-  
+
   type t_V
-  
+
   type tup2_K_V = { f0: t_K; f1: t_V }
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function len_DeepModelTy (self: t_FMap_DeepModelTy_V) : int
-  
+
   axiom len_DeepModelTy_spec:
     forall self: t_FMap_DeepModelTy_V [len_DeepModelTy self]. ge_log_Int (len_DeepModelTy self) 0
-  
+
   predicate contains_tup2_K_V (self: Seq.seq tup2_K_V) (x: tup2_K_V) =
     exists i: int. 0 <= i /\ i < Seq.length self /\ Seq.get self i = x
-  
+
   type t_DeepModelTy
-  
+
   type t_Option_V = None | Some t_V
-  
+
   function to_mapping_DeepModelTy (self: t_FMap_DeepModelTy_V) : Map.map t_DeepModelTy t_Option_V
-  
+
   function lookup_DeepModelTy [@inline:trivial] (self: t_FMap_DeepModelTy_V) (k: t_DeepModelTy) : t_Option_V =
     (@) (to_mapping_DeepModelTy self) k
-  
+
   meta "rewrite_def" function lookup_DeepModelTy
-  
+
   function deep_model_K (self: t_K) : t_DeepModelTy
-  
+
   predicate produces_IntoIter_K_V_Global [@inline:trivial] (self: t_IntoIter_K_V_Global) (visited: Seq.seq tup2_K_V) (o: t_IntoIter_K_V_Global) =
     len_DeepModelTy (view_IntoIter_K_V_Global self) = Seq.length visited + len_DeepModelTy (view_IntoIter_K_V_Global o)
     /\ (forall k: t_K, v: t_V. contains_tup2_K_V visited { f0 = k; f1 = v }
@@ -596,48 +596,48 @@ module M_roundtrip_hashmap_into_iter
         /\ 0 <= i2
         /\ i2 < Seq.length visited /\ deep_model_K (Seq.get visited i1).f0 = deep_model_K (Seq.get visited i2).f0
       -> i1 = i2)
-  
+
   meta "rewrite_def" predicate produces_IntoIter_K_V_Global
-  
+
   function produces_trans_IntoIter_K_V_Global (a: t_IntoIter_K_V_Global) (ab: Seq.seq tup2_K_V) (b: t_IntoIter_K_V_Global) (bc: Seq.seq tup2_K_V) (c: t_IntoIter_K_V_Global) : ()
-  
+
   axiom produces_trans_IntoIter_K_V_Global_spec:
     forall a: t_IntoIter_K_V_Global, ab: Seq.seq tup2_K_V, b: t_IntoIter_K_V_Global, bc: Seq.seq tup2_K_V, c: t_IntoIter_K_V_Global. produces_IntoIter_K_V_Global a ab b
       -> produces_IntoIter_K_V_Global b bc c -> produces_IntoIter_K_V_Global a (Seq.(++) ab bc) c
-  
+
   function produces_refl_IntoIter_K_V_Global (self: t_IntoIter_K_V_Global) : ()
-  
+
   axiom produces_refl_IntoIter_K_V_Global_spec:
     forall self: t_IntoIter_K_V_Global. produces_IntoIter_K_V_Global self (Seq.empty: Seq.seq tup2_K_V) self
-  
+
   predicate resolve_refmut_IntoIter_K_V_Global [@inline:trivial] (_1: MutBorrow.t t_IntoIter_K_V_Global) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_IntoIter_K_V_Global
-  
+
   predicate ext_eq_DeepModelTy (self: t_FMap_DeepModelTy_V) (other: t_FMap_DeepModelTy_V) =
     forall k: t_DeepModelTy. lookup_DeepModelTy self k = lookup_DeepModelTy other k
-  
+
   axiom ext_eq_DeepModelTy_spec: forall self: t_FMap_DeepModelTy_V, other: t_FMap_DeepModelTy_V [self
       = other]. ext_eq_DeepModelTy self other = (self = other)
-  
+
   constant empty_DeepModelTy : t_FMap_DeepModelTy_V
-  
+
   axiom empty_DeepModelTy_spec: len_DeepModelTy empty_DeepModelTy = 0
-  
+
   axiom empty_DeepModelTy_spec'0: to_mapping_DeepModelTy empty_DeepModelTy = Const.const (None)
-  
+
   predicate is_empty_DeepModelTy (self: t_FMap_DeepModelTy_V) = ext_eq_DeepModelTy self empty_DeepModelTy
-  
+
   axiom is_empty_DeepModelTy_spec:
     forall self: t_FMap_DeepModelTy_V [is_empty_DeepModelTy self]. is_empty_DeepModelTy self
       = (len_DeepModelTy self = 0)
-  
+
   predicate completed_IntoIter_K_V_Global (self: MutBorrow.t t_IntoIter_K_V_Global) =
     resolve_refmut_IntoIter_K_V_Global self /\ is_empty_DeepModelTy (view_IntoIter_K_V_Global self.current)
-  
+
   predicate resolve_IntoIter_K_V_Global (_1: t_IntoIter_K_V_Global)
-  
+
   let from_iter_HashMap_K_V_RandomState_Global (iter: t_IntoIter_K_V_Global)
     (return (x: t_HashMap_K_V_RandomState_Global)) =
   {[@stop_split] [@expl:from_iter_HashMap_K_V_RandomState_Global requires] ([@stop_split] [@expl:from_iter 'iter' type invariant] inv_IntoIter_K_V_Global iter)
@@ -657,7 +657,7 @@ module M_roundtrip_hashmap_into_iter
             /\ Seq.get prod i = { f0 = k1; f1 = v }
             /\ (forall j: int. i < j /\ j < Seq.length prod -> deep_model_K (Seq.get prod j).f0 <> k))))}
       (! return {result}) ]
-  
+
   predicate postcondition_from_iter (self: ()) (args: t_IntoIter_K_V_Global) (result: t_HashMap_K_V_RandomState_Global) =
     let iter = args in inv_HashMap_K_V_RandomState_Global result
     /\ (exists into_iter: t_IntoIter_K_V_Global, prod: Seq.seq tup2_K_V, done': MutBorrow.t t_IntoIter_K_V_Global. postcondition_into_iter () iter into_iter
@@ -670,9 +670,9 @@ module M_roundtrip_hashmap_into_iter
           /\ deep_model_K k1 = k
           /\ Seq.get prod i = { f0 = k1; f1 = v }
           /\ (forall j: int. i < j /\ j < Seq.length prod -> deep_model_K (Seq.get prod j).f0 <> k))))
-  
+
   meta "rewrite_def" predicate postcondition_from_iter
-  
+
   let collect_IntoIter_K_V_Global (self: t_IntoIter_K_V_Global) (return (x: t_HashMap_K_V_RandomState_Global)) =
   {[@stop_split] [@expl:collect_IntoIter_K_V_Global requires] ([@stop_split] [@expl:collect 'self' type invariant] inv_IntoIter_K_V_Global self)
     /\ ([@stop_split] [@expl:collect requires] precondition_from_iter () self)}
@@ -681,28 +681,28 @@ module M_roundtrip_hashmap_into_iter
     {[@stop_split] [@expl:collect_IntoIter_K_V_Global ensures] ([@stop_split] [@expl:collect result type invariant] inv_HashMap_K_V_RandomState_Global result)
       /\ ([@stop_split] [@expl:collect ensures] postcondition_from_iter () self result)}
       (! return {result}) ]
-  
+
   predicate contains_DeepModelTy [@inline:trivial] (self: t_FMap_DeepModelTy_V) (k: t_DeepModelTy) =
     lookup_DeepModelTy self k <> None
-  
+
   meta "rewrite_def" predicate contains_DeepModelTy
-  
+
   constant any_V : t_V
-  
+
   function unwrap_Option_V (self: t_Option_V) : t_V = match self with
       | Some x -> x
       | None -> any_V
       end
-  
+
   function index_FMap_DeepModelTy_V [@inline:trivial] (self: t_FMap_DeepModelTy_V) (key: t_DeepModelTy) : t_V =
     unwrap_Option_V (lookup_DeepModelTy self key)
-  
+
   meta "rewrite_def" function index_FMap_DeepModelTy_V
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let roundtrip_hashmap_into_iter_K (xs: t_HashMap_K_V_RandomState_Global)
     (return (x: t_HashMap_K_V_RandomState_Global)) =
   {[@stop_split] [@expl:roundtrip_hashmap_into_iter 'xs' type invariant] inv_HashMap_K_V_RandomState_Global xs}
@@ -749,31 +749,31 @@ module M_roundtrip_hashmap_iter
   use map.Map
   use map.Const
   use int.Int
-  
+
   type t_HashMap_K_V_RandomState_Global
-  
+
   type t_Iter_K_V
-  
+
   predicate inv_HashMap_K_V_RandomState_Global (_1: t_HashMap_K_V_RandomState_Global)
-  
+
   predicate invariant_ref_HashMap_K_V_RandomState_Global [@inline:trivial] (self: t_HashMap_K_V_RandomState_Global) =
     inv_HashMap_K_V_RandomState_Global self
-  
+
   meta "rewrite_def" predicate invariant_ref_HashMap_K_V_RandomState_Global
-  
+
   predicate inv_ref_HashMap_K_V_RandomState_Global [@inline:trivial] (_1: t_HashMap_K_V_RandomState_Global) =
     invariant_ref_HashMap_K_V_RandomState_Global _1
-  
+
   meta "rewrite_def" predicate inv_ref_HashMap_K_V_RandomState_Global
-  
+
   predicate inv_Iter_K_V (_1: t_Iter_K_V)
-  
+
   type t_FMap_DeepModelTy_V
-  
+
   function view_HashMap_K_V_RandomState_Global (self: t_HashMap_K_V_RandomState_Global) : t_FMap_DeepModelTy_V
-  
+
   function view_Iter_K_V (self: t_Iter_K_V) : t_FMap_DeepModelTy_V
-  
+
   let iter_K (self: t_HashMap_K_V_RandomState_Global) (return (x: t_Iter_K_V)) =
   {[@stop_split] [@expl:iter 'self' type invariant] inv_ref_HashMap_K_V_RandomState_Global self}
     any
@@ -781,18 +781,18 @@ module M_roundtrip_hashmap_iter
     {[@stop_split] [@expl:iter_K ensures] ([@stop_split] [@expl:iter result type invariant] inv_Iter_K_V result)
       /\ ([@stop_split] [@expl:iter ensures] view_HashMap_K_V_RandomState_Global self = view_Iter_K_V result)}
       (! return {result}) ]
-  
+
   type t_HashMap_ref_K_ref_V_RandomState_Global
-  
+
   predicate precondition_into_iter (self: ()) (args: t_Iter_K_V) = let self'0 = args in inv_Iter_K_V self'0
-  
+
   meta "rewrite_def" predicate precondition_into_iter
-  
+
   predicate precondition_from_iter (self: ()) (args: t_Iter_K_V) =
     let iter = args in inv_Iter_K_V iter /\ precondition_into_iter () iter
-  
+
   meta "rewrite_def" predicate precondition_from_iter
-  
+
   let into_iter_Iter_K_V (self: t_Iter_K_V) (return (x: t_Iter_K_V)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_Iter_K_V self}
     any
@@ -800,49 +800,49 @@ module M_roundtrip_hashmap_iter
     {[@stop_split] [@expl:into_iter_Iter_K_V ensures] ([@stop_split] [@expl:into_iter result type invariant] inv_Iter_K_V result)
       /\ ([@stop_split] [@expl:into_iter ensures] result = self)}
       (! return {result}) ]
-  
+
   predicate inv_HashMap_ref_K_ref_V_RandomState_Global (_1: t_HashMap_ref_K_ref_V_RandomState_Global)
-  
+
   predicate postcondition_into_iter (self: ()) (args: t_Iter_K_V) (result: t_Iter_K_V) =
     let self'0 = args in inv_Iter_K_V result /\ result = self'0
-  
+
   meta "rewrite_def" predicate postcondition_into_iter
-  
+
   type t_K
-  
+
   type t_V
-  
+
   type tup2_ref_K_ref_V = { f0: t_K; f1: t_V }
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function len_DeepModelTy (self: t_FMap_DeepModelTy_V) : int
-  
+
   axiom len_DeepModelTy_spec:
     forall self: t_FMap_DeepModelTy_V [len_DeepModelTy self]. ge_log_Int (len_DeepModelTy self) 0
-  
+
   predicate contains_tup2_ref_K_ref_V (self: Seq.seq tup2_ref_K_ref_V) (x: tup2_ref_K_ref_V) =
     exists i: int. 0 <= i /\ i < Seq.length self /\ Seq.get self i = x
-  
+
   type t_DeepModelTy
-  
+
   type t_Option_V = None | Some t_V
-  
+
   function to_mapping_DeepModelTy (self: t_FMap_DeepModelTy_V) : Map.map t_DeepModelTy t_Option_V
-  
+
   function lookup_DeepModelTy [@inline:trivial] (self: t_FMap_DeepModelTy_V) (k: t_DeepModelTy) : t_Option_V =
     (@) (to_mapping_DeepModelTy self) k
-  
+
   meta "rewrite_def" function lookup_DeepModelTy
-  
+
   function deep_model_K (self: t_K) : t_DeepModelTy
-  
+
   function deep_model_ref_K [@inline:trivial] (self: t_K) : t_DeepModelTy = deep_model_K self
-  
+
   meta "rewrite_def" function deep_model_ref_K
-  
+
   predicate produces_Iter_K_V [@inline:trivial] (self: t_Iter_K_V) (visited: Seq.seq tup2_ref_K_ref_V) (o: t_Iter_K_V) =
     len_DeepModelTy (view_Iter_K_V self) = Seq.length visited + len_DeepModelTy (view_Iter_K_V o)
     /\ (forall k: t_K, v: t_V. contains_tup2_ref_K_ref_V visited { f0 = k; f1 = v }
@@ -860,60 +860,60 @@ module M_roundtrip_hashmap_iter
         /\ 0 <= i2
         /\ i2 < Seq.length visited
         /\ deep_model_ref_K (Seq.get visited i1).f0 = deep_model_ref_K (Seq.get visited i2).f0 -> i1 = i2)
-  
+
   meta "rewrite_def" predicate produces_Iter_K_V
-  
+
   function produces_trans_Iter_K_V (a: t_Iter_K_V) (ab: Seq.seq tup2_ref_K_ref_V) (b: t_Iter_K_V) (bc: Seq.seq tup2_ref_K_ref_V) (c: t_Iter_K_V) : ()
-  
+
   axiom produces_trans_Iter_K_V_spec:
     forall a: t_Iter_K_V, ab: Seq.seq tup2_ref_K_ref_V, b: t_Iter_K_V, bc: Seq.seq tup2_ref_K_ref_V, c: t_Iter_K_V. produces_Iter_K_V a ab b
       -> produces_Iter_K_V b bc c -> produces_Iter_K_V a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Iter_K_V (self: t_Iter_K_V) : ()
-  
+
   axiom produces_refl_Iter_K_V_spec:
     forall self: t_Iter_K_V. produces_Iter_K_V self (Seq.empty: Seq.seq tup2_ref_K_ref_V) self
-  
+
   predicate resolve_refmut_Iter_K_V [@inline:trivial] (_1: MutBorrow.t t_Iter_K_V) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Iter_K_V
-  
+
   predicate ext_eq_DeepModelTy (self: t_FMap_DeepModelTy_V) (other: t_FMap_DeepModelTy_V) =
     forall k: t_DeepModelTy. lookup_DeepModelTy self k = lookup_DeepModelTy other k
-  
+
   axiom ext_eq_DeepModelTy_spec: forall self: t_FMap_DeepModelTy_V, other: t_FMap_DeepModelTy_V [self
       = other]. ext_eq_DeepModelTy self other = (self = other)
-  
+
   constant empty_DeepModelTy : t_FMap_DeepModelTy_V
-  
+
   axiom empty_DeepModelTy_spec: len_DeepModelTy empty_DeepModelTy = 0
-  
+
   axiom empty_DeepModelTy_spec'0: to_mapping_DeepModelTy empty_DeepModelTy = Const.const (None)
-  
+
   predicate is_empty_DeepModelTy (self: t_FMap_DeepModelTy_V) = ext_eq_DeepModelTy self empty_DeepModelTy
-  
+
   axiom is_empty_DeepModelTy_spec:
     forall self: t_FMap_DeepModelTy_V [is_empty_DeepModelTy self]. is_empty_DeepModelTy self
       = (len_DeepModelTy self = 0)
-  
+
   predicate completed_Iter_K_V (self: MutBorrow.t t_Iter_K_V) =
     resolve_refmut_Iter_K_V self /\ is_empty_DeepModelTy (view_Iter_K_V self.current)
-  
+
   predicate resolve_Iter_K_V (_1: t_Iter_K_V)
-  
+
   type t_FMap_DeepModelTy_ref_V
-  
+
   type t_Option_ref_V = None'0 | Some'0 t_V
-  
+
   function to_mapping_DeepModelTy'0 (self: t_FMap_DeepModelTy_ref_V) : Map.map t_DeepModelTy t_Option_ref_V
-  
+
   function lookup_DeepModelTy'0 [@inline:trivial] (self: t_FMap_DeepModelTy_ref_V) (k: t_DeepModelTy) : t_Option_ref_V =
     (@) (to_mapping_DeepModelTy'0 self) k
-  
+
   meta "rewrite_def" function lookup_DeepModelTy'0
-  
+
   function view_HashMap_ref_K_ref_V_RandomState_Global (self: t_HashMap_ref_K_ref_V_RandomState_Global) : t_FMap_DeepModelTy_ref_V
-  
+
   let from_iter_HashMap_ref_K_ref_V_RandomState_Global (iter: t_Iter_K_V)
     (return (x: t_HashMap_ref_K_ref_V_RandomState_Global)) =
   {[@stop_split] [@expl:from_iter_HashMap_ref_K_ref_V_RandomState_Global requires] ([@stop_split] [@expl:from_iter 'iter' type invariant] inv_Iter_K_V iter)
@@ -933,7 +933,7 @@ module M_roundtrip_hashmap_iter
             /\ Seq.get prod i = { f0 = k1; f1 = v }
             /\ (forall j: int. i < j /\ j < Seq.length prod -> deep_model_ref_K (Seq.get prod j).f0 <> k))))}
       (! return {result}) ]
-  
+
   predicate postcondition_from_iter (self: ()) (args: t_Iter_K_V) (result: t_HashMap_ref_K_ref_V_RandomState_Global) =
     let iter = args in inv_HashMap_ref_K_ref_V_RandomState_Global result
     /\ (exists into_iter: t_Iter_K_V, prod: Seq.seq tup2_ref_K_ref_V, done': MutBorrow.t t_Iter_K_V. postcondition_into_iter () iter into_iter
@@ -947,9 +947,9 @@ module M_roundtrip_hashmap_iter
           /\ deep_model_ref_K k1 = k
           /\ Seq.get prod i = { f0 = k1; f1 = v }
           /\ (forall j: int. i < j /\ j < Seq.length prod -> deep_model_ref_K (Seq.get prod j).f0 <> k))))
-  
+
   meta "rewrite_def" predicate postcondition_from_iter
-  
+
   let collect_Iter_K_V (self: t_Iter_K_V) (return (x: t_HashMap_ref_K_ref_V_RandomState_Global)) =
   {[@stop_split] [@expl:collect_Iter_K_V requires] ([@stop_split] [@expl:collect 'self' type invariant] inv_Iter_K_V self)
     /\ ([@stop_split] [@expl:collect requires] precondition_from_iter () self)}
@@ -958,11 +958,11 @@ module M_roundtrip_hashmap_iter
     {[@stop_split] [@expl:collect_Iter_K_V ensures] ([@stop_split] [@expl:collect result type invariant] inv_HashMap_ref_K_ref_V_RandomState_Global result)
       /\ ([@stop_split] [@expl:collect ensures] postcondition_from_iter () self result)}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let roundtrip_hashmap_iter_K (xs: t_HashMap_K_V_RandomState_Global)
     (return (x: t_HashMap_ref_K_ref_V_RandomState_Global)) =
   {[@stop_split] [@expl:roundtrip_hashmap_iter 'xs' type invariant] inv_ref_HashMap_K_V_RandomState_Global xs}
@@ -999,89 +999,89 @@ module M_roundtrip_hashmap_iter_mut
   use map.Map
   use map.Const
   use int.Int
-  
+
   type t_HashMap_K_V_RandomState_Global
-  
+
   predicate inv_HashMap_K_V_RandomState_Global (_1: t_HashMap_K_V_RandomState_Global)
-  
+
   type t_IterMut_K_V
-  
+
   predicate invariant_refmut_HashMap_K_V_RandomState_Global [@inline:trivial] (self: MutBorrow.t t_HashMap_K_V_RandomState_Global) =
     inv_HashMap_K_V_RandomState_Global self.current /\ inv_HashMap_K_V_RandomState_Global self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_HashMap_K_V_RandomState_Global
-  
+
   predicate inv_refmut_HashMap_K_V_RandomState_Global [@inline:trivial] (_1: MutBorrow.t t_HashMap_K_V_RandomState_Global) =
     invariant_refmut_HashMap_K_V_RandomState_Global _1
-  
+
   meta "rewrite_def" predicate inv_refmut_HashMap_K_V_RandomState_Global
-  
+
   predicate inv_IterMut_K_V (_1: t_IterMut_K_V)
-  
+
   type t_FMap_DeepModelTy_V
-  
+
   type t_DeepModelTy
-  
+
   type t_V
-  
+
   type t_Option_V = None | Some t_V
-  
+
   function to_mapping_DeepModelTy (self: t_FMap_DeepModelTy_V) : Map.map t_DeepModelTy t_Option_V
-  
+
   function lookup_DeepModelTy [@inline:trivial] (self: t_FMap_DeepModelTy_V) (k: t_DeepModelTy) : t_Option_V =
     (@) (to_mapping_DeepModelTy self) k
-  
+
   meta "rewrite_def" function lookup_DeepModelTy
-  
+
   predicate contains_DeepModelTy [@inline:trivial] (self: t_FMap_DeepModelTy_V) (k: t_DeepModelTy) =
     lookup_DeepModelTy self k <> None
-  
+
   meta "rewrite_def" predicate contains_DeepModelTy
-  
+
   function view_HashMap_K_V_RandomState_Global (self: t_HashMap_K_V_RandomState_Global) : t_FMap_DeepModelTy_V
-  
+
   type t_FMap_DeepModelTy_refmut_V
-  
+
   type t_Option_refmut_V = None'0 | Some'0 (MutBorrow.t t_V)
-  
+
   function to_mapping_DeepModelTy'0 (self: t_FMap_DeepModelTy_refmut_V) : Map.map t_DeepModelTy t_Option_refmut_V
-  
+
   function lookup_DeepModelTy'0 [@inline:trivial] (self: t_FMap_DeepModelTy_refmut_V) (k: t_DeepModelTy) : t_Option_refmut_V
    = (@) (to_mapping_DeepModelTy'0 self) k
-  
+
   meta "rewrite_def" function lookup_DeepModelTy'0
-  
+
   predicate contains_DeepModelTy'0 [@inline:trivial] (self: t_FMap_DeepModelTy_refmut_V) (k: t_DeepModelTy) =
     lookup_DeepModelTy'0 self k <> None'0
-  
+
   meta "rewrite_def" predicate contains_DeepModelTy'0
-  
+
   function view_IterMut_K_V (self: t_IterMut_K_V) : t_FMap_DeepModelTy_refmut_V
-  
+
   constant any_V : t_V
-  
+
   function unwrap_Option_V (self: t_Option_V) : t_V = match self with
       | Some x -> x
       | None -> any_V
       end
-  
+
   function index_FMap_DeepModelTy_V [@inline:trivial] (self: t_FMap_DeepModelTy_V) (key: t_DeepModelTy) : t_V =
     unwrap_Option_V (lookup_DeepModelTy self key)
-  
+
   meta "rewrite_def" function index_FMap_DeepModelTy_V
-  
+
   constant any_refmut_V : MutBorrow.t t_V
-  
+
   function unwrap_Option_refmut_V (self: t_Option_refmut_V) : MutBorrow.t t_V = match self with
       | Some'0 x -> x
       | None'0 -> any_refmut_V
       end
-  
+
   function index_FMap_DeepModelTy_refmut_V [@inline:trivial] (self: t_FMap_DeepModelTy_refmut_V) (key: t_DeepModelTy) : MutBorrow.t t_V
    = unwrap_Option_refmut_V (lookup_DeepModelTy'0 self key)
-  
+
   meta "rewrite_def" function index_FMap_DeepModelTy_refmut_V
-  
+
   let iter_mut_K (self: MutBorrow.t t_HashMap_K_V_RandomState_Global) (return (x: t_IterMut_K_V)) =
   {[@stop_split] [@expl:iter_mut 'self' type invariant] inv_refmut_HashMap_K_V_RandomState_Global self}
     any
@@ -1097,18 +1097,18 @@ module M_roundtrip_hashmap_iter_mut
         /\ index_FMap_DeepModelTy_V (view_HashMap_K_V_RandomState_Global self.final) k
         = (index_FMap_DeepModelTy_refmut_V (view_IterMut_K_V result) k).final)}
       (! return {result}) ]
-  
+
   type t_HashMap_ref_K_refmut_V_RandomState_Global
-  
+
   predicate precondition_into_iter (self: ()) (args: t_IterMut_K_V) = let self'0 = args in inv_IterMut_K_V self'0
-  
+
   meta "rewrite_def" predicate precondition_into_iter
-  
+
   predicate precondition_from_iter (self: ()) (args: t_IterMut_K_V) =
     let iter = args in inv_IterMut_K_V iter /\ precondition_into_iter () iter
-  
+
   meta "rewrite_def" predicate precondition_from_iter
-  
+
   let into_iter_IterMut_K_V (self: t_IterMut_K_V) (return (x: t_IterMut_K_V)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_IterMut_K_V self}
     any
@@ -1116,36 +1116,36 @@ module M_roundtrip_hashmap_iter_mut
     {[@stop_split] [@expl:into_iter_IterMut_K_V ensures] ([@stop_split] [@expl:into_iter result type invariant] inv_IterMut_K_V result)
       /\ ([@stop_split] [@expl:into_iter ensures] result = self)}
       (! return {result}) ]
-  
+
   predicate inv_HashMap_ref_K_refmut_V_RandomState_Global (_1: t_HashMap_ref_K_refmut_V_RandomState_Global)
-  
+
   predicate postcondition_into_iter (self: ()) (args: t_IterMut_K_V) (result: t_IterMut_K_V) =
     let self'0 = args in inv_IterMut_K_V result /\ result = self'0
-  
+
   meta "rewrite_def" predicate postcondition_into_iter
-  
+
   type t_K
-  
+
   type tup2_ref_K_refmut_V = { f0: t_K; f1: MutBorrow.t t_V }
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function len_DeepModelTy (self: t_FMap_DeepModelTy_refmut_V) : int
-  
+
   axiom len_DeepModelTy_spec:
     forall self: t_FMap_DeepModelTy_refmut_V [len_DeepModelTy self]. ge_log_Int (len_DeepModelTy self) 0
-  
+
   predicate contains_tup2_ref_K_refmut_V (self: Seq.seq tup2_ref_K_refmut_V) (x: tup2_ref_K_refmut_V) =
     exists i: int. 0 <= i /\ i < Seq.length self /\ Seq.get self i = x
-  
+
   function deep_model_K (self: t_K) : t_DeepModelTy
-  
+
   function deep_model_ref_K [@inline:trivial] (self: t_K) : t_DeepModelTy = deep_model_K self
-  
+
   meta "rewrite_def" function deep_model_ref_K
-  
+
   predicate produces_IterMut_K_V [@inline:trivial] (self: t_IterMut_K_V) (visited: Seq.seq tup2_ref_K_refmut_V) (o: t_IterMut_K_V) =
     len_DeepModelTy (view_IterMut_K_V self) = Seq.length visited + len_DeepModelTy (view_IterMut_K_V o)
     /\ (forall k: t_K, v: MutBorrow.t t_V. contains_tup2_ref_K_refmut_V visited { f0 = k; f1 = v }
@@ -1163,49 +1163,49 @@ module M_roundtrip_hashmap_iter_mut
         /\ 0 <= i2
         /\ i2 < Seq.length visited
         /\ deep_model_ref_K (Seq.get visited i1).f0 = deep_model_ref_K (Seq.get visited i2).f0 -> i1 = i2)
-  
+
   meta "rewrite_def" predicate produces_IterMut_K_V
-  
+
   function produces_trans_IterMut_K_V (a: t_IterMut_K_V) (ab: Seq.seq tup2_ref_K_refmut_V) (b: t_IterMut_K_V) (bc: Seq.seq tup2_ref_K_refmut_V) (c: t_IterMut_K_V) : ()
-  
+
   axiom produces_trans_IterMut_K_V_spec:
     forall a: t_IterMut_K_V, ab: Seq.seq tup2_ref_K_refmut_V, b: t_IterMut_K_V, bc: Seq.seq tup2_ref_K_refmut_V, c: t_IterMut_K_V. produces_IterMut_K_V a ab b
       -> produces_IterMut_K_V b bc c -> produces_IterMut_K_V a (Seq.(++) ab bc) c
-  
+
   function produces_refl_IterMut_K_V (self: t_IterMut_K_V) : ()
-  
+
   axiom produces_refl_IterMut_K_V_spec:
     forall self: t_IterMut_K_V. produces_IterMut_K_V self (Seq.empty: Seq.seq tup2_ref_K_refmut_V) self
-  
+
   predicate resolve_refmut_IterMut_K_V [@inline:trivial] (_1: MutBorrow.t t_IterMut_K_V) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_IterMut_K_V
-  
+
   predicate ext_eq_DeepModelTy (self: t_FMap_DeepModelTy_refmut_V) (other: t_FMap_DeepModelTy_refmut_V) =
     forall k: t_DeepModelTy. lookup_DeepModelTy'0 self k = lookup_DeepModelTy'0 other k
-  
+
   axiom ext_eq_DeepModelTy_spec: forall self: t_FMap_DeepModelTy_refmut_V, other: t_FMap_DeepModelTy_refmut_V [self
       = other]. ext_eq_DeepModelTy self other = (self = other)
-  
+
   constant empty_DeepModelTy : t_FMap_DeepModelTy_refmut_V
-  
+
   axiom empty_DeepModelTy_spec: len_DeepModelTy empty_DeepModelTy = 0
-  
+
   axiom empty_DeepModelTy_spec'0: to_mapping_DeepModelTy'0 empty_DeepModelTy = Const.const (None'0)
-  
+
   predicate is_empty_DeepModelTy (self: t_FMap_DeepModelTy_refmut_V) = ext_eq_DeepModelTy self empty_DeepModelTy
-  
+
   axiom is_empty_DeepModelTy_spec:
     forall self: t_FMap_DeepModelTy_refmut_V [is_empty_DeepModelTy self]. is_empty_DeepModelTy self
       = (len_DeepModelTy self = 0)
-  
+
   predicate completed_IterMut_K_V (self: MutBorrow.t t_IterMut_K_V) =
     resolve_refmut_IterMut_K_V self /\ is_empty_DeepModelTy (view_IterMut_K_V self.current)
-  
+
   predicate resolve_IterMut_K_V (_1: t_IterMut_K_V)
-  
+
   function view_HashMap_ref_K_refmut_V_RandomState_Global (self: t_HashMap_ref_K_refmut_V_RandomState_Global) : t_FMap_DeepModelTy_refmut_V
-  
+
   let from_iter_HashMap_ref_K_refmut_V_RandomState_Global (iter: t_IterMut_K_V)
     (return (x: t_HashMap_ref_K_refmut_V_RandomState_Global)) =
   {[@stop_split] [@expl:from_iter_HashMap_ref_K_refmut_V_RandomState_Global requires] ([@stop_split] [@expl:from_iter 'iter' type invariant] inv_IterMut_K_V iter)
@@ -1225,7 +1225,7 @@ module M_roundtrip_hashmap_iter_mut
             /\ Seq.get prod i = { f0 = k1; f1 = v }
             /\ (forall j: int. i < j /\ j < Seq.length prod -> deep_model_ref_K (Seq.get prod j).f0 <> k))))}
       (! return {result}) ]
-  
+
   predicate postcondition_from_iter (self: ()) (args: t_IterMut_K_V) (result: t_HashMap_ref_K_refmut_V_RandomState_Global) =
     let iter = args in inv_HashMap_ref_K_refmut_V_RandomState_Global result
     /\ (exists into_iter: t_IterMut_K_V, prod: Seq.seq tup2_ref_K_refmut_V, done': MutBorrow.t t_IterMut_K_V. postcondition_into_iter () iter into_iter
@@ -1239,9 +1239,9 @@ module M_roundtrip_hashmap_iter_mut
           /\ deep_model_ref_K k1 = k
           /\ Seq.get prod i = { f0 = k1; f1 = v }
           /\ (forall j: int. i < j /\ j < Seq.length prod -> deep_model_ref_K (Seq.get prod j).f0 <> k))))
-  
+
   meta "rewrite_def" predicate postcondition_from_iter
-  
+
   let collect_IterMut_K_V (self: t_IterMut_K_V) (return (x: t_HashMap_ref_K_refmut_V_RandomState_Global)) =
   {[@stop_split] [@expl:collect_IterMut_K_V requires] ([@stop_split] [@expl:collect 'self' type invariant] inv_IterMut_K_V self)
     /\ ([@stop_split] [@expl:collect requires] precondition_from_iter () self)}
@@ -1250,16 +1250,16 @@ module M_roundtrip_hashmap_iter_mut
     {[@stop_split] [@expl:collect_IterMut_K_V ensures] ([@stop_split] [@expl:collect result type invariant] inv_HashMap_ref_K_refmut_V_RandomState_Global result)
       /\ ([@stop_split] [@expl:collect ensures] postcondition_from_iter () self result)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_HashMap_K_V_RandomState_Global [@inline:trivial] (_1: MutBorrow.t t_HashMap_K_V_RandomState_Global) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_HashMap_K_V_RandomState_Global
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let roundtrip_hashmap_iter_mut_K (xs: MutBorrow.t t_HashMap_K_V_RandomState_Global)
     (return (x: t_HashMap_ref_K_refmut_V_RandomState_Global)) =
   {[@stop_split] [@expl:roundtrip_hashmap_iter_mut 'xs' type invariant] inv_refmut_HashMap_K_V_RandomState_Global xs}
@@ -1312,21 +1312,21 @@ module M_roundtrip_hashset_into_iter
   use set.Fset
   use seq.Seq
   use int.Int
-  
+
   type t_HashSet_T_RandomState_Global
-  
+
   type t_IntoIter_T_Global
-  
+
   predicate inv_HashSet_T_RandomState_Global (_1: t_HashSet_T_RandomState_Global)
-  
+
   predicate inv_IntoIter_T_Global (_1: t_IntoIter_T_Global)
-  
+
   type t_DeepModelTy
-  
+
   function view_HashSet_T_RandomState_Global (self: t_HashSet_T_RandomState_Global) : Fset.fset t_DeepModelTy
-  
+
   function view_IntoIter_T_Global (self: t_IntoIter_T_Global) : Fset.fset t_DeepModelTy
-  
+
   let into_iter_HashSet_T_RandomState_Global (self: t_HashSet_T_RandomState_Global) (return (x: t_IntoIter_T_Global)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_HashSet_T_RandomState_Global self}
     any
@@ -1335,17 +1335,17 @@ module M_roundtrip_hashset_into_iter
       /\ ([@stop_split] [@expl:into_iter ensures] view_HashSet_T_RandomState_Global self
       = view_IntoIter_T_Global result)}
       (! return {result}) ]
-  
+
   predicate precondition_into_iter (self: ()) (args: t_IntoIter_T_Global) =
     let self'0 = args in inv_IntoIter_T_Global self'0
-  
+
   meta "rewrite_def" predicate precondition_into_iter
-  
+
   predicate precondition_from_iter (self: ()) (args: t_IntoIter_T_Global) =
     let iter = args in inv_IntoIter_T_Global iter /\ precondition_into_iter () iter
-  
+
   meta "rewrite_def" predicate precondition_from_iter
-  
+
   let into_iter_IntoIter_T_Global (self: t_IntoIter_T_Global) (return (x: t_IntoIter_T_Global)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_IntoIter_T_Global self}
     any
@@ -1353,22 +1353,22 @@ module M_roundtrip_hashset_into_iter
     {[@stop_split] [@expl:into_iter_IntoIter_T_Global ensures] ([@stop_split] [@expl:into_iter result type invariant] inv_IntoIter_T_Global result)
       /\ ([@stop_split] [@expl:into_iter ensures] result = self)}
       (! return {result}) ]
-  
+
   predicate postcondition_into_iter (self: ()) (args: t_IntoIter_T_Global) (result: t_IntoIter_T_Global) =
     let self'0 = args in inv_IntoIter_T_Global result /\ result = self'0
-  
+
   meta "rewrite_def" predicate postcondition_into_iter
-  
+
   type t_T
-  
+
   predicate contains_DeepModelTy [@inline:trivial] (self: Fset.fset t_DeepModelTy) (e: t_DeepModelTy) = Fset.mem e self
-  
+
   meta "rewrite_def" predicate contains_DeepModelTy
-  
+
   function deep_model_T (self: t_T) : t_DeepModelTy
-  
+
   predicate contains_T (self: Seq.seq t_T) (x: t_T) = exists i: int. 0 <= i /\ i < Seq.length self /\ Seq.get self i = x
-  
+
   predicate set_produces_T (start: t_IntoIter_T_Global) (visited: Seq.seq t_T) (end': t_IntoIter_T_Global) =
     Fset.cardinal (view_IntoIter_T_Global start) = Seq.length visited + Fset.cardinal (view_IntoIter_T_Global end')
     /\ (forall x: t_DeepModelTy. contains_DeepModelTy (view_IntoIter_T_Global start) x
@@ -1384,26 +1384,26 @@ module M_roundtrip_hashset_into_iter
         /\ i < Seq.length visited
         /\ 0 <= j /\ j < Seq.length visited /\ deep_model_T (Seq.get visited i) = deep_model_T (Seq.get visited j)
       -> i = j)
-  
+
   predicate produces_IntoIter_T_Global (self: t_IntoIter_T_Global) (visited: Seq.seq t_T) (o: t_IntoIter_T_Global) =
     set_produces_T self visited o
-  
+
   function produces_trans_IntoIter_T_Global (a: t_IntoIter_T_Global) (ab: Seq.seq t_T) (b: t_IntoIter_T_Global) (bc: Seq.seq t_T) (c: t_IntoIter_T_Global) : ()
-  
+
   axiom produces_trans_IntoIter_T_Global_spec:
     forall a: t_IntoIter_T_Global, ab: Seq.seq t_T, b: t_IntoIter_T_Global, bc: Seq.seq t_T, c: t_IntoIter_T_Global. produces_IntoIter_T_Global a ab b
       -> produces_IntoIter_T_Global b bc c -> produces_IntoIter_T_Global a (Seq.(++) ab bc) c
-  
+
   function produces_refl_IntoIter_T_Global (self: t_IntoIter_T_Global) : ()
-  
+
   axiom produces_refl_IntoIter_T_Global_spec:
     forall self: t_IntoIter_T_Global. produces_IntoIter_T_Global self (Seq.empty: Seq.seq t_T) self
-  
+
   predicate completed_IntoIter_T_Global (self: MutBorrow.t t_IntoIter_T_Global) =
     Fset.is_empty (view_IntoIter_T_Global self.current)
-  
+
   predicate resolve_IntoIter_T_Global (_1: t_IntoIter_T_Global)
-  
+
   let from_iter_HashSet_T_RandomState_Global (iter: t_IntoIter_T_Global) (return (x: t_HashSet_T_RandomState_Global)) =
   {[@stop_split] [@expl:from_iter_HashSet_T_RandomState_Global requires] ([@stop_split] [@expl:from_iter 'iter' type invariant] inv_IntoIter_T_Global iter)
     /\ ([@stop_split] [@expl:from_iter requires] precondition_into_iter () iter)}
@@ -1417,7 +1417,7 @@ module M_roundtrip_hashset_into_iter
         /\ (forall x: t_DeepModelTy. contains_DeepModelTy (view_HashSet_T_RandomState_Global result) x
           = (exists x1: t_T. deep_model_T x1 = x /\ contains_T prod x1)))}
       (! return {result}) ]
-  
+
   predicate postcondition_from_iter (self: ()) (args: t_IntoIter_T_Global) (result: t_HashSet_T_RandomState_Global) =
     let iter = args in inv_HashSet_T_RandomState_Global result
     /\ (exists into_iter: t_IntoIter_T_Global, prod: Seq.seq t_T, done': MutBorrow.t t_IntoIter_T_Global. postcondition_into_iter () iter into_iter
@@ -1426,9 +1426,9 @@ module M_roundtrip_hashset_into_iter
       /\ resolve_IntoIter_T_Global done'.final
       /\ (forall x: t_DeepModelTy. contains_DeepModelTy (view_HashSet_T_RandomState_Global result) x
         = (exists x1: t_T. deep_model_T x1 = x /\ contains_T prod x1)))
-  
+
   meta "rewrite_def" predicate postcondition_from_iter
-  
+
   let collect_IntoIter_T_Global (self: t_IntoIter_T_Global) (return (x: t_HashSet_T_RandomState_Global)) =
   {[@stop_split] [@expl:collect_IntoIter_T_Global requires] ([@stop_split] [@expl:collect 'self' type invariant] inv_IntoIter_T_Global self)
     /\ ([@stop_split] [@expl:collect requires] precondition_from_iter () self)}
@@ -1437,11 +1437,11 @@ module M_roundtrip_hashset_into_iter
     {[@stop_split] [@expl:collect_IntoIter_T_Global ensures] ([@stop_split] [@expl:collect result type invariant] inv_HashSet_T_RandomState_Global result)
       /\ ([@stop_split] [@expl:collect ensures] postcondition_from_iter () self result)}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let roundtrip_hashset_into_iter_T (xs: t_HashSet_T_RandomState_Global) (return (x: t_HashSet_T_RandomState_Global)) =
   {[@stop_split] [@expl:roundtrip_hashset_into_iter 'xs' type invariant] inv_HashSet_T_RandomState_Global xs}
     (! bb0
@@ -1464,31 +1464,31 @@ module M_roundtrip_hashset_iter
   use set.Fset
   use seq.Seq
   use int.Int
-  
+
   type t_HashSet_T_RandomState_Global
-  
+
   type t_Iter_T
-  
+
   predicate inv_HashSet_T_RandomState_Global (_1: t_HashSet_T_RandomState_Global)
-  
+
   predicate invariant_ref_HashSet_T_RandomState_Global [@inline:trivial] (self: t_HashSet_T_RandomState_Global) =
     inv_HashSet_T_RandomState_Global self
-  
+
   meta "rewrite_def" predicate invariant_ref_HashSet_T_RandomState_Global
-  
+
   predicate inv_ref_HashSet_T_RandomState_Global [@inline:trivial] (_1: t_HashSet_T_RandomState_Global) =
     invariant_ref_HashSet_T_RandomState_Global _1
-  
+
   meta "rewrite_def" predicate inv_ref_HashSet_T_RandomState_Global
-  
+
   predicate inv_Iter_T (_1: t_Iter_T)
-  
+
   type t_DeepModelTy
-  
+
   function view_HashSet_T_RandomState_Global (self: t_HashSet_T_RandomState_Global) : Fset.fset t_DeepModelTy
-  
+
   function view_Iter_T (self: t_Iter_T) : Fset.fset t_DeepModelTy
-  
+
   let iter_T (self: t_HashSet_T_RandomState_Global) (return (x: t_Iter_T)) =
   {[@stop_split] [@expl:iter 'self' type invariant] inv_ref_HashSet_T_RandomState_Global self}
     any
@@ -1496,18 +1496,18 @@ module M_roundtrip_hashset_iter
     {[@stop_split] [@expl:iter_T ensures] ([@stop_split] [@expl:iter result type invariant] inv_Iter_T result)
       /\ ([@stop_split] [@expl:iter ensures] view_HashSet_T_RandomState_Global self = view_Iter_T result)}
       (! return {result}) ]
-  
+
   type t_HashSet_ref_T_RandomState_Global
-  
+
   predicate precondition_into_iter (self: ()) (args: t_Iter_T) = let self'0 = args in inv_Iter_T self'0
-  
+
   meta "rewrite_def" predicate precondition_into_iter
-  
+
   predicate precondition_from_iter (self: ()) (args: t_Iter_T) =
     let iter = args in inv_Iter_T iter /\ precondition_into_iter () iter
-  
+
   meta "rewrite_def" predicate precondition_from_iter
-  
+
   let into_iter_Iter_T (self: t_Iter_T) (return (x: t_Iter_T)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_Iter_T self}
     any
@@ -1515,29 +1515,29 @@ module M_roundtrip_hashset_iter
     {[@stop_split] [@expl:into_iter_Iter_T ensures] ([@stop_split] [@expl:into_iter result type invariant] inv_Iter_T result)
       /\ ([@stop_split] [@expl:into_iter ensures] result = self)}
       (! return {result}) ]
-  
+
   predicate inv_HashSet_ref_T_RandomState_Global (_1: t_HashSet_ref_T_RandomState_Global)
-  
+
   predicate postcondition_into_iter (self: ()) (args: t_Iter_T) (result: t_Iter_T) =
     let self'0 = args in inv_Iter_T result /\ result = self'0
-  
+
   meta "rewrite_def" predicate postcondition_into_iter
-  
+
   type t_T
-  
+
   predicate contains_DeepModelTy [@inline:trivial] (self: Fset.fset t_DeepModelTy) (e: t_DeepModelTy) = Fset.mem e self
-  
+
   meta "rewrite_def" predicate contains_DeepModelTy
-  
+
   function deep_model_T (self: t_T) : t_DeepModelTy
-  
+
   function deep_model_ref_T [@inline:trivial] (self: t_T) : t_DeepModelTy = deep_model_T self
-  
+
   meta "rewrite_def" function deep_model_ref_T
-  
+
   predicate contains_ref_T (self: Seq.seq t_T) (x: t_T) =
     exists i: int. 0 <= i /\ i < Seq.length self /\ Seq.get self i = x
-  
+
   predicate set_produces_ref_T (start: t_Iter_T) (visited: Seq.seq t_T) (end': t_Iter_T) =
     Fset.cardinal (view_Iter_T start) = Seq.length visited + Fset.cardinal (view_Iter_T end')
     /\ (forall x: t_DeepModelTy. contains_DeepModelTy (view_Iter_T start) x
@@ -1554,25 +1554,25 @@ module M_roundtrip_hashset_iter
         /\ 0 <= j
         /\ j < Seq.length visited /\ deep_model_ref_T (Seq.get visited i) = deep_model_ref_T (Seq.get visited j)
       -> i = j)
-  
+
   predicate produces_Iter_T (self: t_Iter_T) (visited: Seq.seq t_T) (o: t_Iter_T) = set_produces_ref_T self visited o
-  
+
   function produces_trans_Iter_T (a: t_Iter_T) (ab: Seq.seq t_T) (b: t_Iter_T) (bc: Seq.seq t_T) (c: t_Iter_T) : ()
-  
+
   axiom produces_trans_Iter_T_spec:
     forall a: t_Iter_T, ab: Seq.seq t_T, b: t_Iter_T, bc: Seq.seq t_T, c: t_Iter_T. produces_Iter_T a ab b
       -> produces_Iter_T b bc c -> produces_Iter_T a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Iter_T (self: t_Iter_T) : ()
-  
+
   axiom produces_refl_Iter_T_spec: forall self: t_Iter_T. produces_Iter_T self (Seq.empty: Seq.seq t_T) self
-  
+
   predicate completed_Iter_T (self: MutBorrow.t t_Iter_T) = Fset.is_empty (view_Iter_T self.current)
-  
+
   predicate resolve_Iter_T (_1: t_Iter_T)
-  
+
   function view_HashSet_ref_T_RandomState_Global (self: t_HashSet_ref_T_RandomState_Global) : Fset.fset t_DeepModelTy
-  
+
   let from_iter_HashSet_ref_T_RandomState_Global (iter: t_Iter_T) (return (x: t_HashSet_ref_T_RandomState_Global)) =
   {[@stop_split] [@expl:from_iter_HashSet_ref_T_RandomState_Global requires] ([@stop_split] [@expl:from_iter 'iter' type invariant] inv_Iter_T iter)
     /\ ([@stop_split] [@expl:from_iter requires] precondition_into_iter () iter)}
@@ -1586,7 +1586,7 @@ module M_roundtrip_hashset_iter
         /\ (forall x: t_DeepModelTy. contains_DeepModelTy (view_HashSet_ref_T_RandomState_Global result) x
           = (exists x1: t_T. deep_model_ref_T x1 = x /\ contains_ref_T prod x1)))}
       (! return {result}) ]
-  
+
   predicate postcondition_from_iter (self: ()) (args: t_Iter_T) (result: t_HashSet_ref_T_RandomState_Global) =
     let iter = args in inv_HashSet_ref_T_RandomState_Global result
     /\ (exists into_iter: t_Iter_T, prod: Seq.seq t_T, done': MutBorrow.t t_Iter_T. postcondition_into_iter () iter into_iter
@@ -1595,9 +1595,9 @@ module M_roundtrip_hashset_iter
       /\ resolve_Iter_T done'.final
       /\ (forall x: t_DeepModelTy. contains_DeepModelTy (view_HashSet_ref_T_RandomState_Global result) x
         = (exists x1: t_T. deep_model_ref_T x1 = x /\ contains_ref_T prod x1)))
-  
+
   meta "rewrite_def" predicate postcondition_from_iter
-  
+
   let collect_Iter_T (self: t_Iter_T) (return (x: t_HashSet_ref_T_RandomState_Global)) =
   {[@stop_split] [@expl:collect_Iter_T requires] ([@stop_split] [@expl:collect 'self' type invariant] inv_Iter_T self)
     /\ ([@stop_split] [@expl:collect requires] precondition_from_iter () self)}
@@ -1606,11 +1606,11 @@ module M_roundtrip_hashset_iter
     {[@stop_split] [@expl:collect_Iter_T ensures] ([@stop_split] [@expl:collect result type invariant] inv_HashSet_ref_T_RandomState_Global result)
       /\ ([@stop_split] [@expl:collect ensures] postcondition_from_iter () self result)}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let roundtrip_hashset_iter_T (xs: t_HashSet_T_RandomState_Global) (return (x: t_HashSet_ref_T_RandomState_Global)) =
   {[@stop_split] [@expl:roundtrip_hashset_iter 'xs' type invariant] inv_ref_HashSet_T_RandomState_Global xs}
     (! bb0

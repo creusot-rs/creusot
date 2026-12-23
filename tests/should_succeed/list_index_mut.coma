@@ -4,22 +4,22 @@ module M_f
   use creusot.int.UInt64
   use creusot.prelude.Any
   use int.Int
-  
+
   type t_List = { f0: UInt32.t; f1: t_Option_Box_List_Global }
   with t_Option_Box_List_Global = None | Some t_List
-  
+
   function len (self: t_List) : int = let {f0 = _; f1 = ls} = self in 1
     + match ls with
       | Some ls'0 -> len ls'0
       | None -> 0
       end
-  
+
   type t_Option_u32 = None'0 | Some'0 UInt32.t
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   function get (self: t_List) (ix: int) : t_Option_u32 = let {f0 = i; f1 = ls} = self in if gt_log_Int ix 0 then
       match ls with
         | Some ls'0 -> get ls'0 (ix - 1)
@@ -27,8 +27,8 @@ module M_f
         end
     else
       Some'0 i
-  
-  
+
+
   let write (l: MutBorrow.t t_List) (ix: UInt64.t) (v: UInt32.t) (return (x: ())) =
   {[@stop_split] [@expl:write requires] UInt64.t'int ix < len l.current}
     any
@@ -38,26 +38,26 @@ module M_f
       /\ ([@stop_split] [@expl:write ensures #2] forall i: int. 0 <= i /\ i < len l.current /\ i <> UInt64.t'int ix
         -> get l.current i = get l.final i)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_List [@inline:trivial] (_1: MutBorrow.t t_List) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_List
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let f (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = [ &_5 <- None ] s1
-      | s1 = [ &_4 <- { f0 = (10: UInt32.t); f1 = _5 } ] s2
+      | s1 = [ &_4 <- { f0 = 10: UInt32.t; f1 = _5 } ] s2
       | s2 = [ &_2 <- Some _4 ] s3
-      | s3 = [ &l <- { f0 = (1: UInt32.t); f1 = _2 } ] s4
+      | s3 = [ &l <- { f0 = 1: UInt32.t; f1 = _2 } ] s4
       | s4 = MutBorrow.borrow_mut <t_List> {l}
           (fun (_bor: MutBorrow.t t_List) -> [ &_8 <- _bor ] [ &l <- _bor.final ] s5)
       | s5 = MutBorrow.borrow_final <t_List> {_8.current} {MutBorrow.get_id _8}
           (fun (_bor: MutBorrow.t t_List) -> [ &_7 <- _bor ] [ &_8 <- { _8 with current = _bor.final } ] s6)
-      | s6 = write {_7} {(0: UInt64.t)} {(2: UInt32.t)} (fun (_x: ()) -> [ &_6 <- _x ] s7)
+      | s6 = write {_7} {0: UInt64.t} {2: UInt32.t} (fun (_x: ()) -> [ &_6 <- _x ] s7)
       | s7 = -{resolve_refmut_List _8}- s8
       | s8 = return {_ret} ] ]
     [ & _ret: () = Any.any_l ()
@@ -75,22 +75,22 @@ module M_index_mut
   use creusot.int.UInt32
   use creusot.prelude.Any
   use int.Int
-  
+
   type t_Option_Box_List_Global = None | Some t_List
   with t_List = { f0: UInt32.t; f1: t_Option_Box_List_Global }
-  
+
   function len (self: t_List) : int = let {f0 = _; f1 = ls} = self in 1
     + match ls with
       | Some ls'0 -> len ls'0
       | None -> 0
       end
-  
+
   type t_Option_u32 = None'0 | Some'0 UInt32.t
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   function get (self: t_List) (ix: int) : t_Option_u32 = let {f0 = i; f1 = ls} = self in if gt_log_Int ix 0 then
       match ls with
         | Some ls'0 -> get ls'0 (ix - 1)
@@ -98,10 +98,10 @@ module M_index_mut
         end
     else
       Some'0 i
-  
-  
+
+
   type t_Option_refmut_Box_List_Global = None'1 | Some'1 (MutBorrow.t t_List)
-  
+
   let as_mut_Box_List_Global (self: MutBorrow.t t_Option_Box_List_Global)
     (return (x: t_Option_refmut_Box_List_Global)) = any
     [ return (result: t_Option_refmut_Box_List_Global) ->
@@ -111,29 +111,29 @@ module M_index_mut
       \/ (exists r: MutBorrow.t t_List. result = Some'1 r
         /\ self.current = Some (r.current) /\ self.final = Some (r.final)))}
       (! return {result}) ]
-  
+
   let unwrap_refmut_Box_List_Global (self: t_Option_refmut_Box_List_Global) (return (x: MutBorrow.t t_List)) =
   {[@stop_split] [@expl:unwrap requires] self <> None'1}
     any
     [ return (result: MutBorrow.t t_List) -> {[@stop_split] [@expl:unwrap ensures] Some'1 result = self}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_List [@inline:trivial] (_1: MutBorrow.t t_List) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_List
-  
+
   predicate resolve_refmut_Box_List_Global [@inline:trivial] (_1: MutBorrow.t t_List) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Box_List_Global
-  
+
   predicate resolve_refmut_u32 [@inline:trivial] (_1: MutBorrow.t UInt32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_u32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let index_mut (l: MutBorrow.t t_List) (ix: UInt64.t) (return (x: MutBorrow.t UInt32.t)) =
   {[@stop_split] [@expl:index_mut requires] UInt64.t'int ix < len l.current}
     (! bb0
@@ -162,7 +162,7 @@ module M_index_mut
           | s4 = -{resolve_refmut_List l}- s5
           | s5 = [ &l <- _50 ] s6
           | s6 = -{resolve_refmut_Box_List_Global _51}- s7
-          | s7 = UInt64.sub {ix} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &ix <- _x ] s8)
+          | s7 = UInt64.sub {ix} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &ix <- _x ] s8)
           | s8 = bb3 ] ] ]
     | bb8 = s0
       [ s0 = MutBorrow.borrow_final <UInt32.t> {l.current.f0} {MutBorrow.inherit_id (MutBorrow.get_id l) 0}
@@ -203,22 +203,22 @@ module M_write
   use creusot.int.UInt32
   use creusot.prelude.Any
   use int.Int
-  
+
   type t_Option_Box_List_Global = None | Some t_List
   with t_List = { f0: UInt32.t; f1: t_Option_Box_List_Global }
-  
+
   function len (self: t_List) : int = let {f0 = _; f1 = ls} = self in 1
     + match ls with
       | Some ls'0 -> len ls'0
       | None -> 0
       end
-  
+
   type t_Option_u32 = None'0 | Some'0 UInt32.t
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   function get (self: t_List) (ix: int) : t_Option_u32 = let {f0 = i; f1 = ls} = self in if gt_log_Int ix 0 then
       match ls with
         | Some ls'0 -> get ls'0 (ix - 1)
@@ -226,8 +226,8 @@ module M_write
         end
     else
       Some'0 i
-  
-  
+
+
   let index_mut (l: MutBorrow.t t_List) (ix: UInt64.t) (return (x: MutBorrow.t UInt32.t)) =
   {[@stop_split] [@expl:index_mut requires] UInt64.t'int ix < len l.current}
     any
@@ -239,19 +239,19 @@ module M_write
       /\ ([@stop_split] [@expl:index_mut ensures #3] forall i: int. 0 <= i /\ i < len l.current /\ i <> UInt64.t'int ix
         -> get l.current i = get l.final i)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_u32 [@inline:trivial] (_1: MutBorrow.t UInt32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_u32
-  
+
   predicate resolve_refmut_List [@inline:trivial] (_1: MutBorrow.t t_List) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_List
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let write (l: MutBorrow.t t_List) (ix: UInt64.t) (v: UInt32.t) (return (x: ())) =
   {[@stop_split] [@expl:write requires] UInt64.t'int ix < len l.current}
     (! bb0

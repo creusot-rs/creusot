@@ -1,15 +1,15 @@
 module M_should_use_impl
   use creusot.int.UInt32
   use creusot.prelude.Any
-  
+
   let default_u32 (self: UInt32.t) (return (x: UInt32.t)) = any [ return (result: UInt32.t) -> (! return {result}) ]
-  
+
   predicate logic_default_u32 (self: UInt32.t) = true
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let should_use_impl (x: UInt32.t) (return (x'0: ())) = (! bb0
     [ bb0 = s0 [ s0 = default_u32 {x} (fun (_x: UInt32.t) -> [ &_4 <- _x ] s1) | s1 = return {_ret} ] ]
     [ & _ret: () = Any.any_l () | & x: UInt32.t = x | & _4: UInt32.t = Any.any_l () ])
@@ -18,26 +18,26 @@ end
 module M_trait_T__default
   use creusot.int.UInt32
   use creusot.prelude.Any
-  
+
   type t_Self
-  
+
   predicate inv_Self (_1: t_Self)
-  
+
   predicate invariant_ref_Self [@inline:trivial] (self: t_Self) = inv_Self self
-  
+
   meta "rewrite_def" predicate invariant_ref_Self
-  
+
   predicate inv_ref_Self [@inline:trivial] (_1: t_Self) = invariant_ref_Self _1
-  
+
   meta "rewrite_def" predicate inv_ref_Self
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let default_Self (self: t_Self) (return (x: UInt32.t)) =
   {[@stop_split] [@expl:default 'self' type invariant] inv_ref_Self self}
     (! bb0
-    [ bb0 = s0 [ s0 = [ &_ret <- (0: UInt32.t) ] s1 | s1 = return {_ret} ] ] [ & _ret: UInt32.t = Any.any_l () ])
+    [ bb0 = s0 [ s0 = [ &_ret <- 0: UInt32.t ] s1 | s1 = return {_ret} ] ] [ & _ret: UInt32.t = Any.any_l () ])
     [ return (result: UInt32.t) -> (! return {result}) ]
 end

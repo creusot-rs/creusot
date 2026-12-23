@@ -2,41 +2,41 @@ module M_custom_variant__impl_WellFounded_for_CustomVariant__no_infinite_decreas
   use creusot.int.UInt32
   use map.Map
   use int.Int
-  
+
   type t_CustomVariant = { f0: UInt32.t; f1: UInt32.t }
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate gt_log_u32 [@inline:trivial] (self: UInt32.t) (other: UInt32.t) = UInt32.lt other self
-  
+
   meta "rewrite_def" predicate gt_log_u32
-  
+
   predicate well_founded_relation_CustomVariant (self: t_CustomVariant) (other: t_CustomVariant) =
     gt_log_u32 self.f0 other.f0 /\ gt_log_u32 self.f1 other.f1
-  
+
   predicate well_founded_relation_u32 [@inline:trivial] (self: UInt32.t) (other: UInt32.t) = gt_log_u32 self other
-  
+
   meta "rewrite_def" predicate well_founded_relation_u32
-  
+
   function no_infinite_decreasing_sequence_u32 (s: Map.map int UInt32.t) : int
-  
+
   axiom no_infinite_decreasing_sequence_u32_spec:
     forall s: Map.map int UInt32.t [no_infinite_decreasing_sequence_u32 s]. ge_log_Int (no_infinite_decreasing_sequence_u32 s) 0
-  
+
   axiom no_infinite_decreasing_sequence_u32_spec'0:
     forall s: Map.map int UInt32.t [no_infinite_decreasing_sequence_u32 s]. not well_founded_relation_u32 ((@) s (no_infinite_decreasing_sequence_u32 s)) ((@) s (no_infinite_decreasing_sequence_u32 s
       + 1))
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant s : Map.map int t_CustomVariant
-  
+
   function no_infinite_decreasing_sequence_CustomVariant (s: Map.map int t_CustomVariant) : int
-  
+
   goal vc_no_infinite_decreasing_sequence_CustomVariant: forall f: Map.map int UInt32.t. (forall i: int. ((@) s i).f0
           = f i)
       -> ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures] ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #0] ge_log_Int (no_infinite_decreasing_sequence_u32 f) 0)
@@ -49,33 +49,33 @@ end
 module M_custom_variant_0
   use creusot.int.UInt32
   use creusot.prelude.Any
-  
+
   type t_CustomVariant = { f0: UInt32.t; f1: UInt32.t }
-  
+
   let custom_variant (x: t_CustomVariant) (return (x'0: UInt32.t)) = any
     [ return (result: UInt32.t) -> {[@stop_split] [@expl:custom_variant ensures] result = (0: UInt32.t)}
       (! return {result}) ]
-  
+
   predicate gt_log_u32 [@inline:trivial] (self: UInt32.t) (other: UInt32.t) = UInt32.lt other self
-  
+
   meta "rewrite_def" predicate gt_log_u32
-  
+
   predicate well_founded_relation_CustomVariant (self: t_CustomVariant) (other: t_CustomVariant) =
     gt_log_u32 self.f0 other.f0 /\ gt_log_u32 self.f1 other.f1
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let custom_variant'0 (x: t_CustomVariant) (return (x'0: UInt32.t)) = (! bb0
     [ bb0 = s0
       [ s0 = [ &_5 <- x.f0 = (0: UInt32.t) ] s1 | s1 = any [ br0 -> {_5 = false} (! bb2) | br1 -> {_5} (! bb4) ] ]
     | bb2 = s0
       [ s0 = [ &_7 <- x.f1 = (0: UInt32.t) ] s1 | s1 = any [ br0 -> {_7 = false} (! bb5) | br1 -> {_7} (! bb4) ] ]
-    | bb4 = s0 [ s0 = [ &_ret <- (0: UInt32.t) ] s1 | s1 = return {_ret} ]
+    | bb4 = s0 [ s0 = [ &_ret <- 0: UInt32.t ] s1 | s1 = return {_ret} ]
     | bb5 = s0
-      [ s0 = UInt32.sub {x.f0} {(1: UInt32.t)} (fun (_x: UInt32.t) -> [ &_10 <- _x ] s1)
-      | s1 = UInt32.sub {x.f1} {(1: UInt32.t)} (fun (_x: UInt32.t) -> [ &_12 <- _x ] s2)
+      [ s0 = UInt32.sub {x.f0} {1: UInt32.t} (fun (_x: UInt32.t) -> [ &_10 <- _x ] s1)
+      | s1 = UInt32.sub {x.f1} {1: UInt32.t} (fun (_x: UInt32.t) -> [ &_12 <- _x ] s2)
       | s2 = [ &_9 <- { f0 = _10; f1 = _12 } ] s3
       | s3 = custom_variant {_9} (fun (_x: UInt32.t) -> [ &_ret <- _x ] s4)
       | s4 = return {_ret} ] ]
@@ -95,29 +95,29 @@ end
 module M_variant_int
   use creusot.int.UInt32
   use creusot.prelude.Any
-  
+
   let variant_int (x: UInt32.t) (return (x'0: UInt32.t)) = any
     [ return (result: UInt32.t) -> {[@stop_split] [@expl:variant_int ensures] result = x} (! return {result}) ]
-  
+
   predicate gt_log_u32 [@inline:trivial] (self: UInt32.t) (other: UInt32.t) = UInt32.lt other self
-  
+
   meta "rewrite_def" predicate gt_log_u32
-  
+
   predicate well_founded_relation_u32 [@inline:trivial] (self: UInt32.t) (other: UInt32.t) = gt_log_u32 self other
-  
+
   meta "rewrite_def" predicate well_founded_relation_u32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let variant_int'0 (x: UInt32.t) (return (x'0: UInt32.t)) = (! bb0
     [ bb0 = s0 [ s0 = [ &_6 <- x = (0: UInt32.t) ] s1 | s1 = any [ br0 -> {_6 = false} (! bb2) | br1 -> {_6} (! bb1) ] ]
-    | bb1 = s0 [ s0 = [ &_ret <- (0: UInt32.t) ] s1 | s1 = return {_ret} ]
+    | bb1 = s0 [ s0 = [ &_ret <- 0: UInt32.t ] s1 | s1 = return {_ret} ]
     | bb2 = s0
-      [ s0 = UInt32.sub {x} {(1: UInt32.t)} (fun (_x: UInt32.t) -> [ &_9 <- _x ] s1)
+      [ s0 = UInt32.sub {x} {1: UInt32.t} (fun (_x: UInt32.t) -> [ &_9 <- _x ] s1)
       | s1 = variant_int {_9} (fun (_x: UInt32.t) -> [ &_8 <- _x ] s2)
-      | s2 = UInt32.add {(1: UInt32.t)} {_8} (fun (_x: UInt32.t) -> [ &_ret <- _x ] s3)
+      | s2 = UInt32.add {1: UInt32.t} {_8} (fun (_x: UInt32.t) -> [ &_ret <- _x ] s3)
       | s3 = return {_ret} ] ]
     [ & _ret: UInt32.t = Any.any_l ()
     | & x: UInt32.t = x

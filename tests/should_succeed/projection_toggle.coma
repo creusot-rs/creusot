@@ -2,7 +2,7 @@ module M_f
   use creusot.int.Int32
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
-  
+
   let proj_toggle_i32 (toggle: bool) (a: MutBorrow.t Int32.t) (b: MutBorrow.t Int32.t)
     (return (x: MutBorrow.t Int32.t)) = any
     [ return (result: MutBorrow.t Int32.t) -> {[@stop_split] [@expl:proj_toggle ensures] if toggle then
@@ -11,19 +11,19 @@ module M_f
         result = b /\ a.final = a.current
       }
       (! return {result}) ]
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let f (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = [ &a <- (10: Int32.t) ] s1
-      | s1 = [ &b <- (5: Int32.t) ] s2
+      [ s0 = [ &a <- 10: Int32.t ] s1
+      | s1 = [ &b <- 5: Int32.t ] s2
       | s2 = MutBorrow.borrow_mut <Int32.t> {a}
           (fun (_bor: MutBorrow.t Int32.t) -> [ &_5 <- _bor ] [ &a <- _bor.final ] s3)
       | s3 = MutBorrow.borrow_mut <Int32.t> {b}
@@ -35,7 +35,7 @@ module M_f
       | s6 = proj_toggle_i32 {true} {_4} {_6} (fun (_x: MutBorrow.t Int32.t) -> [ &x <- _x ] s7)
       | s7 = -{resolve_refmut_i32 _7}- s8
       | s8 = -{resolve_refmut_i32 _5}- s9
-      | s9 = Int32.add {x.current} {(5: Int32.t)} (fun (_x: Int32.t) -> [ &x <- { x with current = _x } ] s10)
+      | s9 = Int32.add {x.current} {5: Int32.t} (fun (_x: Int32.t) -> [ &x <- { x with current = _x } ] s10)
       | s10 = -{resolve_refmut_i32 x}- s11
       | s11 = [ &_9 <- a = (15: Int32.t) ] s12
       | s12 = any [ br0 -> {_9 = false} (! bb3) | br1 -> {_9} (! bb2) ] ]
@@ -54,27 +54,27 @@ end
 module M_proj_toggle
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
-  
+
   type t_T
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate invariant_refmut_T [@inline:trivial] (self: MutBorrow.t t_T) = inv_T self.current /\ inv_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_T
-  
+
   predicate inv_refmut_T [@inline:trivial] (_1: MutBorrow.t t_T) = invariant_refmut_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_T
-  
+
   predicate resolve_refmut_T [@inline:trivial] (_1: MutBorrow.t t_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_T
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let proj_toggle_T (toggle: bool) (a: MutBorrow.t t_T) (b: MutBorrow.t t_T) (return (x: MutBorrow.t t_T)) =
   {[@stop_split] [@expl:proj_toggle_T requires] ([@stop_split] [@expl:proj_toggle 'a' type invariant] inv_refmut_T a)
     /\ ([@stop_split] [@expl:proj_toggle 'b' type invariant] inv_refmut_T b)}

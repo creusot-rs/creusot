@@ -3,14 +3,14 @@ module M_backward_no_overflow
   use creusot.int.UInt64
   use creusot.prelude.Any
   use int.Int
-  
+
   type tup2_u8_bool = { f0: UInt8.t; f1: bool }
-  
+
   predicate steps_u8 [@inline:trivial] (self: UInt8.t) (count: int) (other: UInt8.t) =
     UInt8.t'int self + count = UInt8.t'int other
-  
+
   meta "rewrite_def" predicate steps_u8
-  
+
   let backward_overflowing_u8 (start: UInt8.t) (count: UInt64.t) (return (x: tup2_u8_bool)) = any
     [ return (result: tup2_u8_bool) -> {[@stop_split] [@expl:backward_overflowing ensures] if result.f1 then
         forall end': UInt8.t. not steps_u8 start (- UInt64.t'int count) end'
@@ -18,17 +18,17 @@ module M_backward_no_overflow
         steps_u8 start (- UInt64.t'int count) result.f0
       }
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let backward_no_overflow (return (x: tup2_u8_bool)) = (! bb0
     [ bb0 = s0
-      [ s0 = backward_overflowing_u8 {(7: UInt8.t)} {(5: UInt64.t)} (fun (_x: tup2_u8_bool) -> [ &_ret <- _x ] s1)
+      [ s0 = backward_overflowing_u8 {7: UInt8.t} {5: UInt64.t} (fun (_x: tup2_u8_bool) -> [ &_ret <- _x ] s1)
       | s1 = return {_ret} ] ] [ & _ret: tup2_u8_bool = Any.any_l () ])
     [ return (result: tup2_u8_bool) -> {[@stop_split] [@expl:backward_no_overflow ensures] result
-      = { f0 = (2: UInt8.t); f1 = false }}
+      = { f0 = 2: UInt8.t; f1 = false }}
       (! return {result}) ]
 end
 module M_backward_overflowing
@@ -36,14 +36,14 @@ module M_backward_overflowing
   use creusot.int.UInt64
   use creusot.prelude.Any
   use int.Int
-  
+
   type tup2_u8_bool = { f0: UInt8.t; f1: bool }
-  
+
   predicate steps_u8 [@inline:trivial] (self: UInt8.t) (count: int) (other: UInt8.t) =
     UInt8.t'int self + count = UInt8.t'int other
-  
+
   meta "rewrite_def" predicate steps_u8
-  
+
   let backward_overflowing_u8 (start: UInt8.t) (count: UInt64.t) (return (x: tup2_u8_bool)) = any
     [ return (result: tup2_u8_bool) -> {[@stop_split] [@expl:backward_overflowing ensures] if result.f1 then
         forall end': UInt8.t. not steps_u8 start (- UInt64.t'int count) end'
@@ -51,14 +51,14 @@ module M_backward_overflowing
         steps_u8 start (- UInt64.t'int count) result.f0
       }
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let backward_overflowing (return (x: tup2_u8_bool)) = (! bb0
     [ bb0 = s0
-      [ s0 = backward_overflowing_u8 {(1: UInt8.t)} {(5: UInt64.t)} (fun (_x: tup2_u8_bool) -> [ &_ret <- _x ] s1)
+      [ s0 = backward_overflowing_u8 {1: UInt8.t} {5: UInt64.t} (fun (_x: tup2_u8_bool) -> [ &_ret <- _x ] s1)
       | s1 = return {_ret} ] ] [ & _ret: tup2_u8_bool = Any.any_l () ])
     [ return (result: tup2_u8_bool) -> {[@stop_split] [@expl:backward_overflowing ensures] result.f1}
       (! return {result}) ]
@@ -67,73 +67,73 @@ module M_fetch_sub
   use creusot.int.Int32
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
-  
+
   type t_AtomicI32
-  
+
   type t_Perm_AtomicI32
-  
+
   type tup2_AtomicI32_Ghost_Perm_AtomicI32 = { f0: t_AtomicI32; f1: t_Perm_AtomicI32 }
-  
+
   predicate inv_AtomicI32 (_1: t_AtomicI32)
-  
+
   predicate inv_tup2_AtomicI32_Ghost_Perm_AtomicI32 [@inline:trivial] (_1: tup2_AtomicI32_Ghost_Perm_AtomicI32) =
     inv_AtomicI32 _1.f0
-  
+
   meta "rewrite_def" predicate inv_tup2_AtomicI32_Ghost_Perm_AtomicI32
-  
+
   function val_unsized_AtomicI32 (self: t_Perm_AtomicI32) : Int32.t
-  
+
   function val_AtomicI32 [@inline:trivial] (self: t_Perm_AtomicI32) : Int32.t = val_unsized_AtomicI32 self
-  
+
   meta "rewrite_def" function val_AtomicI32
-  
+
   function ward_AtomicI32 (self: t_Perm_AtomicI32) : t_AtomicI32
-  
+
   let new (val': Int32.t) (return (x: tup2_AtomicI32_Ghost_Perm_AtomicI32)) = any
     [ return (result: tup2_AtomicI32_Ghost_Perm_AtomicI32) ->
     {[@stop_split] [@expl:new ensures] ([@stop_split] [@expl:new result type invariant] inv_tup2_AtomicI32_Ghost_Perm_AtomicI32 result)
       /\ ([@stop_split] [@expl:new ensures #0] val_AtomicI32 result.f1 = val')
       /\ ([@stop_split] [@expl:new ensures #1] ward_AtomicI32 result.f1 = result.f0)}
       (! return {result}) ]
-  
+
   type t_Ordering = Relaxed | Release | Acquire | AcqRel | SeqCst
-  
+
   type closure1 = { c0: MutBorrow.t t_Perm_AtomicI32 }
-  
+
   let deref_Ghost_Perm_AtomicI32 (self: t_Perm_AtomicI32) (return (x: t_Perm_AtomicI32)) = any
     [ return (result: t_Perm_AtomicI32) -> {[@stop_split] [@expl:deref ensures] result = self} (! return {result}) ]
-  
+
   type t_Committer_AtomicI32_i32_SeqCst_SeqCst
-  
+
   predicate shot_store_AtomicI32 (self: t_Committer_AtomicI32_i32_SeqCst_SeqCst)
-  
+
   function ward_AtomicI32'0 (self: t_Committer_AtomicI32_i32_SeqCst_SeqCst) : t_AtomicI32
-  
+
   function val_load_AtomicI32 (self: t_Committer_AtomicI32_i32_SeqCst_SeqCst) : Int32.t
-  
+
   let shoot_load_AtomicI32 (self: t_Committer_AtomicI32_i32_SeqCst_SeqCst) (own: t_Perm_AtomicI32) (return (x: ())) =
   {[@stop_split] [@expl:shoot_load_AtomicI32 requires] ([@stop_split] [@expl:shoot_load requires #0] not shot_store_AtomicI32 self)
     /\ ([@stop_split] [@expl:shoot_load requires #1] ward_AtomicI32'0 self = ward_AtomicI32 own)}
     any
     [ return (result: ()) -> {[@stop_split] [@expl:shoot_load ensures] val_load_AtomicI32 self = val_AtomicI32 own}
       (! return {result}) ]
-  
+
   let deref_mut_Ghost_Perm_AtomicI32 (self: MutBorrow.t t_Perm_AtomicI32) (return (x: MutBorrow.t t_Perm_AtomicI32)) =
   any
     [ return (result: MutBorrow.t t_Perm_AtomicI32) -> {[@stop_split] [@expl:deref_mut ensures] result = self}
       (! return {result}) ]
-  
+
   function val_store_AtomicI32 (self: t_Committer_AtomicI32_i32_SeqCst_SeqCst) : Int32.t
-  
+
   function timestamp_AtomicI32 (self: t_Committer_AtomicI32_i32_SeqCst_SeqCst) : int
-  
+
   predicate hist_inv_AtomicI32 [@inline:trivial] (self: t_Committer_AtomicI32_i32_SeqCst_SeqCst) (other: t_Committer_AtomicI32_i32_SeqCst_SeqCst) =
     ward_AtomicI32'0 self = ward_AtomicI32'0 other
     /\ val_load_AtomicI32 self = val_load_AtomicI32 other
     /\ val_store_AtomicI32 self = val_store_AtomicI32 other /\ timestamp_AtomicI32 self = timestamp_AtomicI32 other
-  
+
   meta "rewrite_def" predicate hist_inv_AtomicI32
-  
+
   let shoot_store_AtomicI32 (self: MutBorrow.t t_Committer_AtomicI32_i32_SeqCst_SeqCst)
     (own: MutBorrow.t t_Perm_AtomicI32) (return (x: ())) =
   {[@stop_split] [@expl:shoot_store_AtomicI32 requires] ([@stop_split] [@expl:shoot_store requires #0] not shot_store_AtomicI32 self.current)
@@ -145,27 +145,27 @@ module M_fetch_sub
       /\ ([@stop_split] [@expl:shoot_store ensures #2] ward_AtomicI32 own.current = ward_AtomicI32 own.final)
       /\ ([@stop_split] [@expl:shoot_store ensures #3] val_AtomicI32 own.final = val_store_AtomicI32 self.current)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_Ghost_Perm_AtomicI32 [@inline:trivial] (_1: MutBorrow.t t_Perm_AtomicI32) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Ghost_Perm_AtomicI32
-  
+
   predicate resolve_refmut_Perm_AtomicI32 [@inline:trivial] (_1: MutBorrow.t t_Perm_AtomicI32) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Perm_AtomicI32
-  
+
   predicate resolve_refmut_Committer_AtomicI32_i32_SeqCst_SeqCst [@inline:trivial] (_1: MutBorrow.t t_Committer_AtomicI32_i32_SeqCst_SeqCst) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Committer_AtomicI32_i32_SeqCst_SeqCst
-  
+
   predicate resolve_refmut_closure1 [@inline:trivial] (_1: MutBorrow.t closure1) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_closure1
-  
+
   predicate hist_inv_closure1 (self: closure1) (result_state: closure1) = result_state.c0.final = self.c0.final
-  
+
   let closure1 [@coma:extspec] (self: MutBorrow.t closure1) (c: MutBorrow.t t_Committer_AtomicI32_i32_SeqCst_SeqCst)
     (return (x: ())) = bb0
     [ bb0 = s0
@@ -206,54 +206,54 @@ module M_fetch_sub
     | & _14: MutBorrow.t t_Perm_AtomicI32 = Any.any_l () ]
     [ return (result: ()) -> {[@stop_split] [@expl:closure hist_inv post] hist_inv_closure1 self.current self.final}
       return {result} ]
-  
+
   meta "rewrite_def" predicate closure1'pre
-  
+
   meta "rewrite_def" predicate closure1'post'return
-  
+
   type t_FnGhostWrapper_closure1 = { f0'0: closure1 }
-  
+
   let __new_closure1 (f: closure1) (return (x: t_FnGhostWrapper_closure1)) = any
     [ return (result: t_FnGhostWrapper_closure1) -> {[@stop_split] [@expl:__new ensures] result.f0'0 = f}
       (! return {result}) ]
-  
+
   let new_FnGhostWrapper_closure1 (x: t_FnGhostWrapper_closure1) (return (x'0: t_FnGhostWrapper_closure1)) = any
     [ return (result: t_FnGhostWrapper_closure1) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
-  
+
   predicate invariant_ref_AtomicI32 [@inline:trivial] (self: t_AtomicI32) = inv_AtomicI32 self
-  
+
   meta "rewrite_def" predicate invariant_ref_AtomicI32
-  
+
   predicate inv_ref_AtomicI32 [@inline:trivial] (_1: t_AtomicI32) = invariant_ref_AtomicI32 _1
-  
+
   meta "rewrite_def" predicate inv_ref_AtomicI32
-  
+
   predicate precondition_closure1 (self: closure1) (args: MutBorrow.t t_Committer_AtomicI32_i32_SeqCst_SeqCst) =
     let c = args in forall bor_self: MutBorrow.t closure1. bor_self.current = self -> closure1'pre bor_self c
-  
+
   meta "rewrite_def" predicate precondition_closure1
-  
+
   predicate precondition_FnGhostWrapper_closure1 (self: t_FnGhostWrapper_closure1) (args: MutBorrow.t t_Committer_AtomicI32_i32_SeqCst_SeqCst) =
     precondition_closure1 self.f0'0 args
-  
+
   meta "rewrite_def" predicate precondition_FnGhostWrapper_closure1
-  
+
   predicate resolve_closure1 [@inline:trivial] (_1: closure1) = resolve_refmut_Ghost_Perm_AtomicI32 _1.c0
-  
+
   meta "rewrite_def" predicate resolve_closure1
-  
+
   predicate postcondition_once_closure1 (self: closure1) (args: MutBorrow.t t_Committer_AtomicI32_i32_SeqCst_SeqCst) (result: ()) =
     let c = args in exists e: closure1. (exists bor_self: MutBorrow.t closure1. bor_self.current = self
           /\ bor_self.final = e /\ closure1'post'return bor_self c result /\ hist_inv_closure1 self e)
       /\ resolve_closure1 e
-  
+
   meta "rewrite_def" predicate postcondition_once_closure1
-  
+
   predicate postcondition_once_FnGhostWrapper_closure1 (self: t_FnGhostWrapper_closure1) (args: MutBorrow.t t_Committer_AtomicI32_i32_SeqCst_SeqCst) (result: ()) =
     postcondition_once_closure1 self.f0'0 args result
-  
+
   meta "rewrite_def" predicate postcondition_once_FnGhostWrapper_closure1
-  
+
   let fetch_sub_FnGhostWrapper_closure1 (self: t_AtomicI32) (val': Int32.t) (order: t_Ordering)
     (f: t_FnGhostWrapper_closure1) (return (x: Int32.t)) =
   {[@stop_split] [@expl:fetch_sub_FnGhostWrapper_closure1 requires] ([@stop_split] [@expl:fetch_sub 'self' type invariant] inv_ref_AtomicI32 self)
@@ -270,21 +270,21 @@ module M_fetch_sub
         /\ val_store_AtomicI32 c.current = Int32.sub (val_load_AtomicI32 c.current) val'
         /\ val_load_AtomicI32 c.current = result /\ postcondition_once_FnGhostWrapper_closure1 f c ()}
       (! return {result}) ]
-  
+
   let into_inner (self: t_AtomicI32) (own: t_Perm_AtomicI32) (return (x: Int32.t)) =
   {[@stop_split] [@expl:into_inner requires] ([@stop_split] [@expl:into_inner 'self' type invariant] inv_AtomicI32 self)
     /\ ([@stop_split] [@expl:into_inner requires] self = ward_AtomicI32 own)}
     any
     [ return (result: Int32.t) -> {[@stop_split] [@expl:into_inner ensures] result = val_AtomicI32 own}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let fetch_sub (return (x: Int32.t)) = (! bb0
     [ bb0 = s0
-      [ s0 = new {(10: Int32.t)} (fun (_x: tup2_AtomicI32_Ghost_Perm_AtomicI32) -> [ &_4 <- _x ] s1)
+      [ s0 = new {10: Int32.t} (fun (_x: tup2_AtomicI32_Ghost_Perm_AtomicI32) -> [ &_4 <- _x ] s1)
       | s1 = [ &a <- _4.f0 ] s2
       | s2 = [ &perm <- _4.f1 ] s3
       | s3 = [ &_7 <- SeqCst ] s4
@@ -293,7 +293,7 @@ module M_fetch_sub
       | s5 = [ &_10 <- { c0 = _11 } ] s6
       | s6 = __new_closure1 {_10} (fun (_x: t_FnGhostWrapper_closure1) -> [ &_9 <- _x ] s7)
       | s7 = new_FnGhostWrapper_closure1 {_9} (fun (_x: t_FnGhostWrapper_closure1) -> [ &_8 <- _x ] s8)
-      | s8 = fetch_sub_FnGhostWrapper_closure1 {a} {(3: Int32.t)} {_7} {_8} (fun (_x: Int32.t) -> [ &_5 <- _x ] s9)
+      | s8 = fetch_sub_FnGhostWrapper_closure1 {a} {3: Int32.t} {_7} {_8} (fun (_x: Int32.t) -> [ &_5 <- _x ] s9)
       | s9 = into_inner {a} {perm} (fun (_x: Int32.t) -> [ &_ret <- _x ] s10)
       | s10 = return {_ret} ] ]
     [ & _ret: Int32.t = Any.any_l ()
@@ -313,14 +313,14 @@ module M_forward_no_overflow
   use creusot.int.UInt64
   use creusot.prelude.Any
   use int.Int
-  
+
   type tup2_u8_bool = { f0: UInt8.t; f1: bool }
-  
+
   predicate steps_u8 [@inline:trivial] (self: UInt8.t) (count: int) (other: UInt8.t) =
     UInt8.t'int self + count = UInt8.t'int other
-  
+
   meta "rewrite_def" predicate steps_u8
-  
+
   let forward_overflowing_u8 (start: UInt8.t) (count: UInt64.t) (return (x: tup2_u8_bool)) = any
     [ return (result: tup2_u8_bool) -> {[@stop_split] [@expl:forward_overflowing ensures] if result.f1 then
         forall end': UInt8.t. not steps_u8 start (UInt64.t'int count) end'
@@ -328,17 +328,17 @@ module M_forward_no_overflow
         steps_u8 start (UInt64.t'int count) result.f0
       }
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let forward_no_overflow (return (x: tup2_u8_bool)) = (! bb0
     [ bb0 = s0
-      [ s0 = forward_overflowing_u8 {(3: UInt8.t)} {(10: UInt64.t)} (fun (_x: tup2_u8_bool) -> [ &_ret <- _x ] s1)
+      [ s0 = forward_overflowing_u8 {3: UInt8.t} {10: UInt64.t} (fun (_x: tup2_u8_bool) -> [ &_ret <- _x ] s1)
       | s1 = return {_ret} ] ] [ & _ret: tup2_u8_bool = Any.any_l () ])
     [ return (result: tup2_u8_bool) -> {[@stop_split] [@expl:forward_no_overflow ensures] result
-      = { f0 = (13: UInt8.t); f1 = false }}
+      = { f0 = 13: UInt8.t; f1 = false }}
       (! return {result}) ]
 end
 module M_forward_overflowing
@@ -346,14 +346,14 @@ module M_forward_overflowing
   use creusot.int.UInt64
   use creusot.prelude.Any
   use int.Int
-  
+
   type tup2_u8_bool = { f0: UInt8.t; f1: bool }
-  
+
   predicate steps_u8 [@inline:trivial] (self: UInt8.t) (count: int) (other: UInt8.t) =
     UInt8.t'int self + count = UInt8.t'int other
-  
+
   meta "rewrite_def" predicate steps_u8
-  
+
   let forward_overflowing_u8 (start: UInt8.t) (count: UInt64.t) (return (x: tup2_u8_bool)) = any
     [ return (result: tup2_u8_bool) -> {[@stop_split] [@expl:forward_overflowing ensures] if result.f1 then
         forall end': UInt8.t. not steps_u8 start (UInt64.t'int count) end'
@@ -361,14 +361,14 @@ module M_forward_overflowing
         steps_u8 start (UInt64.t'int count) result.f0
       }
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let forward_overflowing (return (x: tup2_u8_bool)) = (! bb0
     [ bb0 = s0
-      [ s0 = forward_overflowing_u8 {(250: UInt8.t)} {(10: UInt64.t)} (fun (_x: tup2_u8_bool) -> [ &_ret <- _x ] s1)
+      [ s0 = forward_overflowing_u8 {250: UInt8.t} {10: UInt64.t} (fun (_x: tup2_u8_bool) -> [ &_ret <- _x ] s1)
       | s1 = return {_ret} ] ] [ & _ret: tup2_u8_bool = Any.any_l () ])
     [ return (result: tup2_u8_bool) -> {[@stop_split] [@expl:forward_overflowing ensures] result.f1}
       (! return {result}) ]
@@ -377,43 +377,43 @@ module M_is_empty
   use creusot.int.UInt32
   use creusot.prelude.Any
   use int.Int
-  
+
   type t_Bound_u32 = Included UInt32.t | Excluded UInt32.t | Unbounded
-  
+
   type tup2_Bound_u32_Bound_u32 = { f0: t_Bound_u32; f1: t_Bound_u32 }
-  
+
   type t_Bound_Int = Included'0 int | Excluded'0 int | Unbounded'0
-  
+
   type tup2_Bound_Int_Bound_Int = { f0'0: t_Bound_Int; f1'0: t_Bound_Int }
-  
+
   type t_Bound_ref_u32 = Included'1 UInt32.t | Excluded'1 UInt32.t | Unbounded'1
-  
+
   function deep_model_u32 [@inline:trivial] (self: UInt32.t) : int = UInt32.t'int self
-  
+
   meta "rewrite_def" function deep_model_u32
-  
+
   function deep_model_ref_u32 [@inline:trivial] (self: UInt32.t) : int = deep_model_u32 self
-  
+
   meta "rewrite_def" function deep_model_ref_u32
-  
+
   function deep_model_Bound_ref_u32 (self: t_Bound_ref_u32) : t_Bound_Int = match self with
       | Included'1 b -> Included'0 (deep_model_ref_u32 b)
       | Excluded'1 b -> Excluded'0 (deep_model_ref_u32 b)
       | Unbounded'1 -> Unbounded'0
       end
-  
+
   function start_bound_tup2_Bound_u32_Bound_u32 (self: tup2_Bound_u32_Bound_u32) : t_Bound_ref_u32 = match self with
       | {f0 = Included start} -> Included'1 start
       | {f0 = Excluded start} -> Excluded'1 start
       | {f0 = Unbounded} -> Unbounded'1
       end
-  
+
   function end_bound_tup2_Bound_u32_Bound_u32 (self: tup2_Bound_u32_Bound_u32) : t_Bound_ref_u32 = match self with
       | {f1 = Included end'} -> Included'1 end'
       | {f1 = Excluded end'} -> Excluded'1 end'
       | {f1 = Unbounded} -> Unbounded'1
       end
-  
+
   let is_empty_tup2_Bound_u32_Bound_u32 (self: tup2_Bound_u32_Bound_u32) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:is_empty ensures] result
       = match { f0'0 = deep_model_Bound_ref_u32 (start_bound_tup2_Bound_u32_Bound_u32 self);
@@ -424,11 +424,11 @@ module M_is_empty
         < end'
         end}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let is_empty (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = [ &_2 <- Excluded (0: UInt32.t) ] s1

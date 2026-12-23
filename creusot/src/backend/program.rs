@@ -48,7 +48,7 @@ use why3::{
     Ident, Name,
     coma::{Arg, Defn, Expr, IsRef, Param, Prototype, Var},
     declaration::{Attribute, Decl, Module},
-    exp::{Binder, Constant, Exp},
+    exp::{Binder, Exp},
     ty::Type,
 };
 
@@ -1002,7 +1002,7 @@ impl<'tcx> Branches<'tcx> {
                         } else {
                             val.to_string()
                         };
-                        let e = Exp::Const(Constant::IntDigits10(val_str, Some(why_ty)));
+                        let e = Exp::big_int(val_str).ascribe(why_ty);
                         (e, mk_goto(block_idents, tgt))
                     })
                     .collect();
@@ -1027,7 +1027,7 @@ impl<'tcx> Branches<'tcx> {
                     .into_iter()
                     .map(|(val, tgt)| {
                         let why_ty = Type::qconstructor(names.in_pre(PreMod::U(*uty), "t"));
-                        let e = Exp::Const(Constant::IntDigits10(val.to_string(), Some(why_ty)));
+                        let e = Exp::uint(val).ascribe(why_ty);
                         (e, mk_goto(block_idents, tgt))
                     })
                     .collect();

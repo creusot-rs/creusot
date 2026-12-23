@@ -1,59 +1,59 @@
 module M_impl_MyTrait_for_unit__a (* <() as MyTrait> *)
   use creusot.prelude.Any
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let a_unit (self: ()) (return (x: bool)) = (! bb0
     [ bb0 = s0 [ s0 = [ &_ret <- true ] s1 | s1 = return {_ret} ] ] [ & _ret: bool = Any.any_l () ])
     [ return (result: bool) -> {[@stop_split] [@expl:a ensures] result} (! return {result}) ]
 end
 module M_main
   use creusot.prelude.Any
-  
+
   type opaque
-  
+
   predicate inv_opaque (_1: opaque)
-  
+
   let returns_iterator (return (x: opaque)) = any
     [ return (result: opaque) -> {[@stop_split] [@expl:returns_iterator result type invariant] inv_opaque result}
       (! return {result}) ]
-  
+
   predicate resolve_opaque (_1: opaque)
-  
+
   predicate invariant_ref_opaque [@inline:trivial] (self: opaque) = inv_opaque self
-  
+
   meta "rewrite_def" predicate invariant_ref_opaque
-  
+
   predicate inv_ref_opaque [@inline:trivial] (_1: opaque) = invariant_ref_opaque _1
-  
+
   meta "rewrite_def" predicate inv_ref_opaque
-  
+
   predicate precondition_a (self: ()) (args: opaque)
-  
+
   axiom precondition_fndef: forall args: opaque [precondition_a () args]. (let self = args in inv_ref_opaque self)
       -> precondition_a () args
-  
+
   predicate postcondition_a (self: ()) (args: opaque) (result: bool)
-  
+
   axiom postcondition_fndef:
     forall args: opaque, result: bool [postcondition_a () args result]. postcondition_a () args result
       -> (let self = args in true)
-  
+
   predicate postcondition_once_a (self: ()) (args: opaque) (result: bool) = postcondition_a self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_a
-  
+
   let a_opaque (self: opaque) (return (x: bool)) = {[@stop_split] [@expl:a requires] precondition_a () self}
     any
     [ return (result: bool) -> {[@stop_split] [@expl:a ensures] postcondition_once_a () self result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let main (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = returns_iterator (fun (_x: opaque) -> [ &_4 <- _x ] s1)
@@ -66,11 +66,11 @@ module M_main
 end
 module M_returns_iterator
   use creusot.prelude.Any
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let returns_iterator (return (x: ())) = (! bb0
     [ bb0 = return {_ret} ] [ & _ret: () = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end

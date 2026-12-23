@@ -5,26 +5,26 @@ module M_test_duration
   use creusot.prelude.Any
   use int.ComputerDivision
   use int.Int
-  
+
   type t_Duration
-  
+
   function nanos_to_secs (nanos: int) : int = ComputerDivision.div nanos 1000000000
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   predicate inv_Duration (_1: t_Duration)
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function secs_to_nanos (secs: int) : int = secs * 1000000000
-  
+
   function view_Duration (self: t_Duration) : int
-  
+
   axiom view_Duration_spec: forall self: t_Duration [view_Duration self]. ge_log_Int (view_Duration self) 0
       /\ view_Duration self <= secs_to_nanos (UInt64.t'int const_MAX) + 999999999
-  
+
   let new (secs: UInt64.t) (nanos: UInt32.t) (return (x: t_Duration)) =
   {[@stop_split] [@expl:new requires] UInt64.t'int secs + nanos_to_secs (UInt32.t'int nanos) <= UInt64.t'int const_MAX}
     any
@@ -33,15 +33,15 @@ module M_test_duration
       /\ ([@stop_split] [@expl:new ensures] view_Duration result
       = secs_to_nanos (UInt64.t'int secs) + UInt32.t'int nanos)}
       (! return {result}) ]
-  
+
   predicate invariant_ref_Duration [@inline:trivial] (self: t_Duration) = inv_Duration self
-  
+
   meta "rewrite_def" predicate invariant_ref_Duration
-  
+
   predicate inv_ref_Duration [@inline:trivial] (_1: t_Duration) = invariant_ref_Duration _1
-  
+
   meta "rewrite_def" predicate inv_ref_Duration
-  
+
   let as_nanos (self: t_Duration) (return (x: UInt128.t)) =
   {[@stop_split] [@expl:as_nanos 'self' type invariant] inv_ref_Duration self}
     any
@@ -51,31 +51,31 @@ module M_test_duration
       /\ ([@stop_split] [@expl:as_nanos ensures #1] UInt128.t'int result
       <= secs_to_nanos (UInt64.t'int const_MAX) + 999999999)}
       (! return {result}) ]
-  
+
   let from_secs (secs: UInt64.t) (return (x: t_Duration)) = any
     [ return (result: t_Duration) ->
     {[@stop_split] [@expl:from_secs ensures] ([@stop_split] [@expl:from_secs result type invariant] inv_Duration result)
       /\ ([@stop_split] [@expl:from_secs ensures] view_Duration result = secs_to_nanos (UInt64.t'int secs))}
       (! return {result}) ]
-  
+
   let from_millis (millis: UInt64.t) (return (x: t_Duration)) = any
     [ return (result: t_Duration) ->
     {[@stop_split] [@expl:from_millis ensures] ([@stop_split] [@expl:from_millis result type invariant] inv_Duration result)
       /\ ([@stop_split] [@expl:from_millis ensures] view_Duration result = UInt64.t'int millis * 1000000)}
       (! return {result}) ]
-  
+
   let from_micros (micros: UInt64.t) (return (x: t_Duration)) = any
     [ return (result: t_Duration) ->
     {[@stop_split] [@expl:from_micros ensures] ([@stop_split] [@expl:from_micros result type invariant] inv_Duration result)
       /\ ([@stop_split] [@expl:from_micros ensures] view_Duration result = UInt64.t'int micros * 1000)}
       (! return {result}) ]
-  
+
   let from_nanos (nanos: UInt64.t) (return (x: t_Duration)) = any
     [ return (result: t_Duration) ->
     {[@stop_split] [@expl:from_nanos ensures] ([@stop_split] [@expl:from_nanos result type invariant] inv_Duration result)
       /\ ([@stop_split] [@expl:from_nanos ensures] view_Duration result = UInt64.t'int nanos)}
       (! return {result}) ]
-  
+
   let is_zero (self: t_Duration) (return (x: bool)) =
   {[@stop_split] [@expl:is_zero 'self' type invariant] inv_ref_Duration self}
     any
@@ -84,16 +84,16 @@ module M_test_duration
         -> result = true)
       /\ ([@stop_split] [@expl:is_zero ensures #1] view_Duration self <> 0 -> result = false)}
       (! return {result}) ]
-  
+
   let as_secs (self: t_Duration) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:as_secs 'self' type invariant] inv_ref_Duration self}
     any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:as_secs ensures] UInt64.t'int result
       = nanos_to_secs (view_Duration self)}
       (! return {result}) ]
-  
+
   function nanos_to_millis (nanos: int) : int = ComputerDivision.div nanos 1000000
-  
+
   let subsec_millis (self: t_Duration) (return (x: UInt32.t)) =
   {[@stop_split] [@expl:subsec_millis 'self' type invariant] inv_ref_Duration self}
     any
@@ -102,9 +102,9 @@ module M_test_duration
         = ComputerDivision.mod (nanos_to_millis (view_Duration self)) 1000)
       /\ ([@stop_split] [@expl:subsec_millis ensures #1] UInt32.lt result (1000: UInt32.t))}
       (! return {result}) ]
-  
+
   function nanos_to_micros (nanos: int) : int = ComputerDivision.div nanos 1000
-  
+
   let subsec_micros (self: t_Duration) (return (x: UInt32.t)) =
   {[@stop_split] [@expl:subsec_micros 'self' type invariant] inv_ref_Duration self}
     any
@@ -113,7 +113,7 @@ module M_test_duration
         = ComputerDivision.mod (nanos_to_micros (view_Duration self)) 1000000)
       /\ ([@stop_split] [@expl:subsec_micros ensures #1] UInt32.lt result (1000000: UInt32.t))}
       (! return {result}) ]
-  
+
   let subsec_nanos (self: t_Duration) (return (x: UInt32.t)) =
   {[@stop_split] [@expl:subsec_nanos 'self' type invariant] inv_ref_Duration self}
     any
@@ -122,48 +122,48 @@ module M_test_duration
         = ComputerDivision.mod (view_Duration self) 1000000000)
       /\ ([@stop_split] [@expl:subsec_nanos ensures #1] UInt32.lt result (1000000000: UInt32.t))}
       (! return {result}) ]
-  
+
   let as_millis (self: t_Duration) (return (x: UInt128.t)) =
   {[@stop_split] [@expl:as_millis 'self' type invariant] inv_ref_Duration self}
     any
     [ return (result: UInt128.t) -> {[@stop_split] [@expl:as_millis ensures] UInt128.t'int result
       = nanos_to_millis (view_Duration self)}
       (! return {result}) ]
-  
+
   let as_micros (self: t_Duration) (return (x: UInt128.t)) =
   {[@stop_split] [@expl:as_micros 'self' type invariant] inv_ref_Duration self}
     any
     [ return (result: UInt128.t) -> {[@stop_split] [@expl:as_micros ensures] UInt128.t'int result
       = nanos_to_micros (view_Duration self)}
       (! return {result}) ]
-  
+
   type t_Option_Duration = None | Some t_Duration
-  
+
   predicate inv_Option_Duration (_1: t_Option_Duration)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Option_Duration [inv_Option_Duration _1]. inv_Option_Duration _1
       = match _1 with
         | None -> true
         | Some f0 -> inv_Duration f0
         end
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   type t_Option_Int = None'0 | Some'0 int
-  
+
   function deep_model_Duration [@inline:trivial] (self: t_Duration) : int = view_Duration self
-  
+
   meta "rewrite_def" function deep_model_Duration
-  
+
   function deep_model_Option_Duration [@inline:trivial] (self: t_Option_Duration) : t_Option_Int = match self with
       | Some t -> Some'0 (deep_model_Duration t)
       | None -> None'0
       end
-  
+
   meta "rewrite_def" function deep_model_Option_Duration
-  
+
   let checked_add (self: t_Duration) (rhs: t_Duration) (return (x: t_Option_Duration)) =
   {[@stop_split] [@expl:checked_add requires] ([@stop_split] [@expl:checked_add 'self' type invariant] inv_Duration self)
     /\ ([@stop_split] [@expl:checked_add 'rhs' type invariant] inv_Duration rhs)}
@@ -176,23 +176,23 @@ module M_test_duration
         <= UInt64.t'int const_MAX
       -> deep_model_Option_Duration result = Some'0 (view_Duration self + view_Duration rhs))}
       (! return {result}) ]
-  
+
   predicate invariant_ref_Option_Duration [@inline:trivial] (self: t_Option_Duration) = inv_Option_Duration self
-  
+
   meta "rewrite_def" predicate invariant_ref_Option_Duration
-  
+
   predicate inv_ref_Option_Duration [@inline:trivial] (_1: t_Option_Duration) = invariant_ref_Option_Duration _1
-  
+
   meta "rewrite_def" predicate inv_ref_Option_Duration
-  
+
   let is_none_Duration (self: t_Option_Duration) (return (x: bool)) =
   {[@stop_split] [@expl:is_none 'self' type invariant] inv_ref_Option_Duration self}
     any [ return (result: bool) -> {[@stop_split] [@expl:is_none ensures] result = (self = None)} (! return {result}) ]
-  
+
   let is_some_Duration (self: t_Option_Duration) (return (x: bool)) =
   {[@stop_split] [@expl:is_some 'self' type invariant] inv_ref_Option_Duration self}
     any [ return (result: bool) -> {[@stop_split] [@expl:is_some ensures] result = (self <> None)} (! return {result}) ]
-  
+
   let checked_sub (self: t_Duration) (rhs: t_Duration) (return (x: t_Option_Duration)) =
   {[@stop_split] [@expl:checked_sub requires] ([@stop_split] [@expl:checked_sub 'self' type invariant] inv_Duration self)
     /\ ([@stop_split] [@expl:checked_sub 'rhs' type invariant] inv_Duration rhs)}
@@ -203,7 +203,7 @@ module M_test_duration
       /\ ([@stop_split] [@expl:checked_sub ensures #1] ge_log_Int (view_Duration self - view_Duration rhs) 0
       -> deep_model_Option_Duration result = Some'0 (view_Duration self - view_Duration rhs))}
       (! return {result}) ]
-  
+
   let checked_mul (self: t_Duration) (rhs: UInt32.t) (return (x: t_Option_Duration)) =
   {[@stop_split] [@expl:checked_mul 'self' type invariant] inv_Duration self}
     any
@@ -215,7 +215,7 @@ module M_test_duration
         <= UInt64.t'int const_MAX
       -> deep_model_Option_Duration result = Some'0 (view_Duration self * UInt32.t'int rhs))}
       (! return {result}) ]
-  
+
   let checked_div (self: t_Duration) (rhs: UInt32.t) (return (x: t_Option_Duration)) =
   {[@stop_split] [@expl:checked_div 'self' type invariant] inv_Duration self}
     any
@@ -225,7 +225,7 @@ module M_test_duration
       /\ ([@stop_split] [@expl:checked_div ensures #1] rhs <> (0: UInt32.t)
       -> deep_model_Option_Duration result = Some'0 (ComputerDivision.div (view_Duration self) (UInt32.t'int rhs)))}
       (! return {result}) ]
-  
+
   let add_Duration (self: t_Duration) (rhs: t_Duration) (return (x: t_Duration)) =
   {[@stop_split] [@expl:add_Duration requires] ([@stop_split] [@expl:add 'self' type invariant] inv_Duration self)
     /\ ([@stop_split] [@expl:add 'rhs' type invariant] inv_Duration rhs)
@@ -236,7 +236,7 @@ module M_test_duration
     {[@stop_split] [@expl:add_Duration ensures] ([@stop_split] [@expl:add result type invariant] inv_Duration result)
       /\ ([@stop_split] [@expl:add ensures] view_Duration self + view_Duration rhs = view_Duration result)}
       (! return {result}) ]
-  
+
   let sub_Duration (self: t_Duration) (rhs: t_Duration) (return (x: t_Duration)) =
   {[@stop_split] [@expl:sub_Duration requires] ([@stop_split] [@expl:sub 'self' type invariant] inv_Duration self)
     /\ ([@stop_split] [@expl:sub 'rhs' type invariant] inv_Duration rhs)
@@ -246,27 +246,27 @@ module M_test_duration
     {[@stop_split] [@expl:sub_Duration ensures] ([@stop_split] [@expl:sub result type invariant] inv_Duration result)
       /\ ([@stop_split] [@expl:sub ensures] view_Duration self - view_Duration rhs = view_Duration result)}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let test_duration (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = new {(0: UInt64.t)} {(0: UInt32.t)} (fun (_x: t_Duration) -> [ &zero <- _x ] s1)
+      [ s0 = new {0: UInt64.t} {0: UInt32.t} (fun (_x: t_Duration) -> [ &zero <- _x ] s1)
       | s1 = {[@expl:assertion] view_Duration zero = 0} s2
       | s2 = as_nanos {zero} (fun (_x: UInt128.t) -> [ &_7 <- _x ] s3)
       | s3 = [ &_6 <- _7 = (0: UInt128.t) ] s4
       | s4 = any [ br0 -> {_6 = false} (! bb4) | br1 -> {_6} (! bb3) ] ]
     | bb3 = s0
-      [ s0 = new {const_MAX} {(999999999: UInt32.t)} (fun (_x: t_Duration) -> [ &max <- _x ] s1)
-      | s1 = from_secs {(1: UInt64.t)} (fun (_x: t_Duration) -> [ &d_secs <- _x ] s2)
+      [ s0 = new {const_MAX} {999999999: UInt32.t} (fun (_x: t_Duration) -> [ &max <- _x ] s1)
+      | s1 = from_secs {1: UInt64.t} (fun (_x: t_Duration) -> [ &d_secs <- _x ] s2)
       | s2 = {[@expl:assertion] view_Duration d_secs = 1000000000} s3
-      | s3 = from_millis {(1: UInt64.t)} (fun (_x: t_Duration) -> [ &d_millis <- _x ] s4)
+      | s3 = from_millis {1: UInt64.t} (fun (_x: t_Duration) -> [ &d_millis <- _x ] s4)
       | s4 = {[@expl:assertion] view_Duration d_millis = 1000000} s5
-      | s5 = from_micros {(1: UInt64.t)} (fun (_x: t_Duration) -> [ &d_micros <- _x ] s6)
+      | s5 = from_micros {1: UInt64.t} (fun (_x: t_Duration) -> [ &d_micros <- _x ] s6)
       | s6 = {[@expl:assertion] view_Duration d_micros = 1000} s7
-      | s7 = from_nanos {(1: UInt64.t)} (fun (_x: t_Duration) -> [ &d_nanos <- _x ] s8)
+      | s7 = from_nanos {1: UInt64.t} (fun (_x: t_Duration) -> [ &d_nanos <- _x ] s8)
       | s8 = {[@expl:assertion] view_Duration d_nanos = 1} s9
       | s9 = is_zero {zero} (fun (_x: bool) -> [ &_28 <- _x ] s10)
       | s10 = any [ br0 -> {_28 = false} (! bb12) | br1 -> {_28} (! bb11) ] ]
@@ -325,19 +325,19 @@ module M_test_duration
       | s1 = is_some_Duration {_103} (fun (_x: bool) -> [ &_101 <- _x ] s2)
       | s2 = any [ br0 -> {_101 = false} (! bb55) | br1 -> {_101} (! bb54) ] ]
     | bb54 = s0
-      [ s0 = checked_mul {max} {(2: UInt32.t)} (fun (_x: t_Option_Duration) -> [ &_110 <- _x ] s1)
+      [ s0 = checked_mul {max} {2: UInt32.t} (fun (_x: t_Option_Duration) -> [ &_110 <- _x ] s1)
       | s1 = is_none_Duration {_110} (fun (_x: bool) -> [ &_108 <- _x ] s2)
       | s2 = any [ br0 -> {_108 = false} (! bb59) | br1 -> {_108} (! bb58) ] ]
     | bb58 = s0
-      [ s0 = checked_mul {d_secs} {(10: UInt32.t)} (fun (_x: t_Option_Duration) -> [ &_116 <- _x ] s1)
+      [ s0 = checked_mul {d_secs} {10: UInt32.t} (fun (_x: t_Option_Duration) -> [ &_116 <- _x ] s1)
       | s1 = is_some_Duration {_116} (fun (_x: bool) -> [ &_114 <- _x ] s2)
       | s2 = any [ br0 -> {_114 = false} (! bb63) | br1 -> {_114} (! bb62) ] ]
     | bb62 = s0
-      [ s0 = checked_div {d_secs} {(0: UInt32.t)} (fun (_x: t_Option_Duration) -> [ &_122 <- _x ] s1)
+      [ s0 = checked_div {d_secs} {0: UInt32.t} (fun (_x: t_Option_Duration) -> [ &_122 <- _x ] s1)
       | s1 = is_none_Duration {_122} (fun (_x: bool) -> [ &_120 <- _x ] s2)
       | s2 = any [ br0 -> {_120 = false} (! bb67) | br1 -> {_120} (! bb66) ] ]
     | bb66 = s0
-      [ s0 = checked_div {d_secs} {(10: UInt32.t)} (fun (_x: t_Option_Duration) -> [ &_128 <- _x ] s1)
+      [ s0 = checked_div {d_secs} {10: UInt32.t} (fun (_x: t_Option_Duration) -> [ &_128 <- _x ] s1)
       | s1 = is_some_Duration {_128} (fun (_x: bool) -> [ &_126 <- _x ] s2)
       | s2 = any [ br0 -> {_126 = false} (! bb71) | br1 -> {_126} (! bb70) ] ]
     | bb70 = s0

@@ -2,11 +2,11 @@ module M_inc_max
   use creusot.prelude.MutBorrow
   use creusot.int.UInt32
   use creusot.prelude.Any
-  
+
   predicate ge_log_u32 [@inline:trivial] (self: UInt32.t) (other: UInt32.t) = UInt32.le other self
-  
+
   meta "rewrite_def" predicate ge_log_u32
-  
+
   let take_max (ma: MutBorrow.t UInt32.t) (mb: MutBorrow.t UInt32.t) (return (x: MutBorrow.t UInt32.t)) = any
     [ return (result: MutBorrow.t UInt32.t) ->
     {[@stop_split] [@expl:take_max ensures] if ge_log_u32 ma.current mb.current then
@@ -15,15 +15,15 @@ module M_inc_max
         ma.current = ma.final /\ result = mb
       }
       (! return {result}) ]
-  
+
   predicate resolve_refmut_u32 [@inline:trivial] (_1: MutBorrow.t UInt32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_u32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let inc_max (a: UInt32.t) (b: UInt32.t) (return (x: ())) =
   {[@stop_split] [@expl:inc_max requires] UInt32.le a (1000000: UInt32.t) /\ UInt32.le b (1000000: UInt32.t)}
     (! bb0
@@ -39,7 +39,7 @@ module M_inc_max
       | s4 = take_max {_7} {_9} (fun (_x: MutBorrow.t UInt32.t) -> [ &mc <- _x ] s5)
       | s5 = -{resolve_refmut_u32 _10}- s6
       | s6 = -{resolve_refmut_u32 _8}- s7
-      | s7 = UInt32.add {mc.current} {(1: UInt32.t)} (fun (_x: UInt32.t) -> [ &mc <- { mc with current = _x } ] s8)
+      | s7 = UInt32.add {mc.current} {1: UInt32.t} (fun (_x: UInt32.t) -> [ &mc <- { mc with current = _x } ] s8)
       | s8 = -{resolve_refmut_u32 mc}- s9
       | s9 = [ &_12 <- a <> b ] s10
       | s10 = any [ br0 -> {_12 = false} (! bb3) | br1 -> {_12} (! bb2) ] ]
@@ -59,19 +59,19 @@ module M_take_max
   use creusot.int.UInt32
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
-  
+
   predicate resolve_refmut_u32 [@inline:trivial] (_1: MutBorrow.t UInt32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_u32
-  
+
   predicate ge_log_u32 [@inline:trivial] (self: UInt32.t) (other: UInt32.t) = UInt32.le other self
-  
+
   meta "rewrite_def" predicate ge_log_u32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let take_max (ma: MutBorrow.t UInt32.t) (mb: MutBorrow.t UInt32.t) (return (x: MutBorrow.t UInt32.t)) = (! bb0
     [ bb0 = s0
       [ s0 = [ &_8 <- UInt32.ge ma.current mb.current ] s1

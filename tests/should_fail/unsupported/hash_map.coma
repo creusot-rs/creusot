@@ -4,46 +4,46 @@ module M_impl_Foo__add (* Foo *)
   use creusot.int.UInt64
   use creusot.int.UInt8
   use map.Map
-  
+
   type t_HashMap_u64_u8_RandomState_Global
-  
+
   type t_Foo = { f0: t_HashMap_u64_u8_RandomState_Global }
-  
+
   predicate inv_HashMap_u64_u8_RandomState_Global (_1: t_HashMap_u64_u8_RandomState_Global)
-  
+
   predicate inv_Foo (_1: t_Foo)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Foo [inv_Foo _1]. inv_Foo _1 = inv_HashMap_u64_u8_RandomState_Global _1.f0
-  
+
   predicate invariant_refmut_Foo [@inline:trivial] (self: MutBorrow.t t_Foo) =
     inv_Foo self.current /\ inv_Foo self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Foo
-  
+
   predicate inv_refmut_Foo [@inline:trivial] (_1: MutBorrow.t t_Foo) = invariant_refmut_Foo _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Foo
-  
+
   type t_FMap_Int_u8
-  
+
   type t_Option_u8 = None | Some UInt8.t
-  
+
   function to_mapping_Int (self: t_FMap_Int_u8) : Map.map int t_Option_u8
-  
+
   function lookup_Int [@inline:trivial] (self: t_FMap_Int_u8) (k: int) : t_Option_u8 = (@) (to_mapping_Int self) k
-  
+
   meta "rewrite_def" function lookup_Int
-  
+
   function view_HashMap_u64_u8_RandomState_Global (self: t_HashMap_u64_u8_RandomState_Global) : t_FMap_Int_u8
-  
+
   function view_Foo [@inline:trivial] (self: t_Foo) : t_FMap_Int_u8 = view_HashMap_u64_u8_RandomState_Global self.f0
-  
+
   meta "rewrite_def" function view_Foo
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let add (self: MutBorrow.t t_Foo) (num: UInt64.t) (bar: UInt8.t) (return (x: ())) =
   {[@stop_split] [@expl:add 'self' type invariant] inv_refmut_Foo self}
     (! bb0
@@ -69,21 +69,21 @@ module M_impl_Foo__add (* Foo *)
 end
 module M_impl_Foo__new (* Foo *)
   use creusot.prelude.Any
-  
+
   type t_HashMap_u64_u8_RandomState_Global
-  
+
   type t_Foo = { f0: t_HashMap_u64_u8_RandomState_Global }
-  
+
   predicate inv_HashMap_u64_u8_RandomState_Global (_1: t_HashMap_u64_u8_RandomState_Global)
-  
+
   predicate inv_Foo (_1: t_Foo)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Foo [inv_Foo _1]. inv_Foo _1 = inv_HashMap_u64_u8_RandomState_Global _1.f0
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let new (return (x: t_Foo)) = (! bb0
     [ bb0 = {[@expl:new requires false] false} any ]
     [ & _ret: t_Foo = Any.any_l () | & _1: t_HashMap_u64_u8_RandomState_Global = Any.any_l () ])

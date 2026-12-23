@@ -2,55 +2,55 @@ module M_heap_frag_max
   use seq.Seq
   use int.ComputerDivision
   use int.Int
-  
+
   type t_T
-  
+
   function parent (i: int) : int = ComputerDivision.div (i + 1) 2 - 1
-  
+
   predicate lt_log_T (self: t_T) (other: t_T)
-  
+
   predicate le_log_T (self: t_T) (other: t_T)
-  
+
   function le_lt_log_T (self: t_T) (other: t_T) : ()
-  
+
   axiom le_lt_log_T_spec: forall self: t_T, other: t_T. le_log_T self other = (lt_log_T self other \/ self = other)
-  
+
   function transitive_T (x: t_T) (y: t_T) (z: t_T) : ()
-  
+
   axiom transitive_T_spec: forall x: t_T, y: t_T, z: t_T. lt_log_T x y -> lt_log_T y z -> lt_log_T x z
-  
+
   function irreflexive_T (self: t_T) : ()
-  
+
   axiom irreflexive_T_spec: forall self: t_T. not lt_log_T self self
-  
+
   predicate heap_frag_T (s: Seq.seq t_T) (start: int) (end': int) =
     forall i: int. start <= parent i /\ i < end' -> le_log_T (Seq.get s i) (Seq.get s (parent i))
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate well_founded_relation_Int [@inline:trivial] (self: int) (other: int) =
     ge_log_Int self 0 /\ gt_log_Int self other
-  
+
   meta "rewrite_def" predicate well_founded_relation_Int
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant s : Seq.seq t_T
-  
+
   constant i : int
-  
+
   constant end' : int
-  
+
   function heap_frag_max_T (s: Seq.seq t_T) (i: int) (end': int) : ()
-  
+
   goal vc_heap_frag_max_T: heap_frag_T s 0 end'
     -> 0 <= i /\ i < end'
     -> (if gt_log_Int i 0 then
@@ -72,106 +72,106 @@ module M_heap_sort
   use seq.Seq
   use set.Set
   use int.Int
-  
+
   type t_Vec_T_Global
-  
+
   type t_T
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate invariant_ref_T [@inline:trivial] (self: t_T) = inv_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_T
-  
+
   predicate inv_ref_T [@inline:trivial] (_1: t_T) = invariant_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_T
-  
+
   predicate invariant_Seq_T [@inline:trivial] (self: Seq.seq t_T) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_T (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_T
-  
+
   predicate inv_Seq_T [@inline:trivial] (_1: Seq.seq t_T) = invariant_Seq_T _1
-  
+
   meta "rewrite_def" predicate inv_Seq_T
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_T_Global (self: t_Vec_T_Global) : Seq.seq t_T
-  
+
   axiom view_Vec_T_Global_spec:
     forall self: t_Vec_T_Global [view_Vec_T_Global self]. Seq.length (view_Vec_T_Global self) <= UInt64.t'int const_MAX
-  
+
   predicate invariant_Vec_T_Global (self: t_Vec_T_Global) = inv_Seq_T (view_Vec_T_Global self)
-  
+
   predicate inv_Vec_T_Global (_1: t_Vec_T_Global)
-  
+
   axiom inv_axiom: forall _1: t_Vec_T_Global [inv_Vec_T_Global _1]. inv_Vec_T_Global _1 -> invariant_Vec_T_Global _1
-  
+
   predicate invariant_ref_Vec_T_Global [@inline:trivial] (self: t_Vec_T_Global) = inv_Vec_T_Global self
-  
+
   meta "rewrite_def" predicate invariant_ref_Vec_T_Global
-  
+
   predicate inv_ref_Vec_T_Global [@inline:trivial] (_1: t_Vec_T_Global) = invariant_ref_Vec_T_Global _1
-  
+
   meta "rewrite_def" predicate inv_ref_Vec_T_Global
-  
+
   let len_T (self: t_Vec_T_Global) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:len 'self' type invariant] inv_ref_Vec_T_Global self}
     any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] UInt64.t'int result
       = Seq.length (view_Vec_T_Global self)}
       (! return {result}) ]
-  
+
   type t_DeepModelTy
-  
+
   function parent (i: int) : int = ComputerDivision.div (i + 1) 2 - 1
-  
+
   predicate lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
-  
+
   predicate le_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
-  
+
   function le_lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy) : ()
-  
+
   axiom le_lt_log_DeepModelTy_spec: forall self: t_DeepModelTy, other: t_DeepModelTy. le_log_DeepModelTy self other
       = (lt_log_DeepModelTy self other \/ self = other)
-  
+
   function transitive_DeepModelTy (x: t_DeepModelTy) (y: t_DeepModelTy) (z: t_DeepModelTy) : ()
-  
+
   axiom transitive_DeepModelTy_spec: forall x: t_DeepModelTy, y: t_DeepModelTy, z: t_DeepModelTy. lt_log_DeepModelTy x y
       -> lt_log_DeepModelTy y z -> lt_log_DeepModelTy x z
-  
+
   function irreflexive_DeepModelTy (self: t_DeepModelTy) : ()
-  
+
   axiom irreflexive_DeepModelTy_spec: forall self: t_DeepModelTy. not lt_log_DeepModelTy self self
-  
+
   predicate heap_frag_DeepModelTy (s: Seq.seq t_DeepModelTy) (start: int) (end': int) =
     forall i: int. start <= parent i /\ i < end' -> le_log_DeepModelTy (Seq.get s i) (Seq.get s (parent i))
-  
+
   function deep_model_T (self: t_T) : t_DeepModelTy
-  
+
   function index_Vec_T_Global [@inline:trivial] (self: t_Vec_T_Global) (ix: int) : t_T =
     Seq.get (view_Vec_T_Global self) ix
-  
+
   meta "rewrite_def" function index_Vec_T_Global
-  
+
   function deep_model_Vec_T_Global (self: t_Vec_T_Global) : Seq.seq t_DeepModelTy
-  
+
   axiom deep_model_Vec_T_Global_spec:
     forall self: t_Vec_T_Global [deep_model_Vec_T_Global self]. Seq.length (view_Vec_T_Global self)
       = Seq.length (deep_model_Vec_T_Global self)
-  
+
   axiom deep_model_Vec_T_Global_spec'0: forall self: t_Vec_T_Global [deep_model_Vec_T_Global self]. forall i: int. 0
             <= i
           /\ i < Seq.length (view_Vec_T_Global self)
         -> Seq.get (deep_model_Vec_T_Global self) i = deep_model_T (index_Vec_T_Global self i)
-  
+
   function deep_model_refmut_Vec_T_Global [@inline:trivial] (self: MutBorrow.t t_Vec_T_Global) : Seq.seq t_DeepModelTy =
     deep_model_Vec_T_Global self.current
-  
+
   meta "rewrite_def" function deep_model_refmut_Vec_T_Global
-  
+
   predicate exchange_T (self: Seq.seq t_T) (other: Seq.seq t_T) (i: int) (j: int) =
     Seq.length self = Seq.length other
     /\ 0 <= i
@@ -181,44 +181,44 @@ module M_heap_sort
     /\ Seq.get other j = Seq.get self i
     /\ Seq.get other i = Seq.get self j
     /\ (forall k: int. 0 <= k /\ k < Seq.length self /\ k <> i /\ k <> j -> Seq.get other k = Seq.get self k)
-  
+
   function count_in_range (self: Set.set int) (a: int) (b: int) : int
-  
+
   axiom count_in_range_spec: forall self: Set.set int, a: int, b: int [count_in_range self a b]. a <= b
       -> 0 <= count_in_range self a b /\ count_in_range self a b <= b - a
-  
+
   function count_T (self: Seq.seq t_T) (a: int) (b: int) (t: t_T) : int = count_in_range (fun (i: int) -> Seq.get self i
     = t) a b
-  
+
   axiom count_T_spec: forall self: Seq.seq t_T, a: int, b: int, t: t_T [count_T self a b t]. a <= b
       -> 0 <= count_T self a b t /\ count_T self a b t <= b - a
-  
+
   function permutation_of_exchange_T (s1: Seq.seq t_T) (s2: Seq.seq t_T) (i: int) (j: int) : ()
-  
+
   axiom permutation_of_exchange_T_spec: forall s1: Seq.seq t_T, s2: Seq.seq t_T, i: int, j: int. exchange_T s1 s2 i j
       -> Seq.length s1 = Seq.length s2
-  
+
   axiom permutation_of_exchange_T_spec'0: forall s1: Seq.seq t_T, s2: Seq.seq t_T, i: int, j: int. exchange_T s1 s2 i j
       -> (forall t: t_T. count_T s1 0 (Seq.length s1) t = count_T s2 0 (Seq.length s2) t)
-  
+
   predicate permutation_of_T (self: Seq.seq t_T) (other: Seq.seq t_T) =
     Seq.length self = Seq.length other
     /\ (forall t: t_T. count_T self 0 (Seq.length self) t = count_T other 0 (Seq.length other) t)
-  
+
   axiom permutation_of_T_spec:
     forall self: Seq.seq t_T, other: Seq.seq t_T [permutation_of_T self other]. forall i: int, j: int. exchange_T self other i j
         -> permutation_of_T self other
-  
+
   predicate invariant_refmut_Vec_T_Global [@inline:trivial] (self: MutBorrow.t t_Vec_T_Global) =
     inv_Vec_T_Global self.current /\ inv_Vec_T_Global self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Vec_T_Global
-  
+
   predicate inv_refmut_Vec_T_Global [@inline:trivial] (_1: MutBorrow.t t_Vec_T_Global) =
     invariant_refmut_Vec_T_Global _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Vec_T_Global
-  
+
   let sift_down_T (v: MutBorrow.t t_Vec_T_Global) (start: UInt64.t) (end': UInt64.t) (return (x: ())) =
   {[@stop_split] [@expl:sift_down_T requires] ([@stop_split] [@expl:sift_down 'v' type invariant] inv_refmut_Vec_T_Global v)
     /\ ([@stop_split] [@expl:sift_down requires #0] heap_frag_DeepModelTy (deep_model_refmut_Vec_T_Global v) (UInt64.t'int start
@@ -237,25 +237,25 @@ module M_heap_sort
         -> (forall j: int. UInt64.t'int start <= j /\ j < UInt64.t'int end'
           -> le_log_DeepModelTy (Seq.get (deep_model_Vec_T_Global v.final) j) m))}
       (! return {result}) ]
-  
+
   predicate sorted_range_DeepModelTy (s: Seq.seq t_DeepModelTy) (l: int) (u: int) =
     forall i: int, j: int. l <= i /\ i < j /\ j < u -> le_log_DeepModelTy (Seq.get s i) (Seq.get s j)
-  
+
   predicate invariant_slice_T (self: Slice64.slice t_T) = inv_Seq_T (Slice64.view self)
-  
+
   predicate inv_slice_T [@inline:trivial] (_1: Slice64.slice t_T) = invariant_slice_T _1
-  
+
   meta "rewrite_def" predicate inv_slice_T
-  
+
   predicate invariant_refmut_slice_T [@inline:trivial] (self: MutBorrow.t (Slice64.slice t_T)) =
     inv_slice_T self.current /\ inv_slice_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_slice_T
-  
+
   predicate inv_refmut_slice_T [@inline:trivial] (_1: MutBorrow.t (Slice64.slice t_T)) = invariant_refmut_slice_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_slice_T
-  
+
   let deref_mut_Vec_T_Global (self: MutBorrow.t t_Vec_T_Global) (return (x: MutBorrow.t (Slice64.slice t_T))) =
   {[@stop_split] [@expl:deref_mut 'self' type invariant] inv_refmut_Vec_T_Global self}
     any
@@ -266,7 +266,7 @@ module M_heap_sort
         = Seq.length (view_Vec_T_Global self.current))
       /\ ([@stop_split] [@expl:deref_mut ensures #2] Slice64.view result.final = view_Vec_T_Global self.final)}
       (! return {result}) ]
-  
+
   let swap_T (self: MutBorrow.t (Slice64.slice t_T)) (a: UInt64.t) (b: UInt64.t) (return (x: ())) =
   {[@stop_split] [@expl:swap_T requires] ([@stop_split] [@expl:swap 'self' type invariant] inv_refmut_slice_T self)
     /\ ([@stop_split] [@expl:swap requires #0] UInt64.t'int a < Seq.length (Slice64.view self.current))
@@ -275,37 +275,37 @@ module M_heap_sort
     [ return (result: ()) ->
     {[@stop_split] [@expl:swap ensures] exchange_T (Slice64.view self.final) (Slice64.view self.current) (UInt64.t'int a) (UInt64.t'int b)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_slice_T [@inline:trivial] (_1: MutBorrow.t (Slice64.slice t_T)) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_slice_T
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   function heap_frag_max_DeepModelTy (s: Seq.seq t_DeepModelTy) (i: int) (end': int) : ()
-  
+
   axiom heap_frag_max_DeepModelTy_def:
     forall s: Seq.seq t_DeepModelTy, i: int, end': int [heap_frag_max_DeepModelTy s i end']. heap_frag_DeepModelTy s 0 end'
       -> 0 <= i /\ i < end'
       -> heap_frag_max_DeepModelTy s i end'
       = (if gt_log_Int i 0 then heap_frag_max_DeepModelTy s (parent i) end' else ())
-  
+
   axiom heap_frag_max_DeepModelTy_spec:
     forall s: Seq.seq t_DeepModelTy, i: int, end': int. heap_frag_DeepModelTy s 0 end'
       -> 0 <= i /\ i < end' -> le_log_DeepModelTy (Seq.get s i) (Seq.get s 0)
-  
+
   predicate resolve_refmut_Vec_T_Global [@inline:trivial] (_1: MutBorrow.t t_Vec_T_Global) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Vec_T_Global
-  
+
   predicate sorted_DeepModelTy (s: Seq.seq t_DeepModelTy) = sorted_range_DeepModelTy s 0 (Seq.length s)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let heap_sort_T (v: MutBorrow.t t_Vec_T_Global) (return (x: ())) =
   {[@stop_split] [@expl:heap_sort 'v' type invariant] inv_refmut_Vec_T_Global v}
     (! bb0
@@ -314,7 +314,7 @@ module M_heap_sort
       | s1 = len_T {v.current} (fun (_x: UInt64.t) -> [ &_10 <- _x ] s2)
       | s2 = [ &_12 <- (2: UInt64.t) = (0: UInt64.t) ] s3
       | s3 = {[@expl:division by zero] not _12} s4
-      | s4 = UInt64.div {_10} {(2: UInt64.t)} (fun (_x: UInt64.t) -> [ &start <- _x ] s5)
+      | s4 = UInt64.div {_10} {2: UInt64.t} (fun (_x: UInt64.t) -> [ &start <- _x ] s5)
       | s5 = [ &_old <- v.final ] s6
       | s6 = bb4 ]
     | bb4 = bb4
@@ -328,7 +328,7 @@ module M_heap_sort
         [ s0 = [ &_25 <- UInt64.gt start (0: UInt64.t) ] s1
         | s1 = any [ br0 -> {_25 = false} (! bb9) | br1 -> {_25} (! bb6) ] ]
         [ bb6 = s0
-          [ s0 = UInt64.sub {start} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &start <- _x ] s1)
+          [ s0 = UInt64.sub {start} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &start <- _x ] s1)
           | s1 = len_T {v.current} (fun (_x: UInt64.t) -> [ &_30 <- _x ] s2)
           | s2 = MutBorrow.borrow_mut <t_Vec_T_Global> {v.current}
               (fun (_bor: MutBorrow.t t_Vec_T_Global) ->
@@ -353,7 +353,7 @@ module M_heap_sort
         [ s0 = [ &_51 <- UInt64.gt end' (1: UInt64.t) ] s1
         | s1 = any [ br0 -> {_51 = false} (! bb18) | br1 -> {_51} (! bb13) ] ]
         [ bb13 = s0
-          [ s0 = UInt64.sub {end'} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &end' <- _x ] s1)
+          [ s0 = UInt64.sub {end'} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &end' <- _x ] s1)
           | s1 = MutBorrow.borrow_mut <t_Vec_T_Global> {v.current}
               (fun (_bor: MutBorrow.t t_Vec_T_Global) ->
                 [ &_56 <- _bor ] -{inv_Vec_T_Global _bor.final}-
@@ -365,7 +365,7 @@ module M_heap_sort
                 [ &_54 <- _bor ] -{inv_slice_T _bor.final}-
                 [ &_55 <- { _55 with current = _bor.final } ] s4)
             [ _ck -> (! {[@expl:type invariant] inv_slice_T _55.current} any) ]
-          | s4 = swap_T {_54} {(0: UInt64.t)} {end'} (fun (_x: ()) -> [ &_53 <- _x ] s5)
+          | s4 = swap_T {_54} {0: UInt64.t} {end'} (fun (_x: ()) -> [ &_53 <- _x ] s5)
           | s5 = s6 [ _ck -> (! {[@expl:type invariant] inv_refmut_slice_T _55} any) ]
           | s6 = -{resolve_refmut_slice_T _55}- s7
           | s7 = [ &_58 <- () ] s8
@@ -378,7 +378,7 @@ module M_heap_sort
                 [ &_65 <- _bor ] -{inv_Vec_T_Global _bor.final}-
                 [ &v <- { v with current = _bor.final } ] s10)
             [ _ck -> (! {[@expl:type invariant] inv_Vec_T_Global v.current} any) ]
-          | s10 = sift_down_T {_65} {(0: UInt64.t)} {end'} (fun (_x: ()) -> [ &_64 <- _x ] s11)
+          | s10 = sift_down_T {_65} {0: UInt64.t} {end'} (fun (_x: ()) -> [ &_64 <- _x ] s11)
           | s11 = bb11 ] ] ]
     | bb18 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_refmut_Vec_T_Global v} any) ]
@@ -419,68 +419,68 @@ module M_sift_down
   use int.ComputerDivision
   use set.Set
   use int.Int
-  
+
   type t_DeepModelTy
-  
+
   predicate le_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
-  
+
   predicate lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
-  
+
   function le_lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy) : ()
-  
+
   axiom le_lt_log_DeepModelTy_spec: forall self: t_DeepModelTy, other: t_DeepModelTy. le_log_DeepModelTy self other
       = (lt_log_DeepModelTy self other \/ self = other)
-  
+
   function transitive_DeepModelTy (x: t_DeepModelTy) (y: t_DeepModelTy) (z: t_DeepModelTy) : ()
-  
+
   axiom transitive_DeepModelTy_spec: forall x: t_DeepModelTy, y: t_DeepModelTy, z: t_DeepModelTy. lt_log_DeepModelTy x y
       -> lt_log_DeepModelTy y z -> lt_log_DeepModelTy x z
-  
+
   function irreflexive_DeepModelTy (self: t_DeepModelTy) : ()
-  
+
   axiom irreflexive_DeepModelTy_spec: forall self: t_DeepModelTy. not lt_log_DeepModelTy self self
-  
+
   function lt_log_total_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy) : ()
-  
+
   axiom lt_log_total_DeepModelTy_spec: forall self: t_DeepModelTy, other: t_DeepModelTy. lt_log_DeepModelTy self other
       \/ self = other \/ lt_log_DeepModelTy other self
-  
+
   function parent (i: int) : int = ComputerDivision.div (i + 1) 2 - 1
-  
+
   type t_Vec_T_Global
-  
+
   type t_T
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_T_Global (self: t_Vec_T_Global) : Seq.seq t_T
-  
+
   axiom view_Vec_T_Global_spec:
     forall self: t_Vec_T_Global [view_Vec_T_Global self]. Seq.length (view_Vec_T_Global self) <= UInt64.t'int const_MAX
-  
+
   function deep_model_T (self: t_T) : t_DeepModelTy
-  
+
   function index_Vec_T_Global [@inline:trivial] (self: t_Vec_T_Global) (ix: int) : t_T =
     Seq.get (view_Vec_T_Global self) ix
-  
+
   meta "rewrite_def" function index_Vec_T_Global
-  
+
   function deep_model_Vec_T_Global (self: t_Vec_T_Global) : Seq.seq t_DeepModelTy
-  
+
   axiom deep_model_Vec_T_Global_spec:
     forall self: t_Vec_T_Global [deep_model_Vec_T_Global self]. Seq.length (view_Vec_T_Global self)
       = Seq.length (deep_model_Vec_T_Global self)
-  
+
   axiom deep_model_Vec_T_Global_spec'0: forall self: t_Vec_T_Global [deep_model_Vec_T_Global self]. forall i: int. 0
             <= i
           /\ i < Seq.length (view_Vec_T_Global self)
         -> Seq.get (deep_model_Vec_T_Global self) i = deep_model_T (index_Vec_T_Global self i)
-  
+
   function deep_model_refmut_Vec_T_Global [@inline:trivial] (self: MutBorrow.t t_Vec_T_Global) : Seq.seq t_DeepModelTy =
     deep_model_Vec_T_Global self.current
-  
+
   meta "rewrite_def" function deep_model_refmut_Vec_T_Global
-  
+
   predicate exchange_T (self: Seq.seq t_T) (other: Seq.seq t_T) (i: int) (j: int) =
     Seq.length self = Seq.length other
     /\ 0 <= i
@@ -490,86 +490,86 @@ module M_sift_down
     /\ Seq.get other j = Seq.get self i
     /\ Seq.get other i = Seq.get self j
     /\ (forall k: int. 0 <= k /\ k < Seq.length self /\ k <> i /\ k <> j -> Seq.get other k = Seq.get self k)
-  
+
   function count_in_range (self: Set.set int) (a: int) (b: int) : int
-  
+
   axiom count_in_range_spec: forall self: Set.set int, a: int, b: int [count_in_range self a b]. a <= b
       -> 0 <= count_in_range self a b /\ count_in_range self a b <= b - a
-  
+
   function count_T (self: Seq.seq t_T) (a: int) (b: int) (t: t_T) : int = count_in_range (fun (i: int) -> Seq.get self i
     = t) a b
-  
+
   axiom count_T_spec: forall self: Seq.seq t_T, a: int, b: int, t: t_T [count_T self a b t]. a <= b
       -> 0 <= count_T self a b t /\ count_T self a b t <= b - a
-  
+
   function permutation_of_exchange_T (s1: Seq.seq t_T) (s2: Seq.seq t_T) (i: int) (j: int) : ()
-  
+
   axiom permutation_of_exchange_T_spec: forall s1: Seq.seq t_T, s2: Seq.seq t_T, i: int, j: int. exchange_T s1 s2 i j
       -> Seq.length s1 = Seq.length s2
-  
+
   axiom permutation_of_exchange_T_spec'0: forall s1: Seq.seq t_T, s2: Seq.seq t_T, i: int, j: int. exchange_T s1 s2 i j
       -> (forall t: t_T. count_T s1 0 (Seq.length s1) t = count_T s2 0 (Seq.length s2) t)
-  
+
   predicate permutation_of_T (self: Seq.seq t_T) (other: Seq.seq t_T) =
     Seq.length self = Seq.length other
     /\ (forall t: t_T. count_T self 0 (Seq.length self) t = count_T other 0 (Seq.length other) t)
-  
+
   axiom permutation_of_T_spec:
     forall self: Seq.seq t_T, other: Seq.seq t_T [permutation_of_T self other]. forall i: int, j: int. exchange_T self other i j
         -> permutation_of_T self other
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate invariant_ref_T [@inline:trivial] (self: t_T) = inv_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_T
-  
+
   predicate inv_ref_T [@inline:trivial] (_1: t_T) = invariant_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_T
-  
+
   predicate invariant_Seq_T [@inline:trivial] (self: Seq.seq t_T) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_T (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_T
-  
+
   predicate inv_Seq_T [@inline:trivial] (_1: Seq.seq t_T) = invariant_Seq_T _1
-  
+
   meta "rewrite_def" predicate inv_Seq_T
-  
+
   predicate invariant_Vec_T_Global (self: t_Vec_T_Global) = inv_Seq_T (view_Vec_T_Global self)
-  
+
   predicate inv_Vec_T_Global (_1: t_Vec_T_Global)
-  
+
   axiom inv_axiom: forall _1: t_Vec_T_Global [inv_Vec_T_Global _1]. inv_Vec_T_Global _1 -> invariant_Vec_T_Global _1
-  
+
   predicate invariant_refmut_Vec_T_Global [@inline:trivial] (self: MutBorrow.t t_Vec_T_Global) =
     inv_Vec_T_Global self.current /\ inv_Vec_T_Global self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Vec_T_Global
-  
+
   predicate inv_refmut_Vec_T_Global [@inline:trivial] (_1: MutBorrow.t t_Vec_T_Global) =
     invariant_refmut_Vec_T_Global _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Vec_T_Global
-  
+
   predicate invariant_ref_Vec_T_Global [@inline:trivial] (self: t_Vec_T_Global) = inv_Vec_T_Global self
-  
+
   meta "rewrite_def" predicate invariant_ref_Vec_T_Global
-  
+
   predicate inv_ref_Vec_T_Global [@inline:trivial] (_1: t_Vec_T_Global) = invariant_ref_Vec_T_Global _1
-  
+
   meta "rewrite_def" predicate inv_ref_Vec_T_Global
-  
+
   predicate in_bounds_usize [@inline:trivial] (self: UInt64.t) (seq: Seq.seq t_T) = UInt64.t'int self < Seq.length seq
-  
+
   meta "rewrite_def" predicate in_bounds_usize
-  
+
   predicate has_value_usize [@inline:trivial] (self: UInt64.t) (seq: Seq.seq t_T) (out: t_T) =
     Seq.get seq (UInt64.t'int self) = out
-  
+
   meta "rewrite_def" predicate has_value_usize
-  
+
   let index_Vec_T_Global'0 (self: t_Vec_T_Global) (index: UInt64.t) (return (x: t_T)) =
   {[@stop_split] [@expl:index_Vec_T_Global requires] ([@stop_split] [@expl:index 'self' type invariant] inv_ref_Vec_T_Global self)
     /\ ([@stop_split] [@expl:index requires] in_bounds_usize index (view_Vec_T_Global self))}
@@ -578,76 +578,76 @@ module M_sift_down
     {[@stop_split] [@expl:index_Vec_T_Global ensures] ([@stop_split] [@expl:index result type invariant] inv_ref_T result)
       /\ ([@stop_split] [@expl:index ensures] has_value_usize index (view_Vec_T_Global self) result)}
       (! return {result}) ]
-  
+
   type tup2_ref_T_ref_T = { f0: t_T; f1: t_T }
-  
+
   predicate precondition_lt (self: ()) (args: tup2_ref_T_ref_T)
-  
+
   axiom precondition_fndef:
     forall args: tup2_ref_T_ref_T [precondition_lt () args]. (let {f0 = self; f1 = other} = args in inv_ref_T self
         /\ inv_ref_T other) -> precondition_lt () args
-  
+
   function deep_model_ref_T [@inline:trivial] (self: t_T) : t_DeepModelTy = deep_model_T self
-  
+
   meta "rewrite_def" function deep_model_ref_T
-  
+
   predicate postcondition_lt (self: ()) (args: tup2_ref_T_ref_T) (result: bool)
-  
+
   axiom postcondition_fndef:
     forall args: tup2_ref_T_ref_T, result: bool [postcondition_lt () args result]. postcondition_lt () args result
       -> (let {f0 = self; f1 = other} = args in result
       = lt_log_DeepModelTy (deep_model_ref_T self) (deep_model_ref_T other))
-  
+
   predicate postcondition_once_lt (self: ()) (args: tup2_ref_T_ref_T) (result: bool) = postcondition_lt self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_lt
-  
+
   let lt_T (self: t_T) (other: t_T) (return (x: bool)) =
   {[@stop_split] [@expl:lt requires] precondition_lt () { f0 = self; f1 = other }}
     any
     [ return (result: bool) -> {[@stop_split] [@expl:lt ensures] postcondition_once_lt () { f0 = self;
                                                                                             f1 = other } result}
       (! return {result}) ]
-  
+
   predicate precondition_le (self: ()) (args: tup2_ref_T_ref_T)
-  
+
   axiom precondition_fndef'0:
     forall args: tup2_ref_T_ref_T [precondition_le () args]. (let {f0 = self; f1 = other} = args in inv_ref_T self
         /\ inv_ref_T other) -> precondition_le () args
-  
+
   predicate postcondition_le (self: ()) (args: tup2_ref_T_ref_T) (result: bool)
-  
+
   axiom postcondition_fndef'0:
     forall args: tup2_ref_T_ref_T, result: bool [postcondition_le () args result]. postcondition_le () args result
       -> (let {f0 = self; f1 = other} = args in result
       = le_log_DeepModelTy (deep_model_ref_T self) (deep_model_ref_T other))
-  
+
   predicate postcondition_once_le (self: ()) (args: tup2_ref_T_ref_T) (result: bool) = postcondition_le self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_le
-  
+
   let le_T (self: t_T) (other: t_T) (return (x: bool)) =
   {[@stop_split] [@expl:le requires] precondition_le () { f0 = self; f1 = other }}
     any
     [ return (result: bool) -> {[@stop_split] [@expl:le ensures] postcondition_once_le () { f0 = self;
                                                                                             f1 = other } result}
       (! return {result}) ]
-  
+
   predicate invariant_slice_T (self: Slice64.slice t_T) = inv_Seq_T (Slice64.view self)
-  
+
   predicate inv_slice_T [@inline:trivial] (_1: Slice64.slice t_T) = invariant_slice_T _1
-  
+
   meta "rewrite_def" predicate inv_slice_T
-  
+
   predicate invariant_refmut_slice_T [@inline:trivial] (self: MutBorrow.t (Slice64.slice t_T)) =
     inv_slice_T self.current /\ inv_slice_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_slice_T
-  
+
   predicate inv_refmut_slice_T [@inline:trivial] (_1: MutBorrow.t (Slice64.slice t_T)) = invariant_refmut_slice_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_slice_T
-  
+
   let deref_mut_Vec_T_Global (self: MutBorrow.t t_Vec_T_Global) (return (x: MutBorrow.t (Slice64.slice t_T))) =
   {[@stop_split] [@expl:deref_mut 'self' type invariant] inv_refmut_Vec_T_Global self}
     any
@@ -658,7 +658,7 @@ module M_sift_down
         = Seq.length (view_Vec_T_Global self.current))
       /\ ([@stop_split] [@expl:deref_mut ensures #2] Slice64.view result.final = view_Vec_T_Global self.final)}
       (! return {result}) ]
-  
+
   let swap_T (self: MutBorrow.t (Slice64.slice t_T)) (a: UInt64.t) (b: UInt64.t) (return (x: ())) =
   {[@stop_split] [@expl:swap_T requires] ([@stop_split] [@expl:swap 'self' type invariant] inv_refmut_slice_T self)
     /\ ([@stop_split] [@expl:swap requires #0] UInt64.t'int a < Seq.length (Slice64.view self.current))
@@ -667,22 +667,22 @@ module M_sift_down
     [ return (result: ()) ->
     {[@stop_split] [@expl:swap ensures] exchange_T (Slice64.view self.final) (Slice64.view self.current) (UInt64.t'int a) (UInt64.t'int b)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_slice_T [@inline:trivial] (_1: MutBorrow.t (Slice64.slice t_T)) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_slice_T
-  
+
   predicate resolve_refmut_Vec_T_Global [@inline:trivial] (_1: MutBorrow.t t_Vec_T_Global) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Vec_T_Global
-  
+
   predicate heap_frag_DeepModelTy (s: Seq.seq t_DeepModelTy) (start: int) (end': int) =
     forall i: int. start <= parent i /\ i < end' -> le_log_DeepModelTy (Seq.get s i) (Seq.get s (parent i))
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let sift_down_T (v: MutBorrow.t t_Vec_T_Global) (start: UInt64.t) (end': UInt64.t) (return (x: ())) =
   {[@stop_split] [@expl:sift_down_T requires] ([@stop_split] [@expl:sift_down 'v' type invariant] inv_refmut_Vec_T_Global v)
     /\ ([@stop_split] [@expl:sift_down requires #0] heap_frag_DeepModelTy (deep_model_refmut_Vec_T_Global v) (UInt64.t'int start
@@ -720,22 +720,22 @@ module M_sift_down
         (! s0)
         [ s0 = [ &_74 <- (2: UInt64.t) = (0: UInt64.t) ] s1
         | s1 = {[@expl:division by zero] not _74} s2
-        | s2 = UInt64.div {end'} {(2: UInt64.t)} (fun (_x: UInt64.t) -> [ &_72 <- _x ] s3)
+        | s2 = UInt64.div {end'} {2: UInt64.t} (fun (_x: UInt64.t) -> [ &_72 <- _x ] s3)
         | s3 = [ &_70 <- UInt64.ge i _72 ] s4
         | s4 = any [ br0 -> {_70 = false} (! bb7) | br1 -> {_70} (! bb6) ] ]
         [ bb7 = s0
-          [ s0 = UInt64.mul {(2: UInt64.t)} {i} (fun (_x: UInt64.t) -> [ &_77 <- _x ] s1)
-          | s1 = UInt64.add {_77} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &child <- _x ] s2)
-          | s2 = UInt64.add {child} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &_81 <- _x ] s3)
+          [ s0 = UInt64.mul {2: UInt64.t} {i} (fun (_x: UInt64.t) -> [ &_77 <- _x ] s1)
+          | s1 = UInt64.add {_77} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &child <- _x ] s2)
+          | s2 = UInt64.add {child} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &_81 <- _x ] s3)
           | s3 = [ &_80 <- UInt64.lt _81 end' ] s4
           | s4 = any [ br0 -> {_80 = false} (! bb16) | br1 -> {_80} (! bb8) ] ]
         | bb8 = s0
           [ s0 = index_Vec_T_Global'0 {v.current} {child} (fun (_x: t_T) -> [ &_86 <- _x ] s1)
-          | s1 = UInt64.add {child} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &_92 <- _x ] s2)
+          | s1 = UInt64.add {child} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &_92 <- _x ] s2)
           | s2 = index_Vec_T_Global'0 {v.current} {_92} (fun (_x: t_T) -> [ &_90 <- _x ] s3)
           | s3 = lt_T {_86} {_90} (fun (_x: bool) -> [ &_84 <- _x ] s4)
           | s4 = any [ br0 -> {_84 = false} (! bb16) | br1 -> {_84} (! bb13) ] ]
-        | bb13 = s0 [ s0 = UInt64.add {child} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &child <- _x ] s1) | s1 = bb16 ]
+        | bb13 = s0 [ s0 = UInt64.add {child} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &child <- _x ] s1) | s1 = bb16 ]
         | bb16 = s0
           [ s0 = index_Vec_T_Global'0 {v.current} {child} (fun (_x: t_T) -> [ &_97 <- _x ] s1)
           | s1 = index_Vec_T_Global'0 {v.current} {i} (fun (_x: t_T) -> [ &_101 <- _x ] s2)

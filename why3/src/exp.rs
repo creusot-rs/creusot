@@ -575,8 +575,16 @@ impl Exp {
         Exp::Const(Constant::const_false())
     }
 
+    pub fn big_int(s: String) -> Self {
+        Exp::Const(Constant::IntDigits10(s))
+    }
+
     pub fn int(i: i128) -> Self {
-        Exp::Const(Constant::IntDigits10(i.to_string(), None))
+        Exp::big_int(i.to_string())
+    }
+
+    pub fn uint(i: u128) -> Self {
+        Exp::big_int(i.to_string())
     }
 
     pub fn let_pat(pattern: Pattern, arg: Exp, mut body: Exp) -> Exp {
@@ -602,10 +610,6 @@ impl Exp {
     /// Returns a type abscribtion expression (e.g. `(1: int)`), of the form `(self: ty)`.
     pub fn ascribe(self, ty: Type) -> Self {
         Exp::Ascribe(Box::new(self), ty)
-    }
-
-    pub fn uint(value: u128) -> Self {
-        Exp::Const(Constant::IntDigits10(value.to_string(), None))
     }
 
     /// Reorder binary operations, so that the one that are associative are always evaluated left-to-right.
@@ -843,7 +847,7 @@ impl Exp {
 #[derive(Debug, Clone)]
 #[cfg_attr(feature = "serialize", derive(Serialize, Deserialize))]
 pub enum Constant {
-    IntDigits10(String, Option<Type>),
+    IntDigits10(String),
     Float(f64, Option<Type>),
     String(String),
     Other(String),

@@ -5,35 +5,35 @@ module M_all_one
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_Iter_usize
-  
+
   predicate inv_Iter_usize (_1: t_Iter_usize)
-  
+
   function view_Iter_usize (self: t_Iter_usize) : Slice64.slice UInt64.t
-  
+
   let into_iter_ref_slice_usize (self: Slice64.slice UInt64.t) (return (x: t_Iter_usize)) = any
     [ return (result: t_Iter_usize) ->
     {[@stop_split] [@expl:into_iter_ref_slice_usize ensures] ([@stop_split] [@expl:into_iter result type invariant] inv_Iter_usize result)
       /\ ([@stop_split] [@expl:into_iter ensures] self = view_Iter_usize result)}
       (! return {result}) ]
-  
+
   type t_Option_ref_usize = None | Some UInt64.t
-  
+
   predicate invariant_refmut_Iter_usize [@inline:trivial] (self: MutBorrow.t t_Iter_usize) =
     inv_Iter_usize self.current /\ inv_Iter_usize self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Iter_usize
-  
+
   predicate inv_refmut_Iter_usize [@inline:trivial] (_1: MutBorrow.t t_Iter_usize) = invariant_refmut_Iter_usize _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Iter_usize
-  
+
   function index_slice_usize [@inline:trivial] (self: Slice64.slice UInt64.t) (ix: int) : UInt64.t =
     Seq.get (Slice64.view self) ix
-  
+
   meta "rewrite_def" function index_slice_usize
-  
+
   predicate produces_Iter_usize (self: t_Iter_usize) (visited: Seq.seq UInt64.t) (tl: t_Iter_usize) =
     Seq.length (Slice64.view (view_Iter_usize self))
       = Seq.length visited + Seq.length (Slice64.view (view_Iter_usize tl))
@@ -41,33 +41,33 @@ module M_all_one
         -> Seq.get visited i = index_slice_usize (view_Iter_usize self) i)
     /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_usize tl))
       -> index_slice_usize (view_Iter_usize tl) i = index_slice_usize (view_Iter_usize self) (Seq.length visited + i))
-  
+
   function produces_trans_Iter_usize (a: t_Iter_usize) (ab: Seq.seq UInt64.t) (b: t_Iter_usize) (bc: Seq.seq UInt64.t) (c: t_Iter_usize) : ()
-  
+
   axiom produces_trans_Iter_usize_spec:
     forall a: t_Iter_usize, ab: Seq.seq UInt64.t, b: t_Iter_usize, bc: Seq.seq UInt64.t, c: t_Iter_usize. produces_Iter_usize a ab b
       -> produces_Iter_usize b bc c -> produces_Iter_usize a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Iter_usize (self: t_Iter_usize) : ()
-  
+
   axiom produces_refl_Iter_usize_spec:
     forall self: t_Iter_usize. produces_Iter_usize self (Seq.empty: Seq.seq UInt64.t) self
-  
+
   predicate resolve_refmut_Iter_usize [@inline:trivial] (_1: MutBorrow.t t_Iter_usize) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Iter_usize
-  
+
   predicate is_empty_log_usize (self: Seq.seq UInt64.t)
-  
+
   axiom is_empty_log_usize_def: forall self: Seq.seq UInt64.t [is_empty_log_usize self]. is_empty_log_usize self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_usize_spec: forall self: Seq.seq UInt64.t [is_empty_log_usize self]. is_empty_log_usize self
       = (self = (Seq.empty: Seq.seq UInt64.t))
-  
+
   predicate completed_Iter_usize (self: MutBorrow.t t_Iter_usize) =
     resolve_refmut_Iter_usize self /\ is_empty_log_usize (Slice64.view (view_Iter_usize self.current))
-  
+
   let next_Iter_usize (self: MutBorrow.t t_Iter_usize) (return (x: t_Option_ref_usize)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Iter_usize self}
     any
@@ -76,13 +76,13 @@ module M_all_one
         | Some v -> produces_Iter_usize self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
-  constant one: UInt64.t = (1: UInt64.t)
-  
+
+  constant one: UInt64.t = 1: UInt64.t
+
   predicate inv_Seq_ref_usize [@inline:trivial] (_1: Seq.seq UInt64.t) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_ref_usize
-  
+
   let elim_Some (_x: t_Option_ref_usize) (return (f0: UInt64.t)) = any
     [ _k (f0: UInt64.t) -> {Some f0 = _x} (! return {f0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -90,16 +90,16 @@ module M_all_one
         | _ -> false
         end}
       any) ]
-  
+
   let number_One (return (x: UInt64.t)) = any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:number ensures] result = one} (! return {result}) ]
-  
+
   predicate resolve_Iter_usize (_1: t_Iter_usize)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let all_one (elems: Slice64.slice UInt64.t) (return (x: bool)) = (! bb0
     [ bb0 = s0
       [ s0 = into_iter_ref_slice_usize {elems} (fun (_x: t_Iter_usize) -> [ &_5 <- _x ] s1)
@@ -171,35 +171,35 @@ module M_all_two
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_Iter_usize
-  
+
   predicate inv_Iter_usize (_1: t_Iter_usize)
-  
+
   function view_Iter_usize (self: t_Iter_usize) : Slice64.slice UInt64.t
-  
+
   let into_iter_ref_slice_usize (self: Slice64.slice UInt64.t) (return (x: t_Iter_usize)) = any
     [ return (result: t_Iter_usize) ->
     {[@stop_split] [@expl:into_iter_ref_slice_usize ensures] ([@stop_split] [@expl:into_iter result type invariant] inv_Iter_usize result)
       /\ ([@stop_split] [@expl:into_iter ensures] self = view_Iter_usize result)}
       (! return {result}) ]
-  
+
   type t_Option_ref_usize = None | Some UInt64.t
-  
+
   predicate invariant_refmut_Iter_usize [@inline:trivial] (self: MutBorrow.t t_Iter_usize) =
     inv_Iter_usize self.current /\ inv_Iter_usize self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Iter_usize
-  
+
   predicate inv_refmut_Iter_usize [@inline:trivial] (_1: MutBorrow.t t_Iter_usize) = invariant_refmut_Iter_usize _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Iter_usize
-  
+
   function index_slice_usize [@inline:trivial] (self: Slice64.slice UInt64.t) (ix: int) : UInt64.t =
     Seq.get (Slice64.view self) ix
-  
+
   meta "rewrite_def" function index_slice_usize
-  
+
   predicate produces_Iter_usize (self: t_Iter_usize) (visited: Seq.seq UInt64.t) (tl: t_Iter_usize) =
     Seq.length (Slice64.view (view_Iter_usize self))
       = Seq.length visited + Seq.length (Slice64.view (view_Iter_usize tl))
@@ -207,33 +207,33 @@ module M_all_two
         -> Seq.get visited i = index_slice_usize (view_Iter_usize self) i)
     /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_usize tl))
       -> index_slice_usize (view_Iter_usize tl) i = index_slice_usize (view_Iter_usize self) (Seq.length visited + i))
-  
+
   function produces_trans_Iter_usize (a: t_Iter_usize) (ab: Seq.seq UInt64.t) (b: t_Iter_usize) (bc: Seq.seq UInt64.t) (c: t_Iter_usize) : ()
-  
+
   axiom produces_trans_Iter_usize_spec:
     forall a: t_Iter_usize, ab: Seq.seq UInt64.t, b: t_Iter_usize, bc: Seq.seq UInt64.t, c: t_Iter_usize. produces_Iter_usize a ab b
       -> produces_Iter_usize b bc c -> produces_Iter_usize a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Iter_usize (self: t_Iter_usize) : ()
-  
+
   axiom produces_refl_Iter_usize_spec:
     forall self: t_Iter_usize. produces_Iter_usize self (Seq.empty: Seq.seq UInt64.t) self
-  
+
   predicate resolve_refmut_Iter_usize [@inline:trivial] (_1: MutBorrow.t t_Iter_usize) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Iter_usize
-  
+
   predicate is_empty_log_usize (self: Seq.seq UInt64.t)
-  
+
   axiom is_empty_log_usize_def: forall self: Seq.seq UInt64.t [is_empty_log_usize self]. is_empty_log_usize self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_usize_spec: forall self: Seq.seq UInt64.t [is_empty_log_usize self]. is_empty_log_usize self
       = (self = (Seq.empty: Seq.seq UInt64.t))
-  
+
   predicate completed_Iter_usize (self: MutBorrow.t t_Iter_usize) =
     resolve_refmut_Iter_usize self /\ is_empty_log_usize (Slice64.view (view_Iter_usize self.current))
-  
+
   let next_Iter_usize (self: MutBorrow.t t_Iter_usize) (return (x: t_Option_ref_usize)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Iter_usize self}
     any
@@ -242,13 +242,13 @@ module M_all_two
         | Some v -> produces_Iter_usize self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
-  constant two: UInt64.t = (2: UInt64.t)
-  
+
+  constant two: UInt64.t = 2: UInt64.t
+
   predicate inv_Seq_ref_usize [@inline:trivial] (_1: Seq.seq UInt64.t) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_ref_usize
-  
+
   let elim_Some (_x: t_Option_ref_usize) (return (f0: UInt64.t)) = any
     [ _k (f0: UInt64.t) -> {Some f0 = _x} (! return {f0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -256,16 +256,16 @@ module M_all_two
         | _ -> false
         end}
       any) ]
-  
+
   let number_Two (return (x: UInt64.t)) = any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:number ensures] result = two} (! return {result}) ]
-  
+
   predicate resolve_Iter_usize (_1: t_Iter_usize)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let all_two (elems: Slice64.slice UInt64.t) (return (x: bool)) = (! bb0
     [ bb0 = s0
       [ s0 = into_iter_ref_slice_usize {elems} (fun (_x: t_Iter_usize) -> [ &_5 <- _x ] s1)
@@ -337,35 +337,35 @@ module M_all_zero
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_Iter_usize
-  
+
   predicate inv_Iter_usize (_1: t_Iter_usize)
-  
+
   function view_Iter_usize (self: t_Iter_usize) : Slice64.slice UInt64.t
-  
+
   let into_iter_ref_slice_usize (self: Slice64.slice UInt64.t) (return (x: t_Iter_usize)) = any
     [ return (result: t_Iter_usize) ->
     {[@stop_split] [@expl:into_iter_ref_slice_usize ensures] ([@stop_split] [@expl:into_iter result type invariant] inv_Iter_usize result)
       /\ ([@stop_split] [@expl:into_iter ensures] self = view_Iter_usize result)}
       (! return {result}) ]
-  
+
   type t_Option_ref_usize = None | Some UInt64.t
-  
+
   predicate invariant_refmut_Iter_usize [@inline:trivial] (self: MutBorrow.t t_Iter_usize) =
     inv_Iter_usize self.current /\ inv_Iter_usize self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Iter_usize
-  
+
   predicate inv_refmut_Iter_usize [@inline:trivial] (_1: MutBorrow.t t_Iter_usize) = invariant_refmut_Iter_usize _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Iter_usize
-  
+
   function index_slice_usize [@inline:trivial] (self: Slice64.slice UInt64.t) (ix: int) : UInt64.t =
     Seq.get (Slice64.view self) ix
-  
+
   meta "rewrite_def" function index_slice_usize
-  
+
   predicate produces_Iter_usize (self: t_Iter_usize) (visited: Seq.seq UInt64.t) (tl: t_Iter_usize) =
     Seq.length (Slice64.view (view_Iter_usize self))
       = Seq.length visited + Seq.length (Slice64.view (view_Iter_usize tl))
@@ -373,33 +373,33 @@ module M_all_zero
         -> Seq.get visited i = index_slice_usize (view_Iter_usize self) i)
     /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_usize tl))
       -> index_slice_usize (view_Iter_usize tl) i = index_slice_usize (view_Iter_usize self) (Seq.length visited + i))
-  
+
   function produces_trans_Iter_usize (a: t_Iter_usize) (ab: Seq.seq UInt64.t) (b: t_Iter_usize) (bc: Seq.seq UInt64.t) (c: t_Iter_usize) : ()
-  
+
   axiom produces_trans_Iter_usize_spec:
     forall a: t_Iter_usize, ab: Seq.seq UInt64.t, b: t_Iter_usize, bc: Seq.seq UInt64.t, c: t_Iter_usize. produces_Iter_usize a ab b
       -> produces_Iter_usize b bc c -> produces_Iter_usize a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Iter_usize (self: t_Iter_usize) : ()
-  
+
   axiom produces_refl_Iter_usize_spec:
     forall self: t_Iter_usize. produces_Iter_usize self (Seq.empty: Seq.seq UInt64.t) self
-  
+
   predicate resolve_refmut_Iter_usize [@inline:trivial] (_1: MutBorrow.t t_Iter_usize) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Iter_usize
-  
+
   predicate is_empty_log_usize (self: Seq.seq UInt64.t)
-  
+
   axiom is_empty_log_usize_def: forall self: Seq.seq UInt64.t [is_empty_log_usize self]. is_empty_log_usize self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_usize_spec: forall self: Seq.seq UInt64.t [is_empty_log_usize self]. is_empty_log_usize self
       = (self = (Seq.empty: Seq.seq UInt64.t))
-  
+
   predicate completed_Iter_usize (self: MutBorrow.t t_Iter_usize) =
     resolve_refmut_Iter_usize self /\ is_empty_log_usize (Slice64.view (view_Iter_usize self.current))
-  
+
   let next_Iter_usize (self: MutBorrow.t t_Iter_usize) (return (x: t_Option_ref_usize)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Iter_usize self}
     any
@@ -408,13 +408,13 @@ module M_all_zero
         | Some v -> produces_Iter_usize self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
-  constant zero: UInt64.t = (0: UInt64.t)
-  
+
+  constant zero: UInt64.t = 0: UInt64.t
+
   predicate inv_Seq_ref_usize [@inline:trivial] (_1: Seq.seq UInt64.t) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_ref_usize
-  
+
   let elim_Some (_x: t_Option_ref_usize) (return (f0: UInt64.t)) = any
     [ _k (f0: UInt64.t) -> {Some f0 = _x} (! return {f0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -422,16 +422,16 @@ module M_all_zero
         | _ -> false
         end}
       any) ]
-  
+
   let number_Zero (return (x: UInt64.t)) = any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:number ensures] result = zero} (! return {result}) ]
-  
+
   predicate resolve_Iter_usize (_1: t_Iter_usize)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let all_zero (elems: Slice64.slice UInt64.t) (return (x: bool)) = (! bb0
     [ bb0 = s0
       [ s0 = into_iter_ref_slice_usize {elems} (fun (_x: t_Iter_usize) -> [ &_5 <- _x ] s1)
@@ -499,42 +499,42 @@ end
 module M_impl_Number_for_One__number (* <One as Number> *)
   use creusot.int.UInt64
   use creusot.prelude.Any
-  
-  constant one: UInt64.t = (1: UInt64.t)
-  
+
+  constant one: UInt64.t = 1: UInt64.t
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let number_One (return (x: UInt64.t)) = (! bb0
-    [ bb0 = s0 [ s0 = [ &_ret <- (1: UInt64.t) ] s1 | s1 = return {_ret} ] ] [ & _ret: UInt64.t = Any.any_l () ])
+    [ bb0 = s0 [ s0 = [ &_ret <- 1: UInt64.t ] s1 | s1 = return {_ret} ] ] [ & _ret: UInt64.t = Any.any_l () ])
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:number ensures] result = one} (! return {result}) ]
 end
 module M_impl_Number_for_Two__number (* <Two as Number> *)
   use creusot.int.UInt64
   use creusot.prelude.Any
-  
-  constant two: UInt64.t = (2: UInt64.t)
-  
+
+  constant two: UInt64.t = 2: UInt64.t
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let number_Two (return (x: UInt64.t)) = (! bb0
-    [ bb0 = s0 [ s0 = [ &_ret <- (2: UInt64.t) ] s1 | s1 = return {_ret} ] ] [ & _ret: UInt64.t = Any.any_l () ])
+    [ bb0 = s0 [ s0 = [ &_ret <- 2: UInt64.t ] s1 | s1 = return {_ret} ] ] [ & _ret: UInt64.t = Any.any_l () ])
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:number ensures] result = two} (! return {result}) ]
 end
 module M_impl_Number_for_Zero__number (* <Zero as Number> *)
   use creusot.int.UInt64
   use creusot.prelude.Any
-  
-  constant zero: UInt64.t = (0: UInt64.t)
-  
+
+  constant zero: UInt64.t = 0: UInt64.t
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let number_Zero (return (x: UInt64.t)) = (! bb0
-    [ bb0 = s0 [ s0 = [ &_ret <- (0: UInt64.t) ] s1 | s1 = return {_ret} ] ] [ & _ret: UInt64.t = Any.any_l () ])
+    [ bb0 = s0 [ s0 = [ &_ret <- 0: UInt64.t ] s1 | s1 = return {_ret} ] ] [ & _ret: UInt64.t = Any.any_l () ])
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:number ensures] result = zero} (! return {result}) ]
 end

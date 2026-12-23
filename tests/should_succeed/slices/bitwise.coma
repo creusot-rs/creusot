@@ -5,56 +5,56 @@ module M_all_ldz
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   let len_u64 (self: Slice64BW.slice UInt64BW.t) (return (x: UInt64BW.t)) = any
     [ return (result: UInt64BW.t) -> {[@stop_split] [@expl:len ensures] Seq.length (Slice64BW.view self)
       = UInt64BW.t'int result}
       (! return {result}) ]
-  
-  constant const_BITS: UInt32BW.t = (64: UInt32BW.t)
-  
+
+  constant const_BITS: UInt32BW.t = 64: UInt32BW.t
+
   function shr_u64 [@inline:trivial] (self: UInt64BW.t) (rhs: UInt32BW.t) : UInt64BW.t =
     UInt64BW.shr self (UInt64BW.of_BV256 (UInt32BW.to_BV256 rhs))
-  
+
   meta "rewrite_def" function shr_u64
-  
+
   function leading_zeros_u64 (self: UInt64BW.t) : UInt32BW.t
-  
+
   axiom leading_zeros_u64_spec:
     forall self: UInt64BW.t [leading_zeros_u64 self]. UInt32BW.le (leading_zeros_u64 self) const_BITS
-  
+
   axiom leading_zeros_u64_spec'0: forall self: UInt64BW.t [leading_zeros_u64 self]. (leading_zeros_u64 self
         <> const_BITS)
       = (shr_u64 self (UInt32BW.sub (UInt32BW.sub const_BITS (leading_zeros_u64 self)) (1: UInt32BW.t))
       = (1: UInt64BW.t))
-  
+
   axiom leading_zeros_u64_spec'1: forall self: UInt64BW.t [leading_zeros_u64 self]. (leading_zeros_u64 self
         = const_BITS)
       = (self = (0: UInt64BW.t))
-  
+
   let leading_zeros (self: UInt64BW.t) (return (x: UInt32BW.t)) = any
     [ return (result: UInt32BW.t) -> {[@stop_split] [@expl:leading_zeros ensures] result = leading_zeros_u64 self}
       (! return {result}) ]
-  
+
   predicate inv_Seq_u64 [@inline:trivial] (_1: Seq.seq UInt64BW.t) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_u64
-  
+
   predicate invariant_array_u64_25 (self: Slice64BW.array UInt64BW.t) =
     inv_Seq_u64 (Slice64BW.view self) /\ Seq.length (Slice64BW.view self) = UInt64BW.t'int (25: UInt64BW.t)
-  
+
   predicate inv_array_u64_25 [@inline:trivial] (_1: Slice64BW.array UInt64BW.t) = invariant_array_u64_25 _1
-  
+
   meta "rewrite_def" predicate inv_array_u64_25
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let all_ldz (values: Slice64BW.array UInt64BW.t) (max: UInt32BW.t) (return (x: bool)) =
   {[@stop_split] [@expl:all_ldz 'values' type invariant] inv_array_u64_25 values}
     (! bb0
-    [ bb0 = s0 [ s0 = [ &i <- (0: UInt64BW.t) ] s1 | s1 = bb1 ]
+    [ bb0 = s0 [ s0 = [ &i <- 0: UInt64BW.t ] s1 | s1 = bb1 ]
     | bb1 = bb1
       [ bb1 = {[@expl:loop invariant] forall j: int. 0 <= j /\ j < UInt64BW.t'int i
           -> UInt32BW.lt (leading_zeros_u64 (Seq.get (Slice64BW.view values) j)) max}
@@ -70,7 +70,7 @@ module M_all_ldz
           | s4 = leading_zeros {_22} (fun (_x: UInt32BW.t) -> [ &_21 <- _x ] s5)
           | s5 = [ &_20 <- UInt32BW.ge _21 max ] s6
           | s6 = any [ br0 -> {_20 = false} (! bb8) | br1 -> {_20} (! bb7) ] ]
-        | bb8 = s0 [ s0 = UInt64BW.add {i} {(1: UInt64BW.t)} (fun (_x: UInt64BW.t) -> [ &i <- _x ] s1) | s1 = bb1 ] ] ]
+        | bb8 = s0 [ s0 = UInt64BW.add {i} {1: UInt64BW.t} (fun (_x: UInt64BW.t) -> [ &i <- _x ] s1) | s1 = bb1 ] ] ]
     | bb7 = s0 [ s0 = [ &_ret <- false ] s1 | s1 = return {_ret} ]
     | bb9 = s0 [ s0 = [ &_ret <- true ] s1 | s1 = return {_ret} ] ]
     [ & _ret: bool = Any.any_l ()
@@ -96,24 +96,24 @@ module M_boolvec_to_bitvec
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   let len_bool (self: Slice64BW.slice bool) (return (x: UInt64BW.t)) = any
     [ return (result: UInt64BW.t) -> {[@stop_split] [@expl:len ensures] Seq.length (Slice64BW.view self)
       = UInt64BW.t'int result}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_u64 [@inline:trivial] (_1: MutBorrow.t UInt64BW.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_u64
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let boolvec_to_bitvec (boolvec: Slice64BW.slice bool) (bitvec: MutBorrow.t UInt64BW.t) (return (x: ())) =
   {[@stop_split] [@expl:boolvec_to_bitvec requires] Seq.length (Slice64BW.view boolvec) < 64}
     (! bb0
-    [ bb0 = s0 [ s0 = [ &i <- (0: UInt64BW.t) ] s1 | s1 = [ &_old <- bitvec.final ] s2 | s2 = bb1 ]
+    [ bb0 = s0 [ s0 = [ &i <- 0: UInt64BW.t ] s1 | s1 = [ &_old <- bitvec.final ] s2 | s2 = bb1 ]
     | bb1 = bb1
       [ bb1 = {[@expl:inferred invariant: unchanged value] _old = bitvec.final}
         {[@expl:loop invariant] forall j: UInt64BW.t. 0 <= UInt64BW.t'int j /\ UInt64BW.t'int j < UInt64BW.t'int i
@@ -131,15 +131,15 @@ module M_boolvec_to_bitvec
           | s4 = Slice64BW.get <bool> {boolvec} {_21} (fun (r: bool) -> [ &_20 <- r ] s5)
           | s5 = any [ br0 -> {_20 = false} (! bb7) | br1 -> {_20} (! bb6) ] ]
         | bb6 = s0
-          [ s0 = UInt64BW.shl {(1: UInt64BW.t)} {UInt64BW.to_BV256 i} (fun (_x: UInt64BW.t) -> [ &_24 <- _x ] s1)
+          [ s0 = UInt64BW.shl {1: UInt64BW.t} {UInt64BW.to_BV256 i} (fun (_x: UInt64BW.t) -> [ &_24 <- _x ] s1)
           | s1 = [ &bitvec <- { bitvec with current = UInt64BW.bw_or bitvec.current _24 } ] s2
           | s2 = bb8 ]
         | bb7 = s0
-          [ s0 = UInt64BW.shl {(1: UInt64BW.t)} {UInt64BW.to_BV256 i} (fun (_x: UInt64BW.t) -> [ &_27 <- _x ] s1)
+          [ s0 = UInt64BW.shl {1: UInt64BW.t} {UInt64BW.to_BV256 i} (fun (_x: UInt64BW.t) -> [ &_27 <- _x ] s1)
           | s1 = [ &_26 <- UInt64BW.bw_not _27 ] s2
           | s2 = [ &bitvec <- { bitvec with current = UInt64BW.bw_and bitvec.current _26 } ] s3
           | s3 = bb8 ]
-        | bb8 = s0 [ s0 = UInt64BW.add {i} {(1: UInt64BW.t)} (fun (_x: UInt64BW.t) -> [ &i <- _x ] s1) | s1 = bb1 ] ] ]
+        | bb8 = s0 [ s0 = UInt64BW.add {i} {1: UInt64BW.t} (fun (_x: UInt64BW.t) -> [ &i <- _x ] s1) | s1 = bb1 ] ] ]
     | bb9 = s0 [ s0 = -{resolve_refmut_u64 bitvec}- s1 | s1 = return {_ret} ] ]
     [ & _ret: () = Any.any_l ()
     | & boolvec: Slice64BW.slice bool = boolvec

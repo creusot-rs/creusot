@@ -7,22 +7,22 @@ module M_gnome_sort
   use seq.Seq
   use set.Set
   use int.Int
-  
+
   type t_Vec_i32_Global
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_i32_Global (self: t_Vec_i32_Global) : Seq.seq Int32.t
-  
+
   axiom view_Vec_i32_Global_spec:
     forall self: t_Vec_i32_Global [view_Vec_i32_Global self]. Seq.length (view_Vec_i32_Global self)
       <= UInt64.t'int const_MAX
-  
+
   let len_i32 (self: t_Vec_i32_Global) (return (x: UInt64.t)) = any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] UInt64.t'int result
       = Seq.length (view_Vec_i32_Global self)}
       (! return {result}) ]
-  
+
   predicate exchange_i32 (self: Seq.seq Int32.t) (other: Seq.seq Int32.t) (i: int) (j: int) =
     Seq.length self = Seq.length other
     /\ 0 <= i
@@ -32,57 +32,57 @@ module M_gnome_sort
     /\ Seq.get other j = Seq.get self i
     /\ Seq.get other i = Seq.get self j
     /\ (forall k: int. 0 <= k /\ k < Seq.length self /\ k <> i /\ k <> j -> Seq.get other k = Seq.get self k)
-  
+
   function count_in_range (self: Set.set int) (a: int) (b: int) : int
-  
+
   axiom count_in_range_spec: forall self: Set.set int, a: int, b: int [count_in_range self a b]. a <= b
       -> 0 <= count_in_range self a b /\ count_in_range self a b <= b - a
-  
+
   function count_i32 (self: Seq.seq Int32.t) (a: int) (b: int) (t: Int32.t) : int =
     count_in_range (fun (i: int) -> Seq.get self i = t) a b
-  
+
   axiom count_i32_spec: forall self: Seq.seq Int32.t, a: int, b: int, t: Int32.t [count_i32 self a b t]. a <= b
       -> 0 <= count_i32 self a b t /\ count_i32 self a b t <= b - a
-  
+
   function permutation_of_exchange_i32 (s1: Seq.seq Int32.t) (s2: Seq.seq Int32.t) (i: int) (j: int) : ()
-  
+
   axiom permutation_of_exchange_i32_spec:
     forall s1: Seq.seq Int32.t, s2: Seq.seq Int32.t, i: int, j: int. exchange_i32 s1 s2 i j
       -> Seq.length s1 = Seq.length s2
-  
+
   axiom permutation_of_exchange_i32_spec'0:
     forall s1: Seq.seq Int32.t, s2: Seq.seq Int32.t, i: int, j: int. exchange_i32 s1 s2 i j
       -> (forall t: Int32.t. count_i32 s1 0 (Seq.length s1) t = count_i32 s2 0 (Seq.length s2) t)
-  
+
   predicate permutation_of_i32 (self: Seq.seq Int32.t) (other: Seq.seq Int32.t) =
     Seq.length self = Seq.length other
     /\ (forall t: Int32.t. count_i32 self 0 (Seq.length self) t = count_i32 other 0 (Seq.length other) t)
-  
+
   axiom permutation_of_i32_spec:
     forall self: Seq.seq Int32.t, other: Seq.seq Int32.t [permutation_of_i32 self other]. forall i: int, j: int. exchange_i32 self other i j
         -> permutation_of_i32 self other
-  
+
   predicate is_sorted (elems: Seq.seq Int32.t) (start: int) (end': int) =
     forall i: int, j: int. start <= i /\ i < j /\ j < end'
       -> Int32.to_int (Seq.get elems i) <= Int32.to_int (Seq.get elems j)
-  
+
   predicate in_bounds_usize [@inline:trivial] (self: UInt64.t) (seq: Seq.seq Int32.t) =
     UInt64.t'int self < Seq.length seq
-  
+
   meta "rewrite_def" predicate in_bounds_usize
-  
+
   predicate has_value_usize [@inline:trivial] (self: UInt64.t) (seq: Seq.seq Int32.t) (out: Int32.t) =
     Seq.get seq (UInt64.t'int self) = out
-  
+
   meta "rewrite_def" predicate has_value_usize
-  
+
   let index_Vec_i32_Global (self: t_Vec_i32_Global) (index: UInt64.t) (return (x: Int32.t)) =
   {[@stop_split] [@expl:index requires] in_bounds_usize index (view_Vec_i32_Global self)}
     any
     [ return (result: Int32.t) ->
     {[@stop_split] [@expl:index ensures] has_value_usize index (view_Vec_i32_Global self) result}
       (! return {result}) ]
-  
+
   let deref_mut_Vec_i32_Global (self: MutBorrow.t t_Vec_i32_Global) (return (x: MutBorrow.t (Slice64.slice Int32.t))) =
   any
     [ return (result: MutBorrow.t (Slice64.slice Int32.t)) ->
@@ -92,7 +92,7 @@ module M_gnome_sort
         = Seq.length (view_Vec_i32_Global self.current))
       /\ ([@stop_split] [@expl:deref_mut ensures #2] Slice64.view result.final = view_Vec_i32_Global self.final)}
       (! return {result}) ]
-  
+
   let swap_i32 (self: MutBorrow.t (Slice64.slice Int32.t)) (a: UInt64.t) (b: UInt64.t) (return (x: ())) =
   {[@stop_split] [@expl:swap_i32 requires] ([@stop_split] [@expl:swap requires #0] UInt64.t'int a
       < Seq.length (Slice64.view self.current))
@@ -101,21 +101,21 @@ module M_gnome_sort
     [ return (result: ()) ->
     {[@stop_split] [@expl:swap ensures] exchange_i32 (Slice64.view self.final) (Slice64.view self.current) (UInt64.t'int a) (UInt64.t'int b)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_slice_i32 [@inline:trivial] (_1: MutBorrow.t (Slice64.slice Int32.t)) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_slice_i32
-  
+
   predicate resolve_refmut_Vec_i32_Global [@inline:trivial] (_1: MutBorrow.t t_Vec_i32_Global) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Vec_i32_Global
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let gnome_sort (v: MutBorrow.t t_Vec_i32_Global) (return (x: ())) = (! bb0
-    [ bb0 = s0 [ s0 = [ &old_v <- v ] s1 | s1 = [ &i <- (0: UInt64.t) ] s2 | s2 = [ &_old <- v.final ] s3 | s3 = bb2 ]
+    [ bb0 = s0 [ s0 = [ &old_v <- v ] s1 | s1 = [ &i <- 0: UInt64.t ] s2 | s2 = [ &_old <- v.final ] s3 | s3 = bb2 ]
     | bb2 = bb2
       [ bb2 = {[@expl:inferred invariant: unchanged value] _old = v.final}
         {[@expl:loop invariant #0] is_sorted (view_Vec_i32_Global v.current) 0 (UInt64.t'int i)}
@@ -127,24 +127,24 @@ module M_gnome_sort
         [ bb5 = s0
           [ s0 = [ &_22 <- i = (0: UInt64.t) ] s1 | s1 = any [ br0 -> {_22 = false} (! bb7) | br1 -> {_22} (! bb11) ] ]
         | bb7 = s0
-          [ s0 = UInt64.sub {i} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &_28 <- _x ] s1)
+          [ s0 = UInt64.sub {i} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &_28 <- _x ] s1)
           | s1 = index_Vec_i32_Global {v.current} {_28} (fun (_x: Int32.t) -> [ &_26 <- _x ] s2)
           | s2 = index_Vec_i32_Global {v.current} {i} (fun (_x: Int32.t) -> [ &_31 <- _x ] s3)
           | s3 = [ &_24 <- Int32.le _26 _31 ] s4
           | s4 = any [ br0 -> {_24 = false} (! bb12) | br1 -> {_24} (! bb11) ] ]
-        | bb11 = s0 [ s0 = UInt64.add {i} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &i <- _x ] s1) | s1 = bb2 ]
+        | bb11 = s0 [ s0 = UInt64.add {i} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &i <- _x ] s1) | s1 = bb2 ]
         | bb12 = s0
           [ s0 = MutBorrow.borrow_mut <t_Vec_i32_Global> {v.current}
               (fun (_bor: MutBorrow.t t_Vec_i32_Global) ->
                 [ &_37 <- _bor ] [ &v <- { v with current = _bor.final } ] s1)
           | s1 = deref_mut_Vec_i32_Global {_37} (fun (_x: MutBorrow.t (Slice64.slice Int32.t)) -> [ &_36 <- _x ] s2)
-          | s2 = UInt64.sub {i} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &_38 <- _x ] s3)
+          | s2 = UInt64.sub {i} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &_38 <- _x ] s3)
           | s3 = MutBorrow.borrow_final <Slice64.slice Int32.t> {_36.current} {MutBorrow.get_id _36}
               (fun (_bor: MutBorrow.t (Slice64.slice Int32.t)) ->
                 [ &_35 <- _bor ] [ &_36 <- { _36 with current = _bor.final } ] s4)
           | s4 = swap_i32 {_35} {_38} {i} (fun (_x: ()) -> [ &_34 <- _x ] s5)
           | s5 = -{resolve_refmut_slice_i32 _36}- s6
-          | s6 = UInt64.sub {i} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &i <- _x ] s7)
+          | s6 = UInt64.sub {i} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &i <- _x ] s7)
           | s7 = bb2 ] ] ]
     | bb16 = s0 [ s0 = -{resolve_refmut_Vec_i32_Global v}- s1 | s1 = return {_ret} ] ]
     [ & _ret: () = Any.any_l ()
@@ -175,58 +175,58 @@ module M_is_sorted
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_Vec_i32_Global
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_i32_Global (self: t_Vec_i32_Global) : Seq.seq Int32.t
-  
+
   axiom view_Vec_i32_Global_spec:
     forall self: t_Vec_i32_Global [view_Vec_i32_Global self]. Seq.length (view_Vec_i32_Global self)
       <= UInt64.t'int const_MAX
-  
+
   let len_i32 (self: t_Vec_i32_Global) (return (x: UInt64.t)) = any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] UInt64.t'int result
       = Seq.length (view_Vec_i32_Global self)}
       (! return {result}) ]
-  
+
   predicate is_sorted (elems: Seq.seq Int32.t) (start: int) (end': int) =
     forall i: int, j: int. start <= i /\ i < j /\ j < end'
       -> Int32.to_int (Seq.get elems i) <= Int32.to_int (Seq.get elems j)
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate in_bounds_usize [@inline:trivial] (self: UInt64.t) (seq: Seq.seq Int32.t) =
     UInt64.t'int self < Seq.length seq
-  
+
   meta "rewrite_def" predicate in_bounds_usize
-  
+
   predicate has_value_usize [@inline:trivial] (self: UInt64.t) (seq: Seq.seq Int32.t) (out: Int32.t) =
     Seq.get seq (UInt64.t'int self) = out
-  
+
   meta "rewrite_def" predicate has_value_usize
-  
+
   let index_Vec_i32_Global (self: t_Vec_i32_Global) (index: UInt64.t) (return (x: Int32.t)) =
   {[@stop_split] [@expl:index requires] in_bounds_usize index (view_Vec_i32_Global self)}
     any
     [ return (result: Int32.t) ->
     {[@stop_split] [@expl:index ensures] has_value_usize index (view_Vec_i32_Global self) result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let is_sorted'0 (data: t_Vec_i32_Global) (return (x: bool)) = (! bb0
     [ bb0 = s0
       [ s0 = len_i32 {data} (fun (_x: UInt64.t) -> [ &_6 <- _x ] s1)
       | s1 = [ &_5 <- UInt64.lt _6 (2: UInt64.t) ] s2
       | s2 = any [ br0 -> {_5 = false} (! bb3) | br1 -> {_5} (! bb2) ] ]
     | bb2 = s0 [ s0 = [ &_ret <- true ] s1 | s1 = return {_ret} ]
-    | bb3 = s0 [ s0 = [ &i <- (1: UInt64.t) ] s1 | s1 = bb4 ]
+    | bb3 = s0 [ s0 = [ &i <- 1: UInt64.t ] s1 | s1 = bb4 ]
     | bb4 = bb4
       [ bb4 = {[@expl:loop invariant] is_sorted (view_Vec_i32_Global data) 0 (UInt64.t'int i)
         /\ gt_log_Int (UInt64.t'int i) 0}
@@ -236,11 +236,11 @@ module M_is_sorted
         | s2 = any [ br0 -> {_16 = false} (! bb12) | br1 -> {_16} (! bb7) ] ]
         [ bb7 = s0
           [ s0 = index_Vec_i32_Global {data} {i} (fun (_x: Int32.t) -> [ &_23 <- _x ] s1)
-          | s1 = UInt64.sub {i} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &_29 <- _x ] s2)
+          | s1 = UInt64.sub {i} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &_29 <- _x ] s2)
           | s2 = index_Vec_i32_Global {data} {_29} (fun (_x: Int32.t) -> [ &_27 <- _x ] s3)
           | s3 = [ &_21 <- Int32.lt _23 _27 ] s4
           | s4 = any [ br0 -> {_21 = false} (! bb11) | br1 -> {_21} (! bb10) ] ]
-        | bb11 = s0 [ s0 = UInt64.add {i} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &i <- _x ] s1) | s1 = bb4 ] ] ]
+        | bb11 = s0 [ s0 = UInt64.add {i} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &i <- _x ] s1) | s1 = bb4 ] ] ]
     | bb10 = s0 [ s0 = [ &_ret <- false ] s1 | s1 = return {_ret} ]
     | bb12 = s0 [ s0 = [ &_ret <- true ] s1 | s1 = return {_ret} ] ]
     [ & _ret: bool = Any.any_l ()

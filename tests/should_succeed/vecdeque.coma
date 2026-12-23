@@ -5,17 +5,17 @@ module M_index_mut_keeps_the_rest
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_VecDeque_u32_Global
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_VecDeque_u32_Global (self: t_VecDeque_u32_Global) : Seq.seq UInt32.t
-  
+
   axiom view_VecDeque_u32_Global_spec:
     forall self: t_VecDeque_u32_Global [view_VecDeque_u32_Global self]. Seq.length (view_VecDeque_u32_Global self)
       <= UInt64.t'int const_MAX
-  
+
   let index_mut_VecDeque_u32_Global (self: MutBorrow.t t_VecDeque_u32_Global) (index: UInt64.t)
     (return (x: MutBorrow.t UInt32.t)) = {[@stop_split] [@expl:index_mut requires] UInt64.t'int index
     < Seq.length (view_VecDeque_u32_Global self.current)}
@@ -31,20 +31,20 @@ module M_index_mut_keeps_the_rest
           /\ j < Seq.length (view_VecDeque_u32_Global self.current) /\ j <> UInt64.t'int index
         -> Seq.get (view_VecDeque_u32_Global self.final) j = Seq.get (view_VecDeque_u32_Global self.current) j)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_u32 [@inline:trivial] (_1: MutBorrow.t UInt32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_u32
-  
+
   predicate resolve_refmut_VecDeque_u32_Global [@inline:trivial] (_1: MutBorrow.t t_VecDeque_u32_Global) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_VecDeque_u32_Global
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let index_mut_keeps_the_rest (deque: MutBorrow.t t_VecDeque_u32_Global) (return (x: ())) =
   {[@stop_split] [@expl:index_mut_keeps_the_rest requires] Seq.length (view_VecDeque_u32_Global deque.current) = 2}
     (! bb0
@@ -58,8 +58,8 @@ module M_index_mut_keeps_the_rest
       | s1 = MutBorrow.borrow_final <t_VecDeque_u32_Global> {deque.current} {MutBorrow.get_id deque}
           (fun (_bor: MutBorrow.t t_VecDeque_u32_Global) ->
             [ &_8 <- _bor ] [ &deque <- { deque with current = _bor.final } ] s2)
-      | s2 = index_mut_VecDeque_u32_Global {_8} {(1: UInt64.t)} (fun (_x: MutBorrow.t UInt32.t) -> [ &_7 <- _x ] s3)
-      | s3 = [ &_7 <- { _7 with current = (7: UInt32.t) } ] s4
+      | s2 = index_mut_VecDeque_u32_Global {_8} {1: UInt64.t} (fun (_x: MutBorrow.t UInt32.t) -> [ &_7 <- _x ] s3)
+      | s3 = [ &_7 <- { _7 with current = 7: UInt32.t } ] s4
       | s4 = -{resolve_refmut_u32 _7}- s5
       | s5 = -{resolve_refmut_VecDeque_u32_Global deque}- s6
       | s6 = {[@expl:assertion] Seq.length (view_VecDeque_u32_Global deque.current) = 2} s7
@@ -79,51 +79,51 @@ module M_test_deque
   use creusot.int.UInt32
   use seq.Seq
   use int.Int
-  
+
   type t_VecDeque_u32_Global
-  
+
   predicate is_empty_log_u32 (self: Seq.seq UInt32.t)
-  
+
   axiom is_empty_log_u32_def: forall self: Seq.seq UInt32.t [is_empty_log_u32 self]. is_empty_log_u32 self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_u32_spec: forall self: Seq.seq UInt32.t [is_empty_log_u32 self]. is_empty_log_u32 self
       = (self = (Seq.empty: Seq.seq UInt32.t))
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_VecDeque_u32_Global (self: t_VecDeque_u32_Global) : Seq.seq UInt32.t
-  
+
   axiom view_VecDeque_u32_Global_spec:
     forall self: t_VecDeque_u32_Global [view_VecDeque_u32_Global self]. Seq.length (view_VecDeque_u32_Global self)
       <= UInt64.t'int const_MAX
-  
+
   let with_capacity_u32 (capacity: UInt64.t) (return (x: t_VecDeque_u32_Global)) = any
     [ return (result: t_VecDeque_u32_Global) ->
     {[@stop_split] [@expl:with_capacity ensures] is_empty_log_u32 (view_VecDeque_u32_Global result)}
       (! return {result}) ]
-  
+
   let is_empty_u32 (self: t_VecDeque_u32_Global) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:is_empty ensures] result
       = is_empty_log_u32 (view_VecDeque_u32_Global self)}
       (! return {result}) ]
-  
+
   let len_u32 (self: t_VecDeque_u32_Global) (return (x: UInt64.t)) = any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] UInt64.t'int result
       = Seq.length (view_VecDeque_u32_Global self)}
       (! return {result}) ]
-  
+
   let new_u32 (return (x: t_VecDeque_u32_Global)) = any
     [ return (result: t_VecDeque_u32_Global) ->
     {[@stop_split] [@expl:new ensures] is_empty_log_u32 (view_VecDeque_u32_Global result)}
       (! return {result}) ]
-  
+
   type t_Option_u32 = None | Some UInt32.t
-  
+
   function cons_u32 [@inline:trivial] (self: Seq.seq UInt32.t) (x: UInt32.t) : Seq.seq UInt32.t = Seq.cons x self
-  
+
   meta "rewrite_def" function cons_u32
-  
+
   let pop_front_u32 (self: MutBorrow.t t_VecDeque_u32_Global) (return (x: t_Option_u32)) = any
     [ return (result: t_Option_u32) -> {[@stop_split] [@expl:pop_front ensures] match result with
         | Some t -> view_VecDeque_u32_Global self.final
@@ -132,29 +132,29 @@ module M_test_deque
         | None -> self.current = self.final /\ is_empty_log_u32 (view_VecDeque_u32_Global self.current)
         end}
       (! return {result}) ]
-  
+
   type t_Option_Int = None'0 | Some'0 int
-  
+
   function deep_model_u32 [@inline:trivial] (self: UInt32.t) : int = UInt32.t'int self
-  
+
   meta "rewrite_def" function deep_model_u32
-  
+
   function deep_model_Option_u32 [@inline:trivial] (self: t_Option_u32) : t_Option_Int = match self with
       | Some t -> Some'0 (deep_model_u32 t)
       | None -> None'0
       end
-  
+
   meta "rewrite_def" function deep_model_Option_u32
-  
+
   function deep_model_ref_Option_u32 [@inline:trivial] (self: t_Option_u32) : t_Option_Int = deep_model_Option_u32 self
-  
+
   meta "rewrite_def" function deep_model_ref_Option_u32
-  
+
   let eq_Option_u32 (self: t_Option_u32) (other: t_Option_u32) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result
       = (deep_model_ref_Option_u32 self = deep_model_ref_Option_u32 other)}
       (! return {result}) ]
-  
+
   let pop_back_u32 (self: MutBorrow.t t_VecDeque_u32_Global) (return (x: t_Option_u32)) = any
     [ return (result: t_Option_u32) -> {[@stop_split] [@expl:pop_back ensures] match result with
         | Some t -> view_VecDeque_u32_Global self.final
@@ -164,7 +164,7 @@ module M_test_deque
         | None -> self.current = self.final /\ is_empty_log_u32 (view_VecDeque_u32_Global self.current)
         end}
       (! return {result}) ]
-  
+
   let push_front_u32 (self: MutBorrow.t t_VecDeque_u32_Global) (value: UInt32.t) (return (x: ())) = any
     [ return (result: ()) ->
     {[@stop_split] [@expl:push_front_u32 ensures] ([@stop_split] [@expl:push_front ensures #0] Seq.length (view_VecDeque_u32_Global self.final)
@@ -172,24 +172,24 @@ module M_test_deque
       /\ ([@stop_split] [@expl:push_front ensures #1] view_VecDeque_u32_Global self.final
       = cons_u32 (view_VecDeque_u32_Global self.current) value)}
       (! return {result}) ]
-  
+
   let push_back_u32 (self: MutBorrow.t t_VecDeque_u32_Global) (value: UInt32.t) (return (x: ())) = any
     [ return (result: ()) -> {[@stop_split] [@expl:push_back ensures] view_VecDeque_u32_Global self.final
       = Seq.snoc (view_VecDeque_u32_Global self.current) value}
       (! return {result}) ]
-  
+
   let clear_u32 (self: MutBorrow.t t_VecDeque_u32_Global) (return (x: ())) = any
     [ return (result: ()) ->
     {[@stop_split] [@expl:clear ensures] is_empty_log_u32 (view_VecDeque_u32_Global self.final)}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let test_deque (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = with_capacity_u32 {(5: UInt64.t)} (fun (_x: t_VecDeque_u32_Global) -> [ &deque <- _x ] s1)
+      [ s0 = with_capacity_u32 {5: UInt64.t} (fun (_x: t_VecDeque_u32_Global) -> [ &deque <- _x ] s1)
       | s1 = is_empty_u32 {deque} (fun (_x: bool) -> [ &_3 <- _x ] s2)
       | s2 = any [ br0 -> {_3 = false} (! bb4) | br1 -> {_3} (! bb3) ] ]
     | bb3 = s0
@@ -227,13 +227,13 @@ module M_test_deque
     | bb21 = s0
       [ s0 = MutBorrow.borrow_mut <t_VecDeque_u32_Global> {deque'0}
           (fun (_bor: MutBorrow.t t_VecDeque_u32_Global) -> [ &_38 <- _bor ] [ &deque'0 <- _bor.final ] s1)
-      | s1 = push_front_u32 {_38} {(1: UInt32.t)} (fun (_x: ()) -> [ &_37 <- _x ] s2)
+      | s1 = push_front_u32 {_38} {1: UInt32.t} (fun (_x: ()) -> [ &_37 <- _x ] s2)
       | s2 = MutBorrow.borrow_mut <t_VecDeque_u32_Global> {deque'0}
           (fun (_bor: MutBorrow.t t_VecDeque_u32_Global) -> [ &_40 <- _bor ] [ &deque'0 <- _bor.final ] s3)
-      | s3 = push_front_u32 {_40} {(2: UInt32.t)} (fun (_x: ()) -> [ &_39 <- _x ] s4)
+      | s3 = push_front_u32 {_40} {2: UInt32.t} (fun (_x: ()) -> [ &_39 <- _x ] s4)
       | s4 = MutBorrow.borrow_mut <t_VecDeque_u32_Global> {deque'0}
           (fun (_bor: MutBorrow.t t_VecDeque_u32_Global) -> [ &_42 <- _bor ] [ &deque'0 <- _bor.final ] s5)
-      | s5 = push_back_u32 {_42} {(3: UInt32.t)} (fun (_x: ()) -> [ &_41 <- _x ] s6)
+      | s5 = push_back_u32 {_42} {3: UInt32.t} (fun (_x: ()) -> [ &_41 <- _x ] s6)
       | s6 = MutBorrow.borrow_mut <t_VecDeque_u32_Global> {deque'0}
           (fun (_bor: MutBorrow.t t_VecDeque_u32_Global) -> [ &_47 <- _bor ] [ &deque'0 <- _bor.final ] s7)
       | s7 = pop_front_u32 {_47} (fun (_x: t_Option_u32) -> [ &_46 <- _x ] s8)

@@ -1,36 +1,36 @@
 module M_set_max
   use set.Fset
   use int.Int
-  
+
   predicate contains_Int [@inline:trivial] (self: Fset.fset int) (e: int) = Fset.mem e self
-  
+
   meta "rewrite_def" predicate contains_Int
-  
+
   function remove_Int [@inline:trivial] (self: Fset.fset int) (e: int) : Fset.fset int = Fset.remove e self
-  
+
   meta "rewrite_def" function remove_Int
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate well_founded_relation_Int [@inline:trivial] (self: int) (other: int) =
     ge_log_Int self 0 /\ gt_log_Int self other
-  
+
   meta "rewrite_def" predicate well_founded_relation_Int
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant s : Fset.fset int
-  
+
   function set_max (s: Fset.fset int) : int
-  
+
   goal vc_set_max: not Fset.is_empty s
     -> (let x = Fset.pick s in let s'0 = remove_Int s x in if Fset.is_empty s'0 then
       let result = x in [@stop_split] [@expl:set_max ensures] ([@stop_split] [@expl:set_max ensures #0] contains_Int s result)

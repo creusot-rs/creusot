@@ -1,67 +1,67 @@
 module M_deref_mut_wrap
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
-  
+
   type t_T
-  
+
   predicate inv_T (_1: t_T)
-  
+
   type t_Target
-  
+
   predicate precondition_deref_mut (self: ()) (args: MutBorrow.t t_T)
-  
+
   axiom precondition_fndef: forall args: MutBorrow.t t_T [precondition_deref_mut () args]. (let self = args in false)
       -> precondition_deref_mut () args
-  
+
   predicate inv_Target (_1: t_Target)
-  
+
   predicate invariant_refmut_Target [@inline:trivial] (self: MutBorrow.t t_Target) =
     inv_Target self.current /\ inv_Target self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Target
-  
+
   predicate inv_refmut_Target [@inline:trivial] (_1: MutBorrow.t t_Target) = invariant_refmut_Target _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Target
-  
+
   predicate postcondition_deref_mut (self: ()) (args: MutBorrow.t t_T) (result: MutBorrow.t t_Target)
-  
+
   axiom postcondition_fndef:
     forall args: MutBorrow.t t_T, result: MutBorrow.t t_Target [postcondition_deref_mut () args result]. postcondition_deref_mut () args result
       -> (let self = args in inv_refmut_Target result)
-  
+
   predicate postcondition_once_deref_mut (self: ()) (args: MutBorrow.t t_T) (result: MutBorrow.t t_Target) =
     postcondition_deref_mut self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_deref_mut
-  
+
   let deref_mut_T (self: MutBorrow.t t_T) (return (x: MutBorrow.t t_Target)) =
   {[@stop_split] [@expl:deref_mut requires] precondition_deref_mut () self}
     any
     [ return (result: MutBorrow.t t_Target) ->
     {[@stop_split] [@expl:deref_mut ensures] postcondition_once_deref_mut () self result}
       (! return {result}) ]
-  
+
   predicate invariant_refmut_T [@inline:trivial] (self: MutBorrow.t t_T) = inv_T self.current /\ inv_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_T
-  
+
   predicate inv_refmut_T [@inline:trivial] (_1: MutBorrow.t t_T) = invariant_refmut_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_T
-  
+
   predicate resolve_refmut_T [@inline:trivial] (_1: MutBorrow.t t_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_T
-  
+
   predicate resolve_refmut_Target [@inline:trivial] (_1: MutBorrow.t t_Target) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Target
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let deref_mut_wrap_T (x: MutBorrow.t t_T) (return (x'0: MutBorrow.t t_Target)) =
   {[@stop_split] [@expl:deref_mut_wrap_T requires] ([@stop_split] [@expl:deref_mut_wrap 'x' type invariant] inv_refmut_T x)
     /\ ([@stop_split] [@expl:deref_mut_wrap requires] forall y: MutBorrow.t t_T. inv_refmut_T y /\ y.current = x.current
@@ -109,55 +109,55 @@ module M_deref_mut_wrap
 end
 module M_deref_wrap
   use creusot.prelude.Any
-  
+
   type t_T
-  
+
   type t_Target
-  
+
   predicate precondition_deref (self: ()) (args: t_T)
-  
+
   axiom precondition_fndef: forall args: t_T [precondition_deref () args]. (let self = args in false)
       -> precondition_deref () args
-  
+
   predicate inv_Target (_1: t_Target)
-  
+
   predicate invariant_ref_Target [@inline:trivial] (self: t_Target) = inv_Target self
-  
+
   meta "rewrite_def" predicate invariant_ref_Target
-  
+
   predicate inv_ref_Target [@inline:trivial] (_1: t_Target) = invariant_ref_Target _1
-  
+
   meta "rewrite_def" predicate inv_ref_Target
-  
+
   predicate postcondition_deref (self: ()) (args: t_T) (result: t_Target)
-  
+
   axiom postcondition_fndef:
     forall args: t_T, result: t_Target [postcondition_deref () args result]. postcondition_deref () args result
       -> (let self = args in inv_ref_Target result)
-  
+
   predicate postcondition_once_deref (self: ()) (args: t_T) (result: t_Target) = postcondition_deref self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_deref
-  
+
   let deref_T (self: t_T) (return (x: t_Target)) = {[@stop_split] [@expl:deref requires] precondition_deref () self}
     any
     [ return (result: t_Target) -> {[@stop_split] [@expl:deref ensures] postcondition_once_deref () self result}
       (! return {result}) ]
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate invariant_ref_T [@inline:trivial] (self: t_T) = inv_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_T
-  
+
   predicate inv_ref_T [@inline:trivial] (_1: t_T) = invariant_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_T
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let deref_wrap_T (x: t_T) (return (x'0: t_Target)) =
   {[@stop_split] [@expl:deref_wrap_T requires] ([@stop_split] [@expl:deref_wrap 'x' type invariant] inv_ref_T x)
     /\ ([@stop_split] [@expl:deref_wrap requires] precondition_deref () x)}

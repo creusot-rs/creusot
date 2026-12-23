@@ -3,103 +3,103 @@ module M_message_passing
   use creusot.prelude.Any
   use creusot.prelude.MutBorrow
   use set.Set
-  
+
   type namespace_other
-  
+
   type t_Namespace = Namespace_MESSAGE_PASSING int | Other namespace_other
-  
+
   type t_AtomicBool
-  
+
   type t_Perm_AtomicBool
-  
+
   type tup2_AtomicBool_Ghost_Perm_AtomicBool = { f0: t_AtomicBool; f1: t_Perm_AtomicBool }
-  
+
   predicate inv_AtomicBool (_1: t_AtomicBool)
-  
+
   predicate inv_tup2_AtomicBool_Ghost_Perm_AtomicBool [@inline:trivial] (_1: tup2_AtomicBool_Ghost_Perm_AtomicBool) =
     inv_AtomicBool _1.f0
-  
+
   meta "rewrite_def" predicate inv_tup2_AtomicBool_Ghost_Perm_AtomicBool
-  
+
   function val_unsized_AtomicBool (self: t_Perm_AtomicBool) : bool
-  
+
   predicate val_AtomicBool [@inline:trivial] (self: t_Perm_AtomicBool) = val_unsized_AtomicBool self
-  
+
   meta "rewrite_def" predicate val_AtomicBool
-  
+
   function ward_AtomicBool (self: t_Perm_AtomicBool) : t_AtomicBool
-  
+
   let new (val': bool) (return (x: tup2_AtomicBool_Ghost_Perm_AtomicBool)) = any
     [ return (result: tup2_AtomicBool_Ghost_Perm_AtomicBool) ->
     {[@stop_split] [@expl:new ensures] ([@stop_split] [@expl:new result type invariant] inv_tup2_AtomicBool_Ghost_Perm_AtomicBool result)
       /\ ([@stop_split] [@expl:new ensures #0] val_AtomicBool result.f1 = val')
       /\ ([@stop_split] [@expl:new ensures #1] ward_AtomicBool result.f1 = result.f0)}
       (! return {result}) ]
-  
+
   type t_PCell_i32
-  
+
   type t_Perm_PCell_i32
-  
+
   type tup2_PCell_i32_Ghost_Perm_PCell_i32 = { f0'0: t_PCell_i32; f1'0: t_Perm_PCell_i32 }
-  
+
   function ward_PCell_i32 (self: t_Perm_PCell_i32) : t_PCell_i32
-  
+
   function val_unsized_PCell_i32 (self: t_Perm_PCell_i32) : Int32.t
-  
+
   function val_PCell_i32 [@inline:trivial] (self: t_Perm_PCell_i32) : Int32.t = val_unsized_PCell_i32 self
-  
+
   meta "rewrite_def" function val_PCell_i32
-  
+
   let new_i32 (value: Int32.t) (return (x: tup2_PCell_i32_Ghost_Perm_PCell_i32)) = any
     [ return (result: tup2_PCell_i32_Ghost_Perm_PCell_i32) ->
     {[@stop_split] [@expl:new_i32 ensures] ([@stop_split] [@expl:new ensures #0] result.f0'0
         = ward_PCell_i32 result.f1'0)
       /\ ([@stop_split] [@expl:new ensures #1] val_PCell_i32 result.f1'0 = value)}
       (! return {result}) ]
-  
+
   type t_Excl_unit = { f0'1: () }
-  
+
   type t_Resource_Excl_unit
-  
+
   function val_Excl_unit (self: t_Resource_Excl_unit) : t_Excl_unit
-  
+
   let alloc_Excl_unit (r: t_Excl_unit) (return (x: t_Resource_Excl_unit)) = any
     [ return (result: t_Resource_Excl_unit) -> {[@stop_split] [@expl:alloc ensures] val_Excl_unit result = r}
       (! return {result}) ]
-  
+
   let into_inner_Resource_Excl_unit (self: t_Resource_Excl_unit) (return (x: t_Resource_Excl_unit)) = any
     [ return (result: t_Resource_Excl_unit) -> {[@stop_split] [@expl:into_inner ensures] result = self}
       (! return {result}) ]
-  
+
   let new_Resource_Excl_unit (x: t_Resource_Excl_unit) (return (x'0: t_Resource_Excl_unit)) = any
     [ return (result: t_Resource_Excl_unit) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
-  
+
   let into_inner_Perm_AtomicBool (self: t_Perm_AtomicBool) (return (x: t_Perm_AtomicBool)) = any
     [ return (result: t_Perm_AtomicBool) -> {[@stop_split] [@expl:into_inner ensures] result = self}
       (! return {result}) ]
-  
+
   type t_State = NotWrittenYet | Synchronisation t_Perm_PCell_i32 | Readable t_Resource_Excl_unit
-  
+
   type t_Id
-  
+
   function id_Excl_unit (self: t_Resource_Excl_unit) : t_Id
-  
+
   type tup2_PCell_i32_Id = { f0'2: t_PCell_i32; f1'2: t_Id }
-  
+
   type t_MPInv = { flag_perm: t_Perm_AtomicBool; state: t_State; public_data: tup2_PCell_i32_Id }
-  
+
   let new_MPInv (x: t_MPInv) (return (x'0: t_MPInv)) = any
     [ return (result: t_MPInv) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
-  
+
   type t_AtomicInvariantSC_MPInv
-  
+
   type tup3_AtomicBool_PCell_i32_Id = { f0'3: t_AtomicBool; f1'3: t_PCell_i32; f2'3: t_Id }
-  
+
   function public_MPInv [@inline:trivial] (self: t_MPInv) : tup3_AtomicBool_PCell_i32_Id =
     let {f0'2 = data; f1'2 = id} = self.public_data in { f0'3 = ward_AtomicBool self.flag_perm; f1'3 = data; f2'3 = id }
-  
+
   meta "rewrite_def" function public_MPInv
-  
+
   predicate protocol_MPInv [@inline:trivial] (self: t_MPInv) =
     let {f1'3 = data; f2'3 = read_excl} = public_MPInv self in match self.state with
       | NotWrittenYet -> not val_AtomicBool self.flag_perm
@@ -107,13 +107,13 @@ module M_message_passing
       /\ val_AtomicBool self.flag_perm /\ val_PCell_i32 data_perm = (42: Int32.t)
       | Readable read_token -> read_excl = id_Excl_unit read_token
       end
-  
+
   meta "rewrite_def" predicate protocol_MPInv
-  
+
   function public_MPInv'0 (self: t_AtomicInvariantSC_MPInv) : tup3_AtomicBool_PCell_i32_Id
-  
+
   function namespace_MPInv (self: t_AtomicInvariantSC_MPInv) : t_Namespace
-  
+
   let new_MPInv'0 (value: t_MPInv) (namespace: t_Namespace) (return (x: t_AtomicInvariantSC_MPInv)) =
   {[@stop_split] [@expl:new requires] protocol_MPInv value}
     any
@@ -122,32 +122,32 @@ module M_message_passing
         = public_MPInv value)
       /\ ([@stop_split] [@expl:new ensures #1] namespace_MPInv result = namespace)}
       (! return {result}) ]
-  
+
   let new_Ghost_AtomicInvariantSC_MPInv (x: t_AtomicInvariantSC_MPInv) (return (x'0: t_AtomicInvariantSC_MPInv)) = any
     [ return (result: t_AtomicInvariantSC_MPInv) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
-  
+
   predicate resolve_AtomicBool (_1: t_AtomicBool)
-  
+
   type closure0 = { c0: t_PCell_i32; c1: t_Perm_PCell_i32; c2: t_AtomicBool; c3: t_AtomicInvariantSC_MPInv }
-  
+
   let deref_mut_Ghost_Perm_PCell_i32 (self: MutBorrow.t t_Perm_PCell_i32) (return (x: MutBorrow.t t_Perm_PCell_i32)) =
   any
     [ return (result: MutBorrow.t t_Perm_PCell_i32) -> {[@stop_split] [@expl:deref_mut ensures] result = self}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_Perm_PCell_i32 [@inline:trivial] (_1: MutBorrow.t t_Perm_PCell_i32) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Perm_PCell_i32
-  
+
   let new_refmut_Perm_PCell_i32 (x: MutBorrow.t t_Perm_PCell_i32) (return (x'0: MutBorrow.t t_Perm_PCell_i32)) = any
     [ return (result: MutBorrow.t t_Perm_PCell_i32) -> {[@stop_split] [@expl:new ensures] result = x}
       (! return {result}) ]
-  
+
   function fin_Ghost_refmut_Perm_PCell_i32 [@inline:trivial] (self: MutBorrow.t t_Perm_PCell_i32) : t_Perm_PCell_i32 =
     self.final
-  
+
   meta "rewrite_def" function fin_Ghost_refmut_Perm_PCell_i32
-  
+
   let borrow_mut_i32 (self: t_PCell_i32) (perm: MutBorrow.t t_Perm_PCell_i32) (return (x: MutBorrow.t Int32.t)) =
   {[@stop_split] [@expl:borrow_mut requires] self = ward_PCell_i32 perm.current}
     any
@@ -158,55 +158,55 @@ module M_message_passing
       /\ ([@stop_split] [@expl:borrow_mut ensures #2] result.final
       = val_unsized_PCell_i32 (fin_Ghost_refmut_Perm_PCell_i32 perm))}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   type t_Ordering = Relaxed | Release | Acquire | AcqRel | SeqCst
-  
+
   type t_Tokens
-  
+
   type closure0'0 = { c0'0: t_AtomicInvariantSC_MPInv; c1'0: t_Tokens; c2'0: t_Perm_PCell_i32 }
-  
+
   let deref_Ghost_Ghost_AtomicInvariantSC_MPInv (self: t_AtomicInvariantSC_MPInv)
     (return (x: t_AtomicInvariantSC_MPInv)) = any
     [ return (result: t_AtomicInvariantSC_MPInv) -> {[@stop_split] [@expl:deref ensures] result = self}
       (! return {result}) ]
-  
+
   let deref_Ghost_AtomicInvariantSC_MPInv (self: t_AtomicInvariantSC_MPInv) (return (x: t_AtomicInvariantSC_MPInv)) =
   any
     [ return (result: t_AtomicInvariantSC_MPInv) -> {[@stop_split] [@expl:deref ensures] result = self}
       (! return {result}) ]
-  
+
   let into_inner_Tokens (self: t_Tokens) (return (x: t_Tokens)) = any
     [ return (result: t_Tokens) -> {[@stop_split] [@expl:into_inner ensures] result = self} (! return {result}) ]
-  
+
   type t_Committer_AtomicBool_bool_unit_SeqCst
-  
+
   type closure0'1 = { c0'1: t_Perm_PCell_i32; c1'1: MutBorrow.t t_Committer_AtomicBool_bool_unit_SeqCst }
-  
+
   let into_inner_Perm_PCell_i32 (self: t_Perm_PCell_i32) (return (x: t_Perm_PCell_i32)) = any
     [ return (result: t_Perm_PCell_i32) -> {[@stop_split] [@expl:into_inner ensures] result = self}
       (! return {result}) ]
-  
+
   predicate shot_store_AtomicBool (self: t_Committer_AtomicBool_bool_unit_SeqCst)
-  
+
   function ward_AtomicBool'0 (self: t_Committer_AtomicBool_bool_unit_SeqCst) : t_AtomicBool
-  
+
   predicate val_load_AtomicBool (self: t_Committer_AtomicBool_bool_unit_SeqCst)
-  
+
   predicate val_store_AtomicBool (self: t_Committer_AtomicBool_bool_unit_SeqCst)
-  
+
   function timestamp_AtomicBool (self: t_Committer_AtomicBool_bool_unit_SeqCst) : int
-  
+
   predicate hist_inv_AtomicBool [@inline:trivial] (self: t_Committer_AtomicBool_bool_unit_SeqCst) (other: t_Committer_AtomicBool_bool_unit_SeqCst) =
     ward_AtomicBool'0 self = ward_AtomicBool'0 other
     /\ val_load_AtomicBool self = val_load_AtomicBool other
     /\ val_store_AtomicBool self = val_store_AtomicBool other /\ timestamp_AtomicBool self = timestamp_AtomicBool other
-  
+
   meta "rewrite_def" predicate hist_inv_AtomicBool
-  
+
   let shoot_store_AtomicBool (self: MutBorrow.t t_Committer_AtomicBool_bool_unit_SeqCst)
     (own: MutBorrow.t t_Perm_AtomicBool) (return (x: ())) =
   {[@stop_split] [@expl:shoot_store_AtomicBool requires] ([@stop_split] [@expl:shoot_store requires #0] not shot_store_AtomicBool self.current)
@@ -218,20 +218,20 @@ module M_message_passing
       /\ ([@stop_split] [@expl:shoot_store ensures #2] ward_AtomicBool own.current = ward_AtomicBool own.final)
       /\ ([@stop_split] [@expl:shoot_store ensures #3] val_AtomicBool own.final = val_store_AtomicBool self.current)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_Perm_AtomicBool [@inline:trivial] (_1: MutBorrow.t t_Perm_AtomicBool) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Perm_AtomicBool
-  
+
   predicate resolve_refmut_MPInv [@inline:trivial] (_1: MutBorrow.t t_MPInv) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_MPInv
-  
+
   predicate resolve_refmut_Committer_AtomicBool_bool_unit_SeqCst [@inline:trivial] (_1: MutBorrow.t t_Committer_AtomicBool_bool_unit_SeqCst) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Committer_AtomicBool_bool_unit_SeqCst
-  
+
   let closure0 [@coma:extspec] (self: closure0'1) (inv: MutBorrow.t t_MPInv) (return (x: ())) = bb0
     [ bb0 = s0
       [ s0 = into_inner_Perm_PCell_i32 {self.c0'1} (fun (_x: t_Perm_PCell_i32) -> [ &_4 <- _x ] s1)
@@ -265,49 +265,49 @@ module M_message_passing
     | & _7: MutBorrow.t t_Committer_AtomicBool_bool_unit_SeqCst = Any.any_l ()
     | & _8: MutBorrow.t t_Perm_AtomicBool = Any.any_l ()
     | & _9: MutBorrow.t t_Perm_AtomicBool = Any.any_l () ] [ return (result: ()) -> return {result} ]
-  
+
   meta "rewrite_def" predicate closure0'pre
-  
+
   meta "rewrite_def" predicate closure0'post'return
-  
+
   type t_FnGhostWrapper_closure0 = { f0'4: closure0'1 }
-  
+
   let __new_closure0 (f: closure0'1) (return (x: t_FnGhostWrapper_closure0)) = any
     [ return (result: t_FnGhostWrapper_closure0) -> {[@stop_split] [@expl:__new ensures] result.f0'4 = f}
       (! return {result}) ]
-  
+
   predicate contains_Namespace [@inline:trivial] (self: Set.set t_Namespace) (e: t_Namespace) = Set.mem e self
-  
+
   meta "rewrite_def" predicate contains_Namespace
-  
+
   function view_Tokens (self: t_Tokens) : Set.set t_Namespace
-  
+
   predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (view_Tokens self) namespace
-  
+
   predicate inv_refmut_MPInv [@inline:trivial] (_1: MutBorrow.t t_MPInv) = true
-  
+
   meta "rewrite_def" predicate inv_refmut_MPInv
-  
+
   predicate precondition_closure0 (self: closure0'1) (args: MutBorrow.t t_MPInv) =
     let inv = args in closure0'pre self inv
-  
+
   meta "rewrite_def" predicate precondition_closure0
-  
+
   predicate precondition_FnGhostWrapper_closure0 (self: t_FnGhostWrapper_closure0) (args: MutBorrow.t t_MPInv) =
     precondition_closure0 self.f0'4 args
-  
+
   meta "rewrite_def" predicate precondition_FnGhostWrapper_closure0
-  
+
   predicate postcondition_once_closure0 (self: closure0'1) (args: MutBorrow.t t_MPInv) (result: ()) =
     let inv = args in closure0'post'return self inv result
-  
+
   meta "rewrite_def" predicate postcondition_once_closure0
-  
+
   predicate postcondition_once_FnGhostWrapper_closure0 (self: t_FnGhostWrapper_closure0) (args: MutBorrow.t t_MPInv) (result: ()) =
     postcondition_once_closure0 self.f0'4 args result
-  
+
   meta "rewrite_def" predicate postcondition_once_FnGhostWrapper_closure0
-  
+
   let open_MPInv (self: t_AtomicInvariantSC_MPInv) (tokens: t_Tokens) (f: t_FnGhostWrapper_closure0) (return (x: ())) =
   {[@stop_split] [@expl:open_MPInv requires] ([@stop_split] [@expl:open requires #0] contains tokens (namespace_MPInv self))
     /\ ([@stop_split] [@expl:open requires #1] forall t: MutBorrow.t t_MPInv. public_MPInv t.current
@@ -321,7 +321,7 @@ module M_message_passing
           = public_MPInv'0 self
         /\ protocol_MPInv t.current /\ inv_refmut_MPInv t /\ postcondition_once_FnGhostWrapper_closure0 f t result}
       (! return {result}) ]
-  
+
   let closure0'0 [@coma:extspec] (self: closure0'0) (c: MutBorrow.t t_Committer_AtomicBool_bool_unit_SeqCst)
     (return (x: ())) = bb0
     [ bb0 = s0
@@ -347,49 +347,49 @@ module M_message_passing
     | & _11: closure0'1 = Any.any_l ()
     | & _12: MutBorrow.t t_Committer_AtomicBool_bool_unit_SeqCst = Any.any_l () ]
     [ return (result: ()) -> return {result} ]
-  
+
   meta "rewrite_def" predicate closure0'0'pre
-  
+
   meta "rewrite_def" predicate closure0'0'post'return
-  
+
   type t_FnGhostWrapper_closure0'0 = { f0'5: closure0'0 }
-  
+
   let __new_closure0'0 (f: closure0'0) (return (x: t_FnGhostWrapper_closure0'0)) = any
     [ return (result: t_FnGhostWrapper_closure0'0) -> {[@stop_split] [@expl:__new ensures] result.f0'5 = f}
       (! return {result}) ]
-  
+
   let new_FnGhostWrapper_closure0 (x: t_FnGhostWrapper_closure0'0) (return (x'0: t_FnGhostWrapper_closure0'0)) = any
     [ return (result: t_FnGhostWrapper_closure0'0) -> {[@stop_split] [@expl:new ensures] result = x}
       (! return {result}) ]
-  
+
   predicate invariant_ref_AtomicBool [@inline:trivial] (self: t_AtomicBool) = inv_AtomicBool self
-  
+
   meta "rewrite_def" predicate invariant_ref_AtomicBool
-  
+
   predicate inv_ref_AtomicBool [@inline:trivial] (_1: t_AtomicBool) = invariant_ref_AtomicBool _1
-  
+
   meta "rewrite_def" predicate inv_ref_AtomicBool
-  
+
   predicate precondition_closure0'0 (self: closure0'0) (args: MutBorrow.t t_Committer_AtomicBool_bool_unit_SeqCst) =
     let c = args in closure0'0'pre self c
-  
+
   meta "rewrite_def" predicate precondition_closure0'0
-  
+
   predicate precondition_FnGhostWrapper_closure0'0 (self: t_FnGhostWrapper_closure0'0) (args: MutBorrow.t t_Committer_AtomicBool_bool_unit_SeqCst) =
     precondition_closure0'0 self.f0'5 args
-  
+
   meta "rewrite_def" predicate precondition_FnGhostWrapper_closure0'0
-  
+
   predicate postcondition_once_closure0'0 (self: closure0'0) (args: MutBorrow.t t_Committer_AtomicBool_bool_unit_SeqCst) (result: ()) =
     let c = args in closure0'0'post'return self c result
-  
+
   meta "rewrite_def" predicate postcondition_once_closure0'0
-  
+
   predicate postcondition_once_FnGhostWrapper_closure0'0 (self: t_FnGhostWrapper_closure0'0) (args: MutBorrow.t t_Committer_AtomicBool_bool_unit_SeqCst) (result: ()) =
     postcondition_once_closure0'0 self.f0'5 args result
-  
+
   meta "rewrite_def" predicate postcondition_once_FnGhostWrapper_closure0'0
-  
+
   let store_FnGhostWrapper_closure0 (self: t_AtomicBool) (val': bool) (order: t_Ordering)
     (f: t_FnGhostWrapper_closure0'0) (return (x: ())) =
   {[@stop_split] [@expl:store_FnGhostWrapper_closure0 requires] ([@stop_split] [@expl:store 'self' type invariant] inv_ref_AtomicBool self)
@@ -405,12 +405,12 @@ module M_message_passing
         /\ ward_AtomicBool'0 c.current = self
         /\ val_store_AtomicBool c.current = val' /\ postcondition_once_FnGhostWrapper_closure0'0 f c ()}
       (! return {result}) ]
-  
+
   predicate inv_closure0 [@inline:trivial] (_1: closure0) =
     let {c0 = x0; c1 = x1; c2 = x2; c3 = x3} = _1 in inv_ref_AtomicBool x2
-  
+
   meta "rewrite_def" predicate inv_closure0
-  
+
   let closure0'1 [@coma:extspec] (self: closure0) (tokens: t_Tokens) (return (x: ())) =
   {[@stop_split] [@expl:closure 'self' type invariant] inv_closure0 self}
     bb0
@@ -434,7 +434,7 @@ module M_message_passing
       | s10 = new_refmut_Perm_PCell_i32 {_7} (fun (_x: MutBorrow.t t_Perm_PCell_i32) -> [ &_6 <- _x ] s11)
       | s11 = -{resolve_refmut_Perm_PCell_i32 _8}- s12
       | s12 = borrow_mut_i32 {_5} {_6} (fun (_x: MutBorrow.t Int32.t) -> [ &_4 <- _x ] s13)
-      | s13 = [ &_4 <- { _4 with current = (42: Int32.t) } ] s14
+      | s13 = [ &_4 <- { _4 with current = 42: Int32.t } ] s14
       | s14 = -{resolve_refmut_i32 _4}- s15
       | s15 = [ &_15 <- SeqCst ] s16
       | s16 = [ &_18 <- { c0'0 = self.c3; c1'0 = tokens; c2'0 = self.c1 } ] s17
@@ -459,45 +459,45 @@ module M_message_passing
     | & _16: t_FnGhostWrapper_closure0'0 = Any.any_l ()
     | & _17: t_FnGhostWrapper_closure0'0 = Any.any_l ()
     | & _18: closure0'0 = Any.any_l () ] [ return (result: ()) -> return {result} ]
-  
+
   meta "rewrite_def" predicate closure0'1'pre
-  
+
   meta "rewrite_def" predicate closure0'1'post'return
-  
+
   type closure0'2 = {
     c0'2: t_PCell_i32;
     c1'2: t_Perm_PCell_i32;
     c2'2: t_AtomicBool;
     c3'2: t_AtomicInvariantSC_MPInv;
     c4'2: t_Resource_Excl_unit }
-  
+
   type t_Scope
-  
+
   type t_ScopedJoinHandle_unit
-  
+
   predicate inv_Scope (_1: t_Scope)
-  
+
   predicate invariant_ref_Scope [@inline:trivial] (self: t_Scope) = inv_Scope self
-  
+
   meta "rewrite_def" predicate invariant_ref_Scope
-  
+
   predicate inv_ref_Scope [@inline:trivial] (_1: t_Scope) = invariant_ref_Scope _1
-  
+
   meta "rewrite_def" predicate inv_ref_Scope
-  
+
   predicate precondition_closure0'1 (self: closure0) (args: t_Tokens) = let tokens = args in closure0'1'pre self tokens
-  
+
   meta "rewrite_def" predicate precondition_closure0'1
-  
+
   predicate inv_ScopedJoinHandle_unit (_1: t_ScopedJoinHandle_unit)
-  
+
   predicate valid_result_ScopedJoinHandle_unit (self: t_ScopedJoinHandle_unit) (_x: ())
-  
+
   predicate postcondition_once_closure0'1 (self: closure0) (args: t_Tokens) (result: ()) =
     let tokens = args in closure0'1'post'return self tokens result
-  
+
   meta "rewrite_def" predicate postcondition_once_closure0'1
-  
+
   let spawn_closure0 (self: t_Scope) (f: closure0) (return (x: t_ScopedJoinHandle_unit)) =
   {[@stop_split] [@expl:spawn_closure0 requires] ([@stop_split] [@expl:spawn 'self' type invariant] inv_ref_Scope self)
     /\ ([@stop_split] [@expl:spawn 'f' type invariant] inv_closure0 f)
@@ -509,61 +509,61 @@ module M_message_passing
       /\ ([@stop_split] [@expl:spawn ensures] exists t: t_Tokens. (forall ns: t_Namespace. contains t ns)
         /\ (forall r: (). valid_result_ScopedJoinHandle_unit result r -> postcondition_once_closure0'1 f t r))}
       (! return {result}) ]
-  
+
   predicate resolve_ScopedJoinHandle_unit (_1: t_ScopedJoinHandle_unit)
-  
+
   type closure1 = { c0'3: t_Resource_Excl_unit; c1'3: t_AtomicBool; c2'3: t_AtomicInvariantSC_MPInv; c3'3: t_PCell_i32 }
-  
+
   type t_Option_Resource_Excl_unit = None | Some t_Resource_Excl_unit
-  
+
   let new_Option_Resource_Excl_unit (x: t_Option_Resource_Excl_unit) (return (x'0: t_Option_Resource_Excl_unit)) = any
     [ return (result: t_Option_Resource_Excl_unit) -> {[@stop_split] [@expl:new ensures] result = x}
       (! return {result}) ]
-  
+
   type t_Option_Perm_PCell_i32 = None'0 | Some'0 t_Perm_PCell_i32
-  
+
   let new_Option_Perm_PCell_i32 (x: t_Option_Perm_PCell_i32) (return (x'0: t_Option_Perm_PCell_i32)) = any
     [ return (result: t_Option_Perm_PCell_i32) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
-  
+
   type closure4 = {
     c0'4: t_AtomicInvariantSC_MPInv;
     c1'4: MutBorrow.t t_Tokens;
     c2'4: MutBorrow.t t_Option_Resource_Excl_unit;
     c3'4: MutBorrow.t t_Option_Perm_PCell_i32 }
-  
+
   let deref_mut_Ghost_Tokens (self: MutBorrow.t t_Tokens) (return (x: MutBorrow.t t_Tokens)) = any
     [ return (result: MutBorrow.t t_Tokens) -> {[@stop_split] [@expl:deref_mut ensures] result = self}
       (! return {result}) ]
-  
+
   let reborrow (self: MutBorrow.t t_Tokens) (return (x: t_Tokens)) = any
     [ return (result: t_Tokens) -> {[@stop_split] [@expl:reborrow ensures] result = self.current
       /\ self.final = self.current}
       (! return {result}) ]
-  
+
   type t_Committer_AtomicBool_bool_SeqCst_unit
-  
+
   type closure0'3 = {
     c0'5: t_Committer_AtomicBool_bool_SeqCst_unit;
     c1'5: MutBorrow.t t_Option_Resource_Excl_unit;
     c2'5: MutBorrow.t t_Option_Perm_PCell_i32 }
-  
+
   predicate shot_store_AtomicBool'0 (self: t_Committer_AtomicBool_bool_SeqCst_unit)
-  
+
   function ward_AtomicBool'1 (self: t_Committer_AtomicBool_bool_SeqCst_unit) : t_AtomicBool
-  
+
   predicate val_load_AtomicBool'0 (self: t_Committer_AtomicBool_bool_SeqCst_unit)
-  
+
   let shoot_load_AtomicBool (self: t_Committer_AtomicBool_bool_SeqCst_unit) (own: t_Perm_AtomicBool) (return (x: ())) =
   {[@stop_split] [@expl:shoot_load_AtomicBool requires] ([@stop_split] [@expl:shoot_load requires #0] not shot_store_AtomicBool'0 self)
     /\ ([@stop_split] [@expl:shoot_load requires #1] ward_AtomicBool'1 self = ward_AtomicBool own)}
     any
     [ return (result: ()) -> {[@stop_split] [@expl:shoot_load ensures] val_load_AtomicBool'0 self = val_AtomicBool own}
       (! return {result}) ]
-  
+
   let val_load_AtomicBool'1 (self: t_Committer_AtomicBool_bool_SeqCst_unit) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:val_load ensures] result = val_load_AtomicBool'0 self}
       (! return {result}) ]
-  
+
   let elim_Readable (_x: t_State) (return (f0'6: t_Resource_Excl_unit)) = any
     [ _k (f0'6: t_Resource_Excl_unit) -> {Readable f0'6 = _x} (! return {f0'6})
     | _chk -> (! {[@expl:elim Readable] match _x with
@@ -571,15 +571,15 @@ module M_message_passing
         | _ -> false
         end}
       any) ]
-  
+
   let deref_mut_Ghost_Option_Resource_Excl_unit (self: MutBorrow.t t_Option_Resource_Excl_unit)
     (return (x: MutBorrow.t t_Option_Resource_Excl_unit)) = any
     [ return (result: MutBorrow.t t_Option_Resource_Excl_unit) -> {[@stop_split] [@expl:deref_mut ensures] result
       = self}
       (! return {result}) ]
-  
+
   type t_Option_refmut_Resource_Excl_unit = None'1 | Some'1 (MutBorrow.t t_Resource_Excl_unit)
-  
+
   let as_mut_Resource_Excl_unit (self: MutBorrow.t t_Option_Resource_Excl_unit)
     (return (x: t_Option_refmut_Resource_Excl_unit)) = any
     [ return (result: t_Option_refmut_Resource_Excl_unit) ->
@@ -589,21 +589,21 @@ module M_message_passing
       \/ (exists r: MutBorrow.t t_Resource_Excl_unit. result = Some'1 r
         /\ self.current = Some (r.current) /\ self.final = Some (r.final)))}
       (! return {result}) ]
-  
+
   let unwrap_refmut_Resource_Excl_unit (self: t_Option_refmut_Resource_Excl_unit)
     (return (x: MutBorrow.t t_Resource_Excl_unit)) = {[@stop_split] [@expl:unwrap requires] self <> None'1}
     any
     [ return (result: MutBorrow.t t_Resource_Excl_unit) -> {[@stop_split] [@expl:unwrap ensures] Some'1 result = self}
       (! return {result}) ]
-  
+
   type t_Option_Excl_unit = None'2 | Some'2 t_Excl_unit
-  
+
   function op_Excl_unit (self: t_Excl_unit) (_other: t_Excl_unit) : t_Option_Excl_unit = None'2
-  
+
   function commutative_Excl_unit (a: t_Excl_unit) (b: t_Excl_unit) : ()
-  
+
   axiom commutative_Excl_unit_spec: forall a: t_Excl_unit, b: t_Excl_unit. op_Excl_unit a b = op_Excl_unit b a
-  
+
   let valid_op_lemma_Excl_unit (self: MutBorrow.t t_Resource_Excl_unit) (other: t_Resource_Excl_unit) (return (x: ())) =
   {[@stop_split] [@expl:valid_op_lemma requires] id_Excl_unit self.current = id_Excl_unit other}
     any
@@ -613,43 +613,43 @@ module M_message_passing
       /\ ([@stop_split] [@expl:valid_op_lemma ensures #1] op_Excl_unit (val_Excl_unit self.current) (val_Excl_unit other)
       <> None'2)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_Option_Resource_Excl_unit [@inline:trivial] (_1: MutBorrow.t t_Option_Resource_Excl_unit) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Option_Resource_Excl_unit
-  
+
   predicate resolve_refmut_Resource_Excl_unit [@inline:trivial] (_1: MutBorrow.t t_Resource_Excl_unit) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Resource_Excl_unit
-  
+
   let take_Resource_Excl_unit (self: MutBorrow.t t_Option_Resource_Excl_unit)
     (return (x: t_Option_Resource_Excl_unit)) = any
     [ return (result: t_Option_Resource_Excl_unit) -> {[@stop_split] [@expl:take ensures] result = self.current
       /\ self.final = None}
       (! return {result}) ]
-  
+
   let unwrap_Resource_Excl_unit (self: t_Option_Resource_Excl_unit) (return (x: t_Resource_Excl_unit)) =
   {[@stop_split] [@expl:unwrap requires] self <> None}
     any
     [ return (result: t_Resource_Excl_unit) -> {[@stop_split] [@expl:unwrap ensures] Some result = self}
       (! return {result}) ]
-  
+
   let replace_State (dest: MutBorrow.t t_State) (src: t_State) (return (x: t_State)) = any
     [ return (result: t_State) ->
     {[@stop_split] [@expl:replace_State ensures] ([@stop_split] [@expl:replace ensures #0] dest.final = src)
       /\ ([@stop_split] [@expl:replace ensures #1] result = dest.current)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_State [@inline:trivial] (_1: MutBorrow.t t_State) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_State
-  
+
   predicate resolve_refmut_closure0 [@inline:trivial] (_1: MutBorrow.t closure0'3) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_closure0
-  
+
   let elim_Synchronisation (_x: t_State) (return (f0'6: t_Perm_PCell_i32)) = any
     [ _k (f0'6: t_Perm_PCell_i32) -> {Synchronisation f0'6 = _x} (! return {f0'6})
     | _chk -> (! {[@expl:elim Synchronisation] match _x with
@@ -657,21 +657,21 @@ module M_message_passing
         | _ -> false
         end}
       any) ]
-  
+
   let deref_mut_Ghost_Option_Perm_PCell_i32 (self: MutBorrow.t t_Option_Perm_PCell_i32)
     (return (x: MutBorrow.t t_Option_Perm_PCell_i32)) = any
     [ return (result: MutBorrow.t t_Option_Perm_PCell_i32) -> {[@stop_split] [@expl:deref_mut ensures] result = self}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_Option_Perm_PCell_i32 [@inline:trivial] (_1: MutBorrow.t t_Option_Perm_PCell_i32) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Option_Perm_PCell_i32
-  
+
   predicate hist_inv_closure0 (self: closure0'3) (result_state: closure0'3) =
     result_state.c0'5 = self.c0'5
     /\ result_state.c1'5.final = self.c1'5.final /\ result_state.c2'5.final = self.c2'5.final
-  
+
   let closure0'2 [@coma:extspec] (self: MutBorrow.t closure0'3) (inv: MutBorrow.t t_MPInv) (return (x: ())) = bb0
     [ bb0 = s0
       [ s0 = [ &_6 <- inv.current.flag_perm ] s1
@@ -780,54 +780,54 @@ module M_message_passing
     | & _38: MutBorrow.t t_Option_Perm_PCell_i32 = Any.any_l () ]
     [ return (result: ()) -> {[@stop_split] [@expl:closure hist_inv post] hist_inv_closure0 self.current self.final}
       return {result} ]
-  
+
   meta "rewrite_def" predicate closure0'2'pre
-  
+
   meta "rewrite_def" predicate closure0'2'post'return
-  
+
   type t_FnGhostWrapper_closure0'1 = { f0'6: closure0'3 }
-  
+
   let __new_closure0'1 (f: closure0'3) (return (x: t_FnGhostWrapper_closure0'1)) = any
     [ return (result: t_FnGhostWrapper_closure0'1) -> {[@stop_split] [@expl:__new ensures] result.f0'6 = f}
       (! return {result}) ]
-  
+
   predicate precondition_closure0'2 (self: closure0'3) (args: MutBorrow.t t_MPInv) =
     let inv = args in forall bor_self: MutBorrow.t closure0'3. bor_self.current = self -> closure0'2'pre bor_self inv
-  
+
   meta "rewrite_def" predicate precondition_closure0'2
-  
+
   predicate precondition_FnGhostWrapper_closure0'1 (self: t_FnGhostWrapper_closure0'1) (args: MutBorrow.t t_MPInv) =
     precondition_closure0'2 self.f0'6 args
-  
+
   meta "rewrite_def" predicate precondition_FnGhostWrapper_closure0'1
-  
+
   predicate resolve_refmut_Ghost_Option_Perm_PCell_i32 [@inline:trivial] (_1: MutBorrow.t t_Option_Perm_PCell_i32) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Ghost_Option_Perm_PCell_i32
-  
+
   predicate resolve_refmut_Ghost_Option_Resource_Excl_unit [@inline:trivial] (_1: MutBorrow.t t_Option_Resource_Excl_unit) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Ghost_Option_Resource_Excl_unit
-  
+
   predicate resolve_closure0 [@inline:trivial] (_1: closure0'3) =
     resolve_refmut_Ghost_Option_Perm_PCell_i32 _1.c2'5 /\ resolve_refmut_Ghost_Option_Resource_Excl_unit _1.c1'5
-  
+
   meta "rewrite_def" predicate resolve_closure0
-  
+
   predicate postcondition_once_closure0'2 (self: closure0'3) (args: MutBorrow.t t_MPInv) (result: ()) =
     let inv = args in exists e: closure0'3. (exists bor_self: MutBorrow.t closure0'3. bor_self.current = self
           /\ bor_self.final = e /\ closure0'2'post'return bor_self inv result /\ hist_inv_closure0 self e)
       /\ resolve_closure0 e
-  
+
   meta "rewrite_def" predicate postcondition_once_closure0'2
-  
+
   predicate postcondition_once_FnGhostWrapper_closure0'1 (self: t_FnGhostWrapper_closure0'1) (args: MutBorrow.t t_MPInv) (result: ()) =
     postcondition_once_closure0'2 self.f0'6 args result
-  
+
   meta "rewrite_def" predicate postcondition_once_FnGhostWrapper_closure0'1
-  
+
   let open_MPInv'0 (self: t_AtomicInvariantSC_MPInv) (tokens: t_Tokens) (f: t_FnGhostWrapper_closure0'1)
     (return (x: ())) =
   {[@stop_split] [@expl:open_MPInv requires] ([@stop_split] [@expl:open requires #0] contains tokens (namespace_MPInv self))
@@ -842,20 +842,20 @@ module M_message_passing
           = public_MPInv'0 self
         /\ protocol_MPInv t.current /\ inv_refmut_MPInv t /\ postcondition_once_FnGhostWrapper_closure0'1 f t result}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_Tokens [@inline:trivial] (_1: MutBorrow.t t_Tokens) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Tokens
-  
+
   predicate resolve_refmut_closure4 [@inline:trivial] (_1: MutBorrow.t closure4) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_closure4
-  
+
   predicate hist_inv_closure4 (self: closure4) (result_state: closure4) =
     result_state.c0'4 = self.c0'4
     /\ result_state.c1'4.final = self.c1'4.final
     /\ result_state.c2'4.final = self.c2'4.final /\ result_state.c3'4.final = self.c3'4.final
-  
+
   let closure4 [@coma:extspec] (self: MutBorrow.t closure4) (c: t_Committer_AtomicBool_bool_SeqCst_unit)
     (return (x: ())) = bb0
     [ bb0 = s0
@@ -902,52 +902,52 @@ module M_message_passing
     | & _16: MutBorrow.t t_Option_Perm_PCell_i32 = Any.any_l () ]
     [ return (result: ()) -> {[@stop_split] [@expl:closure hist_inv post] hist_inv_closure4 self.current self.final}
       return {result} ]
-  
+
   meta "rewrite_def" predicate closure4'pre
-  
+
   meta "rewrite_def" predicate closure4'post'return
-  
+
   type t_FnGhostWrapper_closure4 = { f0'7: closure4 }
-  
+
   let __new_closure4 (f: closure4) (return (x: t_FnGhostWrapper_closure4)) = any
     [ return (result: t_FnGhostWrapper_closure4) -> {[@stop_split] [@expl:__new ensures] result.f0'7 = f}
       (! return {result}) ]
-  
+
   let new_FnGhostWrapper_closure4 (x: t_FnGhostWrapper_closure4) (return (x'0: t_FnGhostWrapper_closure4)) = any
     [ return (result: t_FnGhostWrapper_closure4) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
-  
+
   predicate precondition_closure4 (self: closure4) (args: t_Committer_AtomicBool_bool_SeqCst_unit) =
     let c = args in forall bor_self: MutBorrow.t closure4. bor_self.current = self -> closure4'pre bor_self c
-  
+
   meta "rewrite_def" predicate precondition_closure4
-  
+
   predicate precondition_FnGhostWrapper_closure4 (self: t_FnGhostWrapper_closure4) (args: t_Committer_AtomicBool_bool_SeqCst_unit) =
     precondition_closure4 self.f0'7 args
-  
+
   meta "rewrite_def" predicate precondition_FnGhostWrapper_closure4
-  
+
   predicate resolve_refmut_Ghost_Tokens [@inline:trivial] (_1: MutBorrow.t t_Tokens) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Ghost_Tokens
-  
+
   predicate resolve_closure4 [@inline:trivial] (_1: closure4) =
     resolve_refmut_Ghost_Option_Perm_PCell_i32 _1.c3'4
     /\ resolve_refmut_Ghost_Option_Resource_Excl_unit _1.c2'4 /\ resolve_refmut_Ghost_Tokens _1.c1'4
-  
+
   meta "rewrite_def" predicate resolve_closure4
-  
+
   predicate postcondition_once_closure4 (self: closure4) (args: t_Committer_AtomicBool_bool_SeqCst_unit) (result: ()) =
     let c = args in exists e: closure4. (exists bor_self: MutBorrow.t closure4. bor_self.current = self
           /\ bor_self.final = e /\ closure4'post'return bor_self c result /\ hist_inv_closure4 self e)
       /\ resolve_closure4 e
-  
+
   meta "rewrite_def" predicate postcondition_once_closure4
-  
+
   predicate postcondition_once_FnGhostWrapper_closure4 (self: t_FnGhostWrapper_closure4) (args: t_Committer_AtomicBool_bool_SeqCst_unit) (result: ()) =
     postcondition_once_closure4 self.f0'7 args result
-  
+
   meta "rewrite_def" predicate postcondition_once_FnGhostWrapper_closure4
-  
+
   let load_FnGhostWrapper_closure4 (self: t_AtomicBool) (order: t_Ordering) (f: t_FnGhostWrapper_closure4)
     (return (x: bool)) =
   {[@stop_split] [@expl:load_FnGhostWrapper_closure4 requires] ([@stop_split] [@expl:load 'self' type invariant] inv_ref_AtomicBool self)
@@ -960,9 +960,9 @@ module M_message_passing
         /\ ward_AtomicBool'1 c = self
         /\ val_load_AtomicBool'0 c = result /\ postcondition_once_FnGhostWrapper_closure4 f c ()}
       (! return {result}) ]
-  
+
   type t_Option_refmut_Perm_PCell_i32 = None'3 | Some'3 (MutBorrow.t t_Perm_PCell_i32)
-  
+
   let as_mut_Perm_PCell_i32 (self: MutBorrow.t t_Option_Perm_PCell_i32) (return (x: t_Option_refmut_Perm_PCell_i32)) =
   any
     [ return (result: t_Option_refmut_Perm_PCell_i32) ->
@@ -972,18 +972,18 @@ module M_message_passing
       \/ (exists r: MutBorrow.t t_Perm_PCell_i32. result = Some'3 r
         /\ self.current = Some'0 (r.current) /\ self.final = Some'0 (r.final)))}
       (! return {result}) ]
-  
+
   let unwrap_refmut_Perm_PCell_i32 (self: t_Option_refmut_Perm_PCell_i32) (return (x: MutBorrow.t t_Perm_PCell_i32)) =
   {[@stop_split] [@expl:unwrap requires] self <> None'3}
     any
     [ return (result: MutBorrow.t t_Perm_PCell_i32) -> {[@stop_split] [@expl:unwrap ensures] Some'3 result = self}
       (! return {result}) ]
-  
+
   predicate inv_closure1 [@inline:trivial] (_1: closure1) =
     let {c0'3 = x0; c1'3 = x1; c2'3 = x2; c3'3 = x3} = _1 in inv_ref_AtomicBool x1
-  
+
   meta "rewrite_def" predicate inv_closure1
-  
+
   let closure1 [@coma:extspec] (self: closure1) (tokens: t_Tokens) (return (x: ())) =
   {[@stop_split] [@expl:closure 'self' type invariant] inv_closure1 self}
     bb0
@@ -1066,20 +1066,20 @@ module M_message_passing
     | & res: Int32.t = Any.any_l ()
     | & _40: MutBorrow.t Int32.t = Any.any_l ()
     | & _44: bool = Any.any_l () ] [ return (result: ()) -> return {result} ]
-  
+
   meta "rewrite_def" predicate closure1'pre
-  
+
   meta "rewrite_def" predicate closure1'post'return
-  
+
   predicate precondition_closure1 (self: closure1) (args: t_Tokens) = let tokens = args in closure1'pre self tokens
-  
+
   meta "rewrite_def" predicate precondition_closure1
-  
+
   predicate postcondition_once_closure1 (self: closure1) (args: t_Tokens) (result: ()) =
     let tokens = args in closure1'post'return self tokens result
-  
+
   meta "rewrite_def" predicate postcondition_once_closure1
-  
+
   let spawn_closure1 (self: t_Scope) (f: closure1) (return (x: t_ScopedJoinHandle_unit)) =
   {[@stop_split] [@expl:spawn_closure1 requires] ([@stop_split] [@expl:spawn 'self' type invariant] inv_ref_Scope self)
     /\ ([@stop_split] [@expl:spawn 'f' type invariant] inv_closure1 f)
@@ -1091,12 +1091,12 @@ module M_message_passing
       /\ ([@stop_split] [@expl:spawn ensures] exists t: t_Tokens. (forall ns: t_Namespace. contains t ns)
         /\ (forall r: (). valid_result_ScopedJoinHandle_unit result r -> postcondition_once_closure1 f t r))}
       (! return {result}) ]
-  
+
   predicate inv_closure0'0 [@inline:trivial] (_1: closure0'2) =
     let {c0'2 = x0; c1'2 = x1; c2'2 = x2; c3'2 = x3; c4'2 = x4} = _1 in inv_ref_AtomicBool x2
-  
+
   meta "rewrite_def" predicate inv_closure0'0
-  
+
   let closure0'3 [@coma:extspec] (self: closure0'2) (s: t_Scope) (return (x: ())) =
   {[@stop_split] [@expl:closure0 requires] ([@stop_split] [@expl:closure 'self' type invariant] inv_closure0'0 self)
     /\ ([@stop_split] [@expl:closure 's' type invariant] inv_ref_Scope s)}
@@ -1118,20 +1118,20 @@ module M_message_passing
     | & _5: closure0 = Any.any_l ()
     | & _9: t_ScopedJoinHandle_unit = Any.any_l ()
     | & _11: closure1 = Any.any_l () ] [ return (result: ()) -> return {result} ]
-  
+
   meta "rewrite_def" predicate closure0'3'pre
-  
+
   meta "rewrite_def" predicate closure0'3'post'return
-  
+
   predicate precondition_closure0'3 (self: closure0'2) (args: t_Scope) = let s = args in closure0'3'pre self s
-  
+
   meta "rewrite_def" predicate precondition_closure0'3
-  
+
   predicate postcondition_once_closure0'3 (self: closure0'2) (args: t_Scope) (result: ()) =
     let s = args in closure0'3'post'return self s result
-  
+
   meta "rewrite_def" predicate postcondition_once_closure0'3
-  
+
   let scope_closure0 (f: closure0'2) (return (x: ())) =
   {[@stop_split] [@expl:scope_closure0 requires] ([@stop_split] [@expl:scope 'f' type invariant] inv_closure0'0 f)
     /\ ([@stop_split] [@expl:scope requires] forall s: t_Scope. inv_ref_Scope s -> precondition_closure0'3 f s)}
@@ -1139,17 +1139,17 @@ module M_message_passing
     [ return (result: ()) -> {[@stop_split] [@expl:scope ensures] exists s: t_Scope. inv_ref_Scope s
         /\ postcondition_once_closure0'3 f s result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let message_passing (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = new {false} (fun (_x: tup2_AtomicBool_Ghost_Perm_AtomicBool) -> [ &_3 <- _x ] s1)
       | s1 = [ &flag <- _3.f0 ] s2
       | s2 = [ &flag_perm'0 <- _3.f1 ] s3
-      | s3 = new_i32 {(0: Int32.t)} (fun (_x: tup2_PCell_i32_Ghost_Perm_PCell_i32) -> [ &_6 <- _x ] s4)
+      | s3 = new_i32 {0: Int32.t} (fun (_x: tup2_PCell_i32_Ghost_Perm_PCell_i32) -> [ &_6 <- _x ] s4)
       | s4 = [ &data <- _6.f0'0 ] s5
       | s5 = [ &data_perm <- _6.f1'0 ] s6
       | s6 = [ &_10 <- { f0'1 = () } ] s7

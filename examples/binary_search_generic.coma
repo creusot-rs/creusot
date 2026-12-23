@@ -3,114 +3,114 @@ module M_binary_search
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_Vec_T_Global
-  
+
   type t_T
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate invariant_ref_T [@inline:trivial] (self: t_T) = inv_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_T
-  
+
   predicate inv_ref_T [@inline:trivial] (_1: t_T) = invariant_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_T
-  
+
   predicate invariant_Seq_T [@inline:trivial] (self: Seq.seq t_T) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_T (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_T
-  
+
   predicate inv_Seq_T [@inline:trivial] (_1: Seq.seq t_T) = invariant_Seq_T _1
-  
+
   meta "rewrite_def" predicate inv_Seq_T
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_T_Global (self: t_Vec_T_Global) : Seq.seq t_T
-  
+
   axiom view_Vec_T_Global_spec:
     forall self: t_Vec_T_Global [view_Vec_T_Global self]. Seq.length (view_Vec_T_Global self) <= UInt64.t'int const_MAX
-  
+
   predicate invariant_Vec_T_Global (self: t_Vec_T_Global) = inv_Seq_T (view_Vec_T_Global self)
-  
+
   predicate inv_Vec_T_Global (_1: t_Vec_T_Global)
-  
+
   axiom inv_axiom: forall _1: t_Vec_T_Global [inv_Vec_T_Global _1]. inv_Vec_T_Global _1 -> invariant_Vec_T_Global _1
-  
+
   predicate invariant_ref_Vec_T_Global [@inline:trivial] (self: t_Vec_T_Global) = inv_Vec_T_Global self
-  
+
   meta "rewrite_def" predicate invariant_ref_Vec_T_Global
-  
+
   predicate inv_ref_Vec_T_Global [@inline:trivial] (_1: t_Vec_T_Global) = invariant_ref_Vec_T_Global _1
-  
+
   meta "rewrite_def" predicate inv_ref_Vec_T_Global
-  
+
   let len_T (self: t_Vec_T_Global) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:len 'self' type invariant] inv_ref_Vec_T_Global self}
     any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] UInt64.t'int result
       = Seq.length (view_Vec_T_Global self)}
       (! return {result}) ]
-  
+
   predicate resolve_T (_1: t_T)
-  
+
   type t_Result_usize_usize = Ok UInt64.t | Err UInt64.t
-  
+
   type t_DeepModelTy
-  
+
   predicate le_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
-  
+
   predicate lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy)
-  
+
   function le_lt_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy) : ()
-  
+
   axiom le_lt_log_DeepModelTy_spec: forall self: t_DeepModelTy, other: t_DeepModelTy. le_log_DeepModelTy self other
       = (lt_log_DeepModelTy self other \/ self = other)
-  
+
   function transitive_DeepModelTy (x: t_DeepModelTy) (y: t_DeepModelTy) (z: t_DeepModelTy) : ()
-  
+
   axiom transitive_DeepModelTy_spec: forall x: t_DeepModelTy, y: t_DeepModelTy, z: t_DeepModelTy. lt_log_DeepModelTy x y
       -> lt_log_DeepModelTy y z -> lt_log_DeepModelTy x z
-  
+
   function irreflexive_DeepModelTy (self: t_DeepModelTy) : ()
-  
+
   axiom irreflexive_DeepModelTy_spec: forall self: t_DeepModelTy. not lt_log_DeepModelTy self self
-  
+
   function deep_model_T (self: t_T) : t_DeepModelTy
-  
+
   function index_Vec_T_Global [@inline:trivial] (self: t_Vec_T_Global) (ix: int) : t_T =
     Seq.get (view_Vec_T_Global self) ix
-  
+
   meta "rewrite_def" function index_Vec_T_Global
-  
+
   function deep_model_Vec_T_Global (self: t_Vec_T_Global) : Seq.seq t_DeepModelTy
-  
+
   axiom deep_model_Vec_T_Global_spec:
     forall self: t_Vec_T_Global [deep_model_Vec_T_Global self]. Seq.length (view_Vec_T_Global self)
       = Seq.length (deep_model_Vec_T_Global self)
-  
+
   axiom deep_model_Vec_T_Global_spec'0: forall self: t_Vec_T_Global [deep_model_Vec_T_Global self]. forall i: int. 0
             <= i
           /\ i < Seq.length (view_Vec_T_Global self)
         -> Seq.get (deep_model_Vec_T_Global self) i = deep_model_T (index_Vec_T_Global self i)
-  
+
   function deep_model_ref_Vec_T_Global [@inline:trivial] (self: t_Vec_T_Global) : Seq.seq t_DeepModelTy =
     deep_model_Vec_T_Global self
-  
+
   meta "rewrite_def" function deep_model_ref_Vec_T_Global
-  
+
   predicate in_bounds_usize [@inline:trivial] (self: UInt64.t) (seq: Seq.seq t_T) = UInt64.t'int self < Seq.length seq
-  
+
   meta "rewrite_def" predicate in_bounds_usize
-  
+
   predicate has_value_usize [@inline:trivial] (self: UInt64.t) (seq: Seq.seq t_T) (out: t_T) =
     Seq.get seq (UInt64.t'int self) = out
-  
+
   meta "rewrite_def" predicate has_value_usize
-  
+
   let index_Vec_T_Global'0 (self: t_Vec_T_Global) (index: UInt64.t) (return (x: t_T)) =
   {[@stop_split] [@expl:index_Vec_T_Global requires] ([@stop_split] [@expl:index 'self' type invariant] inv_ref_Vec_T_Global self)
     /\ ([@stop_split] [@expl:index requires] in_bounds_usize index (view_Vec_T_Global self))}
@@ -119,88 +119,88 @@ module M_binary_search
     {[@stop_split] [@expl:index_Vec_T_Global ensures] ([@stop_split] [@expl:index result type invariant] inv_ref_T result)
       /\ ([@stop_split] [@expl:index ensures] has_value_usize index (view_Vec_T_Global self) result)}
       (! return {result}) ]
-  
+
   type tup2_ref_T_ref_T = { f0: t_T; f1: t_T }
-  
+
   predicate precondition_gt (self: ()) (args: tup2_ref_T_ref_T)
-  
+
   axiom precondition_fndef:
     forall args: tup2_ref_T_ref_T [precondition_gt () args]. (let {f0 = self; f1 = other} = args in inv_ref_T self
         /\ inv_ref_T other) -> precondition_gt () args
-  
+
   predicate gt_log_DeepModelTy [@inline:trivial] (self: t_DeepModelTy) (other: t_DeepModelTy) =
     lt_log_DeepModelTy other self
-  
+
   meta "rewrite_def" predicate gt_log_DeepModelTy
-  
+
   function deep_model_ref_T [@inline:trivial] (self: t_T) : t_DeepModelTy = deep_model_T self
-  
+
   meta "rewrite_def" function deep_model_ref_T
-  
+
   predicate postcondition_gt (self: ()) (args: tup2_ref_T_ref_T) (result: bool)
-  
+
   axiom postcondition_fndef:
     forall args: tup2_ref_T_ref_T, result: bool [postcondition_gt () args result]. postcondition_gt () args result
       -> (let {f0 = self; f1 = other} = args in result
       = gt_log_DeepModelTy (deep_model_ref_T self) (deep_model_ref_T other))
-  
+
   predicate postcondition_once_gt (self: ()) (args: tup2_ref_T_ref_T) (result: bool) = postcondition_gt self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_gt
-  
+
   let gt_T (self: t_T) (other: t_T) (return (x: bool)) =
   {[@stop_split] [@expl:gt requires] precondition_gt () { f0 = self; f1 = other }}
     any
     [ return (result: bool) -> {[@stop_split] [@expl:gt ensures] postcondition_once_gt () { f0 = self;
                                                                                             f1 = other } result}
       (! return {result}) ]
-  
+
   type t_Ordering = Less | Equal | Greater
-  
+
   predicate precondition_cmp (self: ()) (args: tup2_ref_T_ref_T)
-  
+
   axiom precondition_fndef'0:
     forall args: tup2_ref_T_ref_T [precondition_cmp () args]. (let {f0 = self; f1 = other} = args in inv_ref_T self
         /\ inv_ref_T other) -> precondition_cmp () args
-  
+
   function lt_log_total_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy) : ()
-  
+
   axiom lt_log_total_DeepModelTy_spec: forall self: t_DeepModelTy, other: t_DeepModelTy. lt_log_DeepModelTy self other
       \/ self = other \/ lt_log_DeepModelTy other self
-  
+
   function cmp_log_DeepModelTy (self: t_DeepModelTy) (other: t_DeepModelTy) : t_Ordering = if self = other then
       Equal
     else
       if lt_log_DeepModelTy self other then Less else Greater
-  
-  
+
+
   predicate postcondition_cmp (self: ()) (args: tup2_ref_T_ref_T) (result: t_Ordering)
-  
+
   axiom postcondition_fndef'0:
     forall args: tup2_ref_T_ref_T, result: t_Ordering [postcondition_cmp () args result]. postcondition_cmp () args result
       -> (let {f0 = self; f1 = other} = args in result = cmp_log_DeepModelTy (deep_model_T self) (deep_model_T other))
-  
+
   predicate postcondition_once_cmp (self: ()) (args: tup2_ref_T_ref_T) (result: t_Ordering) =
     postcondition_cmp self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_cmp
-  
+
   let cmp_T (self: t_T) (other: t_T) (return (x: t_Ordering)) =
   {[@stop_split] [@expl:cmp requires] precondition_cmp () { f0 = self; f1 = other }}
     any
     [ return (result: t_Ordering) -> {[@stop_split] [@expl:cmp ensures] postcondition_once_cmp () { f0 = self;
                                                                                                     f1 = other } result}
       (! return {result}) ]
-  
+
   predicate sorted_range_DeepModelTy (s: Seq.seq t_DeepModelTy) (l: int) (u: int) =
     forall i: int, j: int. l <= i /\ i <= j /\ j < u -> le_log_DeepModelTy (Seq.get s i) (Seq.get s j)
-  
+
   predicate sorted_DeepModelTy (s: Seq.seq t_DeepModelTy) = sorted_range_DeepModelTy s 0 (Seq.length s)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let binary_search_T (arr: t_Vec_T_Global) (elem: t_T) (return (x: t_Result_usize_usize)) =
   {[@stop_split] [@expl:binary_search_T requires] ([@stop_split] [@expl:binary_search 'arr' type invariant] inv_ref_Vec_T_Global arr)
     /\ ([@stop_split] [@expl:binary_search 'elem' type invariant] inv_T elem)
@@ -217,7 +217,7 @@ module M_binary_search
       | s2 = [ &_ret <- Err (0: UInt64.t) ] s3
       | s3 = return {_ret} ]
     | bb3 = s0
-      [ s0 = len_T {arr} (fun (_x: UInt64.t) -> [ &size <- _x ] s1) | s1 = [ &base <- (0: UInt64.t) ] s2 | s2 = bb5 ]
+      [ s0 = len_T {arr} (fun (_x: UInt64.t) -> [ &size <- _x ] s1) | s1 = [ &base <- 0: UInt64.t ] s2 | s2 = bb5 ]
     | bb5 = bb5
       [ bb5 = {[@expl:loop invariant #0] 0 < UInt64.t'int size
         /\ UInt64.t'int size + UInt64.t'int base <= Seq.length (view_Vec_T_Global arr)}
@@ -232,7 +232,7 @@ module M_binary_search
         [ bb7 = s0
           [ s0 = [ &_44 <- (2: UInt64.t) = (0: UInt64.t) ] s1
           | s1 = {[@expl:division by zero] not _44} s2
-          | s2 = UInt64.div {size} {(2: UInt64.t)} (fun (_x: UInt64.t) -> [ &half <- _x ] s3)
+          | s2 = UInt64.div {size} {2: UInt64.t} (fun (_x: UInt64.t) -> [ &half <- _x ] s3)
           | s3 = UInt64.add {base} {half} (fun (_x: UInt64.t) -> [ &mid <- _x ] s4)
           | s4 = index_Vec_T_Global'0 {arr} {mid} (fun (_x: t_T) -> [ &_51 <- _x ] s5)
           | s5 = gt_T {_51} {elem} (fun (_x: bool) -> [ &_49 <- _x ] s6)
@@ -254,7 +254,7 @@ module M_binary_search
     | bb20 = s0 [ s0 = [ &_ret <- Err base ] s1 | s1 = return {_ret} ]
     | bb22 = s0 [ s0 = [ &_ret <- Ok base ] s1 | s1 = return {_ret} ]
     | bb21 = s0
-      [ s0 = UInt64.add {base} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &_67 <- _x ] s1)
+      [ s0 = UInt64.add {base} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &_67 <- _x ] s1)
       | s1 = [ &_ret <- Err _67 ] s2
       | s2 = return {_ret} ] ]
     [ & _ret: t_Result_usize_usize = Any.any_l ()

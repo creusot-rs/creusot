@@ -1,15 +1,15 @@
 module M_dumb_nonlinear_arith
   use creusot.int.UInt64
   use int.Int
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant a : UInt64.t
-  
+
   function dumb_nonlinear_arith (a: UInt64.t) : ()
-  
+
   goal vc_dumb_nonlinear_arith: UInt64.t'int a <= 1000
     -> ([@stop_split] [@expl:dumb_nonlinear_arith ensures] UInt64.t'int a * UInt64.t'int a <= 1000000)
 end
@@ -19,33 +19,33 @@ module M_impl_Board__available (* Board *)
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_Point = { x: Int64.t; y: Int64.t }
-  
+
   type t_Vec_Vec_usize_Global_Global
-  
+
   type t_Board = { size: UInt64.t; field: t_Vec_Vec_usize_Global_Global }
-  
+
   type t_Vec_usize_Global
-  
+
   predicate in_bounds_usize [@inline:trivial] (self: UInt64.t) (seq: Seq.seq t_Vec_usize_Global) =
     UInt64.t'int self < Seq.length seq
-  
+
   meta "rewrite_def" predicate in_bounds_usize
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_Vec_usize_Global_Global (self: t_Vec_Vec_usize_Global_Global) : Seq.seq t_Vec_usize_Global
-  
+
   axiom view_Vec_Vec_usize_Global_Global_spec:
     forall self: t_Vec_Vec_usize_Global_Global [view_Vec_Vec_usize_Global_Global self]. Seq.length (view_Vec_Vec_usize_Global_Global self)
       <= UInt64.t'int const_MAX
-  
+
   predicate has_value_usize [@inline:trivial] (self: UInt64.t) (seq: Seq.seq t_Vec_usize_Global) (out: t_Vec_usize_Global) =
     Seq.get seq (UInt64.t'int self) = out
-  
+
   meta "rewrite_def" predicate has_value_usize
-  
+
   let index_Vec_Vec_usize_Global_Global (self: t_Vec_Vec_usize_Global_Global) (index: UInt64.t)
     (return (x'0: t_Vec_usize_Global)) =
   {[@stop_split] [@expl:index requires] in_bounds_usize index (view_Vec_Vec_usize_Global_Global self)}
@@ -53,49 +53,49 @@ module M_impl_Board__available (* Board *)
     [ return (result: t_Vec_usize_Global) ->
     {[@stop_split] [@expl:index ensures] has_value_usize index (view_Vec_Vec_usize_Global_Global self) result}
       (! return {result}) ]
-  
+
   predicate in_bounds_usize'0 [@inline:trivial] (self: UInt64.t) (seq: Seq.seq UInt64.t) =
     UInt64.t'int self < Seq.length seq
-  
+
   meta "rewrite_def" predicate in_bounds_usize'0
-  
+
   function view_Vec_usize_Global (self: t_Vec_usize_Global) : Seq.seq UInt64.t
-  
+
   axiom view_Vec_usize_Global_spec:
     forall self: t_Vec_usize_Global [view_Vec_usize_Global self]. Seq.length (view_Vec_usize_Global self)
       <= UInt64.t'int const_MAX
-  
+
   predicate has_value_usize'0 [@inline:trivial] (self: UInt64.t) (seq: Seq.seq UInt64.t) (out: UInt64.t) =
     Seq.get seq (UInt64.t'int self) = out
-  
+
   meta "rewrite_def" predicate has_value_usize'0
-  
+
   let index_Vec_usize_Global (self: t_Vec_usize_Global) (index: UInt64.t) (return (x'0: UInt64.t)) =
   {[@stop_split] [@expl:index requires] in_bounds_usize'0 index (view_Vec_usize_Global self)}
     any
     [ return (result: UInt64.t) ->
     {[@stop_split] [@expl:index ensures] has_value_usize'0 index (view_Vec_usize_Global self) result}
       (! return {result}) ]
-  
+
   function index_Vec_Vec_usize_Global_Global'0 [@inline:trivial] (self: t_Vec_Vec_usize_Global_Global) (ix: int) : t_Vec_usize_Global
    = Seq.get (view_Vec_Vec_usize_Global_Global self) ix
-  
+
   meta "rewrite_def" function index_Vec_Vec_usize_Global_Global'0
-  
+
   predicate wf (self: t_Board) =
     UInt64.t'int self.size <= 1000
     /\ Seq.length (view_Vec_Vec_usize_Global_Global self.field) = UInt64.t'int self.size
     /\ (forall i: int. 0 <= i /\ i < UInt64.t'int self.size
       -> Seq.length (view_Vec_usize_Global (index_Vec_Vec_usize_Global_Global'0 self.field i)) = UInt64.t'int self.size)
-  
+
   predicate in_bounds (self: t_Board) (p: t_Point) =
     0 <= Int64.to_int p.x
     /\ Int64.to_int p.x < UInt64.t'int self.size /\ 0 <= Int64.to_int p.y /\ Int64.to_int p.y < UInt64.t'int self.size
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let available (self: t_Board) (p: t_Point) (return (x'0: bool)) = {[@stop_split] [@expl:available requires] wf self}
     (! bb0
     [ bb0 = s0
@@ -142,24 +142,24 @@ module M_impl_Board__count_degree (* Board *)
   use seq.Seq
   use creusot.int.Int64
   use int.Int
-  
+
   type t_Vec_tup2_isize_isize_Global
-  
+
   type tup2_isize_isize = { f0: Int64.t; f1: Int64.t }
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_tup2_isize_isize_Global (self: t_Vec_tup2_isize_isize_Global) : Seq.seq tup2_isize_isize
-  
+
   axiom view_Vec_tup2_isize_isize_Global_spec:
     forall self: t_Vec_tup2_isize_isize_Global [view_Vec_tup2_isize_isize_Global self]. Seq.length (view_Vec_tup2_isize_isize_Global self)
       <= UInt64.t'int const_MAX
-  
+
   function index_Vec_tup2_isize_isize_Global [@inline:trivial] (self: t_Vec_tup2_isize_isize_Global) (ix: int) : tup2_isize_isize
    = Seq.get (view_Vec_tup2_isize_isize_Global self) ix
-  
+
   meta "rewrite_def" function index_Vec_tup2_isize_isize_Global
-  
+
   let moves (return (x: t_Vec_tup2_isize_isize_Global)) = any
     [ return (result: t_Vec_tup2_isize_isize_Global) ->
     {[@stop_split] [@expl:moves ensures] ([@stop_split] [@expl:moves ensures #0] Seq.length (view_Vec_tup2_isize_isize_Global result)
@@ -170,13 +170,13 @@ module M_impl_Board__count_degree (* Board *)
         /\ - 2 <= Int64.to_int (index_Vec_tup2_isize_isize_Global result i).f1
         /\ Int64.to_int (index_Vec_tup2_isize_isize_Global result i).f1 <= 2)}
       (! return {result}) ]
-  
+
   type t_IntoIter_tup2_isize_isize_Global
-  
+
   predicate inv_IntoIter_tup2_isize_isize_Global (_1: t_IntoIter_tup2_isize_isize_Global)
-  
+
   function view_IntoIter_tup2_isize_isize_Global (self: t_IntoIter_tup2_isize_isize_Global) : Seq.seq tup2_isize_isize
-  
+
   let into_iter_Vec_tup2_isize_isize_Global (self: t_Vec_tup2_isize_isize_Global)
     (return (x: t_IntoIter_tup2_isize_isize_Global)) = any
     [ return (result: t_IntoIter_tup2_isize_isize_Global) ->
@@ -184,19 +184,19 @@ module M_impl_Board__count_degree (* Board *)
       /\ ([@stop_split] [@expl:into_iter ensures] view_Vec_tup2_isize_isize_Global self
       = view_IntoIter_tup2_isize_isize_Global result)}
       (! return {result}) ]
-  
+
   type t_Option_tup2_isize_isize = None | Some tup2_isize_isize
-  
+
   predicate invariant_refmut_IntoIter_tup2_isize_isize_Global [@inline:trivial] (self: MutBorrow.t t_IntoIter_tup2_isize_isize_Global) =
     inv_IntoIter_tup2_isize_isize_Global self.current /\ inv_IntoIter_tup2_isize_isize_Global self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_IntoIter_tup2_isize_isize_Global
-  
+
   predicate inv_refmut_IntoIter_tup2_isize_isize_Global [@inline:trivial] (_1: MutBorrow.t t_IntoIter_tup2_isize_isize_Global) =
     invariant_refmut_IntoIter_tup2_isize_isize_Global _1
-  
+
   meta "rewrite_def" predicate inv_refmut_IntoIter_tup2_isize_isize_Global
-  
+
   predicate produces_IntoIter_tup2_isize_isize_Global (self: t_IntoIter_tup2_isize_isize_Global) (visited: Seq.seq tup2_isize_isize) (rhs: t_IntoIter_tup2_isize_isize_Global) =
     Seq.length (view_IntoIter_tup2_isize_isize_Global self)
       = Seq.length visited + Seq.length (view_IntoIter_tup2_isize_isize_Global rhs)
@@ -205,38 +205,38 @@ module M_impl_Board__count_degree (* Board *)
     /\ (forall i: int. 0 <= i /\ i < Seq.length (view_IntoIter_tup2_isize_isize_Global rhs)
       -> Seq.get (view_IntoIter_tup2_isize_isize_Global rhs) i
       = Seq.get (view_IntoIter_tup2_isize_isize_Global self) (Seq.length visited + i))
-  
+
   function produces_trans_IntoIter_tup2_isize_isize_Global (a: t_IntoIter_tup2_isize_isize_Global) (ab: Seq.seq tup2_isize_isize) (b: t_IntoIter_tup2_isize_isize_Global) (bc: Seq.seq tup2_isize_isize) (c: t_IntoIter_tup2_isize_isize_Global) : ()
-  
+
   axiom produces_trans_IntoIter_tup2_isize_isize_Global_spec:
     forall a: t_IntoIter_tup2_isize_isize_Global, ab: Seq.seq tup2_isize_isize, b: t_IntoIter_tup2_isize_isize_Global, bc: Seq.seq tup2_isize_isize, c: t_IntoIter_tup2_isize_isize_Global. produces_IntoIter_tup2_isize_isize_Global a ab b
       -> produces_IntoIter_tup2_isize_isize_Global b bc c
       -> produces_IntoIter_tup2_isize_isize_Global a (Seq.(++) ab bc) c
-  
+
   function produces_refl_IntoIter_tup2_isize_isize_Global (self: t_IntoIter_tup2_isize_isize_Global) : ()
-  
+
   axiom produces_refl_IntoIter_tup2_isize_isize_Global_spec:
     forall self: t_IntoIter_tup2_isize_isize_Global. produces_IntoIter_tup2_isize_isize_Global self (Seq.empty: Seq.seq tup2_isize_isize) self
-  
+
   predicate resolve_refmut_IntoIter_tup2_isize_isize_Global [@inline:trivial] (_1: MutBorrow.t t_IntoIter_tup2_isize_isize_Global) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_IntoIter_tup2_isize_isize_Global
-  
+
   predicate is_empty_log_tup2_isize_isize (self: Seq.seq tup2_isize_isize)
-  
+
   axiom is_empty_log_tup2_isize_isize_def:
     forall self: Seq.seq tup2_isize_isize [is_empty_log_tup2_isize_isize self]. is_empty_log_tup2_isize_isize self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_tup2_isize_isize_spec:
     forall self: Seq.seq tup2_isize_isize [is_empty_log_tup2_isize_isize self]. is_empty_log_tup2_isize_isize self
       = (self = (Seq.empty: Seq.seq tup2_isize_isize))
-  
+
   predicate completed_IntoIter_tup2_isize_isize_Global (self: MutBorrow.t t_IntoIter_tup2_isize_isize_Global) =
     resolve_refmut_IntoIter_tup2_isize_isize_Global self
     /\ is_empty_log_tup2_isize_isize (view_IntoIter_tup2_isize_isize_Global self.current)
-  
+
   let next_IntoIter_tup2_isize_isize_Global (self: MutBorrow.t t_IntoIter_tup2_isize_isize_Global)
     (return (x: t_Option_tup2_isize_isize)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_IntoIter_tup2_isize_isize_Global self}
@@ -246,11 +246,11 @@ module M_impl_Board__count_degree (* Board *)
         | Some v -> produces_IntoIter_tup2_isize_isize_Global self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   predicate inv_Seq_tup2_isize_isize [@inline:trivial] (_1: Seq.seq tup2_isize_isize) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_tup2_isize_isize
-  
+
   let elim_Some (_x: t_Option_tup2_isize_isize) (return (f0'0: tup2_isize_isize)) = any
     [ _k (f0'0: tup2_isize_isize) -> {Some f0'0 = _x} (! return {f0'0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -258,9 +258,9 @@ module M_impl_Board__count_degree (* Board *)
         | _ -> false
         end}
       any) ]
-  
+
   type t_Point = { x: Int64.t; y: Int64.t }
-  
+
   let mov (self: t_Point) (p: tup2_isize_isize) (return (x'0: t_Point)) =
   {[@stop_split] [@expl:mov requires] ([@stop_split] [@expl:mov requires #0] - 10000 <= Int64.to_int self.x
       /\ Int64.to_int self.x <= 10000)
@@ -273,71 +273,71 @@ module M_impl_Board__count_degree (* Board *)
         = Int64.to_int self.x + Int64.to_int p.f0)
       /\ ([@stop_split] [@expl:mov ensures #1] Int64.to_int result.y = Int64.to_int self.y + Int64.to_int p.f1)}
       (! return {result}) ]
-  
+
   type t_Vec_Vec_usize_Global_Global
-  
+
   type t_Board = { size: UInt64.t; field: t_Vec_Vec_usize_Global_Global }
-  
+
   type t_Vec_usize_Global
-  
+
   function view_Vec_Vec_usize_Global_Global (self: t_Vec_Vec_usize_Global_Global) : Seq.seq t_Vec_usize_Global
-  
+
   axiom view_Vec_Vec_usize_Global_Global_spec:
     forall self: t_Vec_Vec_usize_Global_Global [view_Vec_Vec_usize_Global_Global self]. Seq.length (view_Vec_Vec_usize_Global_Global self)
       <= UInt64.t'int const_MAX
-  
+
   function view_Vec_usize_Global (self: t_Vec_usize_Global) : Seq.seq UInt64.t
-  
+
   axiom view_Vec_usize_Global_spec:
     forall self: t_Vec_usize_Global [view_Vec_usize_Global self]. Seq.length (view_Vec_usize_Global self)
       <= UInt64.t'int const_MAX
-  
+
   function index_Vec_Vec_usize_Global_Global [@inline:trivial] (self: t_Vec_Vec_usize_Global_Global) (ix: int) : t_Vec_usize_Global
    = Seq.get (view_Vec_Vec_usize_Global_Global self) ix
-  
+
   meta "rewrite_def" function index_Vec_Vec_usize_Global_Global
-  
+
   predicate wf (self: t_Board) =
     UInt64.t'int self.size <= 1000
     /\ Seq.length (view_Vec_Vec_usize_Global_Global self.field) = UInt64.t'int self.size
     /\ (forall i: int. 0 <= i /\ i < UInt64.t'int self.size
       -> Seq.length (view_Vec_usize_Global (index_Vec_Vec_usize_Global_Global self.field i)) = UInt64.t'int self.size)
-  
+
   predicate in_bounds (self: t_Board) (p: t_Point) =
     0 <= Int64.to_int p.x
     /\ Int64.to_int p.x < UInt64.t'int self.size /\ 0 <= Int64.to_int p.y /\ Int64.to_int p.y < UInt64.t'int self.size
-  
+
   let available (self: t_Board) (p: t_Point) (return (x'0: bool)) = {[@stop_split] [@expl:available requires] wf self}
     any
     [ return (result: bool) -> {[@stop_split] [@expl:available ensures] result -> in_bounds self p}
       (! return {result}) ]
-  
+
   predicate resolve_tup2_isize_isize [@inline:trivial] (_1: tup2_isize_isize) = true
-  
+
   meta "rewrite_def" predicate resolve_tup2_isize_isize
-  
+
   predicate resolve_IntoIter_tup2_isize_isize_Global [@inline:trivial] (self: t_IntoIter_tup2_isize_isize_Global) =
     forall i: int. 0 <= i /\ i < Seq.length (view_IntoIter_tup2_isize_isize_Global self)
       -> resolve_tup2_isize_isize (Seq.get (view_IntoIter_tup2_isize_isize_Global self) i)
-  
+
   meta "rewrite_def" predicate resolve_IntoIter_tup2_isize_isize_Global
-  
+
   predicate resolve_IntoIter_tup2_isize_isize_Global'0 (_1: t_IntoIter_tup2_isize_isize_Global)
-  
+
   axiom resolve_axiom:
     forall _1: t_IntoIter_tup2_isize_isize_Global [resolve_IntoIter_tup2_isize_isize_Global'0 _1]. resolve_IntoIter_tup2_isize_isize_Global'0 _1
       -> resolve_IntoIter_tup2_isize_isize_Global _1
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let count_degree (self: t_Board) (p: t_Point) (return (x'0: UInt64.t)) =
   {[@stop_split] [@expl:count_degree requires] ([@stop_split] [@expl:count_degree requires #0] wf self)
     /\ ([@stop_split] [@expl:count_degree requires #1] in_bounds self p)}
     (! bb0
     [ bb0 = s0
-      [ s0 = [ &count <- (0: UInt64.t) ] s1
+      [ s0 = [ &count <- 0: UInt64.t ] s1
       | s1 = moves (fun (_x: t_Vec_tup2_isize_isize_Global) -> [ &_11 <- _x ] s2)
       | s2 = into_iter_Vec_tup2_isize_isize_Global {_11}
           (fun (_x: t_IntoIter_tup2_isize_isize_Global) -> [ &_10 <- _x ] s3)
@@ -375,8 +375,7 @@ module M_impl_Board__count_degree (* Board *)
           | s5 = mov {p} {_47} (fun (_x: t_Point) -> [ &next <- _x ] s6)
           | s6 = available {self} {next} (fun (_x: bool) -> [ &_48 <- _x ] s7)
           | s7 = any [ br0 -> {_48 = false} (! bb5) | br1 -> {_48} (! bb15) ] ]
-        | bb15 = s0
-          [ s0 = UInt64.add {count} {(1: UInt64.t)} (fun (_x: UInt64.t) -> [ &count <- _x ] s1) | s1 = bb5 ] ] ]
+        | bb15 = s0 [ s0 = UInt64.add {count} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &count <- _x ] s1) | s1 = bb5 ] ] ]
     | bb9 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_IntoIter_tup2_isize_isize_Global iter} any) ]
       | s1 = -{resolve_IntoIter_tup2_isize_isize_Global'0 iter}- s2
@@ -408,37 +407,37 @@ module M_impl_Board__new (* Board *)
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_Range_usize = { start: UInt64.t; end': UInt64.t }
-  
+
   type closure3 = { c0: UInt64.t }
-  
+
   predicate resolve_refmut_closure3 [@inline:trivial] (_1: MutBorrow.t closure3) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_closure3
-  
+
   type t_Vec_usize_Global
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_usize_Global (self: t_Vec_usize_Global) : Seq.seq UInt64.t
-  
+
   axiom view_Vec_usize_Global_spec:
     forall self: t_Vec_usize_Global [view_Vec_usize_Global self]. Seq.length (view_Vec_usize_Global self)
       <= UInt64.t'int const_MAX
-  
+
   function index_Vec_usize_Global [@inline:trivial] (self: t_Vec_usize_Global) (ix: int) : UInt64.t =
     Seq.get (view_Vec_usize_Global self) ix
-  
+
   meta "rewrite_def" function index_Vec_usize_Global
-  
+
   predicate postcondition_clone (self: ()) (args: UInt64.t) (result: UInt64.t) = let self'0 = args in result = self'0
-  
+
   meta "rewrite_def" predicate postcondition_clone
-  
+
   let clone_usize (self: UInt64.t) (return (x: UInt64.t)) = any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:clone ensures] result = self} (! return {result}) ]
-  
+
   let from_elem_global_usize (elem: UInt64.t) (n: UInt64.t) (return (x: t_Vec_usize_Global)) = any
     [ return (result: t_Vec_usize_Global) ->
     {[@stop_split] [@expl:from_elem_global_usize ensures] ([@stop_split] [@expl:from_elem_global ensures #0] Seq.length (view_Vec_usize_Global result)
@@ -446,15 +445,14 @@ module M_impl_Board__new (* Board *)
       /\ ([@stop_split] [@expl:from_elem_global ensures #1] forall i: int. 0 <= i /\ i < UInt64.t'int n
         -> index_Vec_usize_Global result i = elem \/ postcondition_clone () elem (index_Vec_usize_Global result i))}
       (! return {result}) ]
-  
+
   predicate hist_inv_closure3 (self: closure3) (result_state: closure3) = result_state.c0 = self.c0
-  
+
   let closure3 (self: MutBorrow.t closure3) (_0: UInt64.t) (_1: Seq.seq UInt64.t) (return (x: t_Vec_usize_Global)) =
   (! bb0
     [ bb0 = s0
       [ s0 = -{resolve_refmut_closure3 self}- s1
-      | s1 = from_elem_global_usize {(0: UInt64.t)} {self.current.c0}
-          (fun (_x: t_Vec_usize_Global) -> [ &res <- _x ] s2)
+      | s1 = from_elem_global_usize {0: UInt64.t} {self.current.c0} (fun (_x: t_Vec_usize_Global) -> [ &res <- _x ] s2)
       | s2 = [ &_ret <- res ] s3
       | s3 = return {_ret} ] ]
     [ & _ret: t_Vec_usize_Global = Any.any_l ()
@@ -465,135 +463,135 @@ module M_impl_Board__new (* Board *)
         = UInt64.t'int self.final.c0)
       /\ ([@stop_split] [@expl:closure hist_inv post] hist_inv_closure3 self.current self.final)}
       (! return {result}) ]
-  
+
   function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
-  
+
   meta "rewrite_def" function deep_model_usize
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate steps_usize [@inline:trivial] (self: UInt64.t) (count: int) (other: UInt64.t) =
     UInt64.t'int self + count = UInt64.t'int other
-  
+
   meta "rewrite_def" predicate steps_usize
-  
+
   predicate produces_Range_usize (self: t_Range_usize) (visited: Seq.seq UInt64.t) (o: t_Range_usize) =
     self.end' = o.end'
     /\ deep_model_usize self.start <= deep_model_usize o.start
     /\ (gt_log_Int (Seq.length visited) 0 -> deep_model_usize o.start <= deep_model_usize o.end')
     /\ steps_usize self.start (Seq.length visited) o.start
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> steps_usize self.start i (Seq.get visited i))
-  
+
   function produces_trans_Range_usize (a: t_Range_usize) (ab: Seq.seq UInt64.t) (b: t_Range_usize) (bc: Seq.seq UInt64.t) (c: t_Range_usize) : ()
-  
+
   axiom produces_trans_Range_usize_spec:
     forall a: t_Range_usize, ab: Seq.seq UInt64.t, b: t_Range_usize, bc: Seq.seq UInt64.t, c: t_Range_usize. produces_Range_usize a ab b
       -> produces_Range_usize b bc c -> produces_Range_usize a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Range_usize (self: t_Range_usize) : ()
-  
+
   axiom produces_refl_Range_usize_spec:
     forall self: t_Range_usize. produces_Range_usize self (Seq.empty: Seq.seq UInt64.t) self
-  
+
   function produces_trans_Range_usize'0 (a: t_Range_usize) (ab: Seq.seq UInt64.t) (b: t_Range_usize) (bc: Seq.seq UInt64.t) (c: t_Range_usize) : ()
-  
+
   axiom produces_trans_Range_usize_spec'0:
     forall a: t_Range_usize, ab: Seq.seq UInt64.t, b: t_Range_usize, bc: Seq.seq UInt64.t, c: t_Range_usize. produces_Range_usize a ab b
       -> produces_Range_usize b bc c -> produces_Range_usize a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Range_usize'0 (self: t_Range_usize) : ()
-  
+
   axiom produces_refl_Range_usize_spec'0:
     forall self: t_Range_usize. produces_Range_usize self (Seq.empty: Seq.seq UInt64.t) self
-  
+
   type t_MapInv_Range_usize_closure3 = { iter: t_Range_usize; func: closure3; produced: Seq.seq UInt64.t }
-  
+
   predicate inv_usize [@inline:trivial] (_1: UInt64.t) = true
-  
+
   meta "rewrite_def" predicate inv_usize
-  
+
   type tup2_usize_Snapshot_Seq_usize = { f0: UInt64.t; f1: Seq.seq UInt64.t }
-  
+
   predicate precondition_closure3 (self: closure3) (args: tup2_usize_Snapshot_Seq_usize) =
     let {f0 = _0; f1 = _1} = args in true
-  
+
   meta "rewrite_def" predicate precondition_closure3
-  
+
   predicate resolve_refmut_Range_usize [@inline:trivial] (_1: MutBorrow.t t_Range_usize) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Range_usize
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate completed_Range_usize (self: MutBorrow.t t_Range_usize) =
     resolve_refmut_Range_usize self
     /\ ge_log_Int (deep_model_usize self.current.start) (deep_model_usize self.current.end')
-  
+
   predicate next_precondition_Range_usize [@inline:trivial] (iter'0: t_Range_usize) (func'0: closure3) (produced'0: Seq.seq UInt64.t) =
     forall e: UInt64.t, i: t_Range_usize. inv_usize e /\ produces_Range_usize iter'0 (Seq.singleton e) i
       -> precondition_closure3 func'0 { f0 = e; f1 = produced'0 }
-  
+
   meta "rewrite_def" predicate next_precondition_Range_usize
-  
+
   predicate inv_Seq_usize [@inline:trivial] (_1: Seq.seq UInt64.t) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_usize
-  
+
   predicate inv_refmut_closure3 [@inline:trivial] (_1: MutBorrow.t closure3) = true
-  
+
   meta "rewrite_def" predicate inv_refmut_closure3
-  
+
   predicate postcondition_mut_closure3 (self: closure3) (args: tup2_usize_Snapshot_Seq_usize) (result_state: closure3) (result: t_Vec_usize_Global) =
     let {f0 = _0; f1 = _1} = args in Seq.length (view_Vec_usize_Global result) = UInt64.t'int result_state.c0
     /\ hist_inv_closure3 self result_state
-  
+
   meta "rewrite_def" predicate postcondition_mut_closure3
-  
+
   predicate preservation_Range_usize [@inline:trivial] (iter'0: t_Range_usize) (func'0: closure3) =
     forall s: Seq.seq UInt64.t, e1: UInt64.t, e2: UInt64.t, f: MutBorrow.t closure3, b: t_Vec_usize_Global, i: t_Range_usize. hist_inv_closure3 func'0 f.current
       -> inv_Seq_usize s /\ inv_usize e1 /\ inv_usize e2 /\ inv_refmut_closure3 f
       -> produces_Range_usize iter'0 (Seq.snoc (Seq.snoc s e1) e2) i
       -> postcondition_mut_closure3 f.current { f0 = e1; f1 = s } f.final b
       -> precondition_closure3 f.final { f0 = e2; f1 = Seq.snoc s e1 }
-  
+
   meta "rewrite_def" predicate preservation_Range_usize
-  
+
   predicate reinitialize_Range_usize [@inline:trivial] =
     forall iter'0: MutBorrow.t t_Range_usize, func'0: closure3. completed_Range_usize iter'0
       -> next_precondition_Range_usize iter'0.final func'0 (Seq.empty: Seq.seq UInt64.t)
       /\ preservation_Range_usize iter'0.final func'0
-  
+
   meta "rewrite_def" predicate reinitialize_Range_usize
-  
+
   predicate is_empty_log_usize (self: Seq.seq UInt64.t)
-  
+
   axiom is_empty_log_usize_def: forall self: Seq.seq UInt64.t [is_empty_log_usize self]. is_empty_log_usize self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_usize_spec: forall self: Seq.seq UInt64.t [is_empty_log_usize self]. is_empty_log_usize self
       = (self = (Seq.empty: Seq.seq UInt64.t))
-  
+
   predicate preservation_inv_Range_usize (iter'0: t_Range_usize) (func'0: closure3) (produced'0: Seq.seq UInt64.t)
-  
+
   axiom preservation_inv_Range_usize_spec:
     forall iter'0: t_Range_usize, func'0: closure3, produced'0: Seq.seq UInt64.t [preservation_inv_Range_usize iter'0 func'0 produced'0]. is_empty_log_usize produced'0
       -> preservation_inv_Range_usize iter'0 func'0 produced'0 = preservation_Range_usize iter'0 func'0
-  
+
   predicate invariant_MapInv_Range_usize_closure3 (self: t_MapInv_Range_usize_closure3) =
     reinitialize_Range_usize
     /\ preservation_inv_Range_usize self.iter self.func self.produced
     /\ next_precondition_Range_usize self.iter self.func self.produced
-  
+
   predicate inv_MapInv_Range_usize_closure3 (_1: t_MapInv_Range_usize_closure3)
-  
+
   axiom inv_axiom [@rewrite]:
     forall _1: t_MapInv_Range_usize_closure3 [inv_MapInv_Range_usize_closure3 _1]. inv_MapInv_Range_usize_closure3 _1
       = invariant_MapInv_Range_usize_closure3 _1
-  
+
   let map_inv_Range_usize (self: t_Range_usize) (func'0: closure3) (return (x: t_MapInv_Range_usize_closure3)) =
   {[@stop_split] [@expl:map_inv_Range_usize requires] ([@stop_split] [@expl:map_inv requires #0] forall e: UInt64.t, i2: t_Range_usize. produces_Range_usize self (Seq.singleton e) i2
           /\ inv_usize e -> precondition_closure3 func'0 { f0 = e; f1 = Seq.empty: Seq.seq UInt64.t })
@@ -605,19 +603,19 @@ module M_impl_Board__new (* Board *)
       /\ ([@stop_split] [@expl:map_inv ensures] result
       = { iter = self; func = func'0; produced = Seq.empty: Seq.seq UInt64.t })}
       (! return {result}) ]
-  
+
   type t_Vec_Vec_usize_Global_Global
-  
+
   predicate precondition_into_iter (self: ()) (args: t_MapInv_Range_usize_closure3) =
     let self'0 = args in inv_MapInv_Range_usize_closure3 self'0
-  
+
   meta "rewrite_def" predicate precondition_into_iter
-  
+
   predicate precondition_from_iter (self: ()) (args: t_MapInv_Range_usize_closure3) =
     let iter'0 = args in inv_MapInv_Range_usize_closure3 iter'0 /\ precondition_into_iter () iter'0
-  
+
   meta "rewrite_def" predicate precondition_from_iter
-  
+
   let into_iter_MapInv_Range_usize_closure3 (self: t_MapInv_Range_usize_closure3)
     (return (x: t_MapInv_Range_usize_closure3)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_MapInv_Range_usize_closure3 self}
@@ -626,22 +624,22 @@ module M_impl_Board__new (* Board *)
     {[@stop_split] [@expl:into_iter_MapInv_Range_usize_closure3 ensures] ([@stop_split] [@expl:into_iter result type invariant] inv_MapInv_Range_usize_closure3 result)
       /\ ([@stop_split] [@expl:into_iter ensures] result = self)}
       (! return {result}) ]
-  
+
   predicate postcondition_into_iter (self: ()) (args: t_MapInv_Range_usize_closure3) (result: t_MapInv_Range_usize_closure3) =
     let self'0 = args in inv_MapInv_Range_usize_closure3 result /\ result = self'0
-  
+
   meta "rewrite_def" predicate postcondition_into_iter
-  
+
   predicate is_empty_log_Vec_usize_Global (self: Seq.seq t_Vec_usize_Global)
-  
+
   axiom is_empty_log_Vec_usize_Global_def:
     forall self: Seq.seq t_Vec_usize_Global [is_empty_log_Vec_usize_Global self]. is_empty_log_Vec_usize_Global self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_Vec_usize_Global_spec:
     forall self: Seq.seq t_Vec_usize_Global [is_empty_log_Vec_usize_Global self]. is_empty_log_Vec_usize_Global self
       = (self = (Seq.empty: Seq.seq t_Vec_usize_Global))
-  
+
   predicate produces_inner_Range_usize [@inline:trivial] (self: t_MapInv_Range_usize_closure3) (visited: Seq.seq t_Vec_usize_Global) (succ: t_MapInv_Range_usize_closure3) (fs: Seq.seq (MutBorrow.t closure3)) (s: Seq.seq UInt64.t) =
     Seq.length s = Seq.length visited
     /\ produces_Range_usize self.iter s succ.iter
@@ -659,42 +657,42 @@ module M_impl_Board__new (* Board *)
       /\ postcondition_mut_closure3 (Seq.get fs i).current { f0 = Seq.get s i;
                                                              f1 = Seq.([..]) succ.produced 0 (Seq.length self.produced
                                                              + i) } (Seq.get fs i).final (Seq.get visited i))
-  
+
   meta "rewrite_def" predicate produces_inner_Range_usize
-  
+
   predicate produces_MapInv_Range_usize_closure3 [@inline:trivial] (self: t_MapInv_Range_usize_closure3) (visited: Seq.seq t_Vec_usize_Global) (succ: t_MapInv_Range_usize_closure3) =
     hist_inv_closure3 self.func succ.func
     /\ (exists fs: Seq.seq (MutBorrow.t closure3). Seq.length fs = Seq.length visited
       /\ (exists s: Seq.seq UInt64.t [produces_Range_usize self.iter s succ.iter]. produces_inner_Range_usize self visited succ fs s))
-  
+
   meta "rewrite_def" predicate produces_MapInv_Range_usize_closure3
-  
+
   function produces_trans_MapInv_Range_usize_closure3 (a: t_MapInv_Range_usize_closure3) (ab: Seq.seq t_Vec_usize_Global) (b: t_MapInv_Range_usize_closure3) (bc: Seq.seq t_Vec_usize_Global) (c: t_MapInv_Range_usize_closure3) : ()
-  
+
   axiom produces_trans_MapInv_Range_usize_closure3_spec:
     forall a: t_MapInv_Range_usize_closure3, ab: Seq.seq t_Vec_usize_Global, b: t_MapInv_Range_usize_closure3, bc: Seq.seq t_Vec_usize_Global, c: t_MapInv_Range_usize_closure3. produces_MapInv_Range_usize_closure3 a ab b
       -> produces_MapInv_Range_usize_closure3 b bc c -> produces_MapInv_Range_usize_closure3 a (Seq.(++) ab bc) c
-  
+
   function produces_refl_MapInv_Range_usize_closure3 (self: t_MapInv_Range_usize_closure3) : ()
-  
+
   axiom produces_refl_MapInv_Range_usize_closure3_spec:
     forall self: t_MapInv_Range_usize_closure3. produces_MapInv_Range_usize_closure3 self (Seq.empty: Seq.seq t_Vec_usize_Global) self
-  
+
   function view_Vec_Vec_usize_Global_Global (self: t_Vec_Vec_usize_Global_Global) : Seq.seq t_Vec_usize_Global
-  
+
   axiom view_Vec_Vec_usize_Global_Global_spec:
     forall self: t_Vec_Vec_usize_Global_Global [view_Vec_Vec_usize_Global_Global self]. Seq.length (view_Vec_Vec_usize_Global_Global self)
       <= UInt64.t'int const_MAX
-  
+
   predicate completed_MapInv_Range_usize_closure3 (self: MutBorrow.t t_MapInv_Range_usize_closure3) =
     is_empty_log_usize self.final.produced
     /\ completed_Range_usize (MutBorrow.borrow_logic self.current.iter self.final.iter (MutBorrow.inherit_id (MutBorrow.get_id self) 0))
     /\ self.current.func = self.final.func
-  
+
   predicate resolve_MapInv_Range_usize_closure3 [@inline:trivial] (_1: t_MapInv_Range_usize_closure3) = true
-  
+
   meta "rewrite_def" predicate resolve_MapInv_Range_usize_closure3
-  
+
   let from_iter_Vec_Vec_usize_Global_Global (iter'0: t_MapInv_Range_usize_closure3)
     (return (x: t_Vec_Vec_usize_Global_Global)) =
   {[@stop_split] [@expl:from_iter_Vec_Vec_usize_Global_Global requires] ([@stop_split] [@expl:from_iter 'iter' type invariant] inv_MapInv_Range_usize_closure3 iter'0)
@@ -705,14 +703,14 @@ module M_impl_Board__new (* Board *)
         /\ produces_MapInv_Range_usize_closure3 into_iter (view_Vec_Vec_usize_Global_Global result) done'.current
         /\ completed_MapInv_Range_usize_closure3 done' /\ resolve_MapInv_Range_usize_closure3 done'.final}
       (! return {result}) ]
-  
+
   predicate postcondition_from_iter (self: ()) (args: t_MapInv_Range_usize_closure3) (result: t_Vec_Vec_usize_Global_Global) =
     let iter'0 = args in exists into_iter: t_MapInv_Range_usize_closure3, done': MutBorrow.t t_MapInv_Range_usize_closure3. postcondition_into_iter () iter'0 into_iter
       /\ produces_MapInv_Range_usize_closure3 into_iter (view_Vec_Vec_usize_Global_Global result) done'.current
       /\ completed_MapInv_Range_usize_closure3 done' /\ resolve_MapInv_Range_usize_closure3 done'.final
-  
+
   meta "rewrite_def" predicate postcondition_from_iter
-  
+
   let collect_MapInv_Range_usize_closure3 (self: t_MapInv_Range_usize_closure3)
     (return (x: t_Vec_Vec_usize_Global_Global)) =
   {[@stop_split] [@expl:collect_MapInv_Range_usize_closure3 requires] ([@stop_split] [@expl:collect 'self' type invariant] inv_MapInv_Range_usize_closure3 self)
@@ -721,28 +719,28 @@ module M_impl_Board__new (* Board *)
     [ return (result: t_Vec_Vec_usize_Global_Global) ->
     {[@stop_split] [@expl:collect ensures] postcondition_from_iter () self result}
       (! return {result}) ]
-  
+
   type t_Board = { size: UInt64.t; field: t_Vec_Vec_usize_Global_Global }
-  
+
   function index_Vec_Vec_usize_Global_Global [@inline:trivial] (self: t_Vec_Vec_usize_Global_Global) (ix: int) : t_Vec_usize_Global
    = Seq.get (view_Vec_Vec_usize_Global_Global self) ix
-  
+
   meta "rewrite_def" function index_Vec_Vec_usize_Global_Global
-  
+
   predicate wf (self: t_Board) =
     UInt64.t'int self.size <= 1000
     /\ Seq.length (view_Vec_Vec_usize_Global_Global self.field) = UInt64.t'int self.size
     /\ (forall i: int. 0 <= i /\ i < UInt64.t'int self.size
       -> Seq.length (view_Vec_usize_Global (index_Vec_Vec_usize_Global_Global self.field i)) = UInt64.t'int self.size)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let new (size'0: UInt64.t) (return (x: t_Board)) = {[@stop_split] [@expl:new requires] UInt64.t'int size'0 <= 1000}
     (! bb0
     [ bb0 = s0
-      [ s0 = [ &_9 <- { start = (0: UInt64.t); end' = size'0 } ] s1
+      [ s0 = [ &_9 <- { start = 0: UInt64.t; end' = size'0 } ] s1
       | s1 = [ &_11 <- { c0 = size'0 } ] s2
       | s2 = map_inv_Range_usize {_9} {_11} (fun (_x: t_MapInv_Range_usize_closure3) -> [ &_8 <- _x ] s3)
       | s3 = collect_MapInv_Range_usize_closure3 {_8} (fun (_x: t_Vec_Vec_usize_Global_Global) -> [ &rows <- _x ] s4)
@@ -766,38 +764,38 @@ module M_impl_Board__set (* Board *)
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_Vec_Vec_usize_Global_Global
-  
+
   type t_Board = { size: UInt64.t; field: t_Vec_Vec_usize_Global_Global }
-  
+
   type t_Point = { x: Int64.t; y: Int64.t }
-  
+
   type t_Vec_usize_Global
-  
+
   predicate in_bounds_usize [@inline:trivial] (self: UInt64.t) (seq: Seq.seq t_Vec_usize_Global) =
     UInt64.t'int self < Seq.length seq
-  
+
   meta "rewrite_def" predicate in_bounds_usize
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_Vec_usize_Global_Global (self: t_Vec_Vec_usize_Global_Global) : Seq.seq t_Vec_usize_Global
-  
+
   axiom view_Vec_Vec_usize_Global_Global_spec:
     forall self: t_Vec_Vec_usize_Global_Global [view_Vec_Vec_usize_Global_Global self]. Seq.length (view_Vec_Vec_usize_Global_Global self)
       <= UInt64.t'int const_MAX
-  
+
   predicate has_value_usize [@inline:trivial] (self: UInt64.t) (seq: Seq.seq t_Vec_usize_Global) (out: t_Vec_usize_Global) =
     Seq.get seq (UInt64.t'int self) = out
-  
+
   meta "rewrite_def" predicate has_value_usize
-  
+
   predicate resolve_elswhere_usize [@inline:trivial] (self: UInt64.t) (old': Seq.seq t_Vec_usize_Global) (fin: Seq.seq t_Vec_usize_Global) =
     forall i: int. 0 <= i /\ i <> UInt64.t'int self /\ i < Seq.length old' -> Seq.get old' i = Seq.get fin i
-  
+
   meta "rewrite_def" predicate resolve_elswhere_usize
-  
+
   let index_mut_Vec_Vec_usize_Global_Global (self: MutBorrow.t t_Vec_Vec_usize_Global_Global) (index: UInt64.t)
     (return (x'0: MutBorrow.t t_Vec_usize_Global)) =
   {[@stop_split] [@expl:index_mut requires] in_bounds_usize index (view_Vec_Vec_usize_Global_Global self.current)}
@@ -809,28 +807,28 @@ module M_impl_Board__set (* Board *)
       /\ ([@stop_split] [@expl:index_mut ensures #3] Seq.length (view_Vec_Vec_usize_Global_Global self.final)
       = Seq.length (view_Vec_Vec_usize_Global_Global self.current))}
       (! return {result}) ]
-  
+
   predicate in_bounds_usize'0 [@inline:trivial] (self: UInt64.t) (seq: Seq.seq UInt64.t) =
     UInt64.t'int self < Seq.length seq
-  
+
   meta "rewrite_def" predicate in_bounds_usize'0
-  
+
   function view_Vec_usize_Global (self: t_Vec_usize_Global) : Seq.seq UInt64.t
-  
+
   axiom view_Vec_usize_Global_spec:
     forall self: t_Vec_usize_Global [view_Vec_usize_Global self]. Seq.length (view_Vec_usize_Global self)
       <= UInt64.t'int const_MAX
-  
+
   predicate has_value_usize'0 [@inline:trivial] (self: UInt64.t) (seq: Seq.seq UInt64.t) (out: UInt64.t) =
     Seq.get seq (UInt64.t'int self) = out
-  
+
   meta "rewrite_def" predicate has_value_usize'0
-  
+
   predicate resolve_elswhere_usize'0 [@inline:trivial] (self: UInt64.t) (old': Seq.seq UInt64.t) (fin: Seq.seq UInt64.t) =
     forall i: int. 0 <= i /\ i <> UInt64.t'int self /\ i < Seq.length old' -> Seq.get old' i = Seq.get fin i
-  
+
   meta "rewrite_def" predicate resolve_elswhere_usize'0
-  
+
   let index_mut_Vec_usize_Global (self: MutBorrow.t t_Vec_usize_Global) (index: UInt64.t)
     (return (x'0: MutBorrow.t UInt64.t)) =
   {[@stop_split] [@expl:index_mut requires] in_bounds_usize'0 index (view_Vec_usize_Global self.current)}
@@ -842,39 +840,39 @@ module M_impl_Board__set (* Board *)
       /\ ([@stop_split] [@expl:index_mut ensures #3] Seq.length (view_Vec_usize_Global self.final)
       = Seq.length (view_Vec_usize_Global self.current))}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_usize [@inline:trivial] (_1: MutBorrow.t UInt64.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_usize
-  
+
   predicate resolve_refmut_Vec_usize_Global [@inline:trivial] (_1: MutBorrow.t t_Vec_usize_Global) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Vec_usize_Global
-  
+
   predicate resolve_refmut_Board [@inline:trivial] (_1: MutBorrow.t t_Board) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Board
-  
+
   function index_Vec_Vec_usize_Global_Global [@inline:trivial] (self: t_Vec_Vec_usize_Global_Global) (ix: int) : t_Vec_usize_Global
    = Seq.get (view_Vec_Vec_usize_Global_Global self) ix
-  
+
   meta "rewrite_def" function index_Vec_Vec_usize_Global_Global
-  
+
   predicate wf (self: t_Board) =
     UInt64.t'int self.size <= 1000
     /\ Seq.length (view_Vec_Vec_usize_Global_Global self.field) = UInt64.t'int self.size
     /\ (forall i: int. 0 <= i /\ i < UInt64.t'int self.size
       -> Seq.length (view_Vec_usize_Global (index_Vec_Vec_usize_Global_Global self.field i)) = UInt64.t'int self.size)
-  
+
   predicate in_bounds (self: t_Board) (p: t_Point) =
     0 <= Int64.to_int p.x
     /\ Int64.to_int p.x < UInt64.t'int self.size /\ 0 <= Int64.to_int p.y /\ Int64.to_int p.y < UInt64.t'int self.size
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let set (self: MutBorrow.t t_Board) (p: t_Point) (v: UInt64.t) (return (x'0: ())) =
   {[@stop_split] [@expl:set requires] ([@stop_split] [@expl:set requires #0] wf self.current)
     /\ ([@stop_split] [@expl:set requires #1] in_bounds self.current p)}
@@ -914,20 +912,20 @@ end
 module M_impl_Clone_for_Point__clone (* <Point as std::clone::Clone> *)
   use creusot.int.Int64
   use creusot.prelude.Any
-  
+
   type t_Point = { x: Int64.t; y: Int64.t }
-  
+
   let clone_isize (self: Int64.t) (return (x'0: Int64.t)) = any
     [ return (result: Int64.t) -> {[@stop_split] [@expl:clone ensures] result = self} (! return {result}) ]
-  
+
   predicate postcondition_clone (self: ()) (args: Int64.t) (result: Int64.t) = let self'0 = args in result = self'0
-  
+
   meta "rewrite_def" predicate postcondition_clone
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let clone_Point (self: t_Point) (return (x'0: t_Point)) = (! bb0
     [ bb0 = s0
       [ s0 = [ &_6 <- self.x ] s1
@@ -950,15 +948,15 @@ module M_impl_Point__mov (* Point *)
   use creusot.int.Int64
   use creusot.prelude.Any
   use int.Int
-  
+
   type tup2_isize_isize = { f0: Int64.t; f1: Int64.t }
-  
+
   type t_Point = { x: Int64.t; y: Int64.t }
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let mov (self: t_Point) (p: tup2_isize_isize) (return (x'0: t_Point)) =
   {[@stop_split] [@expl:mov requires] ([@stop_split] [@expl:mov requires #0] - 10000 <= Int64.to_int self.x
       /\ Int64.to_int self.x <= 10000)
@@ -989,51 +987,51 @@ module M_knights_tour
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_Vec_Vec_usize_Global_Global
-  
+
   type t_Board = { size: UInt64.t; field: t_Vec_Vec_usize_Global_Global }
-  
+
   type t_Vec_usize_Global
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_Vec_usize_Global_Global (self: t_Vec_Vec_usize_Global_Global) : Seq.seq t_Vec_usize_Global
-  
+
   axiom view_Vec_Vec_usize_Global_Global_spec:
     forall self: t_Vec_Vec_usize_Global_Global [view_Vec_Vec_usize_Global_Global self]. Seq.length (view_Vec_Vec_usize_Global_Global self)
       <= UInt64.t'int const_MAX
-  
+
   function view_Vec_usize_Global (self: t_Vec_usize_Global) : Seq.seq UInt64.t
-  
+
   axiom view_Vec_usize_Global_spec:
     forall self: t_Vec_usize_Global [view_Vec_usize_Global self]. Seq.length (view_Vec_usize_Global self)
       <= UInt64.t'int const_MAX
-  
+
   function index_Vec_Vec_usize_Global_Global [@inline:trivial] (self: t_Vec_Vec_usize_Global_Global) (ix: int) : t_Vec_usize_Global
    = Seq.get (view_Vec_Vec_usize_Global_Global self) ix
-  
+
   meta "rewrite_def" function index_Vec_Vec_usize_Global_Global
-  
+
   predicate wf (self: t_Board) =
     UInt64.t'int self.size <= 1000
     /\ Seq.length (view_Vec_Vec_usize_Global_Global self.field) = UInt64.t'int self.size
     /\ (forall i: int. 0 <= i /\ i < UInt64.t'int self.size
       -> Seq.length (view_Vec_usize_Global (index_Vec_Vec_usize_Global_Global self.field i)) = UInt64.t'int self.size)
-  
+
   let new (size'0: UInt64.t) (return (x: t_Board)) = {[@stop_split] [@expl:new requires] UInt64.t'int size'0 <= 1000}
     any
     [ return (result: t_Board) -> {[@stop_split] [@expl:new ensures] ([@stop_split] [@expl:new ensures #0] result.size
         = size'0)
       /\ ([@stop_split] [@expl:new ensures #1] wf result)}
       (! return {result}) ]
-  
+
   type t_Point = { x: Int64.t; y: Int64.t }
-  
+
   predicate in_bounds (self: t_Board) (p: t_Point) =
     0 <= Int64.to_int p.x
     /\ Int64.to_int p.x < UInt64.t'int self.size /\ 0 <= Int64.to_int p.y /\ Int64.to_int p.y < UInt64.t'int self.size
-  
+
   let set (self: MutBorrow.t t_Board) (p: t_Point) (v: UInt64.t) (return (x'0: ())) =
   {[@stop_split] [@expl:set requires] ([@stop_split] [@expl:set requires #0] wf self.current)
     /\ ([@stop_split] [@expl:set requires #1] in_bounds self.current p)}
@@ -1041,73 +1039,73 @@ module M_knights_tour
     [ return (result: ()) -> {[@stop_split] [@expl:set ensures] ([@stop_split] [@expl:set ensures #0] wf self.final)
       /\ ([@stop_split] [@expl:set ensures #1] self.final.size = self.current.size)}
       (! return {result}) ]
-  
+
   function dumb_nonlinear_arith (a: UInt64.t) : () = ()
-  
+
   axiom dumb_nonlinear_arith_spec: forall a: UInt64.t. UInt64.t'int a <= 1000
       -> UInt64.t'int a * UInt64.t'int a <= 1000000
-  
+
   type t_Range_usize = { start: UInt64.t; end': UInt64.t }
-  
+
   let into_iter_Range_usize (self: t_Range_usize) (return (x'0: t_Range_usize)) = any
     [ return (result: t_Range_usize) -> {[@stop_split] [@expl:into_iter ensures] result = self} (! return {result}) ]
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
-  
+
   meta "rewrite_def" function deep_model_usize
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate steps_usize [@inline:trivial] (self: UInt64.t) (count: int) (other: UInt64.t) =
     UInt64.t'int self + count = UInt64.t'int other
-  
+
   meta "rewrite_def" predicate steps_usize
-  
+
   predicate produces_Range_usize (self: t_Range_usize) (visited: Seq.seq UInt64.t) (o: t_Range_usize) =
     self.end' = o.end'
     /\ deep_model_usize self.start <= deep_model_usize o.start
     /\ (gt_log_Int (Seq.length visited) 0 -> deep_model_usize o.start <= deep_model_usize o.end')
     /\ steps_usize self.start (Seq.length visited) o.start
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> steps_usize self.start i (Seq.get visited i))
-  
+
   function produces_trans_Range_usize (a: t_Range_usize) (ab: Seq.seq UInt64.t) (b: t_Range_usize) (bc: Seq.seq UInt64.t) (c: t_Range_usize) : ()
-  
+
   axiom produces_trans_Range_usize_spec:
     forall a: t_Range_usize, ab: Seq.seq UInt64.t, b: t_Range_usize, bc: Seq.seq UInt64.t, c: t_Range_usize. produces_Range_usize a ab b
       -> produces_Range_usize b bc c -> produces_Range_usize a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Range_usize (self: t_Range_usize) : ()
-  
+
   axiom produces_refl_Range_usize_spec:
     forall self: t_Range_usize. produces_Range_usize self (Seq.empty: Seq.seq UInt64.t) self
-  
+
   predicate resolve_refmut_Range_usize [@inline:trivial] (_1: MutBorrow.t t_Range_usize) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Range_usize
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate completed_Range_usize (self: MutBorrow.t t_Range_usize) =
     resolve_refmut_Range_usize self
     /\ ge_log_Int (deep_model_usize self.current.start) (deep_model_usize self.current.end')
-  
+
   let next_Range_usize (self: MutBorrow.t t_Range_usize) (return (x'0: t_Option_usize)) = any
     [ return (result: t_Option_usize) -> {[@stop_split] [@expl:next ensures] match result with
         | None -> completed_Range_usize self
         | Some v -> produces_Range_usize self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   predicate inv_Seq_usize [@inline:trivial] (_1: Seq.seq UInt64.t) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_usize
-  
+
   let elim_Some (_x: t_Option_usize) (return (f0: UInt64.t)) = any
     [ _k (f0: UInt64.t) -> {Some f0 = _x} (! return {f0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -1115,47 +1113,47 @@ module M_knights_tour
         | _ -> false
         end}
       any) ]
-  
+
   type t_Vec_tup2_usize_Point_Global
-  
+
   type tup2_usize_Point = { f0: UInt64.t; f1: t_Point }
-  
+
   predicate is_empty_log_tup2_usize_Point (self: Seq.seq tup2_usize_Point)
-  
+
   axiom is_empty_log_tup2_usize_Point_def:
     forall self: Seq.seq tup2_usize_Point [is_empty_log_tup2_usize_Point self]. is_empty_log_tup2_usize_Point self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_tup2_usize_Point_spec:
     forall self: Seq.seq tup2_usize_Point [is_empty_log_tup2_usize_Point self]. is_empty_log_tup2_usize_Point self
       = (self = (Seq.empty: Seq.seq tup2_usize_Point))
-  
+
   function view_Vec_tup2_usize_Point_Global (self: t_Vec_tup2_usize_Point_Global) : Seq.seq tup2_usize_Point
-  
+
   axiom view_Vec_tup2_usize_Point_Global_spec:
     forall self: t_Vec_tup2_usize_Point_Global [view_Vec_tup2_usize_Point_Global self]. Seq.length (view_Vec_tup2_usize_Point_Global self)
       <= UInt64.t'int const_MAX
-  
+
   let new_tup2_usize_Point (return (x'0: t_Vec_tup2_usize_Point_Global)) = any
     [ return (result: t_Vec_tup2_usize_Point_Global) ->
     {[@stop_split] [@expl:new ensures] is_empty_log_tup2_usize_Point (view_Vec_tup2_usize_Point_Global result)}
       (! return {result}) ]
-  
+
   type t_Vec_tup2_isize_isize_Global
-  
+
   type tup2_isize_isize = { f0'0: Int64.t; f1'0: Int64.t }
-  
+
   function view_Vec_tup2_isize_isize_Global (self: t_Vec_tup2_isize_isize_Global) : Seq.seq tup2_isize_isize
-  
+
   axiom view_Vec_tup2_isize_isize_Global_spec:
     forall self: t_Vec_tup2_isize_isize_Global [view_Vec_tup2_isize_isize_Global self]. Seq.length (view_Vec_tup2_isize_isize_Global self)
       <= UInt64.t'int const_MAX
-  
+
   function index_Vec_tup2_isize_isize_Global [@inline:trivial] (self: t_Vec_tup2_isize_isize_Global) (ix: int) : tup2_isize_isize
    = Seq.get (view_Vec_tup2_isize_isize_Global self) ix
-  
+
   meta "rewrite_def" function index_Vec_tup2_isize_isize_Global
-  
+
   let moves (return (x'0: t_Vec_tup2_isize_isize_Global)) = any
     [ return (result: t_Vec_tup2_isize_isize_Global) ->
     {[@stop_split] [@expl:moves ensures] ([@stop_split] [@expl:moves ensures #0] Seq.length (view_Vec_tup2_isize_isize_Global result)
@@ -1166,13 +1164,13 @@ module M_knights_tour
         /\ - 2 <= Int64.to_int (index_Vec_tup2_isize_isize_Global result i).f1'0
         /\ Int64.to_int (index_Vec_tup2_isize_isize_Global result i).f1'0 <= 2)}
       (! return {result}) ]
-  
+
   type t_IntoIter_tup2_isize_isize_Global
-  
+
   predicate inv_IntoIter_tup2_isize_isize_Global (_1: t_IntoIter_tup2_isize_isize_Global)
-  
+
   function view_IntoIter_tup2_isize_isize_Global (self: t_IntoIter_tup2_isize_isize_Global) : Seq.seq tup2_isize_isize
-  
+
   let into_iter_Vec_tup2_isize_isize_Global (self: t_Vec_tup2_isize_isize_Global)
     (return (x'0: t_IntoIter_tup2_isize_isize_Global)) = any
     [ return (result: t_IntoIter_tup2_isize_isize_Global) ->
@@ -1180,19 +1178,19 @@ module M_knights_tour
       /\ ([@stop_split] [@expl:into_iter ensures] view_Vec_tup2_isize_isize_Global self
       = view_IntoIter_tup2_isize_isize_Global result)}
       (! return {result}) ]
-  
+
   type t_Option_tup2_isize_isize = None'0 | Some'0 tup2_isize_isize
-  
+
   predicate invariant_refmut_IntoIter_tup2_isize_isize_Global [@inline:trivial] (self: MutBorrow.t t_IntoIter_tup2_isize_isize_Global) =
     inv_IntoIter_tup2_isize_isize_Global self.current /\ inv_IntoIter_tup2_isize_isize_Global self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_IntoIter_tup2_isize_isize_Global
-  
+
   predicate inv_refmut_IntoIter_tup2_isize_isize_Global [@inline:trivial] (_1: MutBorrow.t t_IntoIter_tup2_isize_isize_Global) =
     invariant_refmut_IntoIter_tup2_isize_isize_Global _1
-  
+
   meta "rewrite_def" predicate inv_refmut_IntoIter_tup2_isize_isize_Global
-  
+
   predicate produces_IntoIter_tup2_isize_isize_Global (self: t_IntoIter_tup2_isize_isize_Global) (visited: Seq.seq tup2_isize_isize) (rhs: t_IntoIter_tup2_isize_isize_Global) =
     Seq.length (view_IntoIter_tup2_isize_isize_Global self)
       = Seq.length visited + Seq.length (view_IntoIter_tup2_isize_isize_Global rhs)
@@ -1201,38 +1199,38 @@ module M_knights_tour
     /\ (forall i: int. 0 <= i /\ i < Seq.length (view_IntoIter_tup2_isize_isize_Global rhs)
       -> Seq.get (view_IntoIter_tup2_isize_isize_Global rhs) i
       = Seq.get (view_IntoIter_tup2_isize_isize_Global self) (Seq.length visited + i))
-  
+
   function produces_trans_IntoIter_tup2_isize_isize_Global (a: t_IntoIter_tup2_isize_isize_Global) (ab: Seq.seq tup2_isize_isize) (b: t_IntoIter_tup2_isize_isize_Global) (bc: Seq.seq tup2_isize_isize) (c: t_IntoIter_tup2_isize_isize_Global) : ()
-  
+
   axiom produces_trans_IntoIter_tup2_isize_isize_Global_spec:
     forall a: t_IntoIter_tup2_isize_isize_Global, ab: Seq.seq tup2_isize_isize, b: t_IntoIter_tup2_isize_isize_Global, bc: Seq.seq tup2_isize_isize, c: t_IntoIter_tup2_isize_isize_Global. produces_IntoIter_tup2_isize_isize_Global a ab b
       -> produces_IntoIter_tup2_isize_isize_Global b bc c
       -> produces_IntoIter_tup2_isize_isize_Global a (Seq.(++) ab bc) c
-  
+
   function produces_refl_IntoIter_tup2_isize_isize_Global (self: t_IntoIter_tup2_isize_isize_Global) : ()
-  
+
   axiom produces_refl_IntoIter_tup2_isize_isize_Global_spec:
     forall self: t_IntoIter_tup2_isize_isize_Global. produces_IntoIter_tup2_isize_isize_Global self (Seq.empty: Seq.seq tup2_isize_isize) self
-  
+
   predicate resolve_refmut_IntoIter_tup2_isize_isize_Global [@inline:trivial] (_1: MutBorrow.t t_IntoIter_tup2_isize_isize_Global) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_IntoIter_tup2_isize_isize_Global
-  
+
   predicate is_empty_log_tup2_isize_isize (self: Seq.seq tup2_isize_isize)
-  
+
   axiom is_empty_log_tup2_isize_isize_def:
     forall self: Seq.seq tup2_isize_isize [is_empty_log_tup2_isize_isize self]. is_empty_log_tup2_isize_isize self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_tup2_isize_isize_spec:
     forall self: Seq.seq tup2_isize_isize [is_empty_log_tup2_isize_isize self]. is_empty_log_tup2_isize_isize self
       = (self = (Seq.empty: Seq.seq tup2_isize_isize))
-  
+
   predicate completed_IntoIter_tup2_isize_isize_Global (self: MutBorrow.t t_IntoIter_tup2_isize_isize_Global) =
     resolve_refmut_IntoIter_tup2_isize_isize_Global self
     /\ is_empty_log_tup2_isize_isize (view_IntoIter_tup2_isize_isize_Global self.current)
-  
+
   let next_IntoIter_tup2_isize_isize_Global (self: MutBorrow.t t_IntoIter_tup2_isize_isize_Global)
     (return (x'0: t_Option_tup2_isize_isize)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_IntoIter_tup2_isize_isize_Global self}
@@ -1242,16 +1240,16 @@ module M_knights_tour
         | Some'0 v -> produces_IntoIter_tup2_isize_isize_Global self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   function index_Vec_tup2_usize_Point_Global [@inline:trivial] (self: t_Vec_tup2_usize_Point_Global) (ix: int) : tup2_usize_Point
    = Seq.get (view_Vec_tup2_usize_Point_Global self) ix
-  
+
   meta "rewrite_def" function index_Vec_tup2_usize_Point_Global
-  
+
   predicate inv_Seq_tup2_isize_isize [@inline:trivial] (_1: Seq.seq tup2_isize_isize) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_tup2_isize_isize
-  
+
   let elim_Some'0 (_x: t_Option_tup2_isize_isize) (return (f0'1: tup2_isize_isize)) = any
     [ _k (f0'1: tup2_isize_isize) -> {Some'0 f0'1 = _x} (! return {f0'1})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -1259,7 +1257,7 @@ module M_knights_tour
         | _ -> false
         end}
       any) ]
-  
+
   let mov (self: t_Point) (p: tup2_isize_isize) (return (x'0: t_Point)) =
   {[@stop_split] [@expl:mov requires] ([@stop_split] [@expl:mov requires #0] - 10000 <= Int64.to_int self.x
       /\ Int64.to_int self.x <= 10000)
@@ -1272,48 +1270,48 @@ module M_knights_tour
         = Int64.to_int self.x + Int64.to_int p.f0'0)
       /\ ([@stop_split] [@expl:mov ensures #1] Int64.to_int result.y = Int64.to_int self.y + Int64.to_int p.f1'0)}
       (! return {result}) ]
-  
+
   let available (self: t_Board) (p: t_Point) (return (x'0: bool)) = {[@stop_split] [@expl:available requires] wf self}
     any
     [ return (result: bool) -> {[@stop_split] [@expl:available ensures] result -> in_bounds self p}
       (! return {result}) ]
-  
+
   let count_degree (self: t_Board) (p: t_Point) (return (x'0: UInt64.t)) =
   {[@stop_split] [@expl:count_degree requires] ([@stop_split] [@expl:count_degree requires #0] wf self)
     /\ ([@stop_split] [@expl:count_degree requires #1] in_bounds self p)}
     any [ return (result: UInt64.t) -> (! return {result}) ]
-  
+
   let push_tup2_usize_Point (self: MutBorrow.t t_Vec_tup2_usize_Point_Global) (value: tup2_usize_Point)
     (return (x'0: ())) = any
     [ return (result: ()) -> {[@stop_split] [@expl:push ensures] view_Vec_tup2_usize_Point_Global self.final
       = Seq.snoc (view_Vec_tup2_usize_Point_Global self.current) value}
       (! return {result}) ]
-  
+
   predicate resolve_tup2_isize_isize [@inline:trivial] (_1: tup2_isize_isize) = true
-  
+
   meta "rewrite_def" predicate resolve_tup2_isize_isize
-  
+
   predicate resolve_IntoIter_tup2_isize_isize_Global [@inline:trivial] (self: t_IntoIter_tup2_isize_isize_Global) =
     forall i: int. 0 <= i /\ i < Seq.length (view_IntoIter_tup2_isize_isize_Global self)
       -> resolve_tup2_isize_isize (Seq.get (view_IntoIter_tup2_isize_isize_Global self) i)
-  
+
   meta "rewrite_def" predicate resolve_IntoIter_tup2_isize_isize_Global
-  
+
   predicate resolve_IntoIter_tup2_isize_isize_Global'0 (_1: t_IntoIter_tup2_isize_isize_Global)
-  
+
   axiom resolve_axiom:
     forall _1: t_IntoIter_tup2_isize_isize_Global [resolve_IntoIter_tup2_isize_isize_Global'0 _1]. resolve_IntoIter_tup2_isize_isize_Global'0 _1
       -> resolve_IntoIter_tup2_isize_isize_Global _1
-  
+
   type t_Option_ref_tup2_usize_Point = None'1 | Some'1 tup2_usize_Point
-  
+
   let min (v: t_Vec_tup2_usize_Point_Global) (return (x'0: t_Option_ref_tup2_usize_Point)) = any
     [ return (result: t_Option_ref_tup2_usize_Point) ->
     {[@stop_split] [@expl:min ensures] forall r: tup2_usize_Point. result = Some'1 r
         -> (exists i: int. 0 <= i
           /\ i < Seq.length (view_Vec_tup2_usize_Point_Global v) /\ index_Vec_tup2_usize_Point_Global v i = r)}
       (! return {result}) ]
-  
+
   let elim_Some'1 (_x: t_Option_ref_tup2_usize_Point) (return (f0'1: tup2_usize_Point)) = any
     [ _k (f0'1: tup2_usize_Point) -> {Some'1 f0'1 = _x} (! return {f0'1})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -1321,13 +1319,13 @@ module M_knights_tour
         | _ -> false
         end}
       any) ]
-  
+
   type t_Option_Board = None'2 | Some'2 t_Board
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let knights_tour (size'0: UInt64.t) (x'0: UInt64.t) (y'0: UInt64.t) (return (x'1: t_Option_Board)) =
   {[@stop_split] [@expl:knights_tour requires] ([@stop_split] [@expl:knights_tour requires #0] 0 < UInt64.t'int size'0
       /\ UInt64.t'int size'0 <= 1000)
@@ -1341,7 +1339,7 @@ module M_knights_tour
       | s3 = [ &p <- { x = _15; y = _17 } ] s4
       | s4 = MutBorrow.borrow_mut <t_Board> {board}
           (fun (_bor: MutBorrow.t t_Board) -> [ &_20 <- _bor ] [ &board <- _bor.final ] s5)
-      | s5 = set {_20} {p} {(1: UInt64.t)} (fun (_x: ()) -> [ &_19 <- _x ] s6)
+      | s5 = set {_20} {p} {1: UInt64.t} (fun (_x: ()) -> [ &_19 <- _x ] s6)
       | s6 = any
         [ any_ (_dest: ()) -> (! -{([@stop_split] [@expl:dumb_nonlinear_arith ensures] UInt64.t'int size'0
               * UInt64.t'int size'0
@@ -1350,7 +1348,7 @@ module M_knights_tour
           [ &_22 <- _dest ] s7) ]
         [ _ck -> (! {[@stop_split] [@expl:dumb_nonlinear_arith requires] UInt64.t'int size'0 <= 1000} any) ]
       | s7 = UInt64.mul {size'0} {size'0} (fun (_x: UInt64.t) -> [ &_28 <- _x ] s8)
-      | s8 = [ &_27 <- { start = (2: UInt64.t); end' = _28 } ] s9
+      | s8 = [ &_27 <- { start = 2: UInt64.t; end' = _28 } ] s9
       | s9 = into_iter_Range_usize {_27} (fun (_x: t_Range_usize) -> [ &_26 <- _x ] s10)
       | s10 = [ &iter <- _26 ] s11
       | s11 = [ &iter_old <- iter ] s12
@@ -1502,29 +1500,29 @@ module M_min
   use creusot.slice.Slice64
   use creusot.int.Int64
   use int.Int
-  
+
   type t_Point = { x: Int64.t; y: Int64.t }
-  
+
   type tup2_usize_Point = { f0: UInt64.t; f1: t_Point }
-  
+
   type t_Option_ref_tup2_usize_Point = None | Some tup2_usize_Point
-  
+
   type t_Vec_tup2_usize_Point_Global
-  
+
   type t_Iter_tup2_usize_Point
-  
+
   predicate inv_Iter_tup2_usize_Point (_1: t_Iter_tup2_usize_Point)
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_tup2_usize_Point_Global (self: t_Vec_tup2_usize_Point_Global) : Seq.seq tup2_usize_Point
-  
+
   axiom view_Vec_tup2_usize_Point_Global_spec:
     forall self: t_Vec_tup2_usize_Point_Global [view_Vec_tup2_usize_Point_Global self]. Seq.length (view_Vec_tup2_usize_Point_Global self)
       <= UInt64.t'int const_MAX
-  
+
   function view_Iter_tup2_usize_Point (self: t_Iter_tup2_usize_Point) : Slice64.slice tup2_usize_Point
-  
+
   let into_iter_ref_Vec_tup2_usize_Point_Global (self: t_Vec_tup2_usize_Point_Global)
     (return (x'0: t_Iter_tup2_usize_Point)) = any
     [ return (result: t_Iter_tup2_usize_Point) ->
@@ -1532,22 +1530,22 @@ module M_min
       /\ ([@stop_split] [@expl:into_iter ensures] view_Vec_tup2_usize_Point_Global self
       = Slice64.view (view_Iter_tup2_usize_Point result))}
       (! return {result}) ]
-  
+
   predicate invariant_refmut_Iter_tup2_usize_Point [@inline:trivial] (self: MutBorrow.t t_Iter_tup2_usize_Point) =
     inv_Iter_tup2_usize_Point self.current /\ inv_Iter_tup2_usize_Point self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Iter_tup2_usize_Point
-  
+
   predicate inv_refmut_Iter_tup2_usize_Point [@inline:trivial] (_1: MutBorrow.t t_Iter_tup2_usize_Point) =
     invariant_refmut_Iter_tup2_usize_Point _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Iter_tup2_usize_Point
-  
+
   function index_slice_tup2_usize_Point [@inline:trivial] (self: Slice64.slice tup2_usize_Point) (ix: int) : tup2_usize_Point
    = Seq.get (Slice64.view self) ix
-  
+
   meta "rewrite_def" function index_slice_tup2_usize_Point
-  
+
   predicate produces_Iter_tup2_usize_Point (self: t_Iter_tup2_usize_Point) (visited: Seq.seq tup2_usize_Point) (tl: t_Iter_tup2_usize_Point) =
     Seq.length (Slice64.view (view_Iter_tup2_usize_Point self))
       = Seq.length visited + Seq.length (Slice64.view (view_Iter_tup2_usize_Point tl))
@@ -1556,37 +1554,37 @@ module M_min
     /\ (forall i: int. 0 <= i /\ i < Seq.length (Slice64.view (view_Iter_tup2_usize_Point tl))
       -> index_slice_tup2_usize_Point (view_Iter_tup2_usize_Point tl) i
       = index_slice_tup2_usize_Point (view_Iter_tup2_usize_Point self) (Seq.length visited + i))
-  
+
   function produces_trans_Iter_tup2_usize_Point (a: t_Iter_tup2_usize_Point) (ab: Seq.seq tup2_usize_Point) (b: t_Iter_tup2_usize_Point) (bc: Seq.seq tup2_usize_Point) (c: t_Iter_tup2_usize_Point) : ()
-  
+
   axiom produces_trans_Iter_tup2_usize_Point_spec:
     forall a: t_Iter_tup2_usize_Point, ab: Seq.seq tup2_usize_Point, b: t_Iter_tup2_usize_Point, bc: Seq.seq tup2_usize_Point, c: t_Iter_tup2_usize_Point. produces_Iter_tup2_usize_Point a ab b
       -> produces_Iter_tup2_usize_Point b bc c -> produces_Iter_tup2_usize_Point a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Iter_tup2_usize_Point (self: t_Iter_tup2_usize_Point) : ()
-  
+
   axiom produces_refl_Iter_tup2_usize_Point_spec:
     forall self: t_Iter_tup2_usize_Point. produces_Iter_tup2_usize_Point self (Seq.empty: Seq.seq tup2_usize_Point) self
-  
+
   predicate resolve_refmut_Iter_tup2_usize_Point [@inline:trivial] (_1: MutBorrow.t t_Iter_tup2_usize_Point) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Iter_tup2_usize_Point
-  
+
   predicate is_empty_log_tup2_usize_Point (self: Seq.seq tup2_usize_Point)
-  
+
   axiom is_empty_log_tup2_usize_Point_def:
     forall self: Seq.seq tup2_usize_Point [is_empty_log_tup2_usize_Point self]. is_empty_log_tup2_usize_Point self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_tup2_usize_Point_spec:
     forall self: Seq.seq tup2_usize_Point [is_empty_log_tup2_usize_Point self]. is_empty_log_tup2_usize_Point self
       = (self = (Seq.empty: Seq.seq tup2_usize_Point))
-  
+
   predicate completed_Iter_tup2_usize_Point (self: MutBorrow.t t_Iter_tup2_usize_Point) =
     resolve_refmut_Iter_tup2_usize_Point self
     /\ is_empty_log_tup2_usize_Point (Slice64.view (view_Iter_tup2_usize_Point self.current))
-  
+
   let next_Iter_tup2_usize_Point (self: MutBorrow.t t_Iter_tup2_usize_Point)
     (return (x'0: t_Option_ref_tup2_usize_Point)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Iter_tup2_usize_Point self}
@@ -1596,16 +1594,16 @@ module M_min
         | Some v -> produces_Iter_tup2_usize_Point self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   function index_Vec_tup2_usize_Point_Global [@inline:trivial] (self: t_Vec_tup2_usize_Point_Global) (ix: int) : tup2_usize_Point
    = Seq.get (view_Vec_tup2_usize_Point_Global self) ix
-  
+
   meta "rewrite_def" function index_Vec_tup2_usize_Point_Global
-  
+
   predicate inv_Seq_ref_tup2_usize_Point [@inline:trivial] (_1: Seq.seq tup2_usize_Point) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_ref_tup2_usize_Point
-  
+
   let elim_Some (_x: t_Option_ref_tup2_usize_Point) (return (f0'0: tup2_usize_Point)) = any
     [ _k (f0'0: tup2_usize_Point) -> {Some f0'0 = _x} (! return {f0'0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -1613,13 +1611,13 @@ module M_min
         | _ -> false
         end}
       any) ]
-  
+
   predicate resolve_Iter_tup2_usize_Point (_1: t_Iter_tup2_usize_Point)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let min (v: t_Vec_tup2_usize_Point_Global) (return (x'0: t_Option_ref_tup2_usize_Point)) = (! bb0
     [ bb0 = s0
       [ s0 = [ &min <- None ] s1

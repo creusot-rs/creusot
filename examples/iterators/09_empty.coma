@@ -4,46 +4,46 @@ module M_common__trait_ExactSizeIterator__is_empty
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_Self
-  
+
   predicate inv_Self (_1: t_Self)
-  
+
   predicate invariant_ref_Self [@inline:trivial] (self: t_Self) = inv_Self self
-  
+
   meta "rewrite_def" predicate invariant_ref_Self
-  
+
   predicate inv_ref_Self [@inline:trivial] (_1: t_Self) = invariant_ref_Self _1
-  
+
   meta "rewrite_def" predicate inv_ref_Self
-  
+
   predicate precondition_len (self: ()) (args: t_Self)
-  
+
   axiom precondition_fndef: forall args: t_Self [precondition_len () args]. (let self = args in inv_ref_Self self)
       -> precondition_len () args
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   type t_Item
-  
+
   predicate produces_Self (self: t_Self) (visited: Seq.seq t_Item) (o: t_Self)
-  
+
   function produces_trans_Self (a: t_Self) (ab: Seq.seq t_Item) (b: t_Self) (bc: Seq.seq t_Item) (c: t_Self) : ()
-  
+
   axiom produces_trans_Self_spec:
     forall a: t_Self, ab: Seq.seq t_Item, b: t_Self, bc: Seq.seq t_Item, c: t_Self. produces_Self a ab b
       -> produces_Self b bc c -> produces_Self a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Self (self: t_Self) : ()
-  
+
   axiom produces_refl_Self_spec: forall self: t_Self. produces_Self self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate completed_Self (self: MutBorrow.t t_Self)
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_Self) (result: tup2_usize_Option_usize)
-  
+
   axiom postcondition_fndef:
     forall args: t_Self, result: tup2_usize_Option_usize [postcondition_size_hint () args result]. postcondition_size_hint () args result
       -> (let self = args in (forall s: Seq.seq t_Item, i: MutBorrow.t t_Self. produces_Self self s i.current
@@ -52,44 +52,44 @@ module M_common__trait_ExactSizeIterator__is_empty
         | Some r -> forall s: Seq.seq t_Item, i: t_Self. produces_Self self s i -> Seq.length s <= UInt64.t'int r
         | None -> true
         end)
-  
+
   predicate precondition_size_hint (self: ()) (args: t_Self)
-  
+
   axiom precondition_fndef'0:
     forall args: t_Self [precondition_size_hint () args]. (let self = args in inv_ref_Self self)
       -> precondition_size_hint () args
-  
+
   predicate postcondition_once_size_hint (self: ()) (args: t_Self) (result: tup2_usize_Option_usize) =
     postcondition_size_hint self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_size_hint
-  
+
   let size_hint_Self (self: t_Self) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint requires] precondition_size_hint () self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_once_size_hint () self result}
       (! return {result}) ]
-  
+
   predicate postcondition_len (self: ()) (args: t_Self) (result: UInt64.t)
-  
+
   axiom postcondition_fndef'0:
     forall args: t_Self, result: UInt64.t [postcondition_len () args result]. postcondition_len () args result
       -> (let self = args in postcondition_size_hint () self { f0 = result; f1 = Some result })
-  
+
   predicate postcondition_once_len (self: ()) (args: t_Self) (result: UInt64.t) = postcondition_len self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_len
-  
+
   let len_Self (self: t_Self) (return (x: UInt64.t)) = {[@stop_split] [@expl:len requires] precondition_len () self}
     any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] postcondition_once_len () self result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let is_empty_Self (self: t_Self) (return (x: bool)) =
   {[@stop_split] [@expl:is_empty 'self' type invariant] inv_ref_Self self}
     (! bb0
@@ -108,31 +108,31 @@ module M_common__trait_ExactSizeIterator__len
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_Self
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   type t_Item
-  
+
   predicate produces_Self (self: t_Self) (visited: Seq.seq t_Item) (o: t_Self)
-  
+
   function produces_trans_Self (a: t_Self) (ab: Seq.seq t_Item) (b: t_Self) (bc: Seq.seq t_Item) (c: t_Self) : ()
-  
+
   axiom produces_trans_Self_spec:
     forall a: t_Self, ab: Seq.seq t_Item, b: t_Self, bc: Seq.seq t_Item, c: t_Self. produces_Self a ab b
       -> produces_Self b bc c -> produces_Self a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Self (self: t_Self) : ()
-  
+
   axiom produces_refl_Self_spec: forall self: t_Self. produces_Self self (Seq.empty: Seq.seq t_Item) self
-  
+
   predicate completed_Self (self: MutBorrow.t t_Self)
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_Self) (result: tup2_usize_Option_usize)
-  
+
   axiom postcondition_fndef:
     forall args: t_Self, result: tup2_usize_Option_usize [postcondition_size_hint () args result]. postcondition_size_hint () args result
       -> (let self = args in (forall s: Seq.seq t_Item, i: MutBorrow.t t_Self. produces_Self self s i.current
@@ -141,70 +141,70 @@ module M_common__trait_ExactSizeIterator__len
         | Some r -> forall s: Seq.seq t_Item, i: t_Self. produces_Self self s i -> Seq.length s <= UInt64.t'int r
         | None -> true
         end)
-  
+
   predicate inv_Self (_1: t_Self)
-  
+
   predicate invariant_ref_Self [@inline:trivial] (self: t_Self) = inv_Self self
-  
+
   meta "rewrite_def" predicate invariant_ref_Self
-  
+
   predicate inv_ref_Self [@inline:trivial] (_1: t_Self) = invariant_ref_Self _1
-  
+
   meta "rewrite_def" predicate inv_ref_Self
-  
+
   predicate precondition_size_hint (self: ()) (args: t_Self)
-  
+
   axiom precondition_fndef: forall args: t_Self [precondition_size_hint () args]. (let self = args in inv_ref_Self self)
       -> precondition_size_hint () args
-  
+
   predicate postcondition_once_size_hint (self: ()) (args: t_Self) (result: tup2_usize_Option_usize) =
     postcondition_size_hint self args result
-  
+
   meta "rewrite_def" predicate postcondition_once_size_hint
-  
+
   let size_hint_Self (self: t_Self) (return (x: tup2_usize_Option_usize)) =
   {[@stop_split] [@expl:size_hint requires] precondition_size_hint () self}
     any
     [ return (result: tup2_usize_Option_usize) ->
     {[@stop_split] [@expl:size_hint ensures] postcondition_once_size_hint () self result}
       (! return {result}) ]
-  
+
   function size_hint_exact_Self (self: t_Self) (r: tup2_usize_Option_usize) : ()
-  
+
   axiom size_hint_exact_Self_spec: forall self: t_Self, r: tup2_usize_Option_usize. postcondition_size_hint () self r
       -> r.f1 = Some (r.f0)
-  
+
   type tup2_ref_Option_usize_ref_Option_usize = { f0'0: t_Option_usize; f1'0: t_Option_usize }
-  
+
   type t_Option_Int = None'0 | Some'0 int
-  
+
   function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
-  
+
   meta "rewrite_def" function deep_model_usize
-  
+
   function deep_model_Option_usize [@inline:trivial] (self: t_Option_usize) : t_Option_Int = match self with
       | Some t -> Some'0 (deep_model_usize t)
       | None -> None'0
       end
-  
+
   meta "rewrite_def" function deep_model_Option_usize
-  
+
   function deep_model_ref_Option_usize [@inline:trivial] (self: t_Option_usize) : t_Option_Int =
     deep_model_Option_usize self
-  
+
   meta "rewrite_def" function deep_model_ref_Option_usize
-  
+
   let eq_Option_usize (self: t_Option_usize) (other: t_Option_usize) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result
       = (deep_model_ref_Option_usize self = deep_model_ref_Option_usize other)}
       (! return {result}) ]
-  
+
   type t_AssertKind = Eq | Ne | Match
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let len_Self (self: t_Self) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:len 'self' type invariant] inv_ref_Self self}
     (! bb0
@@ -246,58 +246,58 @@ end
 module M_impl_ExactSizeIterator_for_Empty_T__size_hint_exact (* <Empty<T> as common::ExactSizeIterator> *)
   use creusot.int.UInt64
   use seq.Seq
-  
+
   type t_Empty_T = { f0: () }
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0'0: UInt64.t; f1'0: t_Option_usize }
-  
+
   predicate postcondition_size_hint (self: ()) (args: t_Empty_T) (result: tup2_usize_Option_usize) =
-    let self'0 = args in result = { f0'0 = (0: UInt64.t); f1'0 = Some (0: UInt64.t) }
-  
+    let self'0 = args in result = { f0'0 = 0: UInt64.t; f1'0 = Some (0: UInt64.t) }
+
   meta "rewrite_def" predicate postcondition_size_hint
-  
+
   type t_T
-  
+
   predicate is_empty_log_T (self: Seq.seq t_T)
-  
+
   axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
-  
+
   axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
       = (self = (Seq.empty: Seq.seq t_T))
-  
+
   predicate produces_Empty_T [@inline:trivial] (self: t_Empty_T) (visited: Seq.seq t_T) (o: t_Empty_T) =
     is_empty_log_T visited /\ self = o
-  
+
   meta "rewrite_def" predicate produces_Empty_T
-  
+
   function produces_trans_Empty_T (a: t_Empty_T) (ab: Seq.seq t_T) (b: t_Empty_T) (bc: Seq.seq t_T) (c: t_Empty_T) : ()
    = ()
-  
+
   axiom produces_trans_Empty_T_spec:
     forall a: t_Empty_T, ab: Seq.seq t_T, b: t_Empty_T, bc: Seq.seq t_T, c: t_Empty_T. produces_Empty_T a ab b
       -> produces_Empty_T b bc c -> produces_Empty_T a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Empty_T (self: t_Empty_T) : () = ()
-  
+
   axiom produces_refl_Empty_T_spec: forall self: t_Empty_T. produces_Empty_T self (Seq.empty: Seq.seq t_T) self
-  
+
   let size_hint_Empty_T (self: t_Empty_T) (return (x: tup2_usize_Option_usize)) = any
     [ return (result: tup2_usize_Option_usize) -> {[@stop_split] [@expl:size_hint ensures] result
-      = { f0'0 = (0: UInt64.t); f1'0 = Some (0: UInt64.t) }}
+      = { f0'0 = 0: UInt64.t; f1'0 = Some (0: UInt64.t) }}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant self : t_Empty_T
-  
+
   constant r : tup2_usize_Option_usize
-  
+
   function size_hint_exact_Empty_T (self: t_Empty_T) (r: tup2_usize_Option_usize) : ()
-  
+
   goal vc_size_hint_exact_Empty_T: postcondition_size_hint () self r
     -> ([@stop_split] [@expl:size_hint_exact ensures] r.f1'0 = Some (r.f0'0))
 end
@@ -305,45 +305,45 @@ module M_impl_Iterator_for_Empty_T__next (* <Empty<T> as common::Iterator> *)
   use creusot.prelude.Any
   use creusot.prelude.MutBorrow
   use seq.Seq
-  
+
   type t_Empty_T = { f0: () }
-  
+
   predicate resolve_refmut_Empty_T [@inline:trivial] (_1: MutBorrow.t t_Empty_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Empty_T
-  
+
   type t_T
-  
+
   type t_Option_T = None | Some t_T
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate inv_Option_T (_1: t_Option_T)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Option_T [inv_Option_T _1]. inv_Option_T _1
       = match _1 with
         | None -> true
         | Some f0'0 -> inv_T f0'0
         end
-  
+
   predicate completed_Empty_T (self: MutBorrow.t t_Empty_T) = resolve_refmut_Empty_T self
-  
+
   predicate is_empty_log_T (self: Seq.seq t_T)
-  
+
   axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
-  
+
   axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
       = (self = (Seq.empty: Seq.seq t_T))
-  
+
   predicate produces_Empty_T [@inline:trivial] (self: t_Empty_T) (visited: Seq.seq t_T) (o: t_Empty_T) =
     is_empty_log_T visited /\ self = o
-  
+
   meta "rewrite_def" predicate produces_Empty_T
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let next_Empty_T (self: MutBorrow.t t_Empty_T) (return (x: t_Option_T)) = (! bb0
     [ bb0 = s0 [ s0 = -{resolve_refmut_Empty_T self}- s1 | s1 = [ &_ret <- None ] s2 | s2 = return {_ret} ] ]
     [ & _ret: t_Option_T = Any.any_l () | & self: MutBorrow.t t_Empty_T = self ])
@@ -357,93 +357,93 @@ module M_impl_Iterator_for_Empty_T__next (* <Empty<T> as common::Iterator> *)
 end
 module M_impl_Iterator_for_Empty_T__produces_refl (* <Empty<T> as common::Iterator> *)
   use seq.Seq
-  
+
   type t_Empty_T = { f0: () }
-  
+
   type t_T
-  
+
   predicate is_empty_log_T (self: Seq.seq t_T)
-  
+
   axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
-  
+
   axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
       = (self = (Seq.empty: Seq.seq t_T))
-  
+
   predicate produces_Empty_T [@inline:trivial] (self: t_Empty_T) (visited: Seq.seq t_T) (o: t_Empty_T) =
     is_empty_log_T visited /\ self = o
-  
+
   meta "rewrite_def" predicate produces_Empty_T
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant self : t_Empty_T
-  
+
   function produces_refl_Empty_T (self: t_Empty_T) : ()
-  
+
   goal vc_produces_refl_Empty_T:
     [@stop_split] [@expl:produces_refl ensures] produces_Empty_T self (Seq.empty: Seq.seq t_T) self
 end
 module M_impl_Iterator_for_Empty_T__produces_trans (* <Empty<T> as common::Iterator> *)
   use seq.Seq
-  
+
   type t_Empty_T = { f0: () }
-  
+
   type t_T
-  
+
   predicate is_empty_log_T (self: Seq.seq t_T)
-  
+
   axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
-  
+
   axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
       = (self = (Seq.empty: Seq.seq t_T))
-  
+
   predicate produces_Empty_T [@inline:trivial] (self: t_Empty_T) (visited: Seq.seq t_T) (o: t_Empty_T) =
     is_empty_log_T visited /\ self = o
-  
+
   meta "rewrite_def" predicate produces_Empty_T
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant a : t_Empty_T
-  
+
   constant ab : Seq.seq t_T
-  
+
   constant b : t_Empty_T
-  
+
   constant bc : Seq.seq t_T
-  
+
   constant c : t_Empty_T
-  
+
   function produces_trans_Empty_T (a: t_Empty_T) (ab: Seq.seq t_T) (b: t_Empty_T) (bc: Seq.seq t_T) (c: t_Empty_T) : ()
-  
+
   goal vc_produces_trans_Empty_T: produces_Empty_T a ab b
     -> produces_Empty_T b bc c -> ([@stop_split] [@expl:produces_trans ensures] produces_Empty_T a (Seq.(++) ab bc) c)
 end
 module M_impl_Iterator_for_Empty_T__size_hint (* <Empty<T> as common::Iterator> *)
   use creusot.int.UInt64
   use creusot.prelude.Any
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0: UInt64.t; f1: t_Option_usize }
-  
+
   type t_Empty_T = { f0'0: () }
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let size_hint_Empty_T (self: t_Empty_T) (return (x: tup2_usize_Option_usize)) = (! bb0
     [ bb0 = s0
       [ s0 = [ &_3 <- Some (0: UInt64.t) ] s1
-      | s1 = [ &_ret <- { f0 = (0: UInt64.t); f1 = _3 } ] s2
+      | s1 = [ &_ret <- { f0 = 0: UInt64.t; f1 = _3 } ] s2
       | s2 = return {_ret} ] ] [ & _ret: tup2_usize_Option_usize = Any.any_l () | & _3: t_Option_usize = Any.any_l () ])
     [ return (result: tup2_usize_Option_usize) -> {[@stop_split] [@expl:size_hint ensures] result
-      = { f0 = (0: UInt64.t); f1 = Some (0: UInt64.t) }}
+      = { f0 = 0: UInt64.t; f1 = Some (0: UInt64.t) }}
       (! return {result}) ]
 end
 module M_impl_Iterator_for_Empty_T__size_hint__refines (* <Empty<T> as common::Iterator> *)
@@ -451,39 +451,39 @@ module M_impl_Iterator_for_Empty_T__size_hint__refines (* <Empty<T> as common::I
   use creusot.prelude.MutBorrow
   use seq.Seq
   use int.Int
-  
+
   type t_Empty_T = { f0: () }
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   type tup2_usize_Option_usize = { f0'0: UInt64.t; f1'0: t_Option_usize }
-  
+
   type t_T
-  
+
   predicate is_empty_log_T (self: Seq.seq t_T)
-  
+
   axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
-  
+
   axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
       = (self = (Seq.empty: Seq.seq t_T))
-  
+
   predicate produces_Empty_T [@inline:trivial] (self: t_Empty_T) (visited: Seq.seq t_T) (o: t_Empty_T) =
     is_empty_log_T visited /\ self = o
-  
+
   meta "rewrite_def" predicate produces_Empty_T
-  
+
   predicate resolve_refmut_Empty_T [@inline:trivial] (_1: MutBorrow.t t_Empty_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Empty_T
-  
+
   predicate completed_Empty_T (self: MutBorrow.t t_Empty_T) = resolve_refmut_Empty_T self
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   goal refines: forall self: t_Empty_T. forall result: tup2_usize_Option_usize. result
-          = { f0'0 = (0: UInt64.t); f1'0 = Some (0: UInt64.t) }
+          = { f0'0 = 0: UInt64.t; f1'0 = Some (0: UInt64.t) }
         -> (forall s: Seq.seq t_T, i: MutBorrow.t t_Empty_T. produces_Empty_T self s i.current /\ completed_Empty_T i
             -> UInt64.t'int result.f0'0 <= Seq.length s)
         /\ match result.f1'0 with

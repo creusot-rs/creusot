@@ -2,18 +2,18 @@ module M_f
   use creusot.int.UInt32
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
-  
+
   predicate resolve_refmut_u32 [@inline:trivial] (_1: MutBorrow.t UInt32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_u32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let f (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = [ &a <- (10: UInt32.t) ] s1
+      [ s0 = [ &a <- 10: UInt32.t ] s1
       | s1 = MutBorrow.borrow_mut <UInt32.t> {a}
           (fun (_bor: MutBorrow.t UInt32.t) -> [ &b <- _bor ] [ &a <- _bor.final ] s2)
       | s2 = -{resolve_refmut_u32 b}- s3

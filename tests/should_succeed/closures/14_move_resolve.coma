@@ -1,59 +1,59 @@
 module M_f
   use creusot.prelude.Any
-  
+
   type t_T
-  
+
   type closure1 = { c0: t_T }
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate inv_closure1 [@inline:trivial] (_1: closure1) = let {c0 = x0} = _1 in inv_T x0
-  
+
   meta "rewrite_def" predicate inv_closure1
-  
+
   predicate invariant_ref_closure1 [@inline:trivial] (self: closure1) = inv_closure1 self
-  
+
   meta "rewrite_def" predicate invariant_ref_closure1
-  
+
   predicate inv_ref_closure1 [@inline:trivial] (_1: closure1) = invariant_ref_closure1 _1
-  
+
   meta "rewrite_def" predicate inv_ref_closure1
-  
+
   let closure1 (self: closure1) (return (x: ())) =
   {[@stop_split] [@expl:closure 'self' type invariant] inv_ref_closure1 self}
     (! bb0
     [ bb0 = return {_ret} ] [ & _ret: () = Any.any_l () | & self: closure1 = self ])
     [ return (result: ()) -> (! return {result}) ]
-  
+
   predicate resolve_T (_1: t_T)
-  
+
   predicate postcondition_once_closure1 (self: closure1) (args: ()) (result: ()) = resolve_T self.c0
-  
+
   meta "rewrite_def" predicate postcondition_once_closure1
-  
+
   predicate resolve_closure1 [@inline:trivial] (_1: closure1) = resolve_T _1.c0
-  
+
   meta "rewrite_def" predicate resolve_closure1
-  
+
   predicate precondition_closure1 (self: closure1) (args: ()) = true
-  
+
   meta "rewrite_def" predicate precondition_closure1
-  
+
   predicate postcondition_closure1 (self: closure1) (args: ()) (result: ()) = true
-  
+
   meta "rewrite_def" predicate postcondition_closure1
-  
+
   let call_closure1 (self: closure1) (args: ()) (return (x: ())) =
   {[@stop_split] [@expl:call_closure1 requires] ([@stop_split] [@expl:call 'self' type invariant] inv_ref_closure1 self)
     /\ ([@stop_split] [@expl:call requires] precondition_closure1 self args)}
     any
     [ return (result: ()) -> {[@stop_split] [@expl:call ensures] postcondition_closure1 self args result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let f_T (x: t_T) (return (x'0: ())) = {[@stop_split] [@expl:f 'x' type invariant] inv_T x}
     (! bb0
     [ bb0 = s0
@@ -72,65 +72,65 @@ module M_f
 end
 module M_g
   use creusot.prelude.Any
-  
+
   type t_T
-  
+
   type closure0 = { c0: t_T }
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate inv_closure0 [@inline:trivial] (_1: closure0) = let {c0 = x0} = _1 in inv_T x0
-  
+
   meta "rewrite_def" predicate inv_closure0
-  
+
   predicate invariant_ref_closure0 [@inline:trivial] (self: closure0) = inv_closure0 self
-  
+
   meta "rewrite_def" predicate invariant_ref_closure0
-  
+
   predicate inv_ref_closure0 [@inline:trivial] (_1: closure0) = invariant_ref_closure0 _1
-  
+
   meta "rewrite_def" predicate inv_ref_closure0
-  
+
   let closure0 [@coma:extspec] (self: closure0) (return (x: ())) =
   {[@stop_split] [@expl:closure 'self' type invariant] inv_ref_closure0 self}
     bb0
     [ bb0 = return {_ret} ] [ & _ret: () = Any.any_l () | & self: closure0 = self ]
     [ return (result: ()) -> return {result} ]
-  
+
   meta "rewrite_def" predicate closure0'pre
-  
+
   meta "rewrite_def" predicate closure0'post'return
-  
+
   predicate resolve_T (_1: t_T)
-  
+
   predicate resolve_closure0 [@inline:trivial] (_1: closure0) = resolve_T _1.c0
-  
+
   meta "rewrite_def" predicate resolve_closure0
-  
+
   predicate postcondition_once_closure0 (self: closure0) (args: ()) (result: ()) =
     closure0'post'return self result /\ resolve_closure0 self
-  
+
   meta "rewrite_def" predicate postcondition_once_closure0
-  
+
   predicate precondition_closure0 (self: closure0) (args: ()) = closure0'pre self
-  
+
   meta "rewrite_def" predicate precondition_closure0
-  
+
   predicate postcondition_closure0 (self: closure0) (args: ()) (result: ()) = closure0'post'return self result
-  
+
   meta "rewrite_def" predicate postcondition_closure0
-  
+
   let call_closure0 (self: closure0) (args: ()) (return (x: ())) =
   {[@stop_split] [@expl:call_closure0 requires] ([@stop_split] [@expl:call 'self' type invariant] inv_ref_closure0 self)
     /\ ([@stop_split] [@expl:call requires] precondition_closure0 self args)}
     any
     [ return (result: ()) -> {[@stop_split] [@expl:call ensures] postcondition_closure0 self args result}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let g_T (x: t_T) (return (x'0: ())) = {[@stop_split] [@expl:g 'x' type invariant] inv_T x}
     (! bb0
     [ bb0 = s0

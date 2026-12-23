@@ -6,32 +6,32 @@ module M_index_mut_slice
   use creusot.prelude.Any
   use creusot.prelude.MutBorrow
   use seq.Seq
-  
+
   predicate resolve_refmut_slice_u32 [@inline:trivial] (_1: MutBorrow.t (Slice64.slice UInt32.t)) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_slice_u32
-  
+
   function index_slice_u32 [@inline:trivial] (self: Slice64.slice UInt32.t) (ix: int) : UInt32.t =
     Seq.get (Slice64.view self) ix
-  
+
   meta "rewrite_def" function index_slice_u32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let index_mut_slice (a: MutBorrow.t (Slice64.slice UInt32.t)) (return (x: ())) =
   {[@stop_split] [@expl:index_mut_slice requires] Seq.length (Slice64.view a.current) = 5}
     (! bb0
     [ bb0 = s0
-      [ s0 = [ &_6 <- (2: UInt64.t) ] s1
+      [ s0 = [ &_6 <- 2: UInt64.t ] s1
       | s1 = Opaque.fresh_ptr
           (fun (_ptr: Opaque.ptr) -> -{Slice64.slice_ptr_len _ptr = Slice64.length a.current}- [ &_7 <- _ptr ] s2)
       | s2 = [ &_8 <- Slice64.slice_ptr_len _7 ] s3
       | s3 = [ &_9 <- UInt64.lt _6 _8 ] s4
       | s4 = {[@expl:index in bounds] _9} s5
-      | s5 = Slice64.set <UInt32.t> {a.current} {_6} {(3: UInt32.t)}
+      | s5 = Slice64.set <UInt32.t> {a.current} {_6} {3: UInt32.t}
           (fun (r: Slice64.slice UInt32.t) -> [ &a <- { a with current = r } ] s6)
       | s6 = -{resolve_refmut_slice_u32 a}- s7
       | s7 = return {_ret} ] ]
@@ -52,16 +52,16 @@ module M_index_slice
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let index_slice (a: Slice64.slice UInt32.t) (return (x: UInt32.t)) = {[@stop_split] [@expl:index_slice requires] 10
     < Seq.length (Slice64.view a)}
     (! bb0
     [ bb0 = s0
-      [ s0 = [ &_4 <- (10: UInt64.t) ] s1
+      [ s0 = [ &_4 <- 10: UInt64.t ] s1
       | s1 = [ &_5 <- Slice64.length a ] s2
       | s2 = [ &_6 <- UInt64.lt _4 _5 ] s3
       | s3 = {[@expl:index in bounds] _6} s4
@@ -79,74 +79,74 @@ module M_slice_first
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_T
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate invariant_ref_T [@inline:trivial] (self: t_T) = inv_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_T
-  
+
   predicate inv_ref_T [@inline:trivial] (_1: t_T) = invariant_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_T
-  
+
   predicate invariant_Seq_T [@inline:trivial] (self: Seq.seq t_T) =
     forall i: int. 0 <= i /\ i < Seq.length self -> inv_ref_T (Seq.get self i)
-  
+
   meta "rewrite_def" predicate invariant_Seq_T
-  
+
   predicate inv_Seq_T [@inline:trivial] (_1: Seq.seq t_T) = invariant_Seq_T _1
-  
+
   meta "rewrite_def" predicate inv_Seq_T
-  
+
   predicate invariant_slice_T (self: Slice64.slice t_T) = inv_Seq_T (Slice64.view self)
-  
+
   predicate inv_slice_T [@inline:trivial] (_1: Slice64.slice t_T) = invariant_slice_T _1
-  
+
   meta "rewrite_def" predicate inv_slice_T
-  
+
   predicate invariant_ref_slice_T [@inline:trivial] (self: Slice64.slice t_T) = inv_slice_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_slice_T
-  
+
   predicate inv_ref_slice_T [@inline:trivial] (_1: Slice64.slice t_T) = invariant_ref_slice_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_slice_T
-  
+
   let len_T (self: Slice64.slice t_T) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:len 'self' type invariant] inv_ref_slice_T self}
     any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] Seq.length (Slice64.view self)
       = UInt64.t'int result}
       (! return {result}) ]
-  
+
   type t_Option_ref_T = None | Some t_T
-  
+
   predicate inv_Option_ref_T (_1: t_Option_ref_T)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Option_ref_T [inv_Option_ref_T _1]. inv_Option_ref_T _1
       = match _1 with
         | None -> true
         | Some f0 -> inv_ref_T f0
         end
-  
+
   function index_slice_T [@inline:trivial] (self: Slice64.slice t_T) (ix: int) : t_T = Seq.get (Slice64.view self) ix
-  
+
   meta "rewrite_def" function index_slice_T
-  
+
   predicate is_empty_log_T (self: Seq.seq t_T)
-  
+
   axiom is_empty_log_T_def: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self = (Seq.length self = 0)
-  
+
   axiom is_empty_log_T_spec: forall self: Seq.seq t_T [is_empty_log_T self]. is_empty_log_T self
       = (self = (Seq.empty: Seq.seq t_T))
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let slice_first_T (a: Slice64.slice t_T) (return (x: t_Option_ref_T)) =
   {[@stop_split] [@expl:slice_first 'a' type invariant] inv_ref_slice_T a}
     (! bb0
@@ -155,7 +155,7 @@ module M_slice_first
       | s1 = [ &_4 <- UInt64.gt _5 (0: UInt64.t) ] s2
       | s2 = any [ br0 -> {_4 = false} (! bb4) | br1 -> {_4} (! bb2) ] ]
     | bb2 = s0
-      [ s0 = [ &_9 <- (0: UInt64.t) ] s1
+      [ s0 = [ &_9 <- 0: UInt64.t ] s1
       | s1 = [ &_10 <- Slice64.length a ] s2
       | s2 = [ &_11 <- UInt64.lt _9 _10 ] s3
       | s3 = {[@expl:index in bounds] _11} s4

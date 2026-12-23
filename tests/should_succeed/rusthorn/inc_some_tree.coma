@@ -1,26 +1,26 @@
 module M_impl_Tree__lemma_sum_nonneg (* Tree *)
   use creusot.int.UInt32
   use int.Int
-  
+
   type t_Tree = Node t_Tree UInt32.t t_Tree | Leaf
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function sum (self: t_Tree) : int = match self with
       | Node tl a tr -> sum tl + UInt32.t'int a + sum tr
       | Leaf -> 0
       end
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant self : t_Tree
-  
+
   function lemma_sum_nonneg (self: t_Tree) : ()
-  
+
   goal vc_lemma_sum_nonneg: match self with
       | Node tl _ tr -> ([@stop_split] [@expl:lemma_sum_nonneg ensures] ge_log_Int (sum tl) 0)
       -> ([@stop_split] [@expl:lemma_sum_nonneg ensures] ge_log_Int (sum tr) 0)
@@ -32,9 +32,9 @@ module M_impl_Tree__sum_x (* Tree *)
   use creusot.int.UInt32
   use creusot.prelude.Any
   use int.Int
-  
+
   type t_Tree = Node t_Tree UInt32.t t_Tree | Leaf
-  
+
   let elim_Node (_x: t_Tree) (return (f0: t_Tree) (f1: UInt32.t) (f2: t_Tree)) = any
     [ _k (f0: t_Tree) (f1: UInt32.t) (f2: t_Tree) -> {Node f0 f1 f2 = _x} (! return {f0} {f1} {f2})
     | _chk -> (! {[@expl:elim Node] match _x with
@@ -42,34 +42,34 @@ module M_impl_Tree__sum_x (* Tree *)
         | _ -> false
         end}
       any) ]
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function sum (self: t_Tree) : int = match self with
       | Node tl a tr -> sum tl + UInt32.t'int a + sum tr
       | Leaf -> 0
       end
-  
+
   function lemma_sum_nonneg (self: t_Tree) : ()
-  
+
   axiom lemma_sum_nonneg_spec: forall self: t_Tree. ge_log_Int (sum self) 0
-  
+
   let sum_x (self: t_Tree) (return (x: UInt32.t)) = {[@stop_split] [@expl:sum_x requires] sum self <= 1000000}
     any
     [ return (result: UInt32.t) -> {[@stop_split] [@expl:sum_x ensures] UInt32.t'int result = sum self}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let sum_x'0 (self: t_Tree) (return (x: UInt32.t)) = {[@stop_split] [@expl:sum_x requires] sum self <= 1000000}
     (! bb0
     [ bb0 = any
       [ br0 (x0: t_Tree) (x1: UInt32.t) (x2: t_Tree) -> {self = Node x0 x1 x2} (! bb4) | br1 -> {self = Leaf} (! bb3) ]
-    | bb3 = s0 [ s0 = [ &_ret <- (0: UInt32.t) ] s1 | s1 = return {_ret} ]
+    | bb3 = s0 [ s0 = [ &_ret <- 0: UInt32.t ] s1 | s1 = return {_ret} ]
     | bb4 = s0
       [ s0 = elim_Node {self} (fun (r0: t_Tree) (r1: UInt32.t) (r2: t_Tree) -> [ &tl <- r0 ] s1)
       | s1 = elim_Node {self} (fun (r0: t_Tree) (r1: UInt32.t) (r2: t_Tree) -> [ &a <- r1 ] s2)
@@ -105,13 +105,13 @@ module M_impl_Tree__take_some (* Tree *)
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
   use int.Int
-  
+
   type t_Tree = Node t_Tree UInt32.t t_Tree | Leaf
-  
+
   predicate resolve_refmut_Tree [@inline:trivial] (_1: MutBorrow.t t_Tree) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Tree
-  
+
   let elim_Node (_x: t_Tree) (return (f0: t_Tree) (f1: UInt32.t) (f2: t_Tree)) = any
     [ _k (f0: t_Tree) (f1: UInt32.t) (f2: t_Tree) -> {Node f0 f1 f2 = _x} (! return {f0} {f1} {f2})
     | _chk -> (! {[@expl:elim Node] match _x with
@@ -119,30 +119,30 @@ module M_impl_Tree__take_some (* Tree *)
         | _ -> false
         end}
       any) ]
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function sum (self: t_Tree) : int = match self with
       | Node tl a tr -> sum tl + UInt32.t'int a + sum tr
       | Leaf -> 0
       end
-  
+
   function lemma_sum_nonneg (self: t_Tree) : ()
-  
+
   axiom lemma_sum_nonneg_spec: forall self: t_Tree. ge_log_Int (sum self) 0
-  
+
   let random (return (x: bool)) = any [ return (result: bool) -> (! return {result}) ]
-  
+
   predicate resolve_refmut_Box_Tree_Global [@inline:trivial] (_1: MutBorrow.t t_Tree) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Box_Tree_Global
-  
+
   predicate resolve_refmut_u32 [@inline:trivial] (_1: MutBorrow.t UInt32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_u32
-  
+
   let take_some (self: MutBorrow.t t_Tree) (return (x: MutBorrow.t UInt32.t)) = any
     [ return (result: MutBorrow.t UInt32.t) ->
     {[@stop_split] [@expl:take_some ensures] ([@stop_split] [@expl:take_some ensures #0] sum self.final
@@ -150,11 +150,11 @@ module M_impl_Tree__take_some (* Tree *)
         = UInt32.t'int result.final - UInt32.t'int result.current)
       /\ ([@stop_split] [@expl:take_some ensures #1] UInt32.t'int result.current <= sum self.current)}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let take_some'0 (self: MutBorrow.t t_Tree) (return (x: MutBorrow.t UInt32.t)) = (! bb0
     [ bb0 = any
       [ br0 (x0: t_Tree) (x1: UInt32.t) (x2: t_Tree) -> {self.current = Node x0 x1 x2} (! bb4)
@@ -270,19 +270,19 @@ module M_inc_some_tree
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
   use int.Int
-  
+
   type t_Tree = Node t_Tree UInt32.t t_Tree | Leaf
-  
+
   function sum (self: t_Tree) : int = match self with
       | Node tl a tr -> sum tl + UInt32.t'int a + sum tr
       | Leaf -> 0
       end
-  
+
   let sum_x (self: t_Tree) (return (x: UInt32.t)) = {[@stop_split] [@expl:sum_x requires] sum self <= 1000000}
     any
     [ return (result: UInt32.t) -> {[@stop_split] [@expl:sum_x ensures] UInt32.t'int result = sum self}
       (! return {result}) ]
-  
+
   let take_some (self: MutBorrow.t t_Tree) (return (x: MutBorrow.t UInt32.t)) = any
     [ return (result: MutBorrow.t UInt32.t) ->
     {[@stop_split] [@expl:take_some ensures] ([@stop_split] [@expl:take_some ensures #0] sum self.final
@@ -290,15 +290,15 @@ module M_inc_some_tree
         = UInt32.t'int result.final - UInt32.t'int result.current)
       /\ ([@stop_split] [@expl:take_some ensures #1] UInt32.t'int result.current <= sum self.current)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_u32 [@inline:trivial] (_1: MutBorrow.t UInt32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_u32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let inc_some_tree (t: t_Tree) (k: UInt32.t) (return (x: ())) = {[@stop_split] [@expl:inc_some_tree requires] sum t
       + UInt32.t'int k
     <= 1000000}

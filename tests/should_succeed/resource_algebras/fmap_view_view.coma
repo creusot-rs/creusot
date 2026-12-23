@@ -3,171 +3,171 @@ module M_impl_Authority_K_V__contains (* Authority<K, V> *)
   use map.Map
   use map.Const
   use int.Int
-  
+
   type t_Resource_View_MapRelation_K_V
-  
+
   type t_K
-  
+
   type t_V
-  
+
   type t_Fragment_K_V = { f0: t_Resource_View_MapRelation_K_V; f1: t_K; f2: t_V }
-  
+
   type t_Authority_K_V = { f0'0: t_Resource_View_MapRelation_K_V }
-  
+
   type t_Id
-  
+
   function id_View_MapRelation_K_V (self: t_Resource_View_MapRelation_K_V) : t_Id
-  
+
   type t_View_MapRelation_K_V
-  
+
   type t_Option_View_MapRelation_K_V = None | Some t_View_MapRelation_K_V
-  
+
   type t_FMap_K_Ag_V
-  
+
   type t_Option_FMap_K_Ag_V = None'0 | Some'0 t_FMap_K_Ag_V
-  
+
   type t_Ag_V = { f0'1: t_V }
-  
+
   type t_Option_Ag_V = None'1 | Some'1 t_Ag_V
-  
+
   type t_Option_Option_Ag_V = None'2 | Some'2 t_Option_Ag_V
-  
+
   type tup2_Option_Ag_V_Option_Ag_V = { f0'2: t_Option_Ag_V; f1'2: t_Option_Ag_V }
-  
+
   function map_Option_Ag_V (self: t_Option_Ag_V) (f: Map.map t_Ag_V t_Option_Ag_V) : t_Option_Option_Ag_V =
     match self with
       | None'1 -> None'2
       | Some'1 x -> Some'2 ((@) f x)
       end
-  
+
   function op_Ag_V (self: t_Ag_V) (other: t_Ag_V) : t_Option_Ag_V = if self.f0'1 = other.f0'1 then
       Some'1 self
     else
       None'1
-  
-  
+
+
   function commutative_Ag_V (a: t_Ag_V) (b: t_Ag_V) : ()
-  
+
   axiom commutative_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V. op_Ag_V a b = op_Ag_V b a
-  
+
   function op_Option_Ag_V (self: t_Option_Ag_V) (other: t_Option_Ag_V) : t_Option_Option_Ag_V = match { f0'2 = self;
                                                                                                         f1'2 = other } with
       | {f0'2 = None'1} -> Some'2 other
       | {f1'2 = None'1} -> Some'2 self
       | {f0'2 = Some'1 x; f1'2 = Some'1 y} -> map_Option_Ag_V (op_Ag_V x y) (fun (z: t_Ag_V) -> Some'1 z)
       end
-  
+
   function commutative_Option_Ag_V (a: t_Option_Ag_V) (b: t_Option_Ag_V) : ()
-  
+
   axiom commutative_Option_Ag_V_spec: forall a: t_Option_Ag_V, b: t_Option_Ag_V. op_Option_Ag_V a b = op_Option_Ag_V b a
-  
+
   function to_mapping_K (self: t_FMap_K_Ag_V) : Map.map t_K t_Option_Ag_V
-  
+
   function lookup_K [@inline:trivial] (self: t_FMap_K_Ag_V) (k: t_K) : t_Option_Ag_V = (@) (to_mapping_K self) k
-  
+
   meta "rewrite_def" function lookup_K
-  
+
   function total_op_K (self: t_FMap_K_Ag_V) (other: t_FMap_K_Ag_V) : t_FMap_K_Ag_V
-  
+
   axiom total_op_K_spec:
     forall self: t_FMap_K_Ag_V, other: t_FMap_K_Ag_V [total_op_K self other]. (forall k: t_K. op_Option_Ag_V (lookup_K self k) (lookup_K other k)
           <> None'2)
       -> (forall k: t_K. Some'2 (lookup_K (total_op_K self other) k)
         = op_Option_Ag_V (lookup_K self k) (lookup_K other k))
-  
+
   function op_FMap_K_Ag_V (self: t_FMap_K_Ag_V) (other: t_FMap_K_Ag_V) : t_Option_FMap_K_Ag_V =
     if forall k: t_K. op_Option_Ag_V (lookup_K self k) (lookup_K other k) <> None'2 then
       Some'0 (total_op_K self other)
     else
       None'0
-  
-  
+
+
   function commutative_FMap_K_Ag_V (a: t_FMap_K_Ag_V) (b: t_FMap_K_Ag_V) : ()
-  
+
   axiom commutative_FMap_K_Ag_V_spec: forall a: t_FMap_K_Ag_V, b: t_FMap_K_Ag_V. op_FMap_K_Ag_V a b = op_FMap_K_Ag_V b a
-  
+
   type t_FMap_K_V
-  
+
   type t_Option_FMap_K_V = None'3 | Some'3 t_FMap_K_V
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function len_K (self: t_FMap_K_Ag_V) : int
-  
+
   axiom len_K_spec: forall self: t_FMap_K_Ag_V [len_K self]. ge_log_Int (len_K self) 0
-  
+
   constant empty_K : t_FMap_K_Ag_V
-  
+
   axiom empty_K_spec: len_K empty_K = 0
-  
+
   axiom empty_K_spec'0: to_mapping_K empty_K = Const.const (None'1)
-  
+
   constant unit_FMap_K_Ag_V: t_FMap_K_Ag_V = empty_K
-  
+
   axiom unit_FMap_K_Ag_V_spec:
     forall x: t_FMap_K_Ag_V [op_FMap_K_Ag_V x unit_FMap_K_Ag_V]. op_FMap_K_Ag_V x unit_FMap_K_Ag_V = Some'0 x
-  
+
   predicate incl_Ag_V (self: t_Ag_V) (other: t_Ag_V) = self.f0'1 = other.f0'1
-  
+
   axiom incl_Ag_V_spec: forall self: t_Ag_V, other: t_Ag_V [incl_Ag_V self other]. incl_Ag_V self other
       = (exists factor: t_Ag_V. op_Ag_V self factor = Some'1 other)
-  
+
   function incl_transitive_Ag_V (a: t_Ag_V) (b: t_Ag_V) (c: t_Ag_V) : ()
-  
+
   axiom incl_transitive_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V, c: t_Ag_V. incl_Ag_V a b
       -> incl_Ag_V b c -> incl_Ag_V a c
-  
+
   function associative_some_Ag_V (a: t_Ag_V) (b: t_Ag_V) (c: t_Ag_V) (ab: t_Ag_V) (bc: t_Ag_V) : ()
-  
+
   axiom associative_some_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V, c: t_Ag_V, ab: t_Ag_V, bc: t_Ag_V. op_Ag_V a b
         = Some'1 ab -> op_Ag_V b c = Some'1 bc -> op_Ag_V a bc = op_Ag_V ab c
-  
+
   function associative_none_Ag_V (a: t_Ag_V) (b: t_Ag_V) (c: t_Ag_V) (bc: t_Ag_V) : ()
-  
+
   axiom associative_none_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V, c: t_Ag_V, bc: t_Ag_V. op_Ag_V a b = None'1
       -> op_Ag_V b c = Some'1 bc -> op_Ag_V a bc = None'1
-  
+
   function incl_op_Ag_V (self: t_Ag_V) (other: t_Ag_V) (comb: t_Ag_V) : ()
-  
+
   axiom incl_op_Ag_V_spec: forall self: t_Ag_V, other: t_Ag_V, comb: t_Ag_V. op_Ag_V self other = Some'1 comb
       -> incl_Ag_V self comb
-  
+
   predicate eq_Ag_V [@inline:trivial] (self: t_Ag_V) (other: t_Ag_V) = self = other
-  
+
   meta "rewrite_def" predicate eq_Ag_V
-  
+
   axiom eq_Ag_V_spec: forall self: t_Ag_V, other: t_Ag_V [eq_Ag_V self other]. eq_Ag_V self other = (self = other)
-  
+
   predicate incl_eq_Ag_V (self: t_Ag_V) (other: t_Ag_V) = eq_Ag_V self other \/ incl_Ag_V self other
-  
+
   predicate incl_Option_Ag_V (self: t_Option_Ag_V) (other: t_Option_Ag_V) =
     match { f0'2 = self; f1'2 = other } with
       | {f0'2 = None'1} -> true
       | {f1'2 = None'1} -> false
       | {f0'2 = Some'1 x; f1'2 = Some'1 y} -> incl_eq_Ag_V x y
       end
-  
+
   axiom incl_Option_Ag_V_spec:
     forall self: t_Option_Ag_V, other: t_Option_Ag_V [incl_Option_Ag_V self other]. incl_Option_Ag_V self other
       = (exists factor: t_Option_Ag_V. op_Option_Ag_V self factor = Some'2 other)
-  
+
   predicate incl_FMap_K_Ag_V (self: t_FMap_K_Ag_V) (other: t_FMap_K_Ag_V) =
     let r = forall k: t_K. incl_Option_Ag_V (lookup_K self k) (lookup_K other k) in r
-  
+
   axiom incl_FMap_K_Ag_V_spec:
     forall self: t_FMap_K_Ag_V, other: t_FMap_K_Ag_V [incl_FMap_K_Ag_V self other]. incl_FMap_K_Ag_V self other
       = (exists factor: t_FMap_K_Ag_V. op_FMap_K_Ag_V self factor = Some'0 other)
-  
+
   type t_Option_V = None'4 | Some'4 t_V
-  
+
   function to_mapping_K'0 (self: t_FMap_K_V) : Map.map t_K t_Option_V
-  
+
   function lookup_K'0 [@inline:trivial] (self: t_FMap_K_V) (k: t_K) : t_Option_V = (@) (to_mapping_K'0 self) k
-  
+
   meta "rewrite_def" function lookup_K'0
-  
+
   predicate rel_MapRelation_K_V (a: t_Option_FMap_K_V) (f: t_FMap_K_Ag_V) =
     match a with
       | Some'3 a'0 -> forall k: t_K. match lookup_K f k with
@@ -176,41 +176,41 @@ module M_impl_Authority_K_V__contains (* Authority<K, V> *)
           end
       | None'3 -> true
       end
-  
+
   function rel_unit_MapRelation_K_V (a: t_Option_FMap_K_V) : () = ()
-  
+
   axiom rel_unit_MapRelation_K_V_spec: forall a: t_Option_FMap_K_V. rel_MapRelation_K_V a unit_FMap_K_Ag_V
-  
+
   function rel_none_MapRelation_K_V (a: t_Option_FMap_K_V) (f: t_FMap_K_Ag_V) : () = ()
-  
+
   axiom rel_none_MapRelation_K_V_spec: forall a: t_Option_FMap_K_V, f: t_FMap_K_Ag_V. rel_MapRelation_K_V a f
       -> rel_MapRelation_K_V (None'3) f
-  
+
   function rel_mono_MapRelation_K_V (a: t_Option_FMap_K_V) (f1'0: t_FMap_K_Ag_V) (f2'0: t_FMap_K_Ag_V) : () = ()
-  
+
   axiom rel_mono_MapRelation_K_V_spec:
     forall a: t_Option_FMap_K_V, f1'0: t_FMap_K_Ag_V, f2'0: t_FMap_K_Ag_V. rel_MapRelation_K_V a f1'0
       -> incl_FMap_K_Ag_V f2'0 f1'0 -> rel_MapRelation_K_V a f2'0
-  
+
   function auth_MapRelation_K_V (self: t_View_MapRelation_K_V) : t_Option_FMap_K_V
-  
+
   function frag_MapRelation_K_V (self: t_View_MapRelation_K_V) : t_FMap_K_Ag_V
-  
+
   axiom frag_MapRelation_K_V_spec:
     forall self: t_View_MapRelation_K_V [frag_MapRelation_K_V self]. rel_MapRelation_K_V (auth_MapRelation_K_V self) (frag_MapRelation_K_V self)
-  
+
   type tup2_Option_FMap_K_V_Option_FMap_K_V = { f0'3: t_Option_FMap_K_V; f1'3: t_Option_FMap_K_V }
-  
+
   function new_MapRelation_K_V (auth: t_Option_FMap_K_V) (frag: t_FMap_K_Ag_V) : t_View_MapRelation_K_V
-  
+
   axiom new_MapRelation_K_V_spec:
     forall auth: t_Option_FMap_K_V, frag: t_FMap_K_Ag_V [new_MapRelation_K_V auth frag]. rel_MapRelation_K_V auth frag
       -> auth_MapRelation_K_V (new_MapRelation_K_V auth frag) = auth
-  
+
   axiom new_MapRelation_K_V_spec'0:
     forall auth: t_Option_FMap_K_V, frag: t_FMap_K_Ag_V [new_MapRelation_K_V auth frag]. rel_MapRelation_K_V auth frag
       -> frag_MapRelation_K_V (new_MapRelation_K_V auth frag) = frag
-  
+
   function op_View_MapRelation_K_V (self: t_View_MapRelation_K_V) (other: t_View_MapRelation_K_V) : t_Option_View_MapRelation_K_V
    = match op_FMap_K_Ag_V (frag_MapRelation_K_V self) (frag_MapRelation_K_V other) with
       | Some'0 f -> match { f0'3 = auth_MapRelation_K_V self; f1'3 = auth_MapRelation_K_V other } with
@@ -220,59 +220,59 @@ module M_impl_Authority_K_V__contains (* Authority<K, V> *)
         end
       | None'0 -> None
       end
-  
+
   function commutative_View_MapRelation_K_V (a: t_View_MapRelation_K_V) (b: t_View_MapRelation_K_V) : ()
-  
+
   axiom commutative_View_MapRelation_K_V_spec:
     forall a: t_View_MapRelation_K_V, b: t_View_MapRelation_K_V. op_View_MapRelation_K_V a b
       = op_View_MapRelation_K_V b a
-  
+
   predicate incl_View_MapRelation_K_V (self: t_View_MapRelation_K_V) (other: t_View_MapRelation_K_V) =
     let r = incl_FMap_K_Ag_V (frag_MapRelation_K_V self) (frag_MapRelation_K_V other)
     /\ (auth_MapRelation_K_V self = None'3 \/ auth_MapRelation_K_V self = auth_MapRelation_K_V other) in r
-  
+
   axiom incl_View_MapRelation_K_V_spec:
     forall self: t_View_MapRelation_K_V, other: t_View_MapRelation_K_V [incl_View_MapRelation_K_V self other]. incl_View_MapRelation_K_V self other
       = (exists factor: t_View_MapRelation_K_V. op_View_MapRelation_K_V self factor = Some other)
-  
+
   function incl_transitive_View_MapRelation_K_V (a: t_View_MapRelation_K_V) (b: t_View_MapRelation_K_V) (c: t_View_MapRelation_K_V) : ()
-  
+
   axiom incl_transitive_View_MapRelation_K_V_spec:
     forall a: t_View_MapRelation_K_V, b: t_View_MapRelation_K_V, c: t_View_MapRelation_K_V. incl_View_MapRelation_K_V a b
       -> incl_View_MapRelation_K_V b c -> incl_View_MapRelation_K_V a c
-  
+
   function associative_some_View_MapRelation_K_V (a: t_View_MapRelation_K_V) (b: t_View_MapRelation_K_V) (c: t_View_MapRelation_K_V) (ab: t_View_MapRelation_K_V) (bc: t_View_MapRelation_K_V) : ()
-  
+
   axiom associative_some_View_MapRelation_K_V_spec:
     forall a: t_View_MapRelation_K_V, b: t_View_MapRelation_K_V, c: t_View_MapRelation_K_V, ab: t_View_MapRelation_K_V, bc: t_View_MapRelation_K_V. op_View_MapRelation_K_V a b
         = Some ab
       -> op_View_MapRelation_K_V b c = Some bc -> op_View_MapRelation_K_V a bc = op_View_MapRelation_K_V ab c
-  
+
   function associative_none_View_MapRelation_K_V (a: t_View_MapRelation_K_V) (b: t_View_MapRelation_K_V) (c: t_View_MapRelation_K_V) (bc: t_View_MapRelation_K_V) : ()
-  
+
   axiom associative_none_View_MapRelation_K_V_spec:
     forall a: t_View_MapRelation_K_V, b: t_View_MapRelation_K_V, c: t_View_MapRelation_K_V, bc: t_View_MapRelation_K_V. op_View_MapRelation_K_V a b
         = None -> op_View_MapRelation_K_V b c = Some bc -> op_View_MapRelation_K_V a bc = None
-  
+
   function incl_op_View_MapRelation_K_V (self: t_View_MapRelation_K_V) (other: t_View_MapRelation_K_V) (comb: t_View_MapRelation_K_V) : ()
-  
+
   axiom incl_op_View_MapRelation_K_V_spec:
     forall self: t_View_MapRelation_K_V, other: t_View_MapRelation_K_V, comb: t_View_MapRelation_K_V. op_View_MapRelation_K_V self other
         = Some comb -> incl_View_MapRelation_K_V self comb
-  
+
   predicate eq_View_MapRelation_K_V [@inline:trivial] (self: t_View_MapRelation_K_V) (other: t_View_MapRelation_K_V) =
     auth_MapRelation_K_V self = auth_MapRelation_K_V other /\ frag_MapRelation_K_V self = frag_MapRelation_K_V other
-  
+
   meta "rewrite_def" predicate eq_View_MapRelation_K_V
-  
+
   axiom eq_View_MapRelation_K_V_spec: forall self: t_View_MapRelation_K_V, other: t_View_MapRelation_K_V [self
       = other]. eq_View_MapRelation_K_V self other = (self = other)
-  
+
   predicate incl_eq_View_MapRelation_K_V (self: t_View_MapRelation_K_V) (other: t_View_MapRelation_K_V) =
     eq_View_MapRelation_K_V self other \/ incl_View_MapRelation_K_V self other
-  
+
   function val_View_MapRelation_K_V (self: t_Resource_View_MapRelation_K_V) : t_View_MapRelation_K_V
-  
+
   let join_shared_View_MapRelation_K_V (self: t_Resource_View_MapRelation_K_V) (other: t_Resource_View_MapRelation_K_V)
     (return (x: t_Resource_View_MapRelation_K_V)) =
   {[@stop_split] [@expl:join_shared requires] id_View_MapRelation_K_V self = id_View_MapRelation_K_V other}
@@ -283,80 +283,80 @@ module M_impl_Authority_K_V__contains (* Authority<K, V> *)
       /\ ([@stop_split] [@expl:join_shared ensures #1] incl_eq_View_MapRelation_K_V (val_View_MapRelation_K_V self) (val_View_MapRelation_K_V result)
       /\ incl_eq_View_MapRelation_K_V (val_View_MapRelation_K_V other) (val_View_MapRelation_K_V result))}
       (! return {result}) ]
-  
+
   type tup2_K_V = { f0'4: t_K; f1'4: t_V }
-  
+
   function view_Fragment_K_V (self: t_Fragment_K_V) : tup2_K_V = { f0'4 = self.f1; f1'4 = self.f2 }
-  
+
   predicate invariant_Authority_K_V (self: t_Authority_K_V) =
     auth_MapRelation_K_V (val_View_MapRelation_K_V self.f0'0) <> None'3
-  
+
   predicate inv_Authority_K_V (_1: t_Authority_K_V)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Authority_K_V [inv_Authority_K_V _1]. inv_Authority_K_V _1
       = invariant_Authority_K_V _1
-  
+
   predicate invariant_ref_Authority_K_V [@inline:trivial] (self: t_Authority_K_V) = inv_Authority_K_V self
-  
+
   meta "rewrite_def" predicate invariant_ref_Authority_K_V
-  
+
   predicate inv_ref_Authority_K_V [@inline:trivial] (_1: t_Authority_K_V) = invariant_ref_Authority_K_V _1
-  
+
   meta "rewrite_def" predicate inv_ref_Authority_K_V
-  
+
   function new_frag_MapRelation_K_V [@inline:trivial] (frag: t_FMap_K_Ag_V) : t_View_MapRelation_K_V =
     new_MapRelation_K_V (None'3) frag
-  
+
   meta "rewrite_def" function new_frag_MapRelation_K_V
-  
+
   predicate contains_K [@inline:trivial] (self: t_FMap_K_Ag_V) (k: t_K) = lookup_K self k <> None'1
-  
+
   meta "rewrite_def" predicate contains_K
-  
+
   function add_K (self: t_FMap_K_Ag_V) (k: t_K) (v: t_Ag_V) : t_FMap_K_Ag_V
-  
+
   axiom add_K_spec: forall self: t_FMap_K_Ag_V, k: t_K, v: t_Ag_V [add_K self k v]. to_mapping_K (add_K self k v)
       = Map.set (to_mapping_K self) k (Some'1 v)
-  
+
   axiom add_K_spec'0: forall self: t_FMap_K_Ag_V, k: t_K, v: t_Ag_V [add_K self k v]. len_K (add_K self k v)
       = (if contains_K self k then len_K self else len_K self + 1)
-  
+
   function singleton_K (k: t_K) (v: t_Ag_V) : t_FMap_K_Ag_V = add_K empty_K k v
-  
+
   predicate invariant_Fragment_K_V (self: t_Fragment_K_V) =
     incl_View_MapRelation_K_V (new_frag_MapRelation_K_V (singleton_K self.f1 { f0'1 = self.f2 })) (val_View_MapRelation_K_V self.f0)
-  
+
   predicate inv_Fragment_K_V (_1: t_Fragment_K_V)
-  
+
   axiom inv_axiom'0 [@rewrite]: forall _1: t_Fragment_K_V [inv_Fragment_K_V _1]. inv_Fragment_K_V _1
       = invariant_Fragment_K_V _1
-  
+
   predicate invariant_ref_Fragment_K_V [@inline:trivial] (self: t_Fragment_K_V) = inv_Fragment_K_V self
-  
+
   meta "rewrite_def" predicate invariant_ref_Fragment_K_V
-  
+
   predicate inv_ref_Fragment_K_V [@inline:trivial] (_1: t_Fragment_K_V) = invariant_ref_Fragment_K_V _1
-  
+
   meta "rewrite_def" predicate inv_ref_Fragment_K_V
-  
+
   function id_K (self: t_Authority_K_V) : t_Id = id_View_MapRelation_K_V self.f0'0
-  
+
   function id_K'0 (self: t_Fragment_K_V) : t_Id = id_View_MapRelation_K_V self.f0
-  
+
   constant any_FMap_K_V : t_FMap_K_V
-  
+
   function unwrap_Option_FMap_K_V (self: t_Option_FMap_K_V) : t_FMap_K_V = match self with
       | Some'3 x -> x
       | None'3 -> any_FMap_K_V
       end
-  
+
   function view_Authority_K_V (self: t_Authority_K_V) : t_FMap_K_V =
     unwrap_Option_FMap_K_V (auth_MapRelation_K_V (val_View_MapRelation_K_V self.f0'0))
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let contains_K'0 (self: t_Authority_K_V) (frag: t_Fragment_K_V) (return (x: ())) =
   {[@stop_split] [@expl:contains_K requires] ([@stop_split] [@expl:contains 'self' type invariant] inv_ref_Authority_K_V self)
     /\ ([@stop_split] [@expl:contains 'frag' type invariant] inv_ref_Fragment_K_V frag)
@@ -387,210 +387,210 @@ module M_impl_Authority_K_V__insert (* Authority<K, V> *)
   use map.Map
   use map.Const
   use int.Int
-  
+
   type t_Resource_View_MapRelation_K_V
-  
+
   type t_Authority_K_V = { f0: t_Resource_View_MapRelation_K_V }
-  
+
   type t_FMap_K_V
-  
+
   type t_Option_FMap_K_V = None | Some t_FMap_K_V
-  
+
   constant any_FMap_K_V : t_FMap_K_V
-  
+
   function unwrap_Option_FMap_K_V (self: t_Option_FMap_K_V) : t_FMap_K_V = match self with
       | Some x -> x
       | None -> any_FMap_K_V
       end
-  
+
   type t_View_MapRelation_K_V
-  
+
   function auth_MapRelation_K_V (self: t_View_MapRelation_K_V) : t_Option_FMap_K_V
-  
+
   function val_View_MapRelation_K_V (self: t_Resource_View_MapRelation_K_V) : t_View_MapRelation_K_V
-  
+
   function view_Authority_K_V (self: t_Authority_K_V) : t_FMap_K_V =
     unwrap_Option_FMap_K_V (auth_MapRelation_K_V (val_View_MapRelation_K_V self.f0))
-  
+
   type t_K
-  
+
   type t_V
-  
+
   type t_Option_V = None'0 | Some'0 t_V
-  
+
   function to_mapping_K (self: t_FMap_K_V) : Map.map t_K t_Option_V
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function len_K (self: t_FMap_K_V) : int
-  
+
   axiom len_K_spec: forall self: t_FMap_K_V [len_K self]. ge_log_Int (len_K self) 0
-  
+
   function lookup_K [@inline:trivial] (self: t_FMap_K_V) (k: t_K) : t_Option_V = (@) (to_mapping_K self) k
-  
+
   meta "rewrite_def" function lookup_K
-  
+
   predicate contains_K [@inline:trivial] (self: t_FMap_K_V) (k: t_K) = lookup_K self k <> None'0
-  
+
   meta "rewrite_def" predicate contains_K
-  
+
   function add_K (self: t_FMap_K_V) (k: t_K) (v: t_V) : t_FMap_K_V
-  
+
   axiom add_K_spec: forall self: t_FMap_K_V, k: t_K, v: t_V [add_K self k v]. to_mapping_K (add_K self k v)
       = Map.set (to_mapping_K self) k (Some'0 v)
-  
+
   axiom add_K_spec'0: forall self: t_FMap_K_V, k: t_K, v: t_V [add_K self k v]. len_K (add_K self k v)
       = (if contains_K self k then len_K self else len_K self + 1)
-  
+
   type t_Ag_V = { f0'0: t_V }
-  
+
   type t_FMap_K_Ag_V
-  
+
   type t_Option_Ag_V = None'1 | Some'1 t_Ag_V
-  
+
   function to_mapping_K'0 (self: t_FMap_K_Ag_V) : Map.map t_K t_Option_Ag_V
-  
+
   function len_K'0 (self: t_FMap_K_Ag_V) : int
-  
+
   axiom len_K_spec'0: forall self: t_FMap_K_Ag_V [len_K'0 self]. ge_log_Int (len_K'0 self) 0
-  
+
   function lookup_K'0 [@inline:trivial] (self: t_FMap_K_Ag_V) (k: t_K) : t_Option_Ag_V = (@) (to_mapping_K'0 self) k
-  
+
   meta "rewrite_def" function lookup_K'0
-  
+
   predicate contains_K'0 [@inline:trivial] (self: t_FMap_K_Ag_V) (k: t_K) = lookup_K'0 self k <> None'1
-  
+
   meta "rewrite_def" predicate contains_K'0
-  
+
   function add_K'0 (self: t_FMap_K_Ag_V) (k: t_K) (v: t_Ag_V) : t_FMap_K_Ag_V
-  
+
   axiom add_K_spec'1:
     forall self: t_FMap_K_Ag_V, k: t_K, v: t_Ag_V [add_K'0 self k v]. to_mapping_K'0 (add_K'0 self k v)
       = Map.set (to_mapping_K'0 self) k (Some'1 v)
-  
+
   axiom add_K_spec'2: forall self: t_FMap_K_Ag_V, k: t_K, v: t_Ag_V [add_K'0 self k v]. len_K'0 (add_K'0 self k v)
       = (if contains_K'0 self k then len_K'0 self else len_K'0 self + 1)
-  
+
   constant empty_K : t_FMap_K_Ag_V
-  
+
   axiom empty_K_spec: len_K'0 empty_K = 0
-  
+
   axiom empty_K_spec'0: to_mapping_K'0 empty_K = Const.const (None'1)
-  
+
   function singleton_K (k: t_K) (v: t_Ag_V) : t_FMap_K_Ag_V = add_K'0 empty_K k v
-  
+
   type t_ViewUpdateInsert_MapRelation_K_V = { f0'1: t_FMap_K_V; f1'1: t_FMap_K_Ag_V }
-  
+
   type t_Option_FMap_K_Ag_V = None'2 | Some'2 t_FMap_K_Ag_V
-  
+
   type t_Option_Option_Ag_V = None'3 | Some'3 t_Option_Ag_V
-  
+
   type tup2_Option_Ag_V_Option_Ag_V = { f0'2: t_Option_Ag_V; f1'2: t_Option_Ag_V }
-  
+
   function map_Option_Ag_V (self: t_Option_Ag_V) (f: Map.map t_Ag_V t_Option_Ag_V) : t_Option_Option_Ag_V =
     match self with
       | None'1 -> None'3
       | Some'1 x -> Some'3 ((@) f x)
       end
-  
+
   function op_Ag_V (self: t_Ag_V) (other: t_Ag_V) : t_Option_Ag_V = if self.f0'0 = other.f0'0 then
       Some'1 self
     else
       None'1
-  
-  
+
+
   function commutative_Ag_V (a: t_Ag_V) (b: t_Ag_V) : ()
-  
+
   axiom commutative_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V. op_Ag_V a b = op_Ag_V b a
-  
+
   function op_Option_Ag_V (self: t_Option_Ag_V) (other: t_Option_Ag_V) : t_Option_Option_Ag_V = match { f0'2 = self;
                                                                                                         f1'2 = other } with
       | {f0'2 = None'1} -> Some'3 other
       | {f1'2 = None'1} -> Some'3 self
       | {f0'2 = Some'1 x; f1'2 = Some'1 y} -> map_Option_Ag_V (op_Ag_V x y) (fun (z: t_Ag_V) -> Some'1 z)
       end
-  
+
   function commutative_Option_Ag_V (a: t_Option_Ag_V) (b: t_Option_Ag_V) : ()
-  
+
   axiom commutative_Option_Ag_V_spec: forall a: t_Option_Ag_V, b: t_Option_Ag_V. op_Option_Ag_V a b = op_Option_Ag_V b a
-  
+
   function total_op_K (self: t_FMap_K_Ag_V) (other: t_FMap_K_Ag_V) : t_FMap_K_Ag_V
-  
+
   axiom total_op_K_spec:
     forall self: t_FMap_K_Ag_V, other: t_FMap_K_Ag_V [total_op_K self other]. (forall k: t_K. op_Option_Ag_V (lookup_K'0 self k) (lookup_K'0 other k)
           <> None'3)
       -> (forall k: t_K. Some'3 (lookup_K'0 (total_op_K self other) k)
         = op_Option_Ag_V (lookup_K'0 self k) (lookup_K'0 other k))
-  
+
   function op_FMap_K_Ag_V (self: t_FMap_K_Ag_V) (other: t_FMap_K_Ag_V) : t_Option_FMap_K_Ag_V =
     if forall k: t_K. op_Option_Ag_V (lookup_K'0 self k) (lookup_K'0 other k) <> None'3 then
       Some'2 (total_op_K self other)
     else
       None'2
-  
-  
+
+
   function commutative_FMap_K_Ag_V (a: t_FMap_K_Ag_V) (b: t_FMap_K_Ag_V) : ()
-  
+
   axiom commutative_FMap_K_Ag_V_spec: forall a: t_FMap_K_Ag_V, b: t_FMap_K_Ag_V. op_FMap_K_Ag_V a b = op_FMap_K_Ag_V b a
-  
+
   constant unit_FMap_K_Ag_V: t_FMap_K_Ag_V = empty_K
-  
+
   axiom unit_FMap_K_Ag_V_spec:
     forall x: t_FMap_K_Ag_V [op_FMap_K_Ag_V x unit_FMap_K_Ag_V]. op_FMap_K_Ag_V x unit_FMap_K_Ag_V = Some'2 x
-  
+
   predicate incl_Ag_V (self: t_Ag_V) (other: t_Ag_V) = self.f0'0 = other.f0'0
-  
+
   axiom incl_Ag_V_spec: forall self: t_Ag_V, other: t_Ag_V [incl_Ag_V self other]. incl_Ag_V self other
       = (exists factor: t_Ag_V. op_Ag_V self factor = Some'1 other)
-  
+
   function incl_transitive_Ag_V (a: t_Ag_V) (b: t_Ag_V) (c: t_Ag_V) : ()
-  
+
   axiom incl_transitive_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V, c: t_Ag_V. incl_Ag_V a b
       -> incl_Ag_V b c -> incl_Ag_V a c
-  
+
   function associative_some_Ag_V (a: t_Ag_V) (b: t_Ag_V) (c: t_Ag_V) (ab: t_Ag_V) (bc: t_Ag_V) : ()
-  
+
   axiom associative_some_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V, c: t_Ag_V, ab: t_Ag_V, bc: t_Ag_V. op_Ag_V a b
         = Some'1 ab -> op_Ag_V b c = Some'1 bc -> op_Ag_V a bc = op_Ag_V ab c
-  
+
   function associative_none_Ag_V (a: t_Ag_V) (b: t_Ag_V) (c: t_Ag_V) (bc: t_Ag_V) : ()
-  
+
   axiom associative_none_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V, c: t_Ag_V, bc: t_Ag_V. op_Ag_V a b = None'1
       -> op_Ag_V b c = Some'1 bc -> op_Ag_V a bc = None'1
-  
+
   function incl_op_Ag_V (self: t_Ag_V) (other: t_Ag_V) (comb: t_Ag_V) : ()
-  
+
   axiom incl_op_Ag_V_spec: forall self: t_Ag_V, other: t_Ag_V, comb: t_Ag_V. op_Ag_V self other = Some'1 comb
       -> incl_Ag_V self comb
-  
+
   predicate eq_Ag_V [@inline:trivial] (self: t_Ag_V) (other: t_Ag_V) = self = other
-  
+
   meta "rewrite_def" predicate eq_Ag_V
-  
+
   axiom eq_Ag_V_spec: forall self: t_Ag_V, other: t_Ag_V [eq_Ag_V self other]. eq_Ag_V self other = (self = other)
-  
+
   predicate incl_eq_Ag_V (self: t_Ag_V) (other: t_Ag_V) = eq_Ag_V self other \/ incl_Ag_V self other
-  
+
   predicate incl_Option_Ag_V (self: t_Option_Ag_V) (other: t_Option_Ag_V) =
     match { f0'2 = self; f1'2 = other } with
       | {f0'2 = None'1} -> true
       | {f1'2 = None'1} -> false
       | {f0'2 = Some'1 x; f1'2 = Some'1 y} -> incl_eq_Ag_V x y
       end
-  
+
   axiom incl_Option_Ag_V_spec:
     forall self: t_Option_Ag_V, other: t_Option_Ag_V [incl_Option_Ag_V self other]. incl_Option_Ag_V self other
       = (exists factor: t_Option_Ag_V. op_Option_Ag_V self factor = Some'3 other)
-  
+
   predicate incl_FMap_K_Ag_V (self: t_FMap_K_Ag_V) (other: t_FMap_K_Ag_V) =
     let r = forall k: t_K. incl_Option_Ag_V (lookup_K'0 self k) (lookup_K'0 other k) in r
-  
+
   axiom incl_FMap_K_Ag_V_spec:
     forall self: t_FMap_K_Ag_V, other: t_FMap_K_Ag_V [incl_FMap_K_Ag_V self other]. incl_FMap_K_Ag_V self other
       = (exists factor: t_FMap_K_Ag_V. op_FMap_K_Ag_V self factor = Some'2 other)
-  
+
   predicate rel_MapRelation_K_V (a: t_Option_FMap_K_V) (f: t_FMap_K_Ag_V) =
     match a with
       | Some a'0 -> forall k: t_K. match lookup_K'0 f k with
@@ -599,22 +599,22 @@ module M_impl_Authority_K_V__insert (* Authority<K, V> *)
           end
       | None -> true
       end
-  
+
   function rel_unit_MapRelation_K_V (a: t_Option_FMap_K_V) : () = ()
-  
+
   axiom rel_unit_MapRelation_K_V_spec: forall a: t_Option_FMap_K_V. rel_MapRelation_K_V a unit_FMap_K_Ag_V
-  
+
   function rel_none_MapRelation_K_V (a: t_Option_FMap_K_V) (f: t_FMap_K_Ag_V) : () = ()
-  
+
   axiom rel_none_MapRelation_K_V_spec: forall a: t_Option_FMap_K_V, f: t_FMap_K_Ag_V. rel_MapRelation_K_V a f
       -> rel_MapRelation_K_V (None) f
-  
+
   function rel_mono_MapRelation_K_V (a: t_Option_FMap_K_V) (f1: t_FMap_K_Ag_V) (f2: t_FMap_K_Ag_V) : () = ()
-  
+
   axiom rel_mono_MapRelation_K_V_spec:
     forall a: t_Option_FMap_K_V, f1: t_FMap_K_Ag_V, f2: t_FMap_K_Ag_V. rel_MapRelation_K_V a f1
       -> incl_FMap_K_Ag_V f2 f1 -> rel_MapRelation_K_V a f2
-  
+
   predicate premise_ViewUpdateInsert_MapRelation_K_V [@inline:trivial] (self: t_ViewUpdateInsert_MapRelation_K_V) (from: t_View_MapRelation_K_V) =
     auth_MapRelation_K_V from <> None
     /\ (forall f: t_FMap_K_Ag_V. rel_MapRelation_K_V (auth_MapRelation_K_V from) f
@@ -622,37 +622,37 @@ module M_impl_Authority_K_V__insert (* Authority<K, V> *)
         | Some'2 ff -> rel_MapRelation_K_V (Some (self.f0'1)) ff
         | None'2 -> false
         end)
-  
+
   meta "rewrite_def" predicate premise_ViewUpdateInsert_MapRelation_K_V
-  
+
   type t_Id
-  
+
   function id_View_MapRelation_K_V (self: t_Resource_View_MapRelation_K_V) : t_Id
-  
+
   function frag_MapRelation_K_V (self: t_View_MapRelation_K_V) : t_FMap_K_Ag_V
-  
+
   axiom frag_MapRelation_K_V_spec:
     forall self: t_View_MapRelation_K_V [frag_MapRelation_K_V self]. rel_MapRelation_K_V (auth_MapRelation_K_V self) (frag_MapRelation_K_V self)
-  
+
   function new_MapRelation_K_V (auth: t_Option_FMap_K_V) (frag: t_FMap_K_Ag_V) : t_View_MapRelation_K_V
-  
+
   axiom new_MapRelation_K_V_spec:
     forall auth: t_Option_FMap_K_V, frag: t_FMap_K_Ag_V [new_MapRelation_K_V auth frag]. rel_MapRelation_K_V auth frag
       -> auth_MapRelation_K_V (new_MapRelation_K_V auth frag) = auth
-  
+
   axiom new_MapRelation_K_V_spec'0:
     forall auth: t_Option_FMap_K_V, frag: t_FMap_K_Ag_V [new_MapRelation_K_V auth frag]. rel_MapRelation_K_V auth frag
       -> frag_MapRelation_K_V (new_MapRelation_K_V auth frag) = frag
-  
+
   function update_ViewUpdateInsert_MapRelation_K_V [@inline:trivial] (self: t_ViewUpdateInsert_MapRelation_K_V) (from: t_View_MapRelation_K_V) (_3: ()) : t_View_MapRelation_K_V
    = new_MapRelation_K_V (Some (self.f0'1)) self.f1'1
-  
+
   meta "rewrite_def" function update_ViewUpdateInsert_MapRelation_K_V
-  
+
   axiom update_ViewUpdateInsert_MapRelation_K_V_spec:
     forall self: t_ViewUpdateInsert_MapRelation_K_V, from: t_View_MapRelation_K_V, _3: (). premise_ViewUpdateInsert_MapRelation_K_V self from
       -> rel_MapRelation_K_V (Some (self.f0'1)) self.f1'1
-  
+
   let update_View_MapRelation_K_V (self: MutBorrow.t t_Resource_View_MapRelation_K_V)
     (upd: t_ViewUpdateInsert_MapRelation_K_V) (return (x: ())) =
   {[@stop_split] [@expl:update requires] premise_ViewUpdateInsert_MapRelation_K_V upd (val_View_MapRelation_K_V self.current)}
@@ -663,21 +663,21 @@ module M_impl_Authority_K_V__insert (* Authority<K, V> *)
       /\ ([@stop_split] [@expl:update ensures #1] val_View_MapRelation_K_V self.final
       = update_ViewUpdateInsert_MapRelation_K_V upd (val_View_MapRelation_K_V self.current) result)}
       (! return {result}) ]
-  
+
   function new_frag_MapRelation_K_V [@inline:trivial] (frag: t_FMap_K_Ag_V) : t_View_MapRelation_K_V =
     new_MapRelation_K_V (None) frag
-  
+
   meta "rewrite_def" function new_frag_MapRelation_K_V
-  
+
   function new_auth_MapRelation_K_V [@inline:trivial] (auth: t_FMap_K_V) : t_View_MapRelation_K_V =
     new_MapRelation_K_V (Some auth) unit_FMap_K_Ag_V
-  
+
   meta "rewrite_def" function new_auth_MapRelation_K_V
-  
+
   type t_Option_View_MapRelation_K_V = None'4 | Some'4 t_View_MapRelation_K_V
-  
+
   type tup2_Option_FMap_K_V_Option_FMap_K_V = { f0'3: t_Option_FMap_K_V; f1'3: t_Option_FMap_K_V }
-  
+
   function op_View_MapRelation_K_V (self: t_View_MapRelation_K_V) (other: t_View_MapRelation_K_V) : t_Option_View_MapRelation_K_V
    = match op_FMap_K_Ag_V (frag_MapRelation_K_V self) (frag_MapRelation_K_V other) with
       | Some'2 f -> match { f0'3 = auth_MapRelation_K_V self; f1'3 = auth_MapRelation_K_V other } with
@@ -687,63 +687,63 @@ module M_impl_Authority_K_V__insert (* Authority<K, V> *)
         end
       | None'2 -> None'4
       end
-  
+
   function commutative_View_MapRelation_K_V (a: t_View_MapRelation_K_V) (b: t_View_MapRelation_K_V) : ()
-  
+
   axiom commutative_View_MapRelation_K_V_spec:
     forall a: t_View_MapRelation_K_V, b: t_View_MapRelation_K_V. op_View_MapRelation_K_V a b
       = op_View_MapRelation_K_V b a
-  
+
   predicate incl_View_MapRelation_K_V (self: t_View_MapRelation_K_V) (other: t_View_MapRelation_K_V) =
     let r = incl_FMap_K_Ag_V (frag_MapRelation_K_V self) (frag_MapRelation_K_V other)
     /\ (auth_MapRelation_K_V self = None \/ auth_MapRelation_K_V self = auth_MapRelation_K_V other) in r
-  
+
   axiom incl_View_MapRelation_K_V_spec:
     forall self: t_View_MapRelation_K_V, other: t_View_MapRelation_K_V [incl_View_MapRelation_K_V self other]. incl_View_MapRelation_K_V self other
       = (exists factor: t_View_MapRelation_K_V. op_View_MapRelation_K_V self factor = Some'4 other)
-  
+
   function incl_transitive_View_MapRelation_K_V (a: t_View_MapRelation_K_V) (b: t_View_MapRelation_K_V) (c: t_View_MapRelation_K_V) : ()
-  
+
   axiom incl_transitive_View_MapRelation_K_V_spec:
     forall a: t_View_MapRelation_K_V, b: t_View_MapRelation_K_V, c: t_View_MapRelation_K_V. incl_View_MapRelation_K_V a b
       -> incl_View_MapRelation_K_V b c -> incl_View_MapRelation_K_V a c
-  
+
   function associative_some_View_MapRelation_K_V (a: t_View_MapRelation_K_V) (b: t_View_MapRelation_K_V) (c: t_View_MapRelation_K_V) (ab: t_View_MapRelation_K_V) (bc: t_View_MapRelation_K_V) : ()
-  
+
   axiom associative_some_View_MapRelation_K_V_spec:
     forall a: t_View_MapRelation_K_V, b: t_View_MapRelation_K_V, c: t_View_MapRelation_K_V, ab: t_View_MapRelation_K_V, bc: t_View_MapRelation_K_V. op_View_MapRelation_K_V a b
         = Some'4 ab
       -> op_View_MapRelation_K_V b c = Some'4 bc -> op_View_MapRelation_K_V a bc = op_View_MapRelation_K_V ab c
-  
+
   function associative_none_View_MapRelation_K_V (a: t_View_MapRelation_K_V) (b: t_View_MapRelation_K_V) (c: t_View_MapRelation_K_V) (bc: t_View_MapRelation_K_V) : ()
-  
+
   axiom associative_none_View_MapRelation_K_V_spec:
     forall a: t_View_MapRelation_K_V, b: t_View_MapRelation_K_V, c: t_View_MapRelation_K_V, bc: t_View_MapRelation_K_V. op_View_MapRelation_K_V a b
         = None'4 -> op_View_MapRelation_K_V b c = Some'4 bc -> op_View_MapRelation_K_V a bc = None'4
-  
+
   function incl_op_View_MapRelation_K_V (self: t_View_MapRelation_K_V) (other: t_View_MapRelation_K_V) (comb: t_View_MapRelation_K_V) : ()
-  
+
   axiom incl_op_View_MapRelation_K_V_spec:
     forall self: t_View_MapRelation_K_V, other: t_View_MapRelation_K_V, comb: t_View_MapRelation_K_V. op_View_MapRelation_K_V self other
         = Some'4 comb -> incl_View_MapRelation_K_V self comb
-  
+
   predicate eq_View_MapRelation_K_V [@inline:trivial] (self: t_View_MapRelation_K_V) (other: t_View_MapRelation_K_V) =
     auth_MapRelation_K_V self = auth_MapRelation_K_V other /\ frag_MapRelation_K_V self = frag_MapRelation_K_V other
-  
+
   meta "rewrite_def" predicate eq_View_MapRelation_K_V
-  
+
   axiom eq_View_MapRelation_K_V_spec: forall self: t_View_MapRelation_K_V, other: t_View_MapRelation_K_V [self
       = other]. eq_View_MapRelation_K_V self other = (self = other)
-  
+
   predicate incl_eq_View_MapRelation_K_V (self: t_View_MapRelation_K_V) (other: t_View_MapRelation_K_V) =
     eq_View_MapRelation_K_V self other \/ incl_View_MapRelation_K_V self other
-  
+
   predicate incl_eq_op_View_MapRelation_K_V (a: t_View_MapRelation_K_V) (b: t_View_MapRelation_K_V) (x: t_View_MapRelation_K_V) =
     match op_View_MapRelation_K_V a b with
       | None'4 -> false
       | Some'4 ab -> incl_eq_View_MapRelation_K_V ab x
       end
-  
+
   let split_off_View_MapRelation_K_V (self: MutBorrow.t t_Resource_View_MapRelation_K_V) (r: t_View_MapRelation_K_V)
     (s: t_View_MapRelation_K_V) (return (x: t_Resource_View_MapRelation_K_V)) =
   {[@stop_split] [@expl:split_off requires] incl_eq_op_View_MapRelation_K_V r s (val_View_MapRelation_K_V self.current)}
@@ -755,51 +755,51 @@ module M_impl_Authority_K_V__insert (* Authority<K, V> *)
       /\ ([@stop_split] [@expl:split_off ensures #1] val_View_MapRelation_K_V self.final = s)
       /\ ([@stop_split] [@expl:split_off ensures #2] val_View_MapRelation_K_V result = r)}
       (! return {result}) ]
-  
+
   predicate invariant_Authority_K_V (self: t_Authority_K_V) =
     auth_MapRelation_K_V (val_View_MapRelation_K_V self.f0) <> None
-  
+
   predicate inv_Authority_K_V (_1: t_Authority_K_V)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Authority_K_V [inv_Authority_K_V _1]. inv_Authority_K_V _1
       = invariant_Authority_K_V _1
-  
+
   predicate invariant_refmut_Authority_K_V [@inline:trivial] (self: MutBorrow.t t_Authority_K_V) =
     inv_Authority_K_V self.current /\ inv_Authority_K_V self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Authority_K_V
-  
+
   predicate inv_refmut_Authority_K_V [@inline:trivial] (_1: MutBorrow.t t_Authority_K_V) =
     invariant_refmut_Authority_K_V _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Authority_K_V
-  
+
   predicate resolve_refmut_Authority_K_V [@inline:trivial] (_1: MutBorrow.t t_Authority_K_V) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Authority_K_V
-  
+
   type t_Fragment_K_V = { f0'4: t_Resource_View_MapRelation_K_V; f1'4: t_K; f2'4: t_V }
-  
+
   predicate invariant_Fragment_K_V (self: t_Fragment_K_V) =
     incl_View_MapRelation_K_V (new_frag_MapRelation_K_V (singleton_K self.f1'4 { f0'0 = self.f2'4 })) (val_View_MapRelation_K_V self.f0'4)
-  
+
   predicate inv_Fragment_K_V (_1: t_Fragment_K_V)
-  
+
   axiom inv_axiom'0 [@rewrite]: forall _1: t_Fragment_K_V [inv_Fragment_K_V _1]. inv_Fragment_K_V _1
       = invariant_Fragment_K_V _1
-  
+
   function id_K (self: t_Authority_K_V) : t_Id = id_View_MapRelation_K_V self.f0
-  
+
   type tup2_K_V = { f0'5: t_K; f1'5: t_V }
-  
+
   function view_Fragment_K_V (self: t_Fragment_K_V) : tup2_K_V = { f0'5 = self.f1'4; f1'5 = self.f2'4 }
-  
+
   function id_K'0 (self: t_Fragment_K_V) : t_Id = id_View_MapRelation_K_V self.f0'4
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let insert_K (self: MutBorrow.t t_Authority_K_V) (k: t_K) (v: t_V) (return (x: t_Fragment_K_V)) =
   {[@stop_split] [@expl:insert_K requires] ([@stop_split] [@expl:insert 'self' type invariant] inv_refmut_Authority_K_V self)
     /\ ([@stop_split] [@expl:insert requires] not contains_K (view_Authority_K_V self.current) k)}
@@ -868,165 +868,165 @@ module M_impl_Authority_K_V__new (* Authority<K, V> *)
   use map.Const
   use map.Map
   use int.Int
-  
+
   type t_FMap_K_V
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function len_K (self: t_FMap_K_V) : int
-  
+
   axiom len_K_spec: forall self: t_FMap_K_V [len_K self]. ge_log_Int (len_K self) 0
-  
+
   type t_K
-  
+
   type t_V
-  
+
   type t_Option_V = None | Some t_V
-  
+
   function to_mapping_K (self: t_FMap_K_V) : Map.map t_K t_Option_V
-  
+
   constant empty_K : t_FMap_K_V
-  
+
   axiom empty_K_spec: len_K empty_K = 0
-  
+
   axiom empty_K_spec'0: to_mapping_K empty_K = Const.const (None)
-  
+
   type t_View_MapRelation_K_V
-  
+
   type t_Option_FMap_K_V = None'0 | Some'0 t_FMap_K_V
-  
+
   type t_FMap_K_Ag_V
-  
+
   type t_Option_FMap_K_Ag_V = None'1 | Some'1 t_FMap_K_Ag_V
-  
+
   type t_Ag_V = { f0: t_V }
-  
+
   type t_Option_Ag_V = None'2 | Some'2 t_Ag_V
-  
+
   type t_Option_Option_Ag_V = None'3 | Some'3 t_Option_Ag_V
-  
+
   type tup2_Option_Ag_V_Option_Ag_V = { f0'0: t_Option_Ag_V; f1'0: t_Option_Ag_V }
-  
+
   function map_Option_Ag_V (self: t_Option_Ag_V) (f: Map.map t_Ag_V t_Option_Ag_V) : t_Option_Option_Ag_V =
     match self with
       | None'2 -> None'3
       | Some'2 x -> Some'3 ((@) f x)
       end
-  
+
   function op_Ag_V (self: t_Ag_V) (other: t_Ag_V) : t_Option_Ag_V = if self.f0 = other.f0 then Some'2 self else None'2
-  
+
   function commutative_Ag_V (a: t_Ag_V) (b: t_Ag_V) : ()
-  
+
   axiom commutative_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V. op_Ag_V a b = op_Ag_V b a
-  
+
   function op_Option_Ag_V (self: t_Option_Ag_V) (other: t_Option_Ag_V) : t_Option_Option_Ag_V = match { f0'0 = self;
                                                                                                         f1'0 = other } with
       | {f0'0 = None'2} -> Some'3 other
       | {f1'0 = None'2} -> Some'3 self
       | {f0'0 = Some'2 x; f1'0 = Some'2 y} -> map_Option_Ag_V (op_Ag_V x y) (fun (z: t_Ag_V) -> Some'2 z)
       end
-  
+
   function commutative_Option_Ag_V (a: t_Option_Ag_V) (b: t_Option_Ag_V) : ()
-  
+
   axiom commutative_Option_Ag_V_spec: forall a: t_Option_Ag_V, b: t_Option_Ag_V. op_Option_Ag_V a b = op_Option_Ag_V b a
-  
+
   function to_mapping_K'0 (self: t_FMap_K_Ag_V) : Map.map t_K t_Option_Ag_V
-  
+
   function lookup_K [@inline:trivial] (self: t_FMap_K_Ag_V) (k: t_K) : t_Option_Ag_V = (@) (to_mapping_K'0 self) k
-  
+
   meta "rewrite_def" function lookup_K
-  
+
   function total_op_K (self: t_FMap_K_Ag_V) (other: t_FMap_K_Ag_V) : t_FMap_K_Ag_V
-  
+
   axiom total_op_K_spec:
     forall self: t_FMap_K_Ag_V, other: t_FMap_K_Ag_V [total_op_K self other]. (forall k: t_K. op_Option_Ag_V (lookup_K self k) (lookup_K other k)
           <> None'3)
       -> (forall k: t_K. Some'3 (lookup_K (total_op_K self other) k)
         = op_Option_Ag_V (lookup_K self k) (lookup_K other k))
-  
+
   function op_FMap_K_Ag_V (self: t_FMap_K_Ag_V) (other: t_FMap_K_Ag_V) : t_Option_FMap_K_Ag_V =
     if forall k: t_K. op_Option_Ag_V (lookup_K self k) (lookup_K other k) <> None'3 then
       Some'1 (total_op_K self other)
     else
       None'1
-  
-  
+
+
   function commutative_FMap_K_Ag_V (a: t_FMap_K_Ag_V) (b: t_FMap_K_Ag_V) : ()
-  
+
   axiom commutative_FMap_K_Ag_V_spec: forall a: t_FMap_K_Ag_V, b: t_FMap_K_Ag_V. op_FMap_K_Ag_V a b = op_FMap_K_Ag_V b a
-  
+
   function len_K'0 (self: t_FMap_K_Ag_V) : int
-  
+
   axiom len_K_spec'0: forall self: t_FMap_K_Ag_V [len_K'0 self]. ge_log_Int (len_K'0 self) 0
-  
+
   constant empty_K'0 : t_FMap_K_Ag_V
-  
+
   axiom empty_K_spec'1: len_K'0 empty_K'0 = 0
-  
+
   axiom empty_K_spec'2: to_mapping_K'0 empty_K'0 = Const.const (None'2)
-  
+
   constant unit_FMap_K_Ag_V: t_FMap_K_Ag_V = empty_K'0
-  
+
   axiom unit_FMap_K_Ag_V_spec:
     forall x: t_FMap_K_Ag_V [op_FMap_K_Ag_V x unit_FMap_K_Ag_V]. op_FMap_K_Ag_V x unit_FMap_K_Ag_V = Some'1 x
-  
+
   predicate incl_Ag_V (self: t_Ag_V) (other: t_Ag_V) = self.f0 = other.f0
-  
+
   axiom incl_Ag_V_spec: forall self: t_Ag_V, other: t_Ag_V [incl_Ag_V self other]. incl_Ag_V self other
       = (exists factor: t_Ag_V. op_Ag_V self factor = Some'2 other)
-  
+
   function incl_transitive_Ag_V (a: t_Ag_V) (b: t_Ag_V) (c: t_Ag_V) : ()
-  
+
   axiom incl_transitive_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V, c: t_Ag_V. incl_Ag_V a b
       -> incl_Ag_V b c -> incl_Ag_V a c
-  
+
   function associative_some_Ag_V (a: t_Ag_V) (b: t_Ag_V) (c: t_Ag_V) (ab: t_Ag_V) (bc: t_Ag_V) : ()
-  
+
   axiom associative_some_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V, c: t_Ag_V, ab: t_Ag_V, bc: t_Ag_V. op_Ag_V a b
         = Some'2 ab -> op_Ag_V b c = Some'2 bc -> op_Ag_V a bc = op_Ag_V ab c
-  
+
   function associative_none_Ag_V (a: t_Ag_V) (b: t_Ag_V) (c: t_Ag_V) (bc: t_Ag_V) : ()
-  
+
   axiom associative_none_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V, c: t_Ag_V, bc: t_Ag_V. op_Ag_V a b = None'2
       -> op_Ag_V b c = Some'2 bc -> op_Ag_V a bc = None'2
-  
+
   function incl_op_Ag_V (self: t_Ag_V) (other: t_Ag_V) (comb: t_Ag_V) : ()
-  
+
   axiom incl_op_Ag_V_spec: forall self: t_Ag_V, other: t_Ag_V, comb: t_Ag_V. op_Ag_V self other = Some'2 comb
       -> incl_Ag_V self comb
-  
+
   predicate eq_Ag_V [@inline:trivial] (self: t_Ag_V) (other: t_Ag_V) = self = other
-  
+
   meta "rewrite_def" predicate eq_Ag_V
-  
+
   axiom eq_Ag_V_spec: forall self: t_Ag_V, other: t_Ag_V [eq_Ag_V self other]. eq_Ag_V self other = (self = other)
-  
+
   predicate incl_eq_Ag_V (self: t_Ag_V) (other: t_Ag_V) = eq_Ag_V self other \/ incl_Ag_V self other
-  
+
   predicate incl_Option_Ag_V (self: t_Option_Ag_V) (other: t_Option_Ag_V) =
     match { f0'0 = self; f1'0 = other } with
       | {f0'0 = None'2} -> true
       | {f1'0 = None'2} -> false
       | {f0'0 = Some'2 x; f1'0 = Some'2 y} -> incl_eq_Ag_V x y
       end
-  
+
   axiom incl_Option_Ag_V_spec:
     forall self: t_Option_Ag_V, other: t_Option_Ag_V [incl_Option_Ag_V self other]. incl_Option_Ag_V self other
       = (exists factor: t_Option_Ag_V. op_Option_Ag_V self factor = Some'3 other)
-  
+
   predicate incl_FMap_K_Ag_V (self: t_FMap_K_Ag_V) (other: t_FMap_K_Ag_V) =
     let r = forall k: t_K. incl_Option_Ag_V (lookup_K self k) (lookup_K other k) in r
-  
+
   axiom incl_FMap_K_Ag_V_spec:
     forall self: t_FMap_K_Ag_V, other: t_FMap_K_Ag_V [incl_FMap_K_Ag_V self other]. incl_FMap_K_Ag_V self other
       = (exists factor: t_FMap_K_Ag_V. op_FMap_K_Ag_V self factor = Some'1 other)
-  
+
   function lookup_K'0 [@inline:trivial] (self: t_FMap_K_V) (k: t_K) : t_Option_V = (@) (to_mapping_K self) k
-  
+
   meta "rewrite_def" function lookup_K'0
-  
+
   predicate rel_MapRelation_K_V (a: t_Option_FMap_K_V) (f: t_FMap_K_Ag_V) =
     match a with
       | Some'0 a'0 -> forall k: t_K. match lookup_K f k with
@@ -1035,76 +1035,76 @@ module M_impl_Authority_K_V__new (* Authority<K, V> *)
           end
       | None'0 -> true
       end
-  
+
   function rel_unit_MapRelation_K_V (a: t_Option_FMap_K_V) : () = ()
-  
+
   axiom rel_unit_MapRelation_K_V_spec: forall a: t_Option_FMap_K_V. rel_MapRelation_K_V a unit_FMap_K_Ag_V
-  
+
   function rel_none_MapRelation_K_V (a: t_Option_FMap_K_V) (f: t_FMap_K_Ag_V) : () = ()
-  
+
   axiom rel_none_MapRelation_K_V_spec: forall a: t_Option_FMap_K_V, f: t_FMap_K_Ag_V. rel_MapRelation_K_V a f
       -> rel_MapRelation_K_V (None'0) f
-  
+
   function rel_mono_MapRelation_K_V (a: t_Option_FMap_K_V) (f1: t_FMap_K_Ag_V) (f2: t_FMap_K_Ag_V) : () = ()
-  
+
   axiom rel_mono_MapRelation_K_V_spec:
     forall a: t_Option_FMap_K_V, f1: t_FMap_K_Ag_V, f2: t_FMap_K_Ag_V. rel_MapRelation_K_V a f1
       -> incl_FMap_K_Ag_V f2 f1 -> rel_MapRelation_K_V a f2
-  
+
   function auth_MapRelation_K_V (self: t_View_MapRelation_K_V) : t_Option_FMap_K_V
-  
+
   function frag_MapRelation_K_V (self: t_View_MapRelation_K_V) : t_FMap_K_Ag_V
-  
+
   axiom frag_MapRelation_K_V_spec:
     forall self: t_View_MapRelation_K_V [frag_MapRelation_K_V self]. rel_MapRelation_K_V (auth_MapRelation_K_V self) (frag_MapRelation_K_V self)
-  
+
   function new_MapRelation_K_V (auth: t_Option_FMap_K_V) (frag: t_FMap_K_Ag_V) : t_View_MapRelation_K_V
-  
+
   axiom new_MapRelation_K_V_spec:
     forall auth: t_Option_FMap_K_V, frag: t_FMap_K_Ag_V [new_MapRelation_K_V auth frag]. rel_MapRelation_K_V auth frag
       -> auth_MapRelation_K_V (new_MapRelation_K_V auth frag) = auth
-  
+
   axiom new_MapRelation_K_V_spec'0:
     forall auth: t_Option_FMap_K_V, frag: t_FMap_K_Ag_V [new_MapRelation_K_V auth frag]. rel_MapRelation_K_V auth frag
       -> frag_MapRelation_K_V (new_MapRelation_K_V auth frag) = frag
-  
+
   function new_auth_MapRelation_K_V [@inline:trivial] (auth: t_FMap_K_V) : t_View_MapRelation_K_V =
     new_MapRelation_K_V (Some'0 auth) unit_FMap_K_Ag_V
-  
+
   meta "rewrite_def" function new_auth_MapRelation_K_V
-  
+
   type t_Resource_View_MapRelation_K_V
-  
+
   function val_View_MapRelation_K_V (self: t_Resource_View_MapRelation_K_V) : t_View_MapRelation_K_V
-  
+
   let alloc_View_MapRelation_K_V (r: t_View_MapRelation_K_V) (return (x: t_Resource_View_MapRelation_K_V)) = any
     [ return (result: t_Resource_View_MapRelation_K_V) ->
     {[@stop_split] [@expl:alloc ensures] val_View_MapRelation_K_V result = r}
       (! return {result}) ]
-  
+
   let into_inner_Resource_View_MapRelation_K_V (self: t_Resource_View_MapRelation_K_V)
     (return (x: t_Resource_View_MapRelation_K_V)) = any
     [ return (result: t_Resource_View_MapRelation_K_V) -> {[@stop_split] [@expl:into_inner ensures] result = self}
       (! return {result}) ]
-  
+
   type t_Authority_K_V = { f0'1: t_Resource_View_MapRelation_K_V }
-  
+
   predicate invariant_Authority_K_V (self: t_Authority_K_V) =
     auth_MapRelation_K_V (val_View_MapRelation_K_V self.f0'1) <> None'0
-  
+
   predicate inv_Authority_K_V (_1: t_Authority_K_V)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Authority_K_V [inv_Authority_K_V _1]. inv_Authority_K_V _1
       = invariant_Authority_K_V _1
-  
+
   predicate invariant_Ghost_Authority_K_V [@inline:trivial] (self: t_Authority_K_V) = inv_Authority_K_V self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_Authority_K_V
-  
+
   predicate inv_Ghost_Authority_K_V [@inline:trivial] (_1: t_Authority_K_V) = invariant_Ghost_Authority_K_V _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_Authority_K_V
-  
+
   let new_Authority_K_V (x: t_Authority_K_V) (return (x'0: t_Authority_K_V)) =
   {[@stop_split] [@expl:new 'x' type invariant] inv_Authority_K_V x}
     any
@@ -1112,21 +1112,21 @@ module M_impl_Authority_K_V__new (* Authority<K, V> *)
     {[@stop_split] [@expl:new_Authority_K_V ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_Authority_K_V result)
       /\ ([@stop_split] [@expl:new ensures] result = x)}
       (! return {result}) ]
-  
+
   constant any_FMap_K_V : t_FMap_K_V
-  
+
   function unwrap_Option_FMap_K_V (self: t_Option_FMap_K_V) : t_FMap_K_V = match self with
       | Some'0 x -> x
       | None'0 -> any_FMap_K_V
       end
-  
+
   function view_Authority_K_V (self: t_Authority_K_V) : t_FMap_K_V =
     unwrap_Option_FMap_K_V (auth_MapRelation_K_V (val_View_MapRelation_K_V self.f0'1))
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let new_K (return (x: t_Authority_K_V)) = (! bb0
     [ bb0 = s0
       [ s0 = any
@@ -1156,165 +1156,165 @@ module M_impl_Clone_for_Fragment_K_V__clone (* <Fragment<K, V> as std::clone::Cl
   use map.Map
   use map.Const
   use int.Int
-  
+
   type t_Resource_View_MapRelation_K_V
-  
+
   type t_K
-  
+
   type t_V
-  
+
   type t_Fragment_K_V = { f0: t_Resource_View_MapRelation_K_V; f1: t_K; f2: t_V }
-  
+
   type t_View_MapRelation_K_V
-  
+
   type t_Option_View_MapRelation_K_V = None | Some t_View_MapRelation_K_V
-  
+
   type t_FMap_K_Ag_V
-  
+
   type t_Option_FMap_K_Ag_V = None'0 | Some'0 t_FMap_K_Ag_V
-  
+
   type t_Ag_V = { f0'0: t_V }
-  
+
   type t_Option_Ag_V = None'1 | Some'1 t_Ag_V
-  
+
   type t_Option_Option_Ag_V = None'2 | Some'2 t_Option_Ag_V
-  
+
   type tup2_Option_Ag_V_Option_Ag_V = { f0'1: t_Option_Ag_V; f1'1: t_Option_Ag_V }
-  
+
   function map_Option_Ag_V (self: t_Option_Ag_V) (f: Map.map t_Ag_V t_Option_Ag_V) : t_Option_Option_Ag_V =
     match self with
       | None'1 -> None'2
       | Some'1 x -> Some'2 ((@) f x)
       end
-  
+
   function op_Ag_V (self: t_Ag_V) (other: t_Ag_V) : t_Option_Ag_V = if self.f0'0 = other.f0'0 then
       Some'1 self
     else
       None'1
-  
-  
+
+
   function commutative_Ag_V (a: t_Ag_V) (b: t_Ag_V) : ()
-  
+
   axiom commutative_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V. op_Ag_V a b = op_Ag_V b a
-  
+
   function op_Option_Ag_V (self: t_Option_Ag_V) (other: t_Option_Ag_V) : t_Option_Option_Ag_V = match { f0'1 = self;
                                                                                                         f1'1 = other } with
       | {f0'1 = None'1} -> Some'2 other
       | {f1'1 = None'1} -> Some'2 self
       | {f0'1 = Some'1 x; f1'1 = Some'1 y} -> map_Option_Ag_V (op_Ag_V x y) (fun (z: t_Ag_V) -> Some'1 z)
       end
-  
+
   function commutative_Option_Ag_V (a: t_Option_Ag_V) (b: t_Option_Ag_V) : ()
-  
+
   axiom commutative_Option_Ag_V_spec: forall a: t_Option_Ag_V, b: t_Option_Ag_V. op_Option_Ag_V a b = op_Option_Ag_V b a
-  
+
   function to_mapping_K (self: t_FMap_K_Ag_V) : Map.map t_K t_Option_Ag_V
-  
+
   function lookup_K [@inline:trivial] (self: t_FMap_K_Ag_V) (k: t_K) : t_Option_Ag_V = (@) (to_mapping_K self) k
-  
+
   meta "rewrite_def" function lookup_K
-  
+
   function total_op_K (self: t_FMap_K_Ag_V) (other: t_FMap_K_Ag_V) : t_FMap_K_Ag_V
-  
+
   axiom total_op_K_spec:
     forall self: t_FMap_K_Ag_V, other: t_FMap_K_Ag_V [total_op_K self other]. (forall k: t_K. op_Option_Ag_V (lookup_K self k) (lookup_K other k)
           <> None'2)
       -> (forall k: t_K. Some'2 (lookup_K (total_op_K self other) k)
         = op_Option_Ag_V (lookup_K self k) (lookup_K other k))
-  
+
   function op_FMap_K_Ag_V (self: t_FMap_K_Ag_V) (other: t_FMap_K_Ag_V) : t_Option_FMap_K_Ag_V =
     if forall k: t_K. op_Option_Ag_V (lookup_K self k) (lookup_K other k) <> None'2 then
       Some'0 (total_op_K self other)
     else
       None'0
-  
-  
+
+
   function commutative_FMap_K_Ag_V (a: t_FMap_K_Ag_V) (b: t_FMap_K_Ag_V) : ()
-  
+
   axiom commutative_FMap_K_Ag_V_spec: forall a: t_FMap_K_Ag_V, b: t_FMap_K_Ag_V. op_FMap_K_Ag_V a b = op_FMap_K_Ag_V b a
-  
+
   type t_FMap_K_V
-  
+
   type t_Option_FMap_K_V = None'3 | Some'3 t_FMap_K_V
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function len_K (self: t_FMap_K_Ag_V) : int
-  
+
   axiom len_K_spec: forall self: t_FMap_K_Ag_V [len_K self]. ge_log_Int (len_K self) 0
-  
+
   constant empty_K : t_FMap_K_Ag_V
-  
+
   axiom empty_K_spec: len_K empty_K = 0
-  
+
   axiom empty_K_spec'0: to_mapping_K empty_K = Const.const (None'1)
-  
+
   constant unit_FMap_K_Ag_V: t_FMap_K_Ag_V = empty_K
-  
+
   axiom unit_FMap_K_Ag_V_spec:
     forall x: t_FMap_K_Ag_V [op_FMap_K_Ag_V x unit_FMap_K_Ag_V]. op_FMap_K_Ag_V x unit_FMap_K_Ag_V = Some'0 x
-  
+
   predicate incl_Ag_V (self: t_Ag_V) (other: t_Ag_V) = self.f0'0 = other.f0'0
-  
+
   axiom incl_Ag_V_spec: forall self: t_Ag_V, other: t_Ag_V [incl_Ag_V self other]. incl_Ag_V self other
       = (exists factor: t_Ag_V. op_Ag_V self factor = Some'1 other)
-  
+
   function incl_transitive_Ag_V (a: t_Ag_V) (b: t_Ag_V) (c: t_Ag_V) : ()
-  
+
   axiom incl_transitive_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V, c: t_Ag_V. incl_Ag_V a b
       -> incl_Ag_V b c -> incl_Ag_V a c
-  
+
   function associative_some_Ag_V (a: t_Ag_V) (b: t_Ag_V) (c: t_Ag_V) (ab: t_Ag_V) (bc: t_Ag_V) : ()
-  
+
   axiom associative_some_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V, c: t_Ag_V, ab: t_Ag_V, bc: t_Ag_V. op_Ag_V a b
         = Some'1 ab -> op_Ag_V b c = Some'1 bc -> op_Ag_V a bc = op_Ag_V ab c
-  
+
   function associative_none_Ag_V (a: t_Ag_V) (b: t_Ag_V) (c: t_Ag_V) (bc: t_Ag_V) : ()
-  
+
   axiom associative_none_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V, c: t_Ag_V, bc: t_Ag_V. op_Ag_V a b = None'1
       -> op_Ag_V b c = Some'1 bc -> op_Ag_V a bc = None'1
-  
+
   function incl_op_Ag_V (self: t_Ag_V) (other: t_Ag_V) (comb: t_Ag_V) : ()
-  
+
   axiom incl_op_Ag_V_spec: forall self: t_Ag_V, other: t_Ag_V, comb: t_Ag_V. op_Ag_V self other = Some'1 comb
       -> incl_Ag_V self comb
-  
+
   predicate eq_Ag_V [@inline:trivial] (self: t_Ag_V) (other: t_Ag_V) = self = other
-  
+
   meta "rewrite_def" predicate eq_Ag_V
-  
+
   axiom eq_Ag_V_spec: forall self: t_Ag_V, other: t_Ag_V [eq_Ag_V self other]. eq_Ag_V self other = (self = other)
-  
+
   predicate incl_eq_Ag_V (self: t_Ag_V) (other: t_Ag_V) = eq_Ag_V self other \/ incl_Ag_V self other
-  
+
   predicate incl_Option_Ag_V (self: t_Option_Ag_V) (other: t_Option_Ag_V) =
     match { f0'1 = self; f1'1 = other } with
       | {f0'1 = None'1} -> true
       | {f1'1 = None'1} -> false
       | {f0'1 = Some'1 x; f1'1 = Some'1 y} -> incl_eq_Ag_V x y
       end
-  
+
   axiom incl_Option_Ag_V_spec:
     forall self: t_Option_Ag_V, other: t_Option_Ag_V [incl_Option_Ag_V self other]. incl_Option_Ag_V self other
       = (exists factor: t_Option_Ag_V. op_Option_Ag_V self factor = Some'2 other)
-  
+
   predicate incl_FMap_K_Ag_V (self: t_FMap_K_Ag_V) (other: t_FMap_K_Ag_V) =
     let r = forall k: t_K. incl_Option_Ag_V (lookup_K self k) (lookup_K other k) in r
-  
+
   axiom incl_FMap_K_Ag_V_spec:
     forall self: t_FMap_K_Ag_V, other: t_FMap_K_Ag_V [incl_FMap_K_Ag_V self other]. incl_FMap_K_Ag_V self other
       = (exists factor: t_FMap_K_Ag_V. op_FMap_K_Ag_V self factor = Some'0 other)
-  
+
   type t_Option_V = None'4 | Some'4 t_V
-  
+
   function to_mapping_K'0 (self: t_FMap_K_V) : Map.map t_K t_Option_V
-  
+
   function lookup_K'0 [@inline:trivial] (self: t_FMap_K_V) (k: t_K) : t_Option_V = (@) (to_mapping_K'0 self) k
-  
+
   meta "rewrite_def" function lookup_K'0
-  
+
   predicate rel_MapRelation_K_V (a: t_Option_FMap_K_V) (f: t_FMap_K_Ag_V) =
     match a with
       | Some'3 a'0 -> forall k: t_K. match lookup_K f k with
@@ -1323,41 +1323,41 @@ module M_impl_Clone_for_Fragment_K_V__clone (* <Fragment<K, V> as std::clone::Cl
           end
       | None'3 -> true
       end
-  
+
   function rel_unit_MapRelation_K_V (a: t_Option_FMap_K_V) : () = ()
-  
+
   axiom rel_unit_MapRelation_K_V_spec: forall a: t_Option_FMap_K_V. rel_MapRelation_K_V a unit_FMap_K_Ag_V
-  
+
   function rel_none_MapRelation_K_V (a: t_Option_FMap_K_V) (f: t_FMap_K_Ag_V) : () = ()
-  
+
   axiom rel_none_MapRelation_K_V_spec: forall a: t_Option_FMap_K_V, f: t_FMap_K_Ag_V. rel_MapRelation_K_V a f
       -> rel_MapRelation_K_V (None'3) f
-  
+
   function rel_mono_MapRelation_K_V (a: t_Option_FMap_K_V) (f1'0: t_FMap_K_Ag_V) (f2'0: t_FMap_K_Ag_V) : () = ()
-  
+
   axiom rel_mono_MapRelation_K_V_spec:
     forall a: t_Option_FMap_K_V, f1'0: t_FMap_K_Ag_V, f2'0: t_FMap_K_Ag_V. rel_MapRelation_K_V a f1'0
       -> incl_FMap_K_Ag_V f2'0 f1'0 -> rel_MapRelation_K_V a f2'0
-  
+
   function auth_MapRelation_K_V (self: t_View_MapRelation_K_V) : t_Option_FMap_K_V
-  
+
   function frag_MapRelation_K_V (self: t_View_MapRelation_K_V) : t_FMap_K_Ag_V
-  
+
   axiom frag_MapRelation_K_V_spec:
     forall self: t_View_MapRelation_K_V [frag_MapRelation_K_V self]. rel_MapRelation_K_V (auth_MapRelation_K_V self) (frag_MapRelation_K_V self)
-  
+
   type tup2_Option_FMap_K_V_Option_FMap_K_V = { f0'2: t_Option_FMap_K_V; f1'2: t_Option_FMap_K_V }
-  
+
   function new_MapRelation_K_V (auth: t_Option_FMap_K_V) (frag: t_FMap_K_Ag_V) : t_View_MapRelation_K_V
-  
+
   axiom new_MapRelation_K_V_spec:
     forall auth: t_Option_FMap_K_V, frag: t_FMap_K_Ag_V [new_MapRelation_K_V auth frag]. rel_MapRelation_K_V auth frag
       -> auth_MapRelation_K_V (new_MapRelation_K_V auth frag) = auth
-  
+
   axiom new_MapRelation_K_V_spec'0:
     forall auth: t_Option_FMap_K_V, frag: t_FMap_K_Ag_V [new_MapRelation_K_V auth frag]. rel_MapRelation_K_V auth frag
       -> frag_MapRelation_K_V (new_MapRelation_K_V auth frag) = frag
-  
+
   function op_View_MapRelation_K_V (self: t_View_MapRelation_K_V) (other: t_View_MapRelation_K_V) : t_Option_View_MapRelation_K_V
    = match op_FMap_K_Ag_V (frag_MapRelation_K_V self) (frag_MapRelation_K_V other) with
       | Some'0 f -> match { f0'2 = auth_MapRelation_K_V self; f1'2 = auth_MapRelation_K_V other } with
@@ -1367,49 +1367,49 @@ module M_impl_Clone_for_Fragment_K_V__clone (* <Fragment<K, V> as std::clone::Cl
         end
       | None'0 -> None
       end
-  
+
   function commutative_View_MapRelation_K_V (a: t_View_MapRelation_K_V) (b: t_View_MapRelation_K_V) : ()
-  
+
   axiom commutative_View_MapRelation_K_V_spec:
     forall a: t_View_MapRelation_K_V, b: t_View_MapRelation_K_V. op_View_MapRelation_K_V a b
       = op_View_MapRelation_K_V b a
-  
+
   function new_frag_MapRelation_K_V [@inline:trivial] (frag: t_FMap_K_Ag_V) : t_View_MapRelation_K_V =
     new_MapRelation_K_V (None'3) frag
-  
+
   meta "rewrite_def" function new_frag_MapRelation_K_V
-  
+
   type tup2_K_Ag_V = { f0'3: t_K; f1'3: t_Ag_V }
-  
+
   function filter_map_K (self: t_FMap_K_Ag_V) (f: Map.map tup2_K_Ag_V t_Option_Ag_V) : t_FMap_K_Ag_V
-  
+
   axiom filter_map_K_spec:
     forall self: t_FMap_K_Ag_V, f: Map.map tup2_K_Ag_V t_Option_Ag_V [filter_map_K self f]. forall k: t_K [lookup_K (filter_map_K self f) k]. lookup_K (filter_map_K self f) k
         = match lookup_K self k with
           | None'1 -> None'1
           | Some'1 v -> (@) f { f0'3 = k; f1'3 = v }
           end
-  
+
   function core_Ag_V (self: t_Ag_V) : t_Option_Ag_V = Some'1 self
-  
+
   function core_FMap_K_Ag_V (self: t_FMap_K_Ag_V) : t_Option_FMap_K_Ag_V =
     Some'0 (filter_map_K self (fun (_0: tup2_K_Ag_V) -> let {f1'3 = v} = _0 in core_Ag_V v))
-  
+
   function core_total_FMap_K_Ag_V (self: t_FMap_K_Ag_V) : t_FMap_K_Ag_V =
     filter_map_K self (fun (_0: tup2_K_Ag_V) -> let {f1'3 = v} = _0 in core_Ag_V v)
-  
+
   axiom core_total_FMap_K_Ag_V_spec: forall self: t_FMap_K_Ag_V [core_total_FMap_K_Ag_V self]. core_FMap_K_Ag_V self
       = Some'0 (core_total_FMap_K_Ag_V self)
-  
+
   function core_View_MapRelation_K_V (self: t_View_MapRelation_K_V) : t_Option_View_MapRelation_K_V =
     Some (new_frag_MapRelation_K_V (core_total_FMap_K_Ag_V (frag_MapRelation_K_V self)))
-  
+
   function val_View_MapRelation_K_V (self: t_Resource_View_MapRelation_K_V) : t_View_MapRelation_K_V
-  
+
   type t_Id
-  
+
   function id_View_MapRelation_K_V (self: t_Resource_View_MapRelation_K_V) : t_Id
-  
+
   let core_View_MapRelation_K_V'0 (self: t_Resource_View_MapRelation_K_V)
     (return (x: t_Resource_View_MapRelation_K_V)) =
   {[@stop_split] [@expl:core requires] core_View_MapRelation_K_V (val_View_MapRelation_K_V self) <> None}
@@ -1420,53 +1420,53 @@ module M_impl_Clone_for_Fragment_K_V__clone (* <Fragment<K, V> as std::clone::Cl
       /\ ([@stop_split] [@expl:core ensures #1] Some (val_View_MapRelation_K_V result)
       = core_View_MapRelation_K_V (val_View_MapRelation_K_V self))}
       (! return {result}) ]
-  
+
   predicate incl_View_MapRelation_K_V (self: t_View_MapRelation_K_V) (other: t_View_MapRelation_K_V) =
     let r = incl_FMap_K_Ag_V (frag_MapRelation_K_V self) (frag_MapRelation_K_V other)
     /\ (auth_MapRelation_K_V self = None'3 \/ auth_MapRelation_K_V self = auth_MapRelation_K_V other) in r
-  
+
   axiom incl_View_MapRelation_K_V_spec:
     forall self: t_View_MapRelation_K_V, other: t_View_MapRelation_K_V [incl_View_MapRelation_K_V self other]. incl_View_MapRelation_K_V self other
       = (exists factor: t_View_MapRelation_K_V. op_View_MapRelation_K_V self factor = Some other)
-  
+
   predicate contains_K [@inline:trivial] (self: t_FMap_K_Ag_V) (k: t_K) = lookup_K self k <> None'1
-  
+
   meta "rewrite_def" predicate contains_K
-  
+
   function add_K (self: t_FMap_K_Ag_V) (k: t_K) (v: t_Ag_V) : t_FMap_K_Ag_V
-  
+
   axiom add_K_spec: forall self: t_FMap_K_Ag_V, k: t_K, v: t_Ag_V [add_K self k v]. to_mapping_K (add_K self k v)
       = Map.set (to_mapping_K self) k (Some'1 v)
-  
+
   axiom add_K_spec'0: forall self: t_FMap_K_Ag_V, k: t_K, v: t_Ag_V [add_K self k v]. len_K (add_K self k v)
       = (if contains_K self k then len_K self else len_K self + 1)
-  
+
   function singleton_K (k: t_K) (v: t_Ag_V) : t_FMap_K_Ag_V = add_K empty_K k v
-  
+
   predicate invariant_Fragment_K_V (self: t_Fragment_K_V) =
     incl_View_MapRelation_K_V (new_frag_MapRelation_K_V (singleton_K self.f1 { f0'0 = self.f2 })) (val_View_MapRelation_K_V self.f0)
-  
+
   predicate inv_Fragment_K_V (_1: t_Fragment_K_V)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Fragment_K_V [inv_Fragment_K_V _1]. inv_Fragment_K_V _1
       = invariant_Fragment_K_V _1
-  
+
   predicate invariant_ref_Fragment_K_V [@inline:trivial] (self: t_Fragment_K_V) = inv_Fragment_K_V self
-  
+
   meta "rewrite_def" predicate invariant_ref_Fragment_K_V
-  
+
   predicate inv_ref_Fragment_K_V [@inline:trivial] (_1: t_Fragment_K_V) = invariant_ref_Fragment_K_V _1
-  
+
   meta "rewrite_def" predicate inv_ref_Fragment_K_V
-  
+
   type tup2_K_V = { f0'4: t_K; f1'4: t_V }
-  
+
   function view_Fragment_K_V (self: t_Fragment_K_V) : tup2_K_V = { f0'4 = self.f1; f1'4 = self.f2 }
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let clone_Fragment_K_V (self: t_Fragment_K_V) (return (x: t_Fragment_K_V)) =
   {[@stop_split] [@expl:clone 'self' type invariant] inv_ref_Fragment_K_V self}
     (! bb0
@@ -1486,165 +1486,165 @@ module M_impl_Clone_for_Fragment_K_V__clone__refines (* <Fragment<K, V> as std::
   use map.Map
   use map.Const
   use int.Int
-  
+
   type t_Resource_View_MapRelation_K_V
-  
+
   type t_K
-  
+
   type t_V
-  
+
   type t_Fragment_K_V = { f0: t_Resource_View_MapRelation_K_V; f1: t_K; f2: t_V }
-  
+
   type t_View_MapRelation_K_V
-  
+
   type t_Option_View_MapRelation_K_V = None | Some t_View_MapRelation_K_V
-  
+
   type t_FMap_K_Ag_V
-  
+
   type t_Option_FMap_K_Ag_V = None'0 | Some'0 t_FMap_K_Ag_V
-  
+
   type t_Ag_V = { f0'0: t_V }
-  
+
   type t_Option_Ag_V = None'1 | Some'1 t_Ag_V
-  
+
   type t_Option_Option_Ag_V = None'2 | Some'2 t_Option_Ag_V
-  
+
   type tup2_Option_Ag_V_Option_Ag_V = { f0'1: t_Option_Ag_V; f1'1: t_Option_Ag_V }
-  
+
   function map_Option_Ag_V (self: t_Option_Ag_V) (f: Map.map t_Ag_V t_Option_Ag_V) : t_Option_Option_Ag_V =
     match self with
       | None'1 -> None'2
       | Some'1 x -> Some'2 ((@) f x)
       end
-  
+
   function op_Ag_V (self: t_Ag_V) (other: t_Ag_V) : t_Option_Ag_V = if self.f0'0 = other.f0'0 then
       Some'1 self
     else
       None'1
-  
-  
+
+
   function commutative_Ag_V (a: t_Ag_V) (b: t_Ag_V) : ()
-  
+
   axiom commutative_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V. op_Ag_V a b = op_Ag_V b a
-  
+
   function op_Option_Ag_V (self: t_Option_Ag_V) (other: t_Option_Ag_V) : t_Option_Option_Ag_V = match { f0'1 = self;
                                                                                                         f1'1 = other } with
       | {f0'1 = None'1} -> Some'2 other
       | {f1'1 = None'1} -> Some'2 self
       | {f0'1 = Some'1 x; f1'1 = Some'1 y} -> map_Option_Ag_V (op_Ag_V x y) (fun (z: t_Ag_V) -> Some'1 z)
       end
-  
+
   function commutative_Option_Ag_V (a: t_Option_Ag_V) (b: t_Option_Ag_V) : ()
-  
+
   axiom commutative_Option_Ag_V_spec: forall a: t_Option_Ag_V, b: t_Option_Ag_V. op_Option_Ag_V a b = op_Option_Ag_V b a
-  
+
   function to_mapping_K (self: t_FMap_K_Ag_V) : Map.map t_K t_Option_Ag_V
-  
+
   function lookup_K [@inline:trivial] (self: t_FMap_K_Ag_V) (k: t_K) : t_Option_Ag_V = (@) (to_mapping_K self) k
-  
+
   meta "rewrite_def" function lookup_K
-  
+
   function total_op_K (self: t_FMap_K_Ag_V) (other: t_FMap_K_Ag_V) : t_FMap_K_Ag_V
-  
+
   axiom total_op_K_spec:
     forall self: t_FMap_K_Ag_V, other: t_FMap_K_Ag_V [total_op_K self other]. (forall k: t_K. op_Option_Ag_V (lookup_K self k) (lookup_K other k)
           <> None'2)
       -> (forall k: t_K. Some'2 (lookup_K (total_op_K self other) k)
         = op_Option_Ag_V (lookup_K self k) (lookup_K other k))
-  
+
   function op_FMap_K_Ag_V (self: t_FMap_K_Ag_V) (other: t_FMap_K_Ag_V) : t_Option_FMap_K_Ag_V =
     if forall k: t_K. op_Option_Ag_V (lookup_K self k) (lookup_K other k) <> None'2 then
       Some'0 (total_op_K self other)
     else
       None'0
-  
-  
+
+
   function commutative_FMap_K_Ag_V (a: t_FMap_K_Ag_V) (b: t_FMap_K_Ag_V) : ()
-  
+
   axiom commutative_FMap_K_Ag_V_spec: forall a: t_FMap_K_Ag_V, b: t_FMap_K_Ag_V. op_FMap_K_Ag_V a b = op_FMap_K_Ag_V b a
-  
+
   type t_FMap_K_V
-  
+
   type t_Option_FMap_K_V = None'3 | Some'3 t_FMap_K_V
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function len_K (self: t_FMap_K_Ag_V) : int
-  
+
   axiom len_K_spec: forall self: t_FMap_K_Ag_V [len_K self]. ge_log_Int (len_K self) 0
-  
+
   constant empty_K : t_FMap_K_Ag_V
-  
+
   axiom empty_K_spec: len_K empty_K = 0
-  
+
   axiom empty_K_spec'0: to_mapping_K empty_K = Const.const (None'1)
-  
+
   constant unit_FMap_K_Ag_V: t_FMap_K_Ag_V = empty_K
-  
+
   axiom unit_FMap_K_Ag_V_spec:
     forall x: t_FMap_K_Ag_V [op_FMap_K_Ag_V x unit_FMap_K_Ag_V]. op_FMap_K_Ag_V x unit_FMap_K_Ag_V = Some'0 x
-  
+
   predicate incl_Ag_V (self: t_Ag_V) (other: t_Ag_V) = self.f0'0 = other.f0'0
-  
+
   axiom incl_Ag_V_spec: forall self: t_Ag_V, other: t_Ag_V [incl_Ag_V self other]. incl_Ag_V self other
       = (exists factor: t_Ag_V. op_Ag_V self factor = Some'1 other)
-  
+
   function incl_transitive_Ag_V (a: t_Ag_V) (b: t_Ag_V) (c: t_Ag_V) : ()
-  
+
   axiom incl_transitive_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V, c: t_Ag_V. incl_Ag_V a b
       -> incl_Ag_V b c -> incl_Ag_V a c
-  
+
   function associative_some_Ag_V (a: t_Ag_V) (b: t_Ag_V) (c: t_Ag_V) (ab: t_Ag_V) (bc: t_Ag_V) : ()
-  
+
   axiom associative_some_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V, c: t_Ag_V, ab: t_Ag_V, bc: t_Ag_V. op_Ag_V a b
         = Some'1 ab -> op_Ag_V b c = Some'1 bc -> op_Ag_V a bc = op_Ag_V ab c
-  
+
   function associative_none_Ag_V (a: t_Ag_V) (b: t_Ag_V) (c: t_Ag_V) (bc: t_Ag_V) : ()
-  
+
   axiom associative_none_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V, c: t_Ag_V, bc: t_Ag_V. op_Ag_V a b = None'1
       -> op_Ag_V b c = Some'1 bc -> op_Ag_V a bc = None'1
-  
+
   function incl_op_Ag_V (self: t_Ag_V) (other: t_Ag_V) (comb: t_Ag_V) : ()
-  
+
   axiom incl_op_Ag_V_spec: forall self: t_Ag_V, other: t_Ag_V, comb: t_Ag_V. op_Ag_V self other = Some'1 comb
       -> incl_Ag_V self comb
-  
+
   predicate eq_Ag_V [@inline:trivial] (self: t_Ag_V) (other: t_Ag_V) = self = other
-  
+
   meta "rewrite_def" predicate eq_Ag_V
-  
+
   axiom eq_Ag_V_spec: forall self: t_Ag_V, other: t_Ag_V [eq_Ag_V self other]. eq_Ag_V self other = (self = other)
-  
+
   predicate incl_eq_Ag_V (self: t_Ag_V) (other: t_Ag_V) = eq_Ag_V self other \/ incl_Ag_V self other
-  
+
   predicate incl_Option_Ag_V (self: t_Option_Ag_V) (other: t_Option_Ag_V) =
     match { f0'1 = self; f1'1 = other } with
       | {f0'1 = None'1} -> true
       | {f1'1 = None'1} -> false
       | {f0'1 = Some'1 x; f1'1 = Some'1 y} -> incl_eq_Ag_V x y
       end
-  
+
   axiom incl_Option_Ag_V_spec:
     forall self: t_Option_Ag_V, other: t_Option_Ag_V [incl_Option_Ag_V self other]. incl_Option_Ag_V self other
       = (exists factor: t_Option_Ag_V. op_Option_Ag_V self factor = Some'2 other)
-  
+
   predicate incl_FMap_K_Ag_V (self: t_FMap_K_Ag_V) (other: t_FMap_K_Ag_V) =
     let r = forall k: t_K. incl_Option_Ag_V (lookup_K self k) (lookup_K other k) in r
-  
+
   axiom incl_FMap_K_Ag_V_spec:
     forall self: t_FMap_K_Ag_V, other: t_FMap_K_Ag_V [incl_FMap_K_Ag_V self other]. incl_FMap_K_Ag_V self other
       = (exists factor: t_FMap_K_Ag_V. op_FMap_K_Ag_V self factor = Some'0 other)
-  
+
   type t_Option_V = None'4 | Some'4 t_V
-  
+
   function to_mapping_K'0 (self: t_FMap_K_V) : Map.map t_K t_Option_V
-  
+
   function lookup_K'0 [@inline:trivial] (self: t_FMap_K_V) (k: t_K) : t_Option_V = (@) (to_mapping_K'0 self) k
-  
+
   meta "rewrite_def" function lookup_K'0
-  
+
   predicate rel_MapRelation_K_V (a: t_Option_FMap_K_V) (f: t_FMap_K_Ag_V) =
     match a with
       | Some'3 a'0 -> forall k: t_K. match lookup_K f k with
@@ -1653,41 +1653,41 @@ module M_impl_Clone_for_Fragment_K_V__clone__refines (* <Fragment<K, V> as std::
           end
       | None'3 -> true
       end
-  
+
   function rel_unit_MapRelation_K_V (a: t_Option_FMap_K_V) : () = ()
-  
+
   axiom rel_unit_MapRelation_K_V_spec: forall a: t_Option_FMap_K_V. rel_MapRelation_K_V a unit_FMap_K_Ag_V
-  
+
   function rel_none_MapRelation_K_V (a: t_Option_FMap_K_V) (f: t_FMap_K_Ag_V) : () = ()
-  
+
   axiom rel_none_MapRelation_K_V_spec: forall a: t_Option_FMap_K_V, f: t_FMap_K_Ag_V. rel_MapRelation_K_V a f
       -> rel_MapRelation_K_V (None'3) f
-  
+
   function rel_mono_MapRelation_K_V (a: t_Option_FMap_K_V) (f1'0: t_FMap_K_Ag_V) (f2'0: t_FMap_K_Ag_V) : () = ()
-  
+
   axiom rel_mono_MapRelation_K_V_spec:
     forall a: t_Option_FMap_K_V, f1'0: t_FMap_K_Ag_V, f2'0: t_FMap_K_Ag_V. rel_MapRelation_K_V a f1'0
       -> incl_FMap_K_Ag_V f2'0 f1'0 -> rel_MapRelation_K_V a f2'0
-  
+
   function auth_MapRelation_K_V (self: t_View_MapRelation_K_V) : t_Option_FMap_K_V
-  
+
   function frag_MapRelation_K_V (self: t_View_MapRelation_K_V) : t_FMap_K_Ag_V
-  
+
   axiom frag_MapRelation_K_V_spec:
     forall self: t_View_MapRelation_K_V [frag_MapRelation_K_V self]. rel_MapRelation_K_V (auth_MapRelation_K_V self) (frag_MapRelation_K_V self)
-  
+
   type tup2_Option_FMap_K_V_Option_FMap_K_V = { f0'2: t_Option_FMap_K_V; f1'2: t_Option_FMap_K_V }
-  
+
   function new_MapRelation_K_V (auth: t_Option_FMap_K_V) (frag: t_FMap_K_Ag_V) : t_View_MapRelation_K_V
-  
+
   axiom new_MapRelation_K_V_spec:
     forall auth: t_Option_FMap_K_V, frag: t_FMap_K_Ag_V [new_MapRelation_K_V auth frag]. rel_MapRelation_K_V auth frag
       -> auth_MapRelation_K_V (new_MapRelation_K_V auth frag) = auth
-  
+
   axiom new_MapRelation_K_V_spec'0:
     forall auth: t_Option_FMap_K_V, frag: t_FMap_K_Ag_V [new_MapRelation_K_V auth frag]. rel_MapRelation_K_V auth frag
       -> frag_MapRelation_K_V (new_MapRelation_K_V auth frag) = frag
-  
+
   function op_View_MapRelation_K_V (self: t_View_MapRelation_K_V) (other: t_View_MapRelation_K_V) : t_Option_View_MapRelation_K_V
    = match op_FMap_K_Ag_V (frag_MapRelation_K_V self) (frag_MapRelation_K_V other) with
       | Some'0 f -> match { f0'2 = auth_MapRelation_K_V self; f1'2 = auth_MapRelation_K_V other } with
@@ -1697,66 +1697,66 @@ module M_impl_Clone_for_Fragment_K_V__clone__refines (* <Fragment<K, V> as std::
         end
       | None'0 -> None
       end
-  
+
   function commutative_View_MapRelation_K_V (a: t_View_MapRelation_K_V) (b: t_View_MapRelation_K_V) : ()
-  
+
   axiom commutative_View_MapRelation_K_V_spec:
     forall a: t_View_MapRelation_K_V, b: t_View_MapRelation_K_V. op_View_MapRelation_K_V a b
       = op_View_MapRelation_K_V b a
-  
+
   predicate incl_View_MapRelation_K_V (self: t_View_MapRelation_K_V) (other: t_View_MapRelation_K_V) =
     let r = incl_FMap_K_Ag_V (frag_MapRelation_K_V self) (frag_MapRelation_K_V other)
     /\ (auth_MapRelation_K_V self = None'3 \/ auth_MapRelation_K_V self = auth_MapRelation_K_V other) in r
-  
+
   axiom incl_View_MapRelation_K_V_spec:
     forall self: t_View_MapRelation_K_V, other: t_View_MapRelation_K_V [incl_View_MapRelation_K_V self other]. incl_View_MapRelation_K_V self other
       = (exists factor: t_View_MapRelation_K_V. op_View_MapRelation_K_V self factor = Some other)
-  
+
   function new_frag_MapRelation_K_V [@inline:trivial] (frag: t_FMap_K_Ag_V) : t_View_MapRelation_K_V =
     new_MapRelation_K_V (None'3) frag
-  
+
   meta "rewrite_def" function new_frag_MapRelation_K_V
-  
+
   predicate contains_K [@inline:trivial] (self: t_FMap_K_Ag_V) (k: t_K) = lookup_K self k <> None'1
-  
+
   meta "rewrite_def" predicate contains_K
-  
+
   function add_K (self: t_FMap_K_Ag_V) (k: t_K) (v: t_Ag_V) : t_FMap_K_Ag_V
-  
+
   axiom add_K_spec: forall self: t_FMap_K_Ag_V, k: t_K, v: t_Ag_V [add_K self k v]. to_mapping_K (add_K self k v)
       = Map.set (to_mapping_K self) k (Some'1 v)
-  
+
   axiom add_K_spec'0: forall self: t_FMap_K_Ag_V, k: t_K, v: t_Ag_V [add_K self k v]. len_K (add_K self k v)
       = (if contains_K self k then len_K self else len_K self + 1)
-  
+
   function singleton_K (k: t_K) (v: t_Ag_V) : t_FMap_K_Ag_V = add_K empty_K k v
-  
+
   function val_View_MapRelation_K_V (self: t_Resource_View_MapRelation_K_V) : t_View_MapRelation_K_V
-  
+
   predicate invariant_Fragment_K_V (self: t_Fragment_K_V) =
     incl_View_MapRelation_K_V (new_frag_MapRelation_K_V (singleton_K self.f1 { f0'0 = self.f2 })) (val_View_MapRelation_K_V self.f0)
-  
+
   predicate inv_Fragment_K_V (_1: t_Fragment_K_V)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Fragment_K_V [inv_Fragment_K_V _1]. inv_Fragment_K_V _1
       = invariant_Fragment_K_V _1
-  
+
   predicate invariant_ref_Fragment_K_V [@inline:trivial] (self: t_Fragment_K_V) = inv_Fragment_K_V self
-  
+
   meta "rewrite_def" predicate invariant_ref_Fragment_K_V
-  
+
   predicate inv_ref_Fragment_K_V [@inline:trivial] (_1: t_Fragment_K_V) = invariant_ref_Fragment_K_V _1
-  
+
   meta "rewrite_def" predicate inv_ref_Fragment_K_V
-  
+
   type tup2_K_V = { f0'3: t_K; f1'3: t_V }
-  
+
   function view_Fragment_K_V (self: t_Fragment_K_V) : tup2_K_V = { f0'3 = self.f1; f1'3 = self.f2 }
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   goal refines: forall self: t_Fragment_K_V. inv_ref_Fragment_K_V self
       -> inv_ref_Fragment_K_V self
       /\ (forall result: t_Fragment_K_V. inv_Fragment_K_V result /\ view_Fragment_K_V result = view_Fragment_K_V self
@@ -1764,35 +1764,35 @@ module M_impl_Clone_for_Fragment_K_V__clone__refines (* <Fragment<K, V> as std::
 end
 module M_impl_ViewRel_for_MapRelation_K_V__rel_mono (* <MapRelation<K, V> as creusot_std::logic::ra::view::ViewRel> *)
   use map.Map
-  
+
   type t_FMap_K_V
-  
+
   type t_Option_FMap_K_V = None | Some t_FMap_K_V
-  
+
   type t_FMap_K_Ag_V
-  
+
   type t_V
-  
+
   type t_Ag_V = { f0: t_V }
-  
+
   type t_Option_Ag_V = None'0 | Some'0 t_Ag_V
-  
+
   type t_K
-  
+
   function to_mapping_K (self: t_FMap_K_Ag_V) : Map.map t_K t_Option_Ag_V
-  
+
   function lookup_K [@inline:trivial] (self: t_FMap_K_Ag_V) (k: t_K) : t_Option_Ag_V = (@) (to_mapping_K self) k
-  
+
   meta "rewrite_def" function lookup_K
-  
+
   type t_Option_V = None'1 | Some'1 t_V
-  
+
   function to_mapping_K'0 (self: t_FMap_K_V) : Map.map t_K t_Option_V
-  
+
   function lookup_K'0 [@inline:trivial] (self: t_FMap_K_V) (k: t_K) : t_Option_V = (@) (to_mapping_K'0 self) k
-  
+
   meta "rewrite_def" function lookup_K'0
-  
+
   predicate rel_MapRelation_K_V (a: t_Option_FMap_K_V) (f: t_FMap_K_Ag_V) =
     match a with
       | Some a'0 -> forall k: t_K. match lookup_K f k with
@@ -1801,152 +1801,152 @@ module M_impl_ViewRel_for_MapRelation_K_V__rel_mono (* <MapRelation<K, V> as cre
           end
       | None -> true
       end
-  
+
   type t_Option_FMap_K_Ag_V = None'2 | Some'2 t_FMap_K_Ag_V
-  
+
   type t_Option_Option_Ag_V = None'3 | Some'3 t_Option_Ag_V
-  
+
   type tup2_Option_Ag_V_Option_Ag_V = { f0'0: t_Option_Ag_V; f1'0: t_Option_Ag_V }
-  
+
   function map_Option_Ag_V (self: t_Option_Ag_V) (f: Map.map t_Ag_V t_Option_Ag_V) : t_Option_Option_Ag_V =
     match self with
       | None'0 -> None'3
       | Some'0 x -> Some'3 ((@) f x)
       end
-  
+
   function op_Ag_V (self: t_Ag_V) (other: t_Ag_V) : t_Option_Ag_V = if self.f0 = other.f0 then Some'0 self else None'0
-  
+
   function commutative_Ag_V (a: t_Ag_V) (b: t_Ag_V) : ()
-  
+
   axiom commutative_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V. op_Ag_V a b = op_Ag_V b a
-  
+
   function op_Option_Ag_V (self: t_Option_Ag_V) (other: t_Option_Ag_V) : t_Option_Option_Ag_V = match { f0'0 = self;
                                                                                                         f1'0 = other } with
       | {f0'0 = None'0} -> Some'3 other
       | {f1'0 = None'0} -> Some'3 self
       | {f0'0 = Some'0 x; f1'0 = Some'0 y} -> map_Option_Ag_V (op_Ag_V x y) (fun (z: t_Ag_V) -> Some'0 z)
       end
-  
+
   function commutative_Option_Ag_V (a: t_Option_Ag_V) (b: t_Option_Ag_V) : ()
-  
+
   axiom commutative_Option_Ag_V_spec: forall a: t_Option_Ag_V, b: t_Option_Ag_V. op_Option_Ag_V a b = op_Option_Ag_V b a
-  
+
   function total_op_K (self: t_FMap_K_Ag_V) (other: t_FMap_K_Ag_V) : t_FMap_K_Ag_V
-  
+
   axiom total_op_K_spec:
     forall self: t_FMap_K_Ag_V, other: t_FMap_K_Ag_V [total_op_K self other]. (forall k: t_K. op_Option_Ag_V (lookup_K self k) (lookup_K other k)
           <> None'3)
       -> (forall k: t_K. Some'3 (lookup_K (total_op_K self other) k)
         = op_Option_Ag_V (lookup_K self k) (lookup_K other k))
-  
+
   function op_FMap_K_Ag_V (self: t_FMap_K_Ag_V) (other: t_FMap_K_Ag_V) : t_Option_FMap_K_Ag_V =
     if forall k: t_K. op_Option_Ag_V (lookup_K self k) (lookup_K other k) <> None'3 then
       Some'2 (total_op_K self other)
     else
       None'2
-  
-  
+
+
   function commutative_FMap_K_Ag_V (a: t_FMap_K_Ag_V) (b: t_FMap_K_Ag_V) : ()
-  
+
   axiom commutative_FMap_K_Ag_V_spec: forall a: t_FMap_K_Ag_V, b: t_FMap_K_Ag_V. op_FMap_K_Ag_V a b = op_FMap_K_Ag_V b a
-  
+
   predicate incl_Ag_V (self: t_Ag_V) (other: t_Ag_V) = self.f0 = other.f0
-  
+
   axiom incl_Ag_V_spec: forall self: t_Ag_V, other: t_Ag_V [incl_Ag_V self other]. incl_Ag_V self other
       = (exists factor: t_Ag_V. op_Ag_V self factor = Some'0 other)
-  
+
   function incl_transitive_Ag_V (a: t_Ag_V) (b: t_Ag_V) (c: t_Ag_V) : ()
-  
+
   axiom incl_transitive_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V, c: t_Ag_V. incl_Ag_V a b
       -> incl_Ag_V b c -> incl_Ag_V a c
-  
+
   function associative_some_Ag_V (a: t_Ag_V) (b: t_Ag_V) (c: t_Ag_V) (ab: t_Ag_V) (bc: t_Ag_V) : ()
-  
+
   axiom associative_some_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V, c: t_Ag_V, ab: t_Ag_V, bc: t_Ag_V. op_Ag_V a b
         = Some'0 ab -> op_Ag_V b c = Some'0 bc -> op_Ag_V a bc = op_Ag_V ab c
-  
+
   function associative_none_Ag_V (a: t_Ag_V) (b: t_Ag_V) (c: t_Ag_V) (bc: t_Ag_V) : ()
-  
+
   axiom associative_none_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V, c: t_Ag_V, bc: t_Ag_V. op_Ag_V a b = None'0
       -> op_Ag_V b c = Some'0 bc -> op_Ag_V a bc = None'0
-  
+
   function incl_op_Ag_V (self: t_Ag_V) (other: t_Ag_V) (comb: t_Ag_V) : ()
-  
+
   axiom incl_op_Ag_V_spec: forall self: t_Ag_V, other: t_Ag_V, comb: t_Ag_V. op_Ag_V self other = Some'0 comb
       -> incl_Ag_V self comb
-  
+
   predicate eq_Ag_V [@inline:trivial] (self: t_Ag_V) (other: t_Ag_V) = self = other
-  
+
   meta "rewrite_def" predicate eq_Ag_V
-  
+
   axiom eq_Ag_V_spec: forall self: t_Ag_V, other: t_Ag_V [eq_Ag_V self other]. eq_Ag_V self other = (self = other)
-  
+
   predicate incl_eq_Ag_V (self: t_Ag_V) (other: t_Ag_V) = eq_Ag_V self other \/ incl_Ag_V self other
-  
+
   predicate incl_Option_Ag_V (self: t_Option_Ag_V) (other: t_Option_Ag_V) =
     match { f0'0 = self; f1'0 = other } with
       | {f0'0 = None'0} -> true
       | {f1'0 = None'0} -> false
       | {f0'0 = Some'0 x; f1'0 = Some'0 y} -> incl_eq_Ag_V x y
       end
-  
+
   axiom incl_Option_Ag_V_spec:
     forall self: t_Option_Ag_V, other: t_Option_Ag_V [incl_Option_Ag_V self other]. incl_Option_Ag_V self other
       = (exists factor: t_Option_Ag_V. op_Option_Ag_V self factor = Some'3 other)
-  
+
   predicate incl_FMap_K_Ag_V (self: t_FMap_K_Ag_V) (other: t_FMap_K_Ag_V) =
     let r = forall k: t_K. incl_Option_Ag_V (lookup_K self k) (lookup_K other k) in r
-  
+
   axiom incl_FMap_K_Ag_V_spec:
     forall self: t_FMap_K_Ag_V, other: t_FMap_K_Ag_V [incl_FMap_K_Ag_V self other]. incl_FMap_K_Ag_V self other
       = (exists factor: t_FMap_K_Ag_V. op_FMap_K_Ag_V self factor = Some'2 other)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant a : t_Option_FMap_K_V
-  
+
   constant f1 : t_FMap_K_Ag_V
-  
+
   constant f2 : t_FMap_K_Ag_V
-  
+
   function rel_mono_MapRelation_K_V (a: t_Option_FMap_K_V) (f1: t_FMap_K_Ag_V) (f2: t_FMap_K_Ag_V) : ()
-  
+
   goal vc_rel_mono_MapRelation_K_V: rel_MapRelation_K_V a f1
     -> incl_FMap_K_Ag_V f2 f1 -> ([@stop_split] [@expl:rel_mono ensures] rel_MapRelation_K_V a f2)
 end
 module M_impl_ViewRel_for_MapRelation_K_V__rel_none (* <MapRelation<K, V> as creusot_std::logic::ra::view::ViewRel> *)
   use map.Map
-  
+
   type t_FMap_K_V
-  
+
   type t_Option_FMap_K_V = None | Some t_FMap_K_V
-  
+
   type t_FMap_K_Ag_V
-  
+
   type t_V
-  
+
   type t_Ag_V = { f0: t_V }
-  
+
   type t_Option_Ag_V = None'0 | Some'0 t_Ag_V
-  
+
   type t_K
-  
+
   function to_mapping_K (self: t_FMap_K_Ag_V) : Map.map t_K t_Option_Ag_V
-  
+
   function lookup_K [@inline:trivial] (self: t_FMap_K_Ag_V) (k: t_K) : t_Option_Ag_V = (@) (to_mapping_K self) k
-  
+
   meta "rewrite_def" function lookup_K
-  
+
   type t_Option_V = None'1 | Some'1 t_V
-  
+
   function to_mapping_K'0 (self: t_FMap_K_V) : Map.map t_K t_Option_V
-  
+
   function lookup_K'0 [@inline:trivial] (self: t_FMap_K_V) (k: t_K) : t_Option_V = (@) (to_mapping_K'0 self) k
-  
+
   meta "rewrite_def" function lookup_K'0
-  
+
   predicate rel_MapRelation_K_V (a: t_Option_FMap_K_V) (f: t_FMap_K_Ag_V) =
     match a with
       | Some a'0 -> forall k: t_K. match lookup_K f k with
@@ -1955,17 +1955,17 @@ module M_impl_ViewRel_for_MapRelation_K_V__rel_none (* <MapRelation<K, V> as cre
           end
       | None -> true
       end
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant a : t_Option_FMap_K_V
-  
+
   constant f : t_FMap_K_Ag_V
-  
+
   function rel_none_MapRelation_K_V (a: t_Option_FMap_K_V) (f: t_FMap_K_Ag_V) : ()
-  
+
   goal vc_rel_none_MapRelation_K_V: rel_MapRelation_K_V a f
     -> ([@stop_split] [@expl:rel_none ensures] rel_MapRelation_K_V (None) f)
 end
@@ -1973,35 +1973,35 @@ module M_impl_ViewRel_for_MapRelation_K_V__rel_unit (* <MapRelation<K, V> as cre
   use map.Const
   use map.Map
   use int.Int
-  
+
   type t_FMap_K_V
-  
+
   type t_Option_FMap_K_V = None | Some t_FMap_K_V
-  
+
   type t_FMap_K_Ag_V
-  
+
   type t_V
-  
+
   type t_Ag_V = { f0: t_V }
-  
+
   type t_Option_Ag_V = None'0 | Some'0 t_Ag_V
-  
+
   type t_K
-  
+
   function to_mapping_K (self: t_FMap_K_Ag_V) : Map.map t_K t_Option_Ag_V
-  
+
   function lookup_K [@inline:trivial] (self: t_FMap_K_Ag_V) (k: t_K) : t_Option_Ag_V = (@) (to_mapping_K self) k
-  
+
   meta "rewrite_def" function lookup_K
-  
+
   type t_Option_V = None'1 | Some'1 t_V
-  
+
   function to_mapping_K'0 (self: t_FMap_K_V) : Map.map t_K t_Option_V
-  
+
   function lookup_K'0 [@inline:trivial] (self: t_FMap_K_V) (k: t_K) : t_Option_V = (@) (to_mapping_K'0 self) k
-  
+
   meta "rewrite_def" function lookup_K'0
-  
+
   predicate rel_MapRelation_K_V (a: t_Option_FMap_K_V) (f: t_FMap_K_Ag_V) =
     match a with
       | Some a'0 -> forall k: t_K. match lookup_K f k with
@@ -2010,81 +2010,81 @@ module M_impl_ViewRel_for_MapRelation_K_V__rel_unit (* <MapRelation<K, V> as cre
           end
       | None -> true
       end
-  
+
   type t_Option_FMap_K_Ag_V = None'2 | Some'2 t_FMap_K_Ag_V
-  
+
   type t_Option_Option_Ag_V = None'3 | Some'3 t_Option_Ag_V
-  
+
   type tup2_Option_Ag_V_Option_Ag_V = { f0'0: t_Option_Ag_V; f1'0: t_Option_Ag_V }
-  
+
   function map_Option_Ag_V (self: t_Option_Ag_V) (f: Map.map t_Ag_V t_Option_Ag_V) : t_Option_Option_Ag_V =
     match self with
       | None'0 -> None'3
       | Some'0 x -> Some'3 ((@) f x)
       end
-  
+
   function op_Ag_V (self: t_Ag_V) (other: t_Ag_V) : t_Option_Ag_V = if self.f0 = other.f0 then Some'0 self else None'0
-  
+
   function commutative_Ag_V (a: t_Ag_V) (b: t_Ag_V) : ()
-  
+
   axiom commutative_Ag_V_spec: forall a: t_Ag_V, b: t_Ag_V. op_Ag_V a b = op_Ag_V b a
-  
+
   function op_Option_Ag_V (self: t_Option_Ag_V) (other: t_Option_Ag_V) : t_Option_Option_Ag_V = match { f0'0 = self;
                                                                                                         f1'0 = other } with
       | {f0'0 = None'0} -> Some'3 other
       | {f1'0 = None'0} -> Some'3 self
       | {f0'0 = Some'0 x; f1'0 = Some'0 y} -> map_Option_Ag_V (op_Ag_V x y) (fun (z: t_Ag_V) -> Some'0 z)
       end
-  
+
   function commutative_Option_Ag_V (a: t_Option_Ag_V) (b: t_Option_Ag_V) : ()
-  
+
   axiom commutative_Option_Ag_V_spec: forall a: t_Option_Ag_V, b: t_Option_Ag_V. op_Option_Ag_V a b = op_Option_Ag_V b a
-  
+
   function total_op_K (self: t_FMap_K_Ag_V) (other: t_FMap_K_Ag_V) : t_FMap_K_Ag_V
-  
+
   axiom total_op_K_spec:
     forall self: t_FMap_K_Ag_V, other: t_FMap_K_Ag_V [total_op_K self other]. (forall k: t_K. op_Option_Ag_V (lookup_K self k) (lookup_K other k)
           <> None'3)
       -> (forall k: t_K. Some'3 (lookup_K (total_op_K self other) k)
         = op_Option_Ag_V (lookup_K self k) (lookup_K other k))
-  
+
   function op_FMap_K_Ag_V (self: t_FMap_K_Ag_V) (other: t_FMap_K_Ag_V) : t_Option_FMap_K_Ag_V =
     if forall k: t_K. op_Option_Ag_V (lookup_K self k) (lookup_K other k) <> None'3 then
       Some'2 (total_op_K self other)
     else
       None'2
-  
-  
+
+
   function commutative_FMap_K_Ag_V (a: t_FMap_K_Ag_V) (b: t_FMap_K_Ag_V) : ()
-  
+
   axiom commutative_FMap_K_Ag_V_spec: forall a: t_FMap_K_Ag_V, b: t_FMap_K_Ag_V. op_FMap_K_Ag_V a b = op_FMap_K_Ag_V b a
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function len_K (self: t_FMap_K_Ag_V) : int
-  
+
   axiom len_K_spec: forall self: t_FMap_K_Ag_V [len_K self]. ge_log_Int (len_K self) 0
-  
+
   constant empty_K : t_FMap_K_Ag_V
-  
+
   axiom empty_K_spec: len_K empty_K = 0
-  
+
   axiom empty_K_spec'0: to_mapping_K empty_K = Const.const (None'0)
-  
+
   constant unit_FMap_K_Ag_V: t_FMap_K_Ag_V = empty_K
-  
+
   axiom unit_FMap_K_Ag_V_spec:
     forall x: t_FMap_K_Ag_V [op_FMap_K_Ag_V x unit_FMap_K_Ag_V]. op_FMap_K_Ag_V x unit_FMap_K_Ag_V = Some'2 x
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant a : t_Option_FMap_K_V
-  
+
   function rel_unit_MapRelation_K_V (a: t_Option_FMap_K_V) : ()
-  
+
   goal vc_rel_unit_MapRelation_K_V: [@stop_split] [@expl:rel_unit ensures] rel_MapRelation_K_V a unit_FMap_K_Ag_V
 end

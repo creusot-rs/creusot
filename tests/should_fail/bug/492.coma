@@ -2,33 +2,33 @@ module M_reborrow_tuple
   use creusot.prelude.MutBorrow
   use creusot.int.UInt32
   use creusot.prelude.Any
-  
+
   type t_T
-  
+
   predicate inv_T (_1: t_T)
-  
+
   type tup2_refmut_T_u32 = { f0: MutBorrow.t t_T; f1: UInt32.t }
-  
+
   predicate invariant_refmut_T [@inline:trivial] (self: MutBorrow.t t_T) = inv_T self.current /\ inv_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_T
-  
+
   predicate inv_refmut_T [@inline:trivial] (_1: MutBorrow.t t_T) = invariant_refmut_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_T
-  
+
   predicate resolve_refmut_T [@inline:trivial] (_1: MutBorrow.t t_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_T
-  
+
   predicate inv_tup2_refmut_T_u32 [@inline:trivial] (_1: tup2_refmut_T_u32) = inv_refmut_T _1.f0
-  
+
   meta "rewrite_def" predicate inv_tup2_refmut_T_u32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let reborrow_tuple_T (x: MutBorrow.t t_T) (return (x'0: tup2_refmut_T_u32)) =
   {[@stop_split] [@expl:reborrow_tuple 'x' type invariant] inv_refmut_T x}
     (! bb0
@@ -37,7 +37,7 @@ module M_reborrow_tuple
           (fun (_bor: MutBorrow.t t_T) ->
             [ &_4 <- _bor ] -{inv_T _bor.final}-
             [ &x <- { x with current = _bor.final } ] s1) [ _ck -> (! {[@expl:type invariant] inv_T x.current} any) ]
-      | s1 = [ &_ret <- { f0 = _4; f1 = (32: UInt32.t) } ] s2
+      | s1 = [ &_ret <- { f0 = _4; f1 = 32: UInt32.t } ] s2
       | s2 = s3 [ _ck -> (! {[@expl:type invariant] inv_refmut_T x} any) ]
       | s3 = -{resolve_refmut_T x}- s4
       | s4 = return {_ret} ] ]
@@ -52,25 +52,25 @@ module M_test
   use creusot.prelude.MutBorrow
   use creusot.prelude.Any
   use creusot.int.UInt32
-  
+
   type tup2_refmut_i32_u32 = { f0: MutBorrow.t Int32.t; f1: UInt32.t }
-  
+
   let reborrow_tuple_i32 (x: MutBorrow.t Int32.t) (return (x'0: tup2_refmut_i32_u32)) = any
     [ return (result: tup2_refmut_i32_u32) -> {[@stop_split] [@expl:reborrow_tuple ensures] result.f0.current
       = x.current}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_i32
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let test (return (x: ())) = (! bb0
     [ bb0 = s0
-      [ s0 = [ &x <- (5: Int32.t) ] s1
+      [ s0 = [ &x <- 5: Int32.t ] s1
       | s1 = MutBorrow.borrow_mut <Int32.t> {x}
           (fun (_bor: MutBorrow.t Int32.t) -> [ &_6 <- _bor ] [ &x <- _bor.final ] s2)
       | s2 = MutBorrow.borrow_final <Int32.t> {_6.current} {MutBorrow.get_id _6}
@@ -79,7 +79,7 @@ module M_test
       | s4 = [ &res <- _4.f0 ] s5
       | s5 = -{resolve_refmut_i32 _6}- s6
       | s6 = {[@expl:assertion] res.final = (5: Int32.t)} s7
-      | s7 = [ &res <- { res with current = (10: Int32.t) } ] s8
+      | s7 = [ &res <- { res with current = 10: Int32.t } ] s8
       | s8 = -{resolve_refmut_i32 res}- s9
       | s9 = return {_ret} ] ]
     [ & _ret: () = Any.any_l ()

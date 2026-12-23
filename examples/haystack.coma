@@ -5,40 +5,40 @@ module M_search
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
-  
+
   type t_Vec_u8_Global
-  
-  constant const_MAX: UInt64.t = (18446744073709551615: UInt64.t)
-  
+
+  constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
+
   function view_Vec_u8_Global (self: t_Vec_u8_Global) : Seq.seq UInt8.t
-  
+
   axiom view_Vec_u8_Global_spec:
     forall self: t_Vec_u8_Global [view_Vec_u8_Global self]. Seq.length (view_Vec_u8_Global self)
       <= UInt64.t'int const_MAX
-  
+
   let len_u8 (self: t_Vec_u8_Global) (return (x: UInt64.t)) = any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] UInt64.t'int result
       = Seq.length (view_Vec_u8_Global self)}
       (! return {result}) ]
-  
+
   type t_RangeInclusive_usize
-  
+
   predicate inv_RangeInclusive_usize (_1: t_RangeInclusive_usize)
-  
+
   function start_log_RangeInclusive_usize (self: t_RangeInclusive_usize) : UInt64.t
-  
+
   function end_log_RangeInclusive_usize (self: t_RangeInclusive_usize) : UInt64.t
-  
+
   function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
-  
+
   meta "rewrite_def" function deep_model_usize
-  
+
   predicate is_empty_log_RangeInclusive_usize (self: t_RangeInclusive_usize)
-  
+
   axiom is_empty_log_RangeInclusive_usize_spec:
     forall self: t_RangeInclusive_usize [is_empty_log_RangeInclusive_usize self]. not is_empty_log_RangeInclusive_usize self
       -> deep_model_usize (start_log_RangeInclusive_usize self) <= deep_model_usize (end_log_RangeInclusive_usize self)
-  
+
   let new_usize (start: UInt64.t) (end': UInt64.t) (return (x: t_RangeInclusive_usize)) = any
     [ return (result: t_RangeInclusive_usize) ->
     {[@stop_split] [@expl:new_usize ensures] ([@stop_split] [@expl:new result type invariant] inv_RangeInclusive_usize result)
@@ -47,7 +47,7 @@ module M_search
       /\ ([@stop_split] [@expl:new ensures #2] deep_model_usize start <= deep_model_usize end'
       -> not is_empty_log_RangeInclusive_usize result)}
       (! return {result}) ]
-  
+
   let into_iter_RangeInclusive_usize (self: t_RangeInclusive_usize) (return (x: t_RangeInclusive_usize)) =
   {[@stop_split] [@expl:into_iter 'self' type invariant] inv_RangeInclusive_usize self}
     any
@@ -55,36 +55,36 @@ module M_search
     {[@stop_split] [@expl:into_iter_RangeInclusive_usize ensures] ([@stop_split] [@expl:into_iter result type invariant] inv_RangeInclusive_usize result)
       /\ ([@stop_split] [@expl:into_iter ensures] result = self)}
       (! return {result}) ]
-  
+
   type t_Option_usize = None | Some UInt64.t
-  
+
   predicate invariant_refmut_RangeInclusive_usize [@inline:trivial] (self: MutBorrow.t t_RangeInclusive_usize) =
     inv_RangeInclusive_usize self.current /\ inv_RangeInclusive_usize self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_RangeInclusive_usize
-  
+
   predicate inv_refmut_RangeInclusive_usize [@inline:trivial] (_1: MutBorrow.t t_RangeInclusive_usize) =
     invariant_refmut_RangeInclusive_usize _1
-  
+
   meta "rewrite_def" predicate inv_refmut_RangeInclusive_usize
-  
+
   predicate is_empty_log_usize (self: Seq.seq UInt64.t)
-  
+
   axiom is_empty_log_usize_def: forall self: Seq.seq UInt64.t [is_empty_log_usize self]. is_empty_log_usize self
       = (Seq.length self = 0)
-  
+
   axiom is_empty_log_usize_spec: forall self: Seq.seq UInt64.t [is_empty_log_usize self]. is_empty_log_usize self
       = (self = (Seq.empty: Seq.seq UInt64.t))
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate steps_usize [@inline:trivial] (self: UInt64.t) (count: int) (other: UInt64.t) =
     UInt64.t'int self + count = UInt64.t'int other
-  
+
   meta "rewrite_def" predicate steps_usize
-  
+
   predicate produces_RangeInclusive_usize (self: t_RangeInclusive_usize) (visited: Seq.seq UInt64.t) (o: t_RangeInclusive_usize) =
     (if is_empty_log_RangeInclusive_usize self then
         is_empty_log_usize visited /\ is_empty_log_RangeInclusive_usize o
@@ -96,25 +96,25 @@ module M_search
         else
           steps_usize (start_log_RangeInclusive_usize self) (Seq.length visited) (start_log_RangeInclusive_usize o)
           /\ end_log_RangeInclusive_usize self = end_log_RangeInclusive_usize o
-      
+
       )
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited
       -> steps_usize (start_log_RangeInclusive_usize self) i (Seq.get visited i))
-  
+
   function produces_trans_RangeInclusive_usize (a: t_RangeInclusive_usize) (ab: Seq.seq UInt64.t) (b: t_RangeInclusive_usize) (bc: Seq.seq UInt64.t) (c: t_RangeInclusive_usize) : ()
-  
+
   axiom produces_trans_RangeInclusive_usize_spec:
     forall a: t_RangeInclusive_usize, ab: Seq.seq UInt64.t, b: t_RangeInclusive_usize, bc: Seq.seq UInt64.t, c: t_RangeInclusive_usize. produces_RangeInclusive_usize a ab b
       -> produces_RangeInclusive_usize b bc c -> produces_RangeInclusive_usize a (Seq.(++) ab bc) c
-  
+
   function produces_refl_RangeInclusive_usize (self: t_RangeInclusive_usize) : ()
-  
+
   axiom produces_refl_RangeInclusive_usize_spec:
     forall self: t_RangeInclusive_usize. produces_RangeInclusive_usize self (Seq.empty: Seq.seq UInt64.t) self
-  
+
   predicate completed_RangeInclusive_usize (self: MutBorrow.t t_RangeInclusive_usize) =
     is_empty_log_RangeInclusive_usize self.current /\ is_empty_log_RangeInclusive_usize self.final
-  
+
   let next_RangeInclusive_usize (self: MutBorrow.t t_RangeInclusive_usize) (return (x: t_Option_usize)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_RangeInclusive_usize self}
     any
@@ -123,26 +123,26 @@ module M_search
         | Some v -> produces_RangeInclusive_usize self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_RangeInclusive_usize [@inline:trivial] (_1: MutBorrow.t t_RangeInclusive_usize) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_RangeInclusive_usize
-  
+
   function index_Vec_u8_Global [@inline:trivial] (self: t_Vec_u8_Global) (ix: int) : UInt8.t =
     Seq.get (view_Vec_u8_Global self) ix
-  
+
   meta "rewrite_def" function index_Vec_u8_Global
-  
+
   predicate match_at (needle: t_Vec_u8_Global) (haystack: t_Vec_u8_Global) (pos: int) (len: int) =
     len <= Seq.length (view_Vec_u8_Global needle)
     /\ pos <= Seq.length (view_Vec_u8_Global haystack) - len
     /\ (forall i: int. 0 <= i /\ i < len -> index_Vec_u8_Global needle i = index_Vec_u8_Global haystack (pos + i))
-  
+
   predicate inv_Seq_usize [@inline:trivial] (_1: Seq.seq UInt64.t) = true
-  
+
   meta "rewrite_def" predicate inv_Seq_usize
-  
+
   let elim_Some (_x: t_Option_usize) (return (f0: UInt64.t)) = any
     [ _k (f0: UInt64.t) -> {Some f0 = _x} (! return {f0})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -150,72 +150,72 @@ module M_search
         | _ -> false
         end}
       any) ]
-  
+
   type t_Range_usize = { start: UInt64.t; end': UInt64.t }
-  
+
   let into_iter_Range_usize (self: t_Range_usize) (return (x: t_Range_usize)) = any
     [ return (result: t_Range_usize) -> {[@stop_split] [@expl:into_iter ensures] result = self} (! return {result}) ]
-  
+
   predicate produces_Range_usize (self: t_Range_usize) (visited: Seq.seq UInt64.t) (o: t_Range_usize) =
     self.end' = o.end'
     /\ deep_model_usize self.start <= deep_model_usize o.start
     /\ (gt_log_Int (Seq.length visited) 0 -> deep_model_usize o.start <= deep_model_usize o.end')
     /\ steps_usize self.start (Seq.length visited) o.start
     /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> steps_usize self.start i (Seq.get visited i))
-  
+
   function produces_trans_Range_usize (a: t_Range_usize) (ab: Seq.seq UInt64.t) (b: t_Range_usize) (bc: Seq.seq UInt64.t) (c: t_Range_usize) : ()
-  
+
   axiom produces_trans_Range_usize_spec:
     forall a: t_Range_usize, ab: Seq.seq UInt64.t, b: t_Range_usize, bc: Seq.seq UInt64.t, c: t_Range_usize. produces_Range_usize a ab b
       -> produces_Range_usize b bc c -> produces_Range_usize a (Seq.(++) ab bc) c
-  
+
   function produces_refl_Range_usize (self: t_Range_usize) : ()
-  
+
   axiom produces_refl_Range_usize_spec:
     forall self: t_Range_usize. produces_Range_usize self (Seq.empty: Seq.seq UInt64.t) self
-  
+
   predicate resolve_refmut_Range_usize [@inline:trivial] (_1: MutBorrow.t t_Range_usize) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Range_usize
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   predicate completed_Range_usize (self: MutBorrow.t t_Range_usize) =
     resolve_refmut_Range_usize self
     /\ ge_log_Int (deep_model_usize self.current.start) (deep_model_usize self.current.end')
-  
+
   let next_Range_usize (self: MutBorrow.t t_Range_usize) (return (x: t_Option_usize)) = any
     [ return (result: t_Option_usize) -> {[@stop_split] [@expl:next ensures] match result with
         | None -> completed_Range_usize self
         | Some v -> produces_Range_usize self.current (Seq.singleton v) self.final
         end}
       (! return {result}) ]
-  
+
   predicate in_bounds_usize [@inline:trivial] (self: UInt64.t) (seq: Seq.seq UInt8.t) =
     UInt64.t'int self < Seq.length seq
-  
+
   meta "rewrite_def" predicate in_bounds_usize
-  
+
   predicate has_value_usize [@inline:trivial] (self: UInt64.t) (seq: Seq.seq UInt8.t) (out: UInt8.t) =
     Seq.get seq (UInt64.t'int self) = out
-  
+
   meta "rewrite_def" predicate has_value_usize
-  
+
   let index_Vec_u8_Global'0 (self: t_Vec_u8_Global) (index: UInt64.t) (return (x: UInt8.t)) =
   {[@stop_split] [@expl:index requires] in_bounds_usize index (view_Vec_u8_Global self)}
     any
     [ return (result: UInt8.t) ->
     {[@stop_split] [@expl:index ensures] has_value_usize index (view_Vec_u8_Global self) result}
       (! return {result}) ]
-  
+
   predicate resolve_RangeInclusive_usize (_1: t_RangeInclusive_usize)
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let search (needle: t_Vec_u8_Global) (haystack: t_Vec_u8_Global) (return (x: UInt64.t)) =
   {[@stop_split] [@expl:search requires] ge_log_Int (Seq.length (view_Vec_u8_Global needle)) 1
     /\ Seq.length (view_Vec_u8_Global needle) <= Seq.length (view_Vec_u8_Global haystack)}
@@ -224,7 +224,7 @@ module M_search
       [ s0 = len_u8 {haystack} (fun (_x: UInt64.t) -> [ &_20 <- _x ] s1)
       | s1 = len_u8 {needle} (fun (_x: UInt64.t) -> [ &_22 <- _x ] s2)
       | s2 = UInt64.sub {_20} {_22} (fun (_x: UInt64.t) -> [ &_19 <- _x ] s3)
-      | s3 = new_usize {(0: UInt64.t)} {_19} (fun (_x: t_RangeInclusive_usize) -> [ &_18 <- _x ] s4)
+      | s3 = new_usize {0: UInt64.t} {_19} (fun (_x: t_RangeInclusive_usize) -> [ &_18 <- _x ] s4)
       | s4 = into_iter_RangeInclusive_usize {_18} (fun (_x: t_RangeInclusive_usize) -> [ &_17 <- _x ] s5)
       | s5 = [ &iter <- _17 ] s6
       | s6 = [ &iter_old <- iter ] s7
@@ -257,7 +257,7 @@ module M_search
           | s2 = [ &produced <- _51 ] s3
           | s3 = [ &i <- __creusot_proc_iter_elem ] s4
           | s4 = len_u8 {needle} (fun (_x: UInt64.t) -> [ &_59 <- _x ] s5)
-          | s5 = [ &_58 <- { start = (0: UInt64.t); end' = _59 } ] s6
+          | s5 = [ &_58 <- { start = 0: UInt64.t; end' = _59 } ] s6
           | s6 = into_iter_Range_usize {_58} (fun (_x: t_Range_usize) -> [ &_57 <- _x ] s7)
           | s7 = [ &iter'0 <- _57 ] s8
           | s8 = [ &iter_old'0 <- iter'0 ] s9

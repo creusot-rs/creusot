@@ -4,63 +4,63 @@ module M_example
   use creusot.prelude.Any
   use set.Fset
   use map.Map
-  
+
   type t_UnionFind_i32
-  
+
   predicate invariant_UnionFind_i32 (self: t_UnionFind_i32)
-  
+
   predicate inv_UnionFind_i32 (_1: t_UnionFind_i32)
-  
+
   axiom inv_axiom: forall _1: t_UnionFind_i32 [inv_UnionFind_i32 _1]. inv_UnionFind_i32 _1 -> invariant_UnionFind_i32 _1
-  
+
   predicate invariant_Ghost_UnionFind_i32 [@inline:trivial] (self: t_UnionFind_i32) = inv_UnionFind_i32 self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_UnionFind_i32
-  
+
   predicate inv_Ghost_UnionFind_i32 [@inline:trivial] (_1: t_UnionFind_i32) = invariant_Ghost_UnionFind_i32 _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_UnionFind_i32
-  
+
   type t_Element_i32
-  
+
   function domain_i32 (self: t_UnionFind_i32) : Fset.fset t_Element_i32
-  
+
   let new_i32 (return (x: t_UnionFind_i32)) = any
     [ return (result: t_UnionFind_i32) ->
     {[@stop_split] [@expl:new_i32 ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_UnionFind_i32 result)
       /\ ([@stop_split] [@expl:new ensures] Fset.is_empty (domain_i32 result))}
       (! return {result}) ]
-  
+
   predicate invariant_refmut_Ghost_UnionFind_i32 [@inline:trivial] (self: MutBorrow.t t_UnionFind_i32) =
     inv_Ghost_UnionFind_i32 self.current /\ inv_Ghost_UnionFind_i32 self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Ghost_UnionFind_i32
-  
+
   predicate inv_refmut_Ghost_UnionFind_i32 [@inline:trivial] (_1: MutBorrow.t t_UnionFind_i32) =
     invariant_refmut_Ghost_UnionFind_i32 _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Ghost_UnionFind_i32
-  
+
   predicate invariant_refmut_UnionFind_i32 [@inline:trivial] (self: MutBorrow.t t_UnionFind_i32) =
     inv_UnionFind_i32 self.current /\ inv_UnionFind_i32 self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_UnionFind_i32
-  
+
   predicate inv_refmut_UnionFind_i32 [@inline:trivial] (_1: MutBorrow.t t_UnionFind_i32) =
     invariant_refmut_UnionFind_i32 _1
-  
+
   meta "rewrite_def" predicate inv_refmut_UnionFind_i32
-  
+
   predicate invariant_Ghost_refmut_UnionFind_i32 [@inline:trivial] (self: MutBorrow.t t_UnionFind_i32) =
     inv_refmut_UnionFind_i32 self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_refmut_UnionFind_i32
-  
+
   predicate inv_Ghost_refmut_UnionFind_i32 [@inline:trivial] (_1: MutBorrow.t t_UnionFind_i32) =
     invariant_Ghost_refmut_UnionFind_i32 _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_refmut_UnionFind_i32
-  
+
   let borrow_mut_UnionFind_i32 (self: MutBorrow.t t_UnionFind_i32) (return (x: MutBorrow.t t_UnionFind_i32)) =
   {[@stop_split] [@expl:borrow_mut 'self' type invariant] inv_refmut_Ghost_UnionFind_i32 self}
     any
@@ -68,34 +68,34 @@ module M_example
     {[@stop_split] [@expl:borrow_mut_UnionFind_i32 ensures] ([@stop_split] [@expl:borrow_mut result type invariant] inv_Ghost_refmut_UnionFind_i32 result)
       /\ ([@stop_split] [@expl:borrow_mut ensures] result = self)}
       (! return {result}) ]
-  
+
   predicate inv_Element_i32 (_1: t_Element_i32)
-  
+
   predicate contains_Element_i32 [@inline:trivial] (self: Fset.fset t_Element_i32) (e: t_Element_i32) = Fset.mem e self
-  
+
   meta "rewrite_def" predicate contains_Element_i32
-  
+
   predicate in_domain_i32 (self: t_UnionFind_i32) (e: t_Element_i32) = contains_Element_i32 (domain_i32 self) e
-  
+
   function fin_Ghost_refmut_UnionFind_i32 [@inline:trivial] (self: MutBorrow.t t_UnionFind_i32) : t_UnionFind_i32 =
     self.final
-  
+
   meta "rewrite_def" function fin_Ghost_refmut_UnionFind_i32
-  
+
   function add_Element_i32 [@inline:trivial] (self: Fset.fset t_Element_i32) (e: t_Element_i32) : Fset.fset t_Element_i32
    = Fset.add e self
-  
+
   meta "rewrite_def" function add_Element_i32
-  
+
   function roots_map_i32 (self: t_UnionFind_i32) : Map.map t_Element_i32 t_Element_i32
-  
+
   axiom roots_map_i32_spec: forall self: t_UnionFind_i32 [roots_map_i32 self]. inv_UnionFind_i32 self
       -> (forall e: t_Element_i32. in_domain_i32 self e
         -> in_domain_i32 self ((@) (roots_map_i32 self) e)
         /\ (@) (roots_map_i32 self) e = (@) (roots_map_i32 self) ((@) (roots_map_i32 self) e))
-  
+
   function payloads_map_i32 (self: t_UnionFind_i32) : Map.map t_Element_i32 Int32.t
-  
+
   let make_i32 (uf: MutBorrow.t t_UnionFind_i32) (payload: Int32.t) (return (x: t_Element_i32)) =
   {[@stop_split] [@expl:make 'uf' type invariant] inv_Ghost_refmut_UnionFind_i32 uf}
     any
@@ -109,31 +109,31 @@ module M_example
       /\ ([@stop_split] [@expl:make ensures #3] payloads_map_i32 (fin_Ghost_refmut_UnionFind_i32 uf)
       = Map.set (payloads_map_i32 uf.current) result payload)}
       (! return {result}) ]
-  
+
   predicate invariant_ref_Ghost_UnionFind_i32 [@inline:trivial] (self: t_UnionFind_i32) = inv_Ghost_UnionFind_i32 self
-  
+
   meta "rewrite_def" predicate invariant_ref_Ghost_UnionFind_i32
-  
+
   predicate inv_ref_Ghost_UnionFind_i32 [@inline:trivial] (_1: t_UnionFind_i32) = invariant_ref_Ghost_UnionFind_i32 _1
-  
+
   meta "rewrite_def" predicate inv_ref_Ghost_UnionFind_i32
-  
+
   predicate invariant_ref_UnionFind_i32 [@inline:trivial] (self: t_UnionFind_i32) = inv_UnionFind_i32 self
-  
+
   meta "rewrite_def" predicate invariant_ref_UnionFind_i32
-  
+
   predicate inv_ref_UnionFind_i32 [@inline:trivial] (_1: t_UnionFind_i32) = invariant_ref_UnionFind_i32 _1
-  
+
   meta "rewrite_def" predicate inv_ref_UnionFind_i32
-  
+
   predicate invariant_Ghost_ref_UnionFind_i32 [@inline:trivial] (self: t_UnionFind_i32) = inv_ref_UnionFind_i32 self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_ref_UnionFind_i32
-  
+
   predicate inv_Ghost_ref_UnionFind_i32 [@inline:trivial] (_1: t_UnionFind_i32) = invariant_Ghost_ref_UnionFind_i32 _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_ref_UnionFind_i32
-  
+
   let borrow_UnionFind_i32 (self: t_UnionFind_i32) (return (x: t_UnionFind_i32)) =
   {[@stop_split] [@expl:borrow 'self' type invariant] inv_ref_Ghost_UnionFind_i32 self}
     any
@@ -141,19 +141,19 @@ module M_example
     {[@stop_split] [@expl:borrow_UnionFind_i32 ensures] ([@stop_split] [@expl:borrow result type invariant] inv_Ghost_ref_UnionFind_i32 result)
       /\ ([@stop_split] [@expl:borrow ensures] result = self)}
       (! return {result}) ]
-  
+
   predicate invariant_ref_Element_i32 [@inline:trivial] (self: t_Element_i32) = inv_Element_i32 self
-  
+
   meta "rewrite_def" predicate invariant_ref_Element_i32
-  
+
   predicate inv_ref_Element_i32 [@inline:trivial] (_1: t_Element_i32) = invariant_ref_Element_i32 _1
-  
+
   meta "rewrite_def" predicate inv_ref_Element_i32
-  
+
   function root_i32 (self: t_UnionFind_i32) (e: t_Element_i32) : t_Element_i32 = (@) (roots_map_i32 self) e
-  
+
   function payload_i32 (self: t_UnionFind_i32) (e: t_Element_i32) : Int32.t = (@) (payloads_map_i32 self) e
-  
+
   let get_i32 (uf: t_UnionFind_i32) (elem: t_Element_i32) (return (x: Int32.t)) =
   {[@stop_split] [@expl:get_i32 requires] ([@stop_split] [@expl:get 'uf' type invariant] inv_Ghost_ref_UnionFind_i32 uf)
     /\ ([@stop_split] [@expl:get 'elem' type invariant] inv_ref_Element_i32 elem)
@@ -161,7 +161,7 @@ module M_example
     /\ ([@stop_split] [@expl:get requires #1] root_i32 uf elem = elem)}
     any
     [ return (result: Int32.t) -> {[@stop_split] [@expl:get ensures] result = payload_i32 uf elem} (! return {result}) ]
-  
+
   let clone_Element_i32 (self: t_Element_i32) (return (x: t_Element_i32)) =
   {[@stop_split] [@expl:clone 'self' type invariant] inv_ref_Element_i32 self}
     any
@@ -169,12 +169,12 @@ module M_example
     {[@stop_split] [@expl:clone_Element_i32 ensures] ([@stop_split] [@expl:clone result type invariant] inv_Element_i32 result)
       /\ ([@stop_split] [@expl:clone ensures] self = result)}
       (! return {result}) ]
-  
+
   predicate domain_unchanged_i32 (self: MutBorrow.t t_UnionFind_i32) = domain_i32 self.current = domain_i32 self.final
-  
+
   predicate payloads_unchanged_i32 (self: MutBorrow.t t_UnionFind_i32) =
     payloads_map_i32 self.current = payloads_map_i32 self.final
-  
+
   let union_i32 (uf: MutBorrow.t t_UnionFind_i32) (x: t_Element_i32) (y: t_Element_i32) (return (x'0: t_Element_i32)) =
   {[@stop_split] [@expl:union_i32 requires] ([@stop_split] [@expl:union 'uf' type invariant] inv_Ghost_refmut_UnionFind_i32 uf)
     /\ ([@stop_split] [@expl:union 'x' type invariant] inv_Element_i32 x)
@@ -193,14 +193,14 @@ module M_example
           root_i32 uf.current z
         ))}
       (! return {result}) ]
-  
+
   predicate resolve_Element_i32 (_1: t_Element_i32)
-  
+
   predicate unchanged_i32 (self: MutBorrow.t t_UnionFind_i32) =
     domain_i32 self.current = domain_i32 self.final
     /\ roots_map_i32 self.current = roots_map_i32 self.final
     /\ payloads_map_i32 self.current = payloads_map_i32 self.final
-  
+
   let equiv_i32 (uf: MutBorrow.t t_UnionFind_i32) (e1: t_Element_i32) (e2: t_Element_i32) (return (x: bool)) =
   {[@stop_split] [@expl:equiv_i32 requires] ([@stop_split] [@expl:equiv 'uf' type invariant] inv_Ghost_refmut_UnionFind_i32 uf)
     /\ ([@stop_split] [@expl:equiv 'e1' type invariant] inv_Element_i32 e1)
@@ -212,7 +212,7 @@ module M_example
         = (root_i32 uf.current e1 = root_i32 uf.current e2))
       /\ ([@stop_split] [@expl:equiv ensures #1] unchanged_i32 uf)}
       (! return {result}) ]
-  
+
   let find_i32 (uf: MutBorrow.t t_UnionFind_i32) (elem: t_Element_i32) (return (x: t_Element_i32)) =
   {[@stop_split] [@expl:find_i32 requires] ([@stop_split] [@expl:find 'uf' type invariant] inv_Ghost_refmut_UnionFind_i32 uf)
     /\ ([@stop_split] [@expl:find 'elem' type invariant] inv_Element_i32 elem)
@@ -223,21 +223,21 @@ module M_example
       /\ ([@stop_split] [@expl:find ensures #0] result = root_i32 uf.current elem)
       /\ ([@stop_split] [@expl:find ensures #1] unchanged_i32 uf)}
       (! return {result}) ]
-  
+
   predicate resolve_UnionFind_i32 (_1: t_UnionFind_i32)
-  
+
   predicate resolve_Ghost_UnionFind_i32 [@inline:trivial] (self: t_UnionFind_i32) = resolve_UnionFind_i32 self
-  
+
   meta "rewrite_def" predicate resolve_Ghost_UnionFind_i32
-  
+
   predicate resolve_Ghost_UnionFind_i32'0 [@inline:trivial] (_1: t_UnionFind_i32) = resolve_Ghost_UnionFind_i32 _1
-  
+
   meta "rewrite_def" predicate resolve_Ghost_UnionFind_i32'0
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let example (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = new_i32 (fun (_x: t_UnionFind_i32) -> [ &uf <- _x ] s1)
@@ -246,19 +246,19 @@ module M_example
             [ &_4 <- _bor ] -{inv_Ghost_UnionFind_i32 _bor.final}-
             [ &uf <- _bor.final ] s2) [ _ck -> (! {[@expl:type invariant] inv_Ghost_UnionFind_i32 uf} any) ]
       | s2 = borrow_mut_UnionFind_i32 {_4} (fun (_x: MutBorrow.t t_UnionFind_i32) -> [ &_3 <- _x ] s3)
-      | s3 = make_i32 {_3} {(1: Int32.t)} (fun (_x: t_Element_i32) -> [ &x <- _x ] s4)
+      | s3 = make_i32 {_3} {1: Int32.t} (fun (_x: t_Element_i32) -> [ &x <- _x ] s4)
       | s4 = MutBorrow.borrow_mut <t_UnionFind_i32> {uf}
           (fun (_bor: MutBorrow.t t_UnionFind_i32) ->
             [ &_7 <- _bor ] -{inv_Ghost_UnionFind_i32 _bor.final}-
             [ &uf <- _bor.final ] s5) [ _ck -> (! {[@expl:type invariant] inv_Ghost_UnionFind_i32 uf} any) ]
       | s5 = borrow_mut_UnionFind_i32 {_7} (fun (_x: MutBorrow.t t_UnionFind_i32) -> [ &_6 <- _x ] s6)
-      | s6 = make_i32 {_6} {(2: Int32.t)} (fun (_x: t_Element_i32) -> [ &y <- _x ] s7)
+      | s6 = make_i32 {_6} {2: Int32.t} (fun (_x: t_Element_i32) -> [ &y <- _x ] s7)
       | s7 = MutBorrow.borrow_mut <t_UnionFind_i32> {uf}
           (fun (_bor: MutBorrow.t t_UnionFind_i32) ->
             [ &_10 <- _bor ] -{inv_Ghost_UnionFind_i32 _bor.final}-
             [ &uf <- _bor.final ] s8) [ _ck -> (! {[@expl:type invariant] inv_Ghost_UnionFind_i32 uf} any) ]
       | s8 = borrow_mut_UnionFind_i32 {_10} (fun (_x: MutBorrow.t t_UnionFind_i32) -> [ &_9 <- _x ] s9)
-      | s9 = make_i32 {_9} {(3: Int32.t)} (fun (_x: t_Element_i32) -> [ &z <- _x ] s10)
+      | s9 = make_i32 {_9} {3: Int32.t} (fun (_x: t_Element_i32) -> [ &z <- _x ] s10)
       | s10 = borrow_UnionFind_i32 {uf} (fun (_x: t_UnionFind_i32) -> [ &_15 <- _x ] s11)
       | s11 = [ &_18 <- x ] s12
       | s12 = get_i32 {_15} {_18} (fun (_x: Int32.t) -> [ &_14 <- _x ] s13)
@@ -434,27 +434,27 @@ module M_example_addrs_eq
   use creusot.prelude.Any
   use creusot.int.UInt64
   use set.Fset
-  
+
   type t_Element_T
-  
+
   predicate inv_Element_T (_1: t_Element_T)
-  
+
   predicate resolve_Element_T (_1: t_Element_T)
-  
+
   predicate invariant_ref_Element_T [@inline:trivial] (self: t_Element_T) = inv_Element_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_Element_T
-  
+
   predicate inv_ref_Element_T [@inline:trivial] (_1: t_Element_T) = invariant_ref_Element_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_Element_T
-  
+
   function deep_model_Element_T (self: t_Element_T) : UInt64.t
-  
+
   function deep_model_ref_Element_T [@inline:trivial] (self: t_Element_T) : UInt64.t = deep_model_Element_T self
-  
+
   meta "rewrite_def" function deep_model_ref_Element_T
-  
+
   let eq_Element_T (self: t_Element_T) (other: t_Element_T) (return (x: bool)) =
   {[@stop_split] [@expl:eq_Element_T requires] ([@stop_split] [@expl:eq 'self' type invariant] inv_ref_Element_T self)
     /\ ([@stop_split] [@expl:eq 'other' type invariant] inv_ref_Element_T other)}
@@ -463,35 +463,35 @@ module M_example_addrs_eq
         = (deep_model_ref_Element_T self = deep_model_ref_Element_T other))
       /\ ([@stop_split] [@expl:eq ensures #1] result -> self = other)}
       (! return {result}) ]
-  
+
   type t_UnionFind_T
-  
+
   predicate invariant_UnionFind_T (self: t_UnionFind_T)
-  
+
   predicate inv_UnionFind_T (_1: t_UnionFind_T)
-  
+
   axiom inv_axiom: forall _1: t_UnionFind_T [inv_UnionFind_T _1]. inv_UnionFind_T _1 -> invariant_UnionFind_T _1
-  
+
   predicate invariant_ref_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) = inv_UnionFind_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_UnionFind_T
-  
+
   predicate inv_ref_UnionFind_T [@inline:trivial] (_1: t_UnionFind_T) = invariant_ref_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_UnionFind_T
-  
+
   predicate contains_Element_T [@inline:trivial] (self: Fset.fset t_Element_T) (e: t_Element_T) = Fset.mem e self
-  
+
   meta "rewrite_def" predicate contains_Element_T
-  
+
   function domain_T (self: t_UnionFind_T) : Fset.fset t_Element_T
-  
+
   predicate in_domain_T (self: t_UnionFind_T) (e: t_Element_T) = contains_Element_T (domain_T self) e
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let example_addrs_eq_T (uf: t_UnionFind_T) (e1: t_Element_T) (e2: t_Element_T) (return (x: ())) =
   {[@stop_split] [@expl:example_addrs_eq_T requires] ([@stop_split] [@expl:example_addrs_eq 'uf' type invariant] inv_ref_UnionFind_T uf)
     /\ ([@stop_split] [@expl:example_addrs_eq 'e1' type invariant] inv_Element_T e1)
@@ -519,15 +519,15 @@ module M_implementation__equiv
   use creusot.prelude.Ptr
   use creusot.prelude.Opaque
   use int.Int
-  
+
   type t_Rc_PCell_Node_T_Global
-  
+
   type t_Element_T = { f0: t_Rc_PCell_Node_T_Global }
-  
+
   type t_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   type t_T
-  
+
   type t_UFInner_T = {
     domain: Fset.fset t_Element_T;
     perms: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T;
@@ -535,57 +535,57 @@ module M_implementation__equiv
     roots: Map.map t_Element_T t_Element_T;
     depth: Map.map t_Element_T int;
     max_depth: int }
-  
+
   type t_UnionFind_T = { f0'0: t_UFInner_T }
-  
+
   predicate contains_Element_T [@inline:trivial] (self: Fset.fset t_Element_T) (e: t_Element_T) = Fset.mem e self
-  
+
   meta "rewrite_def" predicate contains_Element_T
-  
+
   type t_Perm_PCell_Node_T
-  
+
   type t_Option_Perm_PCell_Node_T = None | Some t_Perm_PCell_Node_T
-  
+
   function to_mapping_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) : Map.map t_Element_T t_Option_Perm_PCell_Node_T
-  
+
   function lookup_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) : t_Option_Perm_PCell_Node_T
    = (@) (to_mapping_Snapshot_Element_T self) k
-  
+
   meta "rewrite_def" function lookup_Snapshot_Element_T
-  
+
   predicate contains_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) =
     lookup_Snapshot_Element_T self k <> None
-  
+
   meta "rewrite_def" predicate contains_Snapshot_Element_T
-  
+
   type t_PCell_Node_T
-  
+
   function ward_PCell_Node_T (self: t_Perm_PCell_Node_T) : t_PCell_Node_T
-  
+
   constant any_Perm_PCell_Node_T : t_Perm_PCell_Node_T
-  
+
   function unwrap_Option_Perm_PCell_Node_T (self: t_Option_Perm_PCell_Node_T) : t_Perm_PCell_Node_T = match self with
       | Some x -> x
       | None -> any_Perm_PCell_Node_T
       end
-  
+
   function index_FMap_Snapshot_Element_T_Perm_PCell_Node_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (key: t_Element_T) : t_Perm_PCell_Node_T
    = unwrap_Option_Perm_PCell_Node_T (lookup_Snapshot_Element_T self key)
-  
+
   meta "rewrite_def" function index_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   function deref_Rc_PCell_Node_T_Global (self: t_Rc_PCell_Node_T_Global) : t_PCell_Node_T
-  
+
   type t_PeanoInt = { f0'1: UInt64.t }
-  
+
   type t_Node_T = Root t_PeanoInt t_T | Link t_Element_T
-  
+
   function val_unsized_PCell_Node_T (self: t_Perm_PCell_Node_T) : t_Node_T
-  
+
   function val_PCell_Node_T [@inline:trivial] (self: t_Perm_PCell_Node_T) : t_Node_T = val_unsized_PCell_Node_T self
-  
+
   meta "rewrite_def" function val_PCell_Node_T
-  
+
   predicate invariant_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) =
     forall e: t_Element_T. contains_Element_T self.f0'0.domain e
       -> contains_Snapshot_Element_T self.f0'0.perms e
@@ -603,53 +603,53 @@ module M_implementation__equiv
           | Root _ _ -> true
           end
       /\ (@) self.f0'0.depth e <= self.f0'0.max_depth
-  
+
   meta "rewrite_def" predicate invariant_UnionFind_T
-  
+
   predicate inv_UnionFind_T (_1: t_UnionFind_T)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_UnionFind_T [inv_UnionFind_T _1]. inv_UnionFind_T _1
       = invariant_UnionFind_T _1
-  
+
   predicate invariant_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t t_UnionFind_T) =
     inv_UnionFind_T self.current /\ inv_UnionFind_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_UnionFind_T
-  
+
   predicate inv_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t t_UnionFind_T) = invariant_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_UnionFind_T
-  
+
   predicate invariant_Ghost_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t t_UnionFind_T) =
     inv_refmut_UnionFind_T self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_refmut_UnionFind_T
-  
+
   predicate inv_Ghost_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t t_UnionFind_T) =
     invariant_Ghost_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_refmut_UnionFind_T
-  
+
   predicate invariant_refmut_Ghost_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t (MutBorrow.t t_UnionFind_T)) =
     inv_Ghost_refmut_UnionFind_T self.current /\ inv_Ghost_refmut_UnionFind_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Ghost_refmut_UnionFind_T
-  
+
   predicate inv_refmut_Ghost_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t t_UnionFind_T)) =
     invariant_refmut_Ghost_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Ghost_refmut_UnionFind_T
-  
+
   predicate invariant_refmut_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t (MutBorrow.t t_UnionFind_T)) =
     inv_refmut_UnionFind_T self.current /\ inv_refmut_UnionFind_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_refmut_UnionFind_T
-  
+
   predicate inv_refmut_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t t_UnionFind_T)) =
     invariant_refmut_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_refmut_UnionFind_T
-  
+
   let deref_mut_Ghost_refmut_UnionFind_T (self: MutBorrow.t (MutBorrow.t t_UnionFind_T))
     (return (x: MutBorrow.t (MutBorrow.t t_UnionFind_T))) =
   {[@stop_split] [@expl:deref_mut 'self' type invariant] inv_refmut_Ghost_refmut_UnionFind_T self}
@@ -658,16 +658,16 @@ module M_implementation__equiv
     {[@stop_split] [@expl:deref_mut_Ghost_refmut_UnionFind_T ensures] ([@stop_split] [@expl:deref_mut result type invariant] inv_refmut_refmut_UnionFind_T result)
       /\ ([@stop_split] [@expl:deref_mut ensures] result = self)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t t_UnionFind_T)) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_refmut_UnionFind_T
-  
+
   predicate resolve_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t t_UnionFind_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_UnionFind_T
-  
+
   let new_refmut_UnionFind_T (x: MutBorrow.t t_UnionFind_T) (return (x'0: MutBorrow.t t_UnionFind_T)) =
   {[@stop_split] [@expl:new 'x' type invariant] inv_refmut_UnionFind_T x}
     any
@@ -675,33 +675,33 @@ module M_implementation__equiv
     {[@stop_split] [@expl:new_refmut_UnionFind_T ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_refmut_UnionFind_T result)
       /\ ([@stop_split] [@expl:new ensures] result = x)}
       (! return {result}) ]
-  
+
   predicate inv_Rc_PCell_Node_T_Global (_1: t_Rc_PCell_Node_T_Global)
-  
+
   predicate inv_Element_T (_1: t_Element_T)
-  
+
   axiom inv_axiom'0 [@rewrite]: forall _1: t_Element_T [inv_Element_T _1]. inv_Element_T _1
       = inv_Rc_PCell_Node_T_Global _1.f0
-  
+
   function domain_T (self: t_UnionFind_T) : Fset.fset t_Element_T = self.f0'0.domain
-  
+
   predicate in_domain_T (self: t_UnionFind_T) (e: t_Element_T) = contains_Element_T (domain_T self) e
-  
+
   function roots_map_T (self: t_UnionFind_T) : Map.map t_Element_T t_Element_T = self.f0'0.roots
-  
+
   axiom roots_map_T_spec: forall self: t_UnionFind_T [roots_map_T self]. inv_UnionFind_T self
       -> (forall e: t_Element_T. in_domain_T self e
         -> in_domain_T self ((@) (roots_map_T self) e)
         /\ (@) (roots_map_T self) e = (@) (roots_map_T self) ((@) (roots_map_T self) e))
-  
+
   function root_T (self: t_UnionFind_T) (e: t_Element_T) : t_Element_T = (@) (roots_map_T self) e
-  
+
   function payloads_map_T (self: t_UnionFind_T) : Map.map t_Element_T t_T = self.f0'0.payloads
-  
+
   predicate unchanged_T (self: MutBorrow.t t_UnionFind_T) =
     domain_T self.current = domain_T self.final
     /\ roots_map_T self.current = roots_map_T self.final /\ payloads_map_T self.current = payloads_map_T self.final
-  
+
   let find_T (uf: MutBorrow.t t_UnionFind_T) (elem: t_Element_T) (return (x: t_Element_T)) =
   {[@stop_split] [@expl:find_T requires] ([@stop_split] [@expl:find 'uf' type invariant] inv_Ghost_refmut_UnionFind_T uf)
     /\ ([@stop_split] [@expl:find 'elem' type invariant] inv_Element_T elem)
@@ -712,33 +712,33 @@ module M_implementation__equiv
       /\ ([@stop_split] [@expl:find ensures #0] result = root_T uf.current elem)
       /\ ([@stop_split] [@expl:find ensures #1] unchanged_T uf)}
       (! return {result}) ]
-  
+
   predicate resolve_Rc_PCell_Node_T_Global (_1: t_Rc_PCell_Node_T_Global)
-  
+
   predicate resolve_Element_T (_1: t_Element_T)
-  
+
   axiom resolve_axiom [@rewrite]: forall _1: t_Element_T [resolve_Element_T _1]. resolve_Element_T _1
       = resolve_Rc_PCell_Node_T_Global _1.f0
-  
+
   predicate invariant_ref_Element_T [@inline:trivial] (self: t_Element_T) = inv_Element_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_Element_T
-  
+
   predicate inv_ref_Element_T [@inline:trivial] (_1: t_Element_T) = invariant_ref_Element_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_Element_T
-  
+
   function as_ptr_Rc_PCell_Node_T_Global (self: t_Rc_PCell_Node_T_Global) : Opaque.ptr
-  
+
   function deep_model_Element_T [@inline:trivial] (self: t_Element_T) : UInt64.t =
     Ptr.addr_logic_u64 (as_ptr_Rc_PCell_Node_T_Global self.f0)
-  
+
   meta "rewrite_def" function deep_model_Element_T
-  
+
   function deep_model_ref_Element_T [@inline:trivial] (self: t_Element_T) : UInt64.t = deep_model_Element_T self
-  
+
   meta "rewrite_def" function deep_model_ref_Element_T
-  
+
   let eq_Element_T (self: t_Element_T) (other: t_Element_T) (return (x: bool)) =
   {[@stop_split] [@expl:eq_Element_T requires] ([@stop_split] [@expl:eq 'self' type invariant] inv_ref_Element_T self)
     /\ ([@stop_split] [@expl:eq 'other' type invariant] inv_ref_Element_T other)}
@@ -747,11 +747,11 @@ module M_implementation__equiv
         = (deep_model_ref_Element_T self = deep_model_ref_Element_T other))
       /\ ([@stop_split] [@expl:eq ensures #1] result -> self = other)}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let equiv_T (uf: MutBorrow.t t_UnionFind_T) (e1: t_Element_T) (e2: t_Element_T) (return (x: bool)) =
   {[@stop_split] [@expl:equiv_T requires] ([@stop_split] [@expl:equiv 'uf' type invariant] inv_Ghost_refmut_UnionFind_T uf)
     /\ ([@stop_split] [@expl:equiv 'e1' type invariant] inv_Element_T e1)
@@ -828,15 +828,15 @@ module M_implementation__find
   use map.Map
   use creusot.int.UInt64
   use int.Int
-  
+
   type t_Rc_PCell_Node_T_Global
-  
+
   type t_Element_T = { f0: t_Rc_PCell_Node_T_Global }
-  
+
   type t_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   type t_T
-  
+
   type t_UFInner_T = {
     domain: Fset.fset t_Element_T;
     perms: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T;
@@ -844,57 +844,57 @@ module M_implementation__find
     roots: Map.map t_Element_T t_Element_T;
     depth: Map.map t_Element_T int;
     max_depth: int }
-  
+
   type t_UnionFind_T = { f0'0: t_UFInner_T }
-  
+
   predicate contains_Element_T [@inline:trivial] (self: Fset.fset t_Element_T) (e: t_Element_T) = Fset.mem e self
-  
+
   meta "rewrite_def" predicate contains_Element_T
-  
+
   type t_Perm_PCell_Node_T
-  
+
   type t_Option_Perm_PCell_Node_T = None | Some t_Perm_PCell_Node_T
-  
+
   function to_mapping_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) : Map.map t_Element_T t_Option_Perm_PCell_Node_T
-  
+
   function lookup_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) : t_Option_Perm_PCell_Node_T
    = (@) (to_mapping_Snapshot_Element_T self) k
-  
+
   meta "rewrite_def" function lookup_Snapshot_Element_T
-  
+
   predicate contains_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) =
     lookup_Snapshot_Element_T self k <> None
-  
+
   meta "rewrite_def" predicate contains_Snapshot_Element_T
-  
+
   type t_PCell_Node_T
-  
+
   function ward_PCell_Node_T (self: t_Perm_PCell_Node_T) : t_PCell_Node_T
-  
+
   constant any_Perm_PCell_Node_T : t_Perm_PCell_Node_T
-  
+
   function unwrap_Option_Perm_PCell_Node_T (self: t_Option_Perm_PCell_Node_T) : t_Perm_PCell_Node_T = match self with
       | Some x -> x
       | None -> any_Perm_PCell_Node_T
       end
-  
+
   function index_FMap_Snapshot_Element_T_Perm_PCell_Node_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (key: t_Element_T) : t_Perm_PCell_Node_T
    = unwrap_Option_Perm_PCell_Node_T (lookup_Snapshot_Element_T self key)
-  
+
   meta "rewrite_def" function index_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   function deref_Rc_PCell_Node_T_Global (self: t_Rc_PCell_Node_T_Global) : t_PCell_Node_T
-  
+
   type t_PeanoInt = { f0'1: UInt64.t }
-  
+
   type t_Node_T = Root t_PeanoInt t_T | Link t_Element_T
-  
+
   function val_unsized_PCell_Node_T (self: t_Perm_PCell_Node_T) : t_Node_T
-  
+
   function val_PCell_Node_T [@inline:trivial] (self: t_Perm_PCell_Node_T) : t_Node_T = val_unsized_PCell_Node_T self
-  
+
   meta "rewrite_def" function val_PCell_Node_T
-  
+
   predicate invariant_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) =
     forall e: t_Element_T. contains_Element_T self.f0'0.domain e
       -> contains_Snapshot_Element_T self.f0'0.perms e
@@ -912,67 +912,67 @@ module M_implementation__find
           | Root _ _ -> true
           end
       /\ (@) self.f0'0.depth e <= self.f0'0.max_depth
-  
+
   meta "rewrite_def" predicate invariant_UnionFind_T
-  
+
   predicate inv_UnionFind_T (_1: t_UnionFind_T)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_UnionFind_T [inv_UnionFind_T _1]. inv_UnionFind_T _1
       = invariant_UnionFind_T _1
-  
+
   predicate invariant_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t t_UnionFind_T) =
     inv_UnionFind_T self.current /\ inv_UnionFind_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_UnionFind_T
-  
+
   predicate inv_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t t_UnionFind_T) = invariant_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_UnionFind_T
-  
+
   predicate invariant_Ghost_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t t_UnionFind_T) =
     inv_refmut_UnionFind_T self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_refmut_UnionFind_T
-  
+
   predicate inv_Ghost_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t t_UnionFind_T) =
     invariant_Ghost_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_refmut_UnionFind_T
-  
+
   predicate inv_Rc_PCell_Node_T_Global (_1: t_Rc_PCell_Node_T_Global)
-  
+
   predicate inv_Element_T (_1: t_Element_T)
-  
+
   axiom inv_axiom'0 [@rewrite]: forall _1: t_Element_T [inv_Element_T _1]. inv_Element_T _1
       = inv_Rc_PCell_Node_T_Global _1.f0
-  
+
   function domain_T (self: t_UnionFind_T) : Fset.fset t_Element_T = self.f0'0.domain
-  
+
   predicate in_domain_T (self: t_UnionFind_T) (e: t_Element_T) = contains_Element_T (domain_T self) e
-  
+
   function roots_map_T (self: t_UnionFind_T) : Map.map t_Element_T t_Element_T = self.f0'0.roots
-  
+
   axiom roots_map_T_spec: forall self: t_UnionFind_T [roots_map_T self]. inv_UnionFind_T self
       -> (forall e: t_Element_T. in_domain_T self e
         -> in_domain_T self ((@) (roots_map_T self) e)
         /\ (@) (roots_map_T self) e = (@) (roots_map_T self) ((@) (roots_map_T self) e))
-  
+
   function root_T (self: t_UnionFind_T) (e: t_Element_T) : t_Element_T = (@) (roots_map_T self) e
-  
+
   function payloads_map_T (self: t_UnionFind_T) : Map.map t_Element_T t_T = self.f0'0.payloads
-  
+
   predicate unchanged_T (self: MutBorrow.t t_UnionFind_T) =
     domain_T self.current = domain_T self.final
     /\ roots_map_T self.current = roots_map_T self.final /\ payloads_map_T self.current = payloads_map_T self.final
-  
+
   function fin_Ghost_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t t_UnionFind_T) : t_UnionFind_T = self.final
-  
+
   meta "rewrite_def" function fin_Ghost_refmut_UnionFind_T
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   let find_inner_T (uf: MutBorrow.t t_UnionFind_T) (elem: t_Element_T) (return (x: t_Element_T)) =
   {[@stop_split] [@expl:find_inner_T requires] ([@stop_split] [@expl:find_inner 'uf' type invariant] inv_Ghost_refmut_UnionFind_T uf)
     /\ ([@stop_split] [@expl:find_inner 'elem' type invariant] inv_Element_T elem)
@@ -986,11 +986,11 @@ module M_implementation__find
         = uf.current.f0'0.depth)
       /\ ([@stop_split] [@expl:find_inner ensures #3] ge_log_Int ((@) uf.current.f0'0.depth result) ((@) uf.current.f0'0.depth elem))}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let find_T (uf: MutBorrow.t t_UnionFind_T) (elem: t_Element_T) (return (x: t_Element_T)) =
   {[@stop_split] [@expl:find_T requires] ([@stop_split] [@expl:find 'uf' type invariant] inv_Ghost_refmut_UnionFind_T uf)
     /\ ([@stop_split] [@expl:find 'elem' type invariant] inv_Element_T elem)
@@ -1011,15 +1011,15 @@ module M_implementation__find_inner
   use set.Fset
   use map.Map
   use int.Int
-  
+
   type t_Rc_PCell_Node_T_Global
-  
+
   type t_Element_T = { f0: t_Rc_PCell_Node_T_Global }
-  
+
   type t_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   type t_T
-  
+
   type t_UFInner_T = {
     domain: Fset.fset t_Element_T;
     perms: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T;
@@ -1027,57 +1027,57 @@ module M_implementation__find_inner
     roots: Map.map t_Element_T t_Element_T;
     depth: Map.map t_Element_T int;
     max_depth: int }
-  
+
   type t_UnionFind_T = { f0'0: t_UFInner_T }
-  
+
   predicate contains_Element_T [@inline:trivial] (self: Fset.fset t_Element_T) (e: t_Element_T) = Fset.mem e self
-  
+
   meta "rewrite_def" predicate contains_Element_T
-  
+
   type t_Perm_PCell_Node_T
-  
+
   type t_Option_Perm_PCell_Node_T = None | Some t_Perm_PCell_Node_T
-  
+
   function to_mapping_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) : Map.map t_Element_T t_Option_Perm_PCell_Node_T
-  
+
   function lookup_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) : t_Option_Perm_PCell_Node_T
    = (@) (to_mapping_Snapshot_Element_T self) k
-  
+
   meta "rewrite_def" function lookup_Snapshot_Element_T
-  
+
   predicate contains_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) =
     lookup_Snapshot_Element_T self k <> None
-  
+
   meta "rewrite_def" predicate contains_Snapshot_Element_T
-  
+
   type t_PCell_Node_T
-  
+
   function ward_PCell_Node_T (self: t_Perm_PCell_Node_T) : t_PCell_Node_T
-  
+
   constant any_Perm_PCell_Node_T : t_Perm_PCell_Node_T
-  
+
   function unwrap_Option_Perm_PCell_Node_T (self: t_Option_Perm_PCell_Node_T) : t_Perm_PCell_Node_T = match self with
       | Some x -> x
       | None -> any_Perm_PCell_Node_T
       end
-  
+
   function index_FMap_Snapshot_Element_T_Perm_PCell_Node_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (key: t_Element_T) : t_Perm_PCell_Node_T
    = unwrap_Option_Perm_PCell_Node_T (lookup_Snapshot_Element_T self key)
-  
+
   meta "rewrite_def" function index_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   function deref_Rc_PCell_Node_T_Global (self: t_Rc_PCell_Node_T_Global) : t_PCell_Node_T
-  
+
   type t_PeanoInt = { f0'1: UInt64.t }
-  
+
   type t_Node_T = Root t_PeanoInt t_T | Link t_Element_T
-  
+
   function val_unsized_PCell_Node_T (self: t_Perm_PCell_Node_T) : t_Node_T
-  
+
   function val_PCell_Node_T [@inline:trivial] (self: t_Perm_PCell_Node_T) : t_Node_T = val_unsized_PCell_Node_T self
-  
+
   meta "rewrite_def" function val_PCell_Node_T
-  
+
   predicate invariant_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) =
     forall e: t_Element_T. contains_Element_T self.f0'0.domain e
       -> contains_Snapshot_Element_T self.f0'0.perms e
@@ -1095,53 +1095,53 @@ module M_implementation__find_inner
           | Root _ _ -> true
           end
       /\ (@) self.f0'0.depth e <= self.f0'0.max_depth
-  
+
   meta "rewrite_def" predicate invariant_UnionFind_T
-  
+
   predicate inv_UnionFind_T (_1: t_UnionFind_T)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_UnionFind_T [inv_UnionFind_T _1]. inv_UnionFind_T _1
       = invariant_UnionFind_T _1
-  
+
   predicate invariant_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t t_UnionFind_T) =
     inv_UnionFind_T self.current /\ inv_UnionFind_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_UnionFind_T
-  
+
   predicate inv_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t t_UnionFind_T) = invariant_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_UnionFind_T
-  
+
   predicate invariant_Ghost_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t t_UnionFind_T) =
     inv_refmut_UnionFind_T self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_refmut_UnionFind_T
-  
+
   predicate inv_Ghost_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t t_UnionFind_T) =
     invariant_Ghost_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_refmut_UnionFind_T
-  
+
   predicate invariant_ref_Ghost_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t t_UnionFind_T) =
     inv_Ghost_refmut_UnionFind_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_Ghost_refmut_UnionFind_T
-  
+
   predicate inv_ref_Ghost_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t t_UnionFind_T) =
     invariant_ref_Ghost_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_Ghost_refmut_UnionFind_T
-  
+
   predicate invariant_ref_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t t_UnionFind_T) =
     inv_refmut_UnionFind_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_refmut_UnionFind_T
-  
+
   predicate inv_ref_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t t_UnionFind_T) =
     invariant_ref_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_refmut_UnionFind_T
-  
+
   let deref_Ghost_refmut_UnionFind_T (self: MutBorrow.t t_UnionFind_T) (return (x: MutBorrow.t t_UnionFind_T)) =
   {[@stop_split] [@expl:deref 'self' type invariant] inv_ref_Ghost_refmut_UnionFind_T self}
     any
@@ -1149,72 +1149,72 @@ module M_implementation__find_inner
     {[@stop_split] [@expl:deref_Ghost_refmut_UnionFind_T ensures] ([@stop_split] [@expl:deref result type invariant] inv_ref_refmut_UnionFind_T result)
       /\ ([@stop_split] [@expl:deref ensures] result = self)}
       (! return {result}) ]
-  
+
   type t_Option_ref_Perm_PCell_Node_T = None'0 | Some'0 t_Perm_PCell_Node_T
-  
+
   function map_Option_Perm_PCell_Node_T (self: t_Option_Perm_PCell_Node_T) (f: Map.map t_Perm_PCell_Node_T t_Perm_PCell_Node_T) : t_Option_ref_Perm_PCell_Node_T
    = match self with
       | None -> None'0
       | Some x -> Some'0 ((@) f x)
       end
-  
+
   let get_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (key: t_Element_T)
     (return (x: t_Option_ref_Perm_PCell_Node_T)) = any
     [ return (result: t_Option_ref_Perm_PCell_Node_T) -> {[@stop_split] [@expl:get ensures] result
       = map_Option_Perm_PCell_Node_T (lookup_Snapshot_Element_T self key) (fun (v: t_Perm_PCell_Node_T) -> v)}
       (! return {result}) ]
-  
+
   let unwrap_ref_Perm_PCell_Node_T (self: t_Option_ref_Perm_PCell_Node_T) (return (x: t_Perm_PCell_Node_T)) =
   {[@stop_split] [@expl:unwrap requires] self <> None'0}
     any
     [ return (result: t_Perm_PCell_Node_T) -> {[@stop_split] [@expl:unwrap ensures] Some'0 result = self}
       (! return {result}) ]
-  
+
   let new_ref_Perm_PCell_Node_T (x: t_Perm_PCell_Node_T) (return (x'0: t_Perm_PCell_Node_T)) = any
     [ return (result: t_Perm_PCell_Node_T) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
-  
+
   predicate inv_Rc_PCell_Node_T_Global (_1: t_Rc_PCell_Node_T_Global)
-  
+
   predicate invariant_ref_Rc_PCell_Node_T_Global [@inline:trivial] (self: t_Rc_PCell_Node_T_Global) =
     inv_Rc_PCell_Node_T_Global self
-  
+
   meta "rewrite_def" predicate invariant_ref_Rc_PCell_Node_T_Global
-  
+
   predicate inv_ref_Rc_PCell_Node_T_Global [@inline:trivial] (_1: t_Rc_PCell_Node_T_Global) =
     invariant_ref_Rc_PCell_Node_T_Global _1
-  
+
   meta "rewrite_def" predicate inv_ref_Rc_PCell_Node_T_Global
-  
+
   let deref_Rc_PCell_Node_T_Global'0 (self: t_Rc_PCell_Node_T_Global) (return (x: t_PCell_Node_T)) =
   {[@stop_split] [@expl:deref 'self' type invariant] inv_ref_Rc_PCell_Node_T_Global self}
     any
     [ return (result: t_PCell_Node_T) -> {[@stop_split] [@expl:deref ensures] result
       = deref_Rc_PCell_Node_T_Global self}
       (! return {result}) ]
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate inv_Element_T (_1: t_Element_T)
-  
+
   axiom inv_axiom'0 [@rewrite]: forall _1: t_Element_T [inv_Element_T _1]. inv_Element_T _1
       = inv_Rc_PCell_Node_T_Global _1.f0
-  
+
   predicate inv_Node_T (_1: t_Node_T)
-  
+
   axiom inv_axiom'1 [@rewrite]: forall _1: t_Node_T [inv_Node_T _1]. inv_Node_T _1
       = match _1 with
         | Root rank payload -> inv_T payload
         | Link f0'2 -> inv_Element_T f0'2
         end
-  
+
   predicate invariant_ref_Node_T [@inline:trivial] (self: t_Node_T) = inv_Node_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_Node_T
-  
+
   predicate inv_ref_Node_T [@inline:trivial] (_1: t_Node_T) = invariant_ref_Node_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_Node_T
-  
+
   let borrow_Node_T (self: t_PCell_Node_T) (perm: t_Perm_PCell_Node_T) (return (x: t_Node_T)) =
   {[@stop_split] [@expl:borrow requires] self = ward_PCell_Node_T perm}
     any
@@ -1222,7 +1222,7 @@ module M_implementation__find_inner
     {[@stop_split] [@expl:borrow_Node_T ensures] ([@stop_split] [@expl:borrow result type invariant] inv_ref_Node_T result)
       /\ ([@stop_split] [@expl:borrow ensures] result = val_unsized_PCell_Node_T perm)}
       (! return {result}) ]
-  
+
   let elim_Link (_x: t_Node_T) (return (f0'2: t_Element_T)) = any
     [ _k (f0'2: t_Element_T) -> {Link f0'2 = _x} (! return {f0'2})
     | _chk -> (! {[@expl:elim Link] match _x with
@@ -1230,15 +1230,15 @@ module M_implementation__find_inner
         | _ -> false
         end}
       any) ]
-  
+
   predicate invariant_ref_Element_T [@inline:trivial] (self: t_Element_T) = inv_Element_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_Element_T
-  
+
   predicate inv_ref_Element_T [@inline:trivial] (_1: t_Element_T) = invariant_ref_Element_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_Element_T
-  
+
   let clone_Element_T (self: t_Element_T) (return (x: t_Element_T)) =
   {[@stop_split] [@expl:clone 'self' type invariant] inv_ref_Element_T self}
     any
@@ -1246,27 +1246,27 @@ module M_implementation__find_inner
     {[@stop_split] [@expl:clone_Element_T ensures] ([@stop_split] [@expl:clone result type invariant] inv_Element_T result)
       /\ ([@stop_split] [@expl:clone ensures] self = result)}
       (! return {result}) ]
-  
+
   predicate invariant_refmut_Ghost_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t (MutBorrow.t t_UnionFind_T)) =
     inv_Ghost_refmut_UnionFind_T self.current /\ inv_Ghost_refmut_UnionFind_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Ghost_refmut_UnionFind_T
-  
+
   predicate inv_refmut_Ghost_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t t_UnionFind_T)) =
     invariant_refmut_Ghost_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Ghost_refmut_UnionFind_T
-  
+
   predicate invariant_refmut_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t (MutBorrow.t t_UnionFind_T)) =
     inv_refmut_UnionFind_T self.current /\ inv_refmut_UnionFind_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_refmut_UnionFind_T
-  
+
   predicate inv_refmut_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t t_UnionFind_T)) =
     invariant_refmut_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_refmut_UnionFind_T
-  
+
   let deref_mut_Ghost_refmut_UnionFind_T (self: MutBorrow.t (MutBorrow.t t_UnionFind_T))
     (return (x: MutBorrow.t (MutBorrow.t t_UnionFind_T))) =
   {[@stop_split] [@expl:deref_mut 'self' type invariant] inv_refmut_Ghost_refmut_UnionFind_T self}
@@ -1275,16 +1275,16 @@ module M_implementation__find_inner
     {[@stop_split] [@expl:deref_mut_Ghost_refmut_UnionFind_T ensures] ([@stop_split] [@expl:deref_mut result type invariant] inv_refmut_refmut_UnionFind_T result)
       /\ ([@stop_split] [@expl:deref_mut ensures] result = self)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t t_UnionFind_T)) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_refmut_UnionFind_T
-  
+
   predicate resolve_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t t_UnionFind_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_UnionFind_T
-  
+
   let new_refmut_UnionFind_T (x: MutBorrow.t t_UnionFind_T) (return (x'0: MutBorrow.t t_UnionFind_T)) =
   {[@stop_split] [@expl:new 'x' type invariant] inv_refmut_UnionFind_T x}
     any
@@ -1292,34 +1292,34 @@ module M_implementation__find_inner
     {[@stop_split] [@expl:new_refmut_UnionFind_T ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_refmut_UnionFind_T result)
       /\ ([@stop_split] [@expl:new ensures] result = x)}
       (! return {result}) ]
-  
+
   function domain_T (self: t_UnionFind_T) : Fset.fset t_Element_T = self.f0'0.domain
-  
+
   predicate in_domain_T (self: t_UnionFind_T) (e: t_Element_T) = contains_Element_T (domain_T self) e
-  
+
   function roots_map_T (self: t_UnionFind_T) : Map.map t_Element_T t_Element_T = self.f0'0.roots
-  
+
   axiom roots_map_T_spec: forall self: t_UnionFind_T [roots_map_T self]. inv_UnionFind_T self
       -> (forall e: t_Element_T. in_domain_T self e
         -> in_domain_T self ((@) (roots_map_T self) e)
         /\ (@) (roots_map_T self) e = (@) (roots_map_T self) ((@) (roots_map_T self) e))
-  
+
   function root_T (self: t_UnionFind_T) (e: t_Element_T) : t_Element_T = (@) (roots_map_T self) e
-  
+
   function payloads_map_T (self: t_UnionFind_T) : Map.map t_Element_T t_T = self.f0'0.payloads
-  
+
   predicate unchanged_T (self: MutBorrow.t t_UnionFind_T) =
     domain_T self.current = domain_T self.final
     /\ roots_map_T self.current = roots_map_T self.final /\ payloads_map_T self.current = payloads_map_T self.final
-  
+
   function fin_Ghost_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t t_UnionFind_T) : t_UnionFind_T = self.final
-  
+
   meta "rewrite_def" function fin_Ghost_refmut_UnionFind_T
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   let find_inner_T (uf: MutBorrow.t t_UnionFind_T) (elem: t_Element_T) (return (x: t_Element_T)) =
   {[@stop_split] [@expl:find_inner_T requires] ([@stop_split] [@expl:find_inner 'uf' type invariant] inv_Ghost_refmut_UnionFind_T uf)
     /\ ([@stop_split] [@expl:find_inner 'elem' type invariant] inv_Element_T elem)
@@ -1333,22 +1333,22 @@ module M_implementation__find_inner
         = uf.current.f0'0.depth)
       /\ ([@stop_split] [@expl:find_inner ensures #3] ge_log_Int ((@) uf.current.f0'0.depth result) ((@) uf.current.f0'0.depth elem))}
       (! return {result}) ]
-  
+
   let new_refmut_UFInner_T (x: MutBorrow.t t_UFInner_T) (return (x'0: MutBorrow.t t_UFInner_T)) = any
     [ return (result: MutBorrow.t t_UFInner_T) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
-  
+
   let deref_mut_Ghost_refmut_UFInner_T (self: MutBorrow.t (MutBorrow.t t_UFInner_T))
     (return (x: MutBorrow.t (MutBorrow.t t_UFInner_T))) = any
     [ return (result: MutBorrow.t (MutBorrow.t t_UFInner_T)) -> {[@stop_split] [@expl:deref_mut ensures] result = self}
       (! return {result}) ]
-  
+
   type t_Option_refmut_Perm_PCell_Node_T = None'1 | Some'1 (MutBorrow.t t_Perm_PCell_Node_T)
-  
+
   function len_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) : int
-  
+
   axiom len_Snapshot_Element_T_spec:
     forall self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T [len_Snapshot_Element_T self]. ge_log_Int (len_Snapshot_Element_T self) 0
-  
+
   let get_mut_Snapshot_Element_T (self: MutBorrow.t t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (key: t_Element_T)
     (return (x: t_Option_refmut_Perm_PCell_Node_T)) = any
     [ return (result: t_Option_refmut_Perm_PCell_Node_T) ->
@@ -1367,49 +1367,49 @@ module M_implementation__find_inner
       /\ ([@stop_split] [@expl:get_mut ensures #2] len_Snapshot_Element_T self.current
       = len_Snapshot_Element_T self.final)}
       (! return {result}) ]
-  
+
   let unwrap_refmut_Perm_PCell_Node_T (self: t_Option_refmut_Perm_PCell_Node_T)
     (return (x: MutBorrow.t t_Perm_PCell_Node_T)) = {[@stop_split] [@expl:unwrap requires] self <> None'1}
     any
     [ return (result: MutBorrow.t t_Perm_PCell_Node_T) -> {[@stop_split] [@expl:unwrap ensures] Some'1 result = self}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_refmut_UFInner_T [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t t_UFInner_T)) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_refmut_UFInner_T
-  
+
   predicate resolve_refmut_Perm_PCell_Node_T [@inline:trivial] (_1: MutBorrow.t t_Perm_PCell_Node_T) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Perm_PCell_Node_T
-  
+
   let new_refmut_Perm_PCell_Node_T (x: MutBorrow.t t_Perm_PCell_Node_T)
     (return (x'0: MutBorrow.t t_Perm_PCell_Node_T)) = any
     [ return (result: MutBorrow.t t_Perm_PCell_Node_T) -> {[@stop_split] [@expl:new ensures] result = x}
       (! return {result}) ]
-  
+
   predicate resolve_Rc_PCell_Node_T_Global (_1: t_Rc_PCell_Node_T_Global)
-  
+
   predicate resolve_Element_T (_1: t_Element_T)
-  
+
   axiom resolve_axiom [@rewrite]: forall _1: t_Element_T [resolve_Element_T _1]. resolve_Element_T _1
       = resolve_Rc_PCell_Node_T_Global _1.f0
-  
+
   predicate invariant_refmut_Node_T [@inline:trivial] (self: MutBorrow.t t_Node_T) =
     inv_Node_T self.current /\ inv_Node_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Node_T
-  
+
   predicate inv_refmut_Node_T [@inline:trivial] (_1: MutBorrow.t t_Node_T) = invariant_refmut_Node_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Node_T
-  
+
   function fin_Ghost_refmut_Perm_PCell_Node_T [@inline:trivial] (self: MutBorrow.t t_Perm_PCell_Node_T) : t_Perm_PCell_Node_T
    = self.final
-  
+
   meta "rewrite_def" function fin_Ghost_refmut_Perm_PCell_Node_T
-  
+
   let borrow_mut_Node_T (self: t_PCell_Node_T) (perm: MutBorrow.t t_Perm_PCell_Node_T)
     (return (x: MutBorrow.t t_Node_T)) = {[@stop_split] [@expl:borrow_mut requires] self
     = ward_PCell_Node_T perm.current}
@@ -1422,58 +1422,58 @@ module M_implementation__find_inner
       /\ ([@stop_split] [@expl:borrow_mut ensures #2] result.final
       = val_unsized_PCell_Node_T (fin_Ghost_refmut_Perm_PCell_Node_T perm))}
       (! return {result}) ]
-  
+
   predicate resolve_T (_1: t_T)
-  
+
   predicate resolve_Node_T (_1: t_Node_T)
-  
+
   axiom resolve_axiom'0 [@rewrite]: forall _1: t_Node_T [resolve_Node_T _1]. resolve_Node_T _1
       = match _1 with
         | Root x0 x1 -> resolve_T x1
         | Link x0 -> resolve_Element_T x0
         end
-  
+
   predicate resolve_refmut_Node_T [@inline:trivial] (_1: MutBorrow.t t_Node_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Node_T
-  
+
   predicate resolve_refmut_UFInner_T [@inline:trivial] (_1: MutBorrow.t t_UFInner_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_UFInner_T
-  
+
   predicate resolve_Ghost_refmut_UFInner_T [@inline:trivial] (self: MutBorrow.t t_UFInner_T) =
     resolve_refmut_UFInner_T self
-  
+
   meta "rewrite_def" predicate resolve_Ghost_refmut_UFInner_T
-  
+
   predicate resolve_Ghost_refmut_UFInner_T'0 [@inline:trivial] (_1: MutBorrow.t t_UFInner_T) =
     resolve_Ghost_refmut_UFInner_T _1
-  
+
   meta "rewrite_def" predicate resolve_Ghost_refmut_UFInner_T'0
-  
+
   predicate resolve_Ghost_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t t_UnionFind_T) =
     resolve_refmut_UnionFind_T self
-  
+
   meta "rewrite_def" predicate resolve_Ghost_refmut_UnionFind_T
-  
+
   predicate resolve_Ghost_refmut_UnionFind_T'0 [@inline:trivial] (_1: MutBorrow.t t_UnionFind_T) =
     resolve_Ghost_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate resolve_Ghost_refmut_UnionFind_T'0
-  
+
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
-  
+
   meta "rewrite_def" predicate gt_log_Int
-  
+
   predicate well_founded_relation_Int [@inline:trivial] (self: int) (other: int) =
     ge_log_Int self 0 /\ gt_log_Int self other
-  
+
   meta "rewrite_def" predicate well_founded_relation_Int
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let find_inner_T'0 (uf: MutBorrow.t t_UnionFind_T) (elem: t_Element_T) (return (x: t_Element_T)) =
   {[@stop_split] [@expl:find_inner_T requires] ([@stop_split] [@expl:find_inner 'uf' type invariant] inv_Ghost_refmut_UnionFind_T uf)
     /\ ([@stop_split] [@expl:find_inner 'elem' type invariant] inv_Element_T elem)
@@ -1648,15 +1648,15 @@ module M_implementation__get
   use set.Fset
   use map.Map
   use int.Int
-  
+
   type t_Rc_PCell_Node_T_Global
-  
+
   type t_Element_T = { f0: t_Rc_PCell_Node_T_Global }
-  
+
   type t_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   type t_T
-  
+
   type t_UFInner_T = {
     domain: Fset.fset t_Element_T;
     perms: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T;
@@ -1664,57 +1664,57 @@ module M_implementation__get
     roots: Map.map t_Element_T t_Element_T;
     depth: Map.map t_Element_T int;
     max_depth: int }
-  
+
   type t_UnionFind_T = { f0'0: t_UFInner_T }
-  
+
   predicate contains_Element_T [@inline:trivial] (self: Fset.fset t_Element_T) (e: t_Element_T) = Fset.mem e self
-  
+
   meta "rewrite_def" predicate contains_Element_T
-  
+
   type t_Perm_PCell_Node_T
-  
+
   type t_Option_Perm_PCell_Node_T = None | Some t_Perm_PCell_Node_T
-  
+
   function to_mapping_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) : Map.map t_Element_T t_Option_Perm_PCell_Node_T
-  
+
   function lookup_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) : t_Option_Perm_PCell_Node_T
    = (@) (to_mapping_Snapshot_Element_T self) k
-  
+
   meta "rewrite_def" function lookup_Snapshot_Element_T
-  
+
   predicate contains_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) =
     lookup_Snapshot_Element_T self k <> None
-  
+
   meta "rewrite_def" predicate contains_Snapshot_Element_T
-  
+
   type t_PCell_Node_T
-  
+
   function ward_PCell_Node_T (self: t_Perm_PCell_Node_T) : t_PCell_Node_T
-  
+
   constant any_Perm_PCell_Node_T : t_Perm_PCell_Node_T
-  
+
   function unwrap_Option_Perm_PCell_Node_T (self: t_Option_Perm_PCell_Node_T) : t_Perm_PCell_Node_T = match self with
       | Some x -> x
       | None -> any_Perm_PCell_Node_T
       end
-  
+
   function index_FMap_Snapshot_Element_T_Perm_PCell_Node_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (key: t_Element_T) : t_Perm_PCell_Node_T
    = unwrap_Option_Perm_PCell_Node_T (lookup_Snapshot_Element_T self key)
-  
+
   meta "rewrite_def" function index_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   function deref_Rc_PCell_Node_T_Global (self: t_Rc_PCell_Node_T_Global) : t_PCell_Node_T
-  
+
   type t_PeanoInt = { f0'1: UInt64.t }
-  
+
   type t_Node_T = Root t_PeanoInt t_T | Link t_Element_T
-  
+
   function val_unsized_PCell_Node_T (self: t_Perm_PCell_Node_T) : t_Node_T
-  
+
   function val_PCell_Node_T [@inline:trivial] (self: t_Perm_PCell_Node_T) : t_Node_T = val_unsized_PCell_Node_T self
-  
+
   meta "rewrite_def" function val_PCell_Node_T
-  
+
   predicate invariant_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) =
     forall e: t_Element_T. contains_Element_T self.f0'0.domain e
       -> contains_Snapshot_Element_T self.f0'0.perms e
@@ -1732,46 +1732,46 @@ module M_implementation__get
           | Root _ _ -> true
           end
       /\ (@) self.f0'0.depth e <= self.f0'0.max_depth
-  
+
   meta "rewrite_def" predicate invariant_UnionFind_T
-  
+
   predicate inv_UnionFind_T (_1: t_UnionFind_T)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_UnionFind_T [inv_UnionFind_T _1]. inv_UnionFind_T _1
       = invariant_UnionFind_T _1
-  
+
   predicate invariant_ref_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) = inv_UnionFind_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_UnionFind_T
-  
+
   predicate inv_ref_UnionFind_T [@inline:trivial] (_1: t_UnionFind_T) = invariant_ref_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_UnionFind_T
-  
+
   predicate invariant_Ghost_ref_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) = inv_ref_UnionFind_T self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_ref_UnionFind_T
-  
+
   predicate inv_Ghost_ref_UnionFind_T [@inline:trivial] (_1: t_UnionFind_T) = invariant_Ghost_ref_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_ref_UnionFind_T
-  
+
   predicate invariant_ref_Ghost_ref_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) = inv_Ghost_ref_UnionFind_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_Ghost_ref_UnionFind_T
-  
+
   predicate inv_ref_Ghost_ref_UnionFind_T [@inline:trivial] (_1: t_UnionFind_T) = invariant_ref_Ghost_ref_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_Ghost_ref_UnionFind_T
-  
+
   predicate invariant_ref_ref_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) = inv_ref_UnionFind_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_ref_UnionFind_T
-  
+
   predicate inv_ref_ref_UnionFind_T [@inline:trivial] (_1: t_UnionFind_T) = invariant_ref_ref_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_ref_UnionFind_T
-  
+
   let deref_Ghost_ref_UnionFind_T (self: t_UnionFind_T) (return (x: t_UnionFind_T)) =
   {[@stop_split] [@expl:deref 'self' type invariant] inv_ref_Ghost_ref_UnionFind_T self}
     any
@@ -1779,72 +1779,72 @@ module M_implementation__get
     {[@stop_split] [@expl:deref_Ghost_ref_UnionFind_T ensures] ([@stop_split] [@expl:deref result type invariant] inv_ref_ref_UnionFind_T result)
       /\ ([@stop_split] [@expl:deref ensures] result = self)}
       (! return {result}) ]
-  
+
   type t_Option_ref_Perm_PCell_Node_T = None'0 | Some'0 t_Perm_PCell_Node_T
-  
+
   function map_Option_Perm_PCell_Node_T (self: t_Option_Perm_PCell_Node_T) (f: Map.map t_Perm_PCell_Node_T t_Perm_PCell_Node_T) : t_Option_ref_Perm_PCell_Node_T
    = match self with
       | None -> None'0
       | Some x -> Some'0 ((@) f x)
       end
-  
+
   let get_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (key: t_Element_T)
     (return (x: t_Option_ref_Perm_PCell_Node_T)) = any
     [ return (result: t_Option_ref_Perm_PCell_Node_T) -> {[@stop_split] [@expl:get ensures] result
       = map_Option_Perm_PCell_Node_T (lookup_Snapshot_Element_T self key) (fun (v: t_Perm_PCell_Node_T) -> v)}
       (! return {result}) ]
-  
+
   let unwrap_ref_Perm_PCell_Node_T (self: t_Option_ref_Perm_PCell_Node_T) (return (x: t_Perm_PCell_Node_T)) =
   {[@stop_split] [@expl:unwrap requires] self <> None'0}
     any
     [ return (result: t_Perm_PCell_Node_T) -> {[@stop_split] [@expl:unwrap ensures] Some'0 result = self}
       (! return {result}) ]
-  
+
   let new_ref_Perm_PCell_Node_T (x: t_Perm_PCell_Node_T) (return (x'0: t_Perm_PCell_Node_T)) = any
     [ return (result: t_Perm_PCell_Node_T) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
-  
+
   predicate inv_Rc_PCell_Node_T_Global (_1: t_Rc_PCell_Node_T_Global)
-  
+
   predicate invariant_ref_Rc_PCell_Node_T_Global [@inline:trivial] (self: t_Rc_PCell_Node_T_Global) =
     inv_Rc_PCell_Node_T_Global self
-  
+
   meta "rewrite_def" predicate invariant_ref_Rc_PCell_Node_T_Global
-  
+
   predicate inv_ref_Rc_PCell_Node_T_Global [@inline:trivial] (_1: t_Rc_PCell_Node_T_Global) =
     invariant_ref_Rc_PCell_Node_T_Global _1
-  
+
   meta "rewrite_def" predicate inv_ref_Rc_PCell_Node_T_Global
-  
+
   let deref_Rc_PCell_Node_T_Global'0 (self: t_Rc_PCell_Node_T_Global) (return (x: t_PCell_Node_T)) =
   {[@stop_split] [@expl:deref 'self' type invariant] inv_ref_Rc_PCell_Node_T_Global self}
     any
     [ return (result: t_PCell_Node_T) -> {[@stop_split] [@expl:deref ensures] result
       = deref_Rc_PCell_Node_T_Global self}
       (! return {result}) ]
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate inv_Element_T (_1: t_Element_T)
-  
+
   axiom inv_axiom'0 [@rewrite]: forall _1: t_Element_T [inv_Element_T _1]. inv_Element_T _1
       = inv_Rc_PCell_Node_T_Global _1.f0
-  
+
   predicate inv_Node_T (_1: t_Node_T)
-  
+
   axiom inv_axiom'1 [@rewrite]: forall _1: t_Node_T [inv_Node_T _1]. inv_Node_T _1
       = match _1 with
         | Root rank payload -> inv_T payload
         | Link f0'2 -> inv_Element_T f0'2
         end
-  
+
   predicate invariant_ref_Node_T [@inline:trivial] (self: t_Node_T) = inv_Node_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_Node_T
-  
+
   predicate inv_ref_Node_T [@inline:trivial] (_1: t_Node_T) = invariant_ref_Node_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_Node_T
-  
+
   let borrow_Node_T (self: t_PCell_Node_T) (perm: t_Perm_PCell_Node_T) (return (x: t_Node_T)) =
   {[@stop_split] [@expl:borrow requires] self = ward_PCell_Node_T perm}
     any
@@ -1852,7 +1852,7 @@ module M_implementation__get
     {[@stop_split] [@expl:borrow_Node_T ensures] ([@stop_split] [@expl:borrow result type invariant] inv_ref_Node_T result)
       /\ ([@stop_split] [@expl:borrow ensures] result = val_unsized_PCell_Node_T perm)}
       (! return {result}) ]
-  
+
   let elim_Root (_x: t_Node_T) (return (rank: t_PeanoInt) (payload: t_T)) = any
     [ _k (rank: t_PeanoInt) (payload: t_T) -> {Root rank payload = _x} (! return {rank} {payload})
     | _chk -> (! {[@expl:elim Root] match _x with
@@ -1860,44 +1860,44 @@ module M_implementation__get
         | _ -> false
         end}
       any) ]
-  
+
   predicate invariant_ref_Element_T [@inline:trivial] (self: t_Element_T) = inv_Element_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_Element_T
-  
+
   predicate inv_ref_Element_T [@inline:trivial] (_1: t_Element_T) = invariant_ref_Element_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_Element_T
-  
+
   function domain_T (self: t_UnionFind_T) : Fset.fset t_Element_T = self.f0'0.domain
-  
+
   predicate in_domain_T (self: t_UnionFind_T) (e: t_Element_T) = contains_Element_T (domain_T self) e
-  
+
   function roots_map_T (self: t_UnionFind_T) : Map.map t_Element_T t_Element_T = self.f0'0.roots
-  
+
   axiom roots_map_T_spec: forall self: t_UnionFind_T [roots_map_T self]. inv_UnionFind_T self
       -> (forall e: t_Element_T. in_domain_T self e
         -> in_domain_T self ((@) (roots_map_T self) e)
         /\ (@) (roots_map_T self) e = (@) (roots_map_T self) ((@) (roots_map_T self) e))
-  
+
   function root_T (self: t_UnionFind_T) (e: t_Element_T) : t_Element_T = (@) (roots_map_T self) e
-  
+
   predicate invariant_ref_T [@inline:trivial] (self: t_T) = inv_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_T
-  
+
   predicate inv_ref_T [@inline:trivial] (_1: t_T) = invariant_ref_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_T
-  
+
   function payloads_map_T (self: t_UnionFind_T) : Map.map t_Element_T t_T = self.f0'0.payloads
-  
+
   function payload_T (self: t_UnionFind_T) (e: t_Element_T) : t_T = (@) (payloads_map_T self) e
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let get_T (uf: t_UnionFind_T) (elem: t_Element_T) (return (x: t_T)) =
   {[@stop_split] [@expl:get_T requires] ([@stop_split] [@expl:get 'uf' type invariant] inv_Ghost_ref_UnionFind_T uf)
     /\ ([@stop_split] [@expl:get 'elem' type invariant] inv_ref_Element_T elem)
@@ -1941,23 +1941,23 @@ module M_implementation__get
 end
 module M_implementation__impl_Clone_for_Element_T__clone (* <implementation::Element<T> as std::clone::Clone> *)
   use creusot.prelude.Any
-  
+
   type t_Rc_PCell_Node_T_Global
-  
+
   type t_Element_T = { f0: t_Rc_PCell_Node_T_Global }
-  
+
   predicate inv_Rc_PCell_Node_T_Global (_1: t_Rc_PCell_Node_T_Global)
-  
+
   predicate invariant_ref_Rc_PCell_Node_T_Global [@inline:trivial] (self: t_Rc_PCell_Node_T_Global) =
     inv_Rc_PCell_Node_T_Global self
-  
+
   meta "rewrite_def" predicate invariant_ref_Rc_PCell_Node_T_Global
-  
+
   predicate inv_ref_Rc_PCell_Node_T_Global [@inline:trivial] (_1: t_Rc_PCell_Node_T_Global) =
     invariant_ref_Rc_PCell_Node_T_Global _1
-  
+
   meta "rewrite_def" predicate inv_ref_Rc_PCell_Node_T_Global
-  
+
   let clone_Rc_PCell_Node_T_Global (self: t_Rc_PCell_Node_T_Global) (return (x: t_Rc_PCell_Node_T_Global)) =
   {[@stop_split] [@expl:clone 'self' type invariant] inv_ref_Rc_PCell_Node_T_Global self}
     any
@@ -1965,24 +1965,24 @@ module M_implementation__impl_Clone_for_Element_T__clone (* <implementation::Ele
     {[@stop_split] [@expl:clone_Rc_PCell_Node_T_Global ensures] ([@stop_split] [@expl:clone result type invariant] inv_Rc_PCell_Node_T_Global result)
       /\ ([@stop_split] [@expl:clone ensures] result = self)}
       (! return {result}) ]
-  
+
   predicate inv_Element_T (_1: t_Element_T)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Element_T [inv_Element_T _1]. inv_Element_T _1
       = inv_Rc_PCell_Node_T_Global _1.f0
-  
+
   predicate invariant_ref_Element_T [@inline:trivial] (self: t_Element_T) = inv_Element_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_Element_T
-  
+
   predicate inv_ref_Element_T [@inline:trivial] (_1: t_Element_T) = invariant_ref_Element_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_Element_T
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let clone_Element_T (self: t_Element_T) (return (x: t_Element_T)) =
   {[@stop_split] [@expl:clone 'self' type invariant] inv_ref_Element_T self}
     (! bb0
@@ -1998,28 +1998,28 @@ module M_implementation__impl_Clone_for_Element_T__clone (* <implementation::Ele
 end
 module M_implementation__impl_Clone_for_Element_T__clone__refines (* <implementation::Element<T> as std::clone::Clone> *)
   type t_Rc_PCell_Node_T_Global
-  
+
   type t_Element_T = { f0: t_Rc_PCell_Node_T_Global }
-  
+
   predicate inv_Rc_PCell_Node_T_Global (_1: t_Rc_PCell_Node_T_Global)
-  
+
   predicate inv_Element_T (_1: t_Element_T)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Element_T [inv_Element_T _1]. inv_Element_T _1
       = inv_Rc_PCell_Node_T_Global _1.f0
-  
+
   predicate invariant_ref_Element_T [@inline:trivial] (self: t_Element_T) = inv_Element_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_Element_T
-  
+
   predicate inv_ref_Element_T [@inline:trivial] (_1: t_Element_T) = invariant_ref_Element_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_Element_T
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   goal refines: forall self: t_Element_T. inv_ref_Element_T self
       -> inv_ref_Element_T self
       /\ (forall result: t_Element_T. inv_Element_T result /\ self = result -> inv_Element_T result)
@@ -2029,25 +2029,25 @@ module M_implementation__impl_PartialEq_for_Element_T__eq (* <implementation::El
   use creusot.int.UInt64
   use creusot.prelude.Ptr
   use creusot.prelude.Opaque
-  
+
   type t_Rc_PCell_Node_T_Global
-  
+
   type t_Element_T = { f0: t_Rc_PCell_Node_T_Global }
-  
+
   predicate inv_Rc_PCell_Node_T_Global (_1: t_Rc_PCell_Node_T_Global)
-  
+
   predicate invariant_ref_Rc_PCell_Node_T_Global [@inline:trivial] (self: t_Rc_PCell_Node_T_Global) =
     inv_Rc_PCell_Node_T_Global self
-  
+
   meta "rewrite_def" predicate invariant_ref_Rc_PCell_Node_T_Global
-  
+
   predicate inv_ref_Rc_PCell_Node_T_Global [@inline:trivial] (_1: t_Rc_PCell_Node_T_Global) =
     invariant_ref_Rc_PCell_Node_T_Global _1
-  
+
   meta "rewrite_def" predicate inv_ref_Rc_PCell_Node_T_Global
-  
+
   function as_ptr_Rc_PCell_Node_T_Global (self: t_Rc_PCell_Node_T_Global) : Opaque.ptr
-  
+
   let ptr_eq_PCell_Node_T (this: t_Rc_PCell_Node_T_Global) (other: t_Rc_PCell_Node_T_Global) (return (x: bool)) =
   {[@stop_split] [@expl:ptr_eq_PCell_Node_T requires] ([@stop_split] [@expl:ptr_eq 'this' type invariant] inv_ref_Rc_PCell_Node_T_Global this)
     /\ ([@stop_split] [@expl:ptr_eq 'other' type invariant] inv_ref_Rc_PCell_Node_T_Global other)}
@@ -2058,33 +2058,33 @@ module M_implementation__impl_PartialEq_for_Element_T__eq (* <implementation::El
         = Ptr.addr_logic_u64 (as_ptr_Rc_PCell_Node_T_Global other)))
       /\ ([@stop_split] [@expl:ptr_eq ensures #1] result -> this = other)}
       (! return {result}) ]
-  
+
   predicate inv_Element_T (_1: t_Element_T)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Element_T [inv_Element_T _1]. inv_Element_T _1
       = inv_Rc_PCell_Node_T_Global _1.f0
-  
+
   predicate invariant_ref_Element_T [@inline:trivial] (self: t_Element_T) = inv_Element_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_Element_T
-  
+
   predicate inv_ref_Element_T [@inline:trivial] (_1: t_Element_T) = invariant_ref_Element_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_Element_T
-  
+
   function deep_model_Element_T [@inline:trivial] (self: t_Element_T) : UInt64.t =
     Ptr.addr_logic_u64 (as_ptr_Rc_PCell_Node_T_Global self.f0)
-  
+
   meta "rewrite_def" function deep_model_Element_T
-  
+
   function deep_model_ref_Element_T [@inline:trivial] (self: t_Element_T) : UInt64.t = deep_model_Element_T self
-  
+
   meta "rewrite_def" function deep_model_ref_Element_T
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let eq_Element_T (self: t_Element_T) (other: t_Element_T) (return (x: bool)) =
   {[@stop_split] [@expl:eq_Element_T requires] ([@stop_split] [@expl:eq 'self' type invariant] inv_ref_Element_T self)
     /\ ([@stop_split] [@expl:eq 'other' type invariant] inv_ref_Element_T other)}
@@ -2108,41 +2108,41 @@ module M_implementation__impl_PartialEq_for_Element_T__eq__refines (* <implement
   use creusot.int.UInt64
   use creusot.prelude.Ptr
   use creusot.prelude.Opaque
-  
+
   type t_Rc_PCell_Node_T_Global
-  
+
   type t_Element_T = { f0: t_Rc_PCell_Node_T_Global }
-  
+
   predicate inv_Rc_PCell_Node_T_Global (_1: t_Rc_PCell_Node_T_Global)
-  
+
   predicate inv_Element_T (_1: t_Element_T)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Element_T [inv_Element_T _1]. inv_Element_T _1
       = inv_Rc_PCell_Node_T_Global _1.f0
-  
+
   predicate invariant_ref_Element_T [@inline:trivial] (self: t_Element_T) = inv_Element_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_Element_T
-  
+
   predicate inv_ref_Element_T [@inline:trivial] (_1: t_Element_T) = invariant_ref_Element_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_Element_T
-  
+
   function as_ptr_Rc_PCell_Node_T_Global (self: t_Rc_PCell_Node_T_Global) : Opaque.ptr
-  
+
   function deep_model_Element_T [@inline:trivial] (self: t_Element_T) : UInt64.t =
     Ptr.addr_logic_u64 (as_ptr_Rc_PCell_Node_T_Global self.f0)
-  
+
   meta "rewrite_def" function deep_model_Element_T
-  
+
   function deep_model_ref_Element_T [@inline:trivial] (self: t_Element_T) : UInt64.t = deep_model_Element_T self
-  
+
   meta "rewrite_def" function deep_model_ref_Element_T
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   goal refines: forall self: t_Element_T, other: t_Element_T. inv_ref_Element_T self
       -> inv_ref_Element_T other
       -> inv_ref_Element_T self
@@ -2155,15 +2155,15 @@ module M_implementation__impl_UnionFind_T__roots_map (* implementation::UnionFin
   use set.Fset
   use creusot.int.UInt64
   use int.Int
-  
+
   type t_Rc_PCell_Node_T_Global
-  
+
   type t_Element_T = { f0: t_Rc_PCell_Node_T_Global }
-  
+
   type t_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   type t_T
-  
+
   type t_UFInner_T = {
     domain: Fset.fset t_Element_T;
     perms: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T;
@@ -2171,57 +2171,57 @@ module M_implementation__impl_UnionFind_T__roots_map (* implementation::UnionFin
     roots: Map.map t_Element_T t_Element_T;
     depth: Map.map t_Element_T int;
     max_depth: int }
-  
+
   type t_UnionFind_T = { f0'0: t_UFInner_T }
-  
+
   predicate contains_Element_T [@inline:trivial] (self: Fset.fset t_Element_T) (e: t_Element_T) = Fset.mem e self
-  
+
   meta "rewrite_def" predicate contains_Element_T
-  
+
   type t_Perm_PCell_Node_T
-  
+
   type t_Option_Perm_PCell_Node_T = None | Some t_Perm_PCell_Node_T
-  
+
   function to_mapping_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) : Map.map t_Element_T t_Option_Perm_PCell_Node_T
-  
+
   function lookup_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) : t_Option_Perm_PCell_Node_T
    = (@) (to_mapping_Snapshot_Element_T self) k
-  
+
   meta "rewrite_def" function lookup_Snapshot_Element_T
-  
+
   predicate contains_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) =
     lookup_Snapshot_Element_T self k <> None
-  
+
   meta "rewrite_def" predicate contains_Snapshot_Element_T
-  
+
   type t_PCell_Node_T
-  
+
   function ward_PCell_Node_T (self: t_Perm_PCell_Node_T) : t_PCell_Node_T
-  
+
   constant any_Perm_PCell_Node_T : t_Perm_PCell_Node_T
-  
+
   function unwrap_Option_Perm_PCell_Node_T (self: t_Option_Perm_PCell_Node_T) : t_Perm_PCell_Node_T = match self with
       | Some x -> x
       | None -> any_Perm_PCell_Node_T
       end
-  
+
   function index_FMap_Snapshot_Element_T_Perm_PCell_Node_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (key: t_Element_T) : t_Perm_PCell_Node_T
    = unwrap_Option_Perm_PCell_Node_T (lookup_Snapshot_Element_T self key)
-  
+
   meta "rewrite_def" function index_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   function deref_Rc_PCell_Node_T_Global (self: t_Rc_PCell_Node_T_Global) : t_PCell_Node_T
-  
+
   type t_PeanoInt = { f0'1: UInt64.t }
-  
+
   type t_Node_T = Root t_PeanoInt t_T | Link t_Element_T
-  
+
   function val_unsized_PCell_Node_T (self: t_Perm_PCell_Node_T) : t_Node_T
-  
+
   function val_PCell_Node_T [@inline:trivial] (self: t_Perm_PCell_Node_T) : t_Node_T = val_unsized_PCell_Node_T self
-  
+
   meta "rewrite_def" function val_PCell_Node_T
-  
+
   predicate invariant_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) =
     forall e: t_Element_T. contains_Element_T self.f0'0.domain e
       -> contains_Snapshot_Element_T self.f0'0.perms e
@@ -2239,26 +2239,26 @@ module M_implementation__impl_UnionFind_T__roots_map (* implementation::UnionFin
           | Root _ _ -> true
           end
       /\ (@) self.f0'0.depth e <= self.f0'0.max_depth
-  
+
   meta "rewrite_def" predicate invariant_UnionFind_T
-  
+
   predicate inv_UnionFind_T (_1: t_UnionFind_T)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_UnionFind_T [inv_UnionFind_T _1]. inv_UnionFind_T _1
       = invariant_UnionFind_T _1
-  
+
   function domain_T (self: t_UnionFind_T) : Fset.fset t_Element_T = self.f0'0.domain
-  
+
   predicate in_domain_T (self: t_UnionFind_T) (e: t_Element_T) = contains_Element_T (domain_T self) e
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   constant self : t_UnionFind_T
-  
+
   function roots_map_T (self: t_UnionFind_T) : Map.map t_Element_T t_Element_T
-  
+
   goal vc_roots_map_T: inv_UnionFind_T self
     -> (let result = self.f0'0.roots in [@stop_split] [@expl:roots_map ensures] forall e: t_Element_T. in_domain_T self e
       -> in_domain_T self ((@) result e) /\ (@) result e = (@) result ((@) result e))
@@ -2273,37 +2273,37 @@ module M_implementation__link
   use creusot.prelude.Ptr
   use creusot.prelude.Opaque
   use int.Int
-  
+
   type t_Rc_PCell_Node_T_Global
-  
+
   type t_Element_T = { f0: t_Rc_PCell_Node_T_Global }
-  
+
   predicate inv_Rc_PCell_Node_T_Global (_1: t_Rc_PCell_Node_T_Global)
-  
+
   predicate inv_Element_T (_1: t_Element_T)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Element_T [inv_Element_T _1]. inv_Element_T _1
       = inv_Rc_PCell_Node_T_Global _1.f0
-  
+
   predicate invariant_ref_Element_T [@inline:trivial] (self: t_Element_T) = inv_Element_T self
-  
+
   meta "rewrite_def" predicate invariant_ref_Element_T
-  
+
   predicate inv_ref_Element_T [@inline:trivial] (_1: t_Element_T) = invariant_ref_Element_T _1
-  
+
   meta "rewrite_def" predicate inv_ref_Element_T
-  
+
   function as_ptr_Rc_PCell_Node_T_Global (self: t_Rc_PCell_Node_T_Global) : Opaque.ptr
-  
+
   function deep_model_Element_T [@inline:trivial] (self: t_Element_T) : UInt64.t =
     Ptr.addr_logic_u64 (as_ptr_Rc_PCell_Node_T_Global self.f0)
-  
+
   meta "rewrite_def" function deep_model_Element_T
-  
+
   function deep_model_ref_Element_T [@inline:trivial] (self: t_Element_T) : UInt64.t = deep_model_Element_T self
-  
+
   meta "rewrite_def" function deep_model_ref_Element_T
-  
+
   let eq_Element_T (self: t_Element_T) (other: t_Element_T) (return (x: bool)) =
   {[@stop_split] [@expl:eq_Element_T requires] ([@stop_split] [@expl:eq 'self' type invariant] inv_ref_Element_T self)
     /\ ([@stop_split] [@expl:eq 'other' type invariant] inv_ref_Element_T other)}
@@ -2312,18 +2312,18 @@ module M_implementation__link
         = (deep_model_ref_Element_T self = deep_model_ref_Element_T other))
       /\ ([@stop_split] [@expl:eq ensures #1] result -> self = other)}
       (! return {result}) ]
-  
+
   predicate resolve_Rc_PCell_Node_T_Global (_1: t_Rc_PCell_Node_T_Global)
-  
+
   predicate resolve_Element_T (_1: t_Element_T)
-  
+
   axiom resolve_axiom [@rewrite]: forall _1: t_Element_T [resolve_Element_T _1]. resolve_Element_T _1
       = resolve_Rc_PCell_Node_T_Global _1.f0
-  
+
   type t_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   type t_T
-  
+
   type t_UFInner_T = {
     domain: Fset.fset t_Element_T;
     perms: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T;
@@ -2331,57 +2331,57 @@ module M_implementation__link
     roots: Map.map t_Element_T t_Element_T;
     depth: Map.map t_Element_T int;
     max_depth: int }
-  
+
   type t_UnionFind_T = { f0'0: t_UFInner_T }
-  
+
   predicate contains_Element_T [@inline:trivial] (self: Fset.fset t_Element_T) (e: t_Element_T) = Fset.mem e self
-  
+
   meta "rewrite_def" predicate contains_Element_T
-  
+
   type t_Perm_PCell_Node_T
-  
+
   type t_Option_Perm_PCell_Node_T = None | Some t_Perm_PCell_Node_T
-  
+
   function to_mapping_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) : Map.map t_Element_T t_Option_Perm_PCell_Node_T
-  
+
   function lookup_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) : t_Option_Perm_PCell_Node_T
    = (@) (to_mapping_Snapshot_Element_T self) k
-  
+
   meta "rewrite_def" function lookup_Snapshot_Element_T
-  
+
   predicate contains_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) =
     lookup_Snapshot_Element_T self k <> None
-  
+
   meta "rewrite_def" predicate contains_Snapshot_Element_T
-  
+
   type t_PCell_Node_T
-  
+
   function ward_PCell_Node_T (self: t_Perm_PCell_Node_T) : t_PCell_Node_T
-  
+
   constant any_Perm_PCell_Node_T : t_Perm_PCell_Node_T
-  
+
   function unwrap_Option_Perm_PCell_Node_T (self: t_Option_Perm_PCell_Node_T) : t_Perm_PCell_Node_T = match self with
       | Some x -> x
       | None -> any_Perm_PCell_Node_T
       end
-  
+
   function index_FMap_Snapshot_Element_T_Perm_PCell_Node_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (key: t_Element_T) : t_Perm_PCell_Node_T
    = unwrap_Option_Perm_PCell_Node_T (lookup_Snapshot_Element_T self key)
-  
+
   meta "rewrite_def" function index_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   function deref_Rc_PCell_Node_T_Global (self: t_Rc_PCell_Node_T_Global) : t_PCell_Node_T
-  
+
   type t_PeanoInt = { f0'1: UInt64.t }
-  
+
   type t_Node_T = Root t_PeanoInt t_T | Link t_Element_T
-  
+
   function val_unsized_PCell_Node_T (self: t_Perm_PCell_Node_T) : t_Node_T
-  
+
   function val_PCell_Node_T [@inline:trivial] (self: t_Perm_PCell_Node_T) : t_Node_T = val_unsized_PCell_Node_T self
-  
+
   meta "rewrite_def" function val_PCell_Node_T
-  
+
   predicate invariant_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) =
     forall e: t_Element_T. contains_Element_T self.f0'0.domain e
       -> contains_Snapshot_Element_T self.f0'0.perms e
@@ -2399,67 +2399,67 @@ module M_implementation__link
           | Root _ _ -> true
           end
       /\ (@) self.f0'0.depth e <= self.f0'0.max_depth
-  
+
   meta "rewrite_def" predicate invariant_UnionFind_T
-  
+
   predicate inv_UnionFind_T (_1: t_UnionFind_T)
-  
+
   axiom inv_axiom'0 [@rewrite]: forall _1: t_UnionFind_T [inv_UnionFind_T _1]. inv_UnionFind_T _1
       = invariant_UnionFind_T _1
-  
+
   predicate invariant_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t t_UnionFind_T) =
     inv_UnionFind_T self.current /\ inv_UnionFind_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_UnionFind_T
-  
+
   predicate inv_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t t_UnionFind_T) = invariant_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_UnionFind_T
-  
+
   predicate invariant_Ghost_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t t_UnionFind_T) =
     inv_refmut_UnionFind_T self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_refmut_UnionFind_T
-  
+
   predicate inv_Ghost_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t t_UnionFind_T) =
     invariant_Ghost_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_refmut_UnionFind_T
-  
+
   predicate resolve_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t t_UnionFind_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_UnionFind_T
-  
+
   predicate resolve_Ghost_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t t_UnionFind_T) =
     resolve_refmut_UnionFind_T self
-  
+
   meta "rewrite_def" predicate resolve_Ghost_refmut_UnionFind_T
-  
+
   predicate resolve_Ghost_refmut_UnionFind_T'0 [@inline:trivial] (_1: MutBorrow.t t_UnionFind_T) =
     resolve_Ghost_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate resolve_Ghost_refmut_UnionFind_T'0
-  
+
   predicate invariant_refmut_Ghost_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t (MutBorrow.t t_UnionFind_T)) =
     inv_Ghost_refmut_UnionFind_T self.current /\ inv_Ghost_refmut_UnionFind_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Ghost_refmut_UnionFind_T
-  
+
   predicate inv_refmut_Ghost_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t t_UnionFind_T)) =
     invariant_refmut_Ghost_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Ghost_refmut_UnionFind_T
-  
+
   predicate invariant_refmut_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t (MutBorrow.t t_UnionFind_T)) =
     inv_refmut_UnionFind_T self.current /\ inv_refmut_UnionFind_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_refmut_UnionFind_T
-  
+
   predicate inv_refmut_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t t_UnionFind_T)) =
     invariant_refmut_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_refmut_UnionFind_T
-  
+
   let deref_mut_Ghost_refmut_UnionFind_T (self: MutBorrow.t (MutBorrow.t t_UnionFind_T))
     (return (x: MutBorrow.t (MutBorrow.t t_UnionFind_T))) =
   {[@stop_split] [@expl:deref_mut 'self' type invariant] inv_refmut_Ghost_refmut_UnionFind_T self}
@@ -2468,48 +2468,48 @@ module M_implementation__link
     {[@stop_split] [@expl:deref_mut_Ghost_refmut_UnionFind_T ensures] ([@stop_split] [@expl:deref_mut result type invariant] inv_refmut_refmut_UnionFind_T result)
       /\ ([@stop_split] [@expl:deref_mut ensures] result = self)}
       (! return {result}) ]
-  
+
   let new_refmut_UFInner_T (x: MutBorrow.t t_UFInner_T) (return (x'0: MutBorrow.t t_UFInner_T)) = any
     [ return (result: MutBorrow.t t_UFInner_T) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
-  
+
   let deref_mut_Ghost_refmut_UFInner_T (self: MutBorrow.t (MutBorrow.t t_UFInner_T))
     (return (x: MutBorrow.t (MutBorrow.t t_UFInner_T))) = any
     [ return (result: MutBorrow.t (MutBorrow.t t_UFInner_T)) -> {[@stop_split] [@expl:deref_mut ensures] result = self}
       (! return {result}) ]
-  
+
   type tup2_refmut_Perm_PCell_Node_T_refmut_FMap_Snapshot_Element_T_Perm_PCell_Node_T = {
     f0'2: MutBorrow.t t_Perm_PCell_Node_T;
     f1'2: MutBorrow.t t_FMap_Snapshot_Element_T_Perm_PCell_Node_T }
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function len_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) : int
-  
+
   axiom len_Snapshot_Element_T_spec:
     forall self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T [len_Snapshot_Element_T self]. ge_log_Int (len_Snapshot_Element_T self) 0
-  
+
   function remove_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) : t_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   axiom remove_Snapshot_Element_T_spec:
     forall self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T, k: t_Element_T [remove_Snapshot_Element_T self k]. to_mapping_Snapshot_Element_T (remove_Snapshot_Element_T self k)
       = Map.set (to_mapping_Snapshot_Element_T self) k (None)
-  
+
   axiom remove_Snapshot_Element_T_spec'0:
     forall self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T, k: t_Element_T [remove_Snapshot_Element_T self k]. len_Snapshot_Element_T (remove_Snapshot_Element_T self k)
       = (if contains_Snapshot_Element_T self k then len_Snapshot_Element_T self - 1 else len_Snapshot_Element_T self)
-  
+
   function add_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) (v: t_Perm_PCell_Node_T) : t_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   axiom add_Snapshot_Element_T_spec:
     forall self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T, k: t_Element_T, v: t_Perm_PCell_Node_T [add_Snapshot_Element_T self k v]. to_mapping_Snapshot_Element_T (add_Snapshot_Element_T self k v)
       = Map.set (to_mapping_Snapshot_Element_T self) k (Some v)
-  
+
   axiom add_Snapshot_Element_T_spec'0:
     forall self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T, k: t_Element_T, v: t_Perm_PCell_Node_T [add_Snapshot_Element_T self k v]. len_Snapshot_Element_T (add_Snapshot_Element_T self k v)
       = (if contains_Snapshot_Element_T self k then len_Snapshot_Element_T self else len_Snapshot_Element_T self + 1)
-  
+
   let split_mut_Snapshot_Element_T (self: MutBorrow.t t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (key: t_Element_T)
     (return (x: tup2_refmut_Perm_PCell_Node_T_refmut_FMap_Snapshot_Element_T_Perm_PCell_Node_T)) =
   {[@stop_split] [@expl:split_mut requires] contains_Snapshot_Element_T self.current key}
@@ -2521,23 +2521,23 @@ module M_implementation__link
         = result.f0'2.current
       /\ self.final = add_Snapshot_Element_T result.f1'2.final key result.f0'2.final)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_refmut_UFInner_T [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t t_UFInner_T)) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_refmut_UFInner_T
-  
+
   let new_tup2_refmut_Perm_PCell_Node_T_refmut_FMap_Snapshot_Element_T_Perm_PCell_Node_T
     (x: tup2_refmut_Perm_PCell_Node_T_refmut_FMap_Snapshot_Element_T_Perm_PCell_Node_T)
     (return (x'0: tup2_refmut_Perm_PCell_Node_T_refmut_FMap_Snapshot_Element_T_Perm_PCell_Node_T)) = any
     [ return (result: tup2_refmut_Perm_PCell_Node_T_refmut_FMap_Snapshot_Element_T_Perm_PCell_Node_T) ->
     {[@stop_split] [@expl:new ensures] result = x}
       (! return {result}) ]
-  
+
   type tup2_Ghost_refmut_Perm_PCell_Node_T_Ghost_refmut_FMap_Snapshot_Element_T_Perm_PCell_Node_T = {
     f0'3: MutBorrow.t t_Perm_PCell_Node_T;
     f1'3: MutBorrow.t t_FMap_Snapshot_Element_T_Perm_PCell_Node_T }
-  
+
   let split_refmut_Perm_PCell_Node_T
     (self: tup2_refmut_Perm_PCell_Node_T_refmut_FMap_Snapshot_Element_T_Perm_PCell_Node_T)
     (return (x: tup2_Ghost_refmut_Perm_PCell_Node_T_Ghost_refmut_FMap_Snapshot_Element_T_Perm_PCell_Node_T)) = any
@@ -2546,48 +2546,48 @@ module M_implementation__link
         = result.f0'3)
       /\ ([@stop_split] [@expl:split ensures #1] self.f1'2 = result.f1'3)}
       (! return {result}) ]
-  
+
   predicate invariant_ref_Rc_PCell_Node_T_Global [@inline:trivial] (self: t_Rc_PCell_Node_T_Global) =
     inv_Rc_PCell_Node_T_Global self
-  
+
   meta "rewrite_def" predicate invariant_ref_Rc_PCell_Node_T_Global
-  
+
   predicate inv_ref_Rc_PCell_Node_T_Global [@inline:trivial] (_1: t_Rc_PCell_Node_T_Global) =
     invariant_ref_Rc_PCell_Node_T_Global _1
-  
+
   meta "rewrite_def" predicate inv_ref_Rc_PCell_Node_T_Global
-  
+
   let deref_Rc_PCell_Node_T_Global'0 (self: t_Rc_PCell_Node_T_Global) (return (x: t_PCell_Node_T)) =
   {[@stop_split] [@expl:deref 'self' type invariant] inv_ref_Rc_PCell_Node_T_Global self}
     any
     [ return (result: t_PCell_Node_T) -> {[@stop_split] [@expl:deref ensures] result
       = deref_Rc_PCell_Node_T_Global self}
       (! return {result}) ]
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate inv_Node_T (_1: t_Node_T)
-  
+
   axiom inv_axiom'1 [@rewrite]: forall _1: t_Node_T [inv_Node_T _1]. inv_Node_T _1
       = match _1 with
         | Root rank payload -> inv_T payload
         | Link f0'4 -> inv_Element_T f0'4
         end
-  
+
   predicate invariant_refmut_Node_T [@inline:trivial] (self: MutBorrow.t t_Node_T) =
     inv_Node_T self.current /\ inv_Node_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Node_T
-  
+
   predicate inv_refmut_Node_T [@inline:trivial] (_1: MutBorrow.t t_Node_T) = invariant_refmut_Node_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Node_T
-  
+
   function fin_Ghost_refmut_Perm_PCell_Node_T [@inline:trivial] (self: MutBorrow.t t_Perm_PCell_Node_T) : t_Perm_PCell_Node_T
    = self.final
-  
+
   meta "rewrite_def" function fin_Ghost_refmut_Perm_PCell_Node_T
-  
+
   let borrow_mut_Node_T (self: t_PCell_Node_T) (perm: MutBorrow.t t_Perm_PCell_Node_T)
     (return (x: MutBorrow.t t_Node_T)) = {[@stop_split] [@expl:borrow_mut requires] self
     = ward_PCell_Node_T perm.current}
@@ -2600,20 +2600,20 @@ module M_implementation__link
       /\ ([@stop_split] [@expl:borrow_mut ensures #2] result.final
       = val_unsized_PCell_Node_T (fin_Ghost_refmut_Perm_PCell_Node_T perm))}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_Node_T [@inline:trivial] (_1: MutBorrow.t t_Node_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Node_T
-  
+
   let deref_mut_Ghost_refmut_FMap_Snapshot_Element_T_Perm_PCell_Node_T
     (self: MutBorrow.t (MutBorrow.t t_FMap_Snapshot_Element_T_Perm_PCell_Node_T))
     (return (x: MutBorrow.t (MutBorrow.t t_FMap_Snapshot_Element_T_Perm_PCell_Node_T))) = any
     [ return (result: MutBorrow.t (MutBorrow.t t_FMap_Snapshot_Element_T_Perm_PCell_Node_T)) ->
     {[@stop_split] [@expl:deref_mut ensures] result = self}
       (! return {result}) ]
-  
+
   type t_Option_refmut_Perm_PCell_Node_T = None'0 | Some'0 (MutBorrow.t t_Perm_PCell_Node_T)
-  
+
   let get_mut_Snapshot_Element_T (self: MutBorrow.t t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (key: t_Element_T)
     (return (x: t_Option_refmut_Perm_PCell_Node_T)) = any
     [ return (result: t_Option_refmut_Perm_PCell_Node_T) ->
@@ -2632,62 +2632,62 @@ module M_implementation__link
       /\ ([@stop_split] [@expl:get_mut ensures #2] len_Snapshot_Element_T self.current
       = len_Snapshot_Element_T self.final)}
       (! return {result}) ]
-  
+
   let unwrap_refmut_Perm_PCell_Node_T (self: t_Option_refmut_Perm_PCell_Node_T)
     (return (x: MutBorrow.t t_Perm_PCell_Node_T)) = {[@stop_split] [@expl:unwrap requires] self <> None'0}
     any
     [ return (result: MutBorrow.t t_Perm_PCell_Node_T) -> {[@stop_split] [@expl:unwrap ensures] Some'0 result = self}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_refmut_FMap_Snapshot_Element_T_Perm_PCell_Node_T [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t t_FMap_Snapshot_Element_T_Perm_PCell_Node_T)) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_refmut_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   predicate resolve_refmut_Perm_PCell_Node_T [@inline:trivial] (_1: MutBorrow.t t_Perm_PCell_Node_T) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Perm_PCell_Node_T
-  
+
   let new_refmut_Perm_PCell_Node_T (x: MutBorrow.t t_Perm_PCell_Node_T)
     (return (x'0: MutBorrow.t t_Perm_PCell_Node_T)) = any
     [ return (result: MutBorrow.t t_Perm_PCell_Node_T) -> {[@stop_split] [@expl:new ensures] result = x}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_FMap_Snapshot_Element_T_Perm_PCell_Node_T [@inline:trivial] (_1: MutBorrow.t t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   predicate resolve_Ghost_refmut_FMap_Snapshot_Element_T_Perm_PCell_Node_T [@inline:trivial] (self: MutBorrow.t t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) =
     resolve_refmut_FMap_Snapshot_Element_T_Perm_PCell_Node_T self
-  
+
   meta "rewrite_def" predicate resolve_Ghost_refmut_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   predicate resolve_Ghost_refmut_FMap_Snapshot_Element_T_Perm_PCell_Node_T'0 [@inline:trivial] (_1: MutBorrow.t t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) =
     resolve_Ghost_refmut_FMap_Snapshot_Element_T_Perm_PCell_Node_T _1
-  
+
   meta "rewrite_def" predicate resolve_Ghost_refmut_FMap_Snapshot_Element_T_Perm_PCell_Node_T'0
-  
+
   predicate resolve_refmut_UFInner_T [@inline:trivial] (_1: MutBorrow.t t_UFInner_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_UFInner_T
-  
+
   predicate resolve_Ghost_refmut_UFInner_T [@inline:trivial] (self: MutBorrow.t t_UFInner_T) =
     resolve_refmut_UFInner_T self
-  
+
   meta "rewrite_def" predicate resolve_Ghost_refmut_UFInner_T
-  
+
   predicate resolve_Ghost_refmut_UFInner_T'0 [@inline:trivial] (_1: MutBorrow.t t_UFInner_T) =
     resolve_Ghost_refmut_UFInner_T _1
-  
+
   meta "rewrite_def" predicate resolve_Ghost_refmut_UFInner_T'0
-  
+
   predicate resolve_refmut_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t t_UnionFind_T)) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_refmut_UnionFind_T
-  
+
   let elim_Root (_x: t_Node_T) (return (rank: t_PeanoInt) (payload: t_T)) = any
     [ _k (rank: t_PeanoInt) (payload: t_T) -> {Root rank payload = _x} (! return {rank} {payload})
     | _chk -> (! {[@expl:elim Root] match _x with
@@ -2695,20 +2695,20 @@ module M_implementation__link
         | _ -> false
         end}
       any) ]
-  
+
   predicate resolve_refmut_PeanoInt [@inline:trivial] (_1: MutBorrow.t t_PeanoInt) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_PeanoInt
-  
+
   function view_PeanoInt [@inline:trivial] (self: t_PeanoInt) : UInt64.t = self.f0'1
-  
+
   meta "rewrite_def" function view_PeanoInt
-  
+
   let lt_PeanoInt (self: t_PeanoInt) (other: t_PeanoInt) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:lt ensures] result
       = UInt64.lt (view_PeanoInt self) (view_PeanoInt other)}
       (! return {result}) ]
-  
+
   let clone_Element_T (self: t_Element_T) (return (x: t_Element_T)) =
   {[@stop_split] [@expl:clone 'self' type invariant] inv_ref_Element_T self}
     any
@@ -2716,56 +2716,56 @@ module M_implementation__link
     {[@stop_split] [@expl:clone_Element_T ensures] ([@stop_split] [@expl:clone result type invariant] inv_Element_T result)
       /\ ([@stop_split] [@expl:clone ensures] self = result)}
       (! return {result}) ]
-  
+
   predicate resolve_T (_1: t_T)
-  
+
   predicate resolve_Node_T (_1: t_Node_T)
-  
+
   axiom resolve_axiom'0 [@rewrite]: forall _1: t_Node_T [resolve_Node_T _1]. resolve_Node_T _1
       = match _1 with
         | Root x0 x1 -> resolve_T x1
         | Link x0 -> resolve_Element_T x0
         end
-  
+
   let new_unit (x: ()) (return (x'0: ())) = any
     [ return (result: ()) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
-  
+
   let eq_PeanoInt (self: t_PeanoInt) (other: t_PeanoInt) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result = (self = other)} (! return {result}) ]
-  
+
   let incr (self: t_PeanoInt) (return (x: t_PeanoInt)) = any
     [ return (result: t_PeanoInt) -> {[@stop_split] [@expl:incr ensures] UInt64.t'int result.f0'1
       = UInt64.t'int self.f0'1 + 1}
       (! return {result}) ]
-  
+
   function domain_T (self: t_UnionFind_T) : Fset.fset t_Element_T = self.f0'0.domain
-  
+
   predicate in_domain_T (self: t_UnionFind_T) (e: t_Element_T) = contains_Element_T (domain_T self) e
-  
+
   function roots_map_T (self: t_UnionFind_T) : Map.map t_Element_T t_Element_T = self.f0'0.roots
-  
+
   axiom roots_map_T_spec: forall self: t_UnionFind_T [roots_map_T self]. inv_UnionFind_T self
       -> (forall e: t_Element_T. in_domain_T self e
         -> in_domain_T self ((@) (roots_map_T self) e)
         /\ (@) (roots_map_T self) e = (@) (roots_map_T self) ((@) (roots_map_T self) e))
-  
+
   function root_T (self: t_UnionFind_T) (e: t_Element_T) : t_Element_T = (@) (roots_map_T self) e
-  
+
   predicate domain_unchanged_T (self: MutBorrow.t t_UnionFind_T) = domain_T self.current = domain_T self.final
-  
+
   function payloads_map_T (self: t_UnionFind_T) : Map.map t_Element_T t_T = self.f0'0.payloads
-  
+
   predicate payloads_unchanged_T (self: MutBorrow.t t_UnionFind_T) =
     payloads_map_T self.current = payloads_map_T self.final
-  
+
   function fin_Ghost_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t t_UnionFind_T) : t_UnionFind_T = self.final
-  
+
   meta "rewrite_def" function fin_Ghost_refmut_UnionFind_T
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let link_T (uf: MutBorrow.t t_UnionFind_T) (x: t_Element_T) (y: t_Element_T) (return (x'0: t_Element_T)) =
   {[@stop_split] [@expl:link_T requires] ([@stop_split] [@expl:link 'uf' type invariant] inv_Ghost_refmut_UnionFind_T uf)
     /\ ([@stop_split] [@expl:link 'x' type invariant] inv_Element_T x)
@@ -3117,51 +3117,51 @@ module M_implementation__make
   use map.Map
   use set.Fset
   use int.Int
-  
+
   type t_PeanoInt = { f0: UInt64.t }
-  
+
   let new (return (x: t_PeanoInt)) = any
     [ return (result: t_PeanoInt) -> {[@stop_split] [@expl:new ensures] result.f0 = (0: UInt64.t)} (! return {result}) ]
-  
+
   type t_T
-  
+
   type t_Rc_PCell_Node_T_Global
-  
+
   type t_Element_T = { f0'0: t_Rc_PCell_Node_T_Global }
-  
+
   type t_Node_T = Root t_PeanoInt t_T | Link t_Element_T
-  
+
   type t_PCell_Node_T
-  
+
   type t_Perm_PCell_Node_T
-  
+
   type tup2_PCell_Node_T_Ghost_Perm_PCell_Node_T = { f0'1: t_PCell_Node_T; f1'1: t_Perm_PCell_Node_T }
-  
+
   predicate inv_T (_1: t_T)
-  
+
   predicate inv_Rc_PCell_Node_T_Global (_1: t_Rc_PCell_Node_T_Global)
-  
+
   predicate inv_Element_T (_1: t_Element_T)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_Element_T [inv_Element_T _1]. inv_Element_T _1
       = inv_Rc_PCell_Node_T_Global _1.f0'0
-  
+
   predicate inv_Node_T (_1: t_Node_T)
-  
+
   axiom inv_axiom'0 [@rewrite]: forall _1: t_Node_T [inv_Node_T _1]. inv_Node_T _1
       = match _1 with
         | Root rank payload -> inv_T payload
         | Link f0'2 -> inv_Element_T f0'2
         end
-  
+
   function ward_PCell_Node_T (self: t_Perm_PCell_Node_T) : t_PCell_Node_T
-  
+
   function val_unsized_PCell_Node_T (self: t_Perm_PCell_Node_T) : t_Node_T
-  
+
   function val_PCell_Node_T [@inline:trivial] (self: t_Perm_PCell_Node_T) : t_Node_T = val_unsized_PCell_Node_T self
-  
+
   meta "rewrite_def" function val_PCell_Node_T
-  
+
   let new_Node_T (value: t_Node_T) (return (x: tup2_PCell_Node_T_Ghost_Perm_PCell_Node_T)) =
   {[@stop_split] [@expl:new 'value' type invariant] inv_Node_T value}
     any
@@ -3170,21 +3170,21 @@ module M_implementation__make
         = ward_PCell_Node_T result.f1'1)
       /\ ([@stop_split] [@expl:new ensures #1] val_PCell_Node_T result.f1'1 = value)}
       (! return {result}) ]
-  
+
   function deref_Rc_PCell_Node_T_Global (self: t_Rc_PCell_Node_T_Global) : t_PCell_Node_T
-  
+
   let new_PCell_Node_T (value: t_PCell_Node_T) (return (x: t_Rc_PCell_Node_T_Global)) = any
     [ return (result: t_Rc_PCell_Node_T_Global) ->
     {[@stop_split] [@expl:new_PCell_Node_T ensures] ([@stop_split] [@expl:new result type invariant] inv_Rc_PCell_Node_T_Global result)
       /\ ([@stop_split] [@expl:new ensures] deref_Rc_PCell_Node_T_Global result = value)}
       (! return {result}) ]
-  
+
   let into_inner_Perm_PCell_Node_T (self: t_Perm_PCell_Node_T) (return (x: t_Perm_PCell_Node_T)) = any
     [ return (result: t_Perm_PCell_Node_T) -> {[@stop_split] [@expl:into_inner ensures] result = self}
       (! return {result}) ]
-  
+
   type t_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   type t_UFInner_T = {
     domain: Fset.fset t_Element_T;
     perms: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T;
@@ -3192,39 +3192,39 @@ module M_implementation__make
     roots: Map.map t_Element_T t_Element_T;
     depth: Map.map t_Element_T int;
     max_depth: int }
-  
+
   type t_UnionFind_T = { f0'2: t_UFInner_T }
-  
+
   predicate contains_Element_T [@inline:trivial] (self: Fset.fset t_Element_T) (e: t_Element_T) = Fset.mem e self
-  
+
   meta "rewrite_def" predicate contains_Element_T
-  
+
   type t_Option_Perm_PCell_Node_T = None | Some t_Perm_PCell_Node_T
-  
+
   function to_mapping_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) : Map.map t_Element_T t_Option_Perm_PCell_Node_T
-  
+
   function lookup_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) : t_Option_Perm_PCell_Node_T
    = (@) (to_mapping_Snapshot_Element_T self) k
-  
+
   meta "rewrite_def" function lookup_Snapshot_Element_T
-  
+
   predicate contains_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) =
     lookup_Snapshot_Element_T self k <> None
-  
+
   meta "rewrite_def" predicate contains_Snapshot_Element_T
-  
+
   constant any_Perm_PCell_Node_T : t_Perm_PCell_Node_T
-  
+
   function unwrap_Option_Perm_PCell_Node_T (self: t_Option_Perm_PCell_Node_T) : t_Perm_PCell_Node_T = match self with
       | Some x -> x
       | None -> any_Perm_PCell_Node_T
       end
-  
+
   function index_FMap_Snapshot_Element_T_Perm_PCell_Node_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (key: t_Element_T) : t_Perm_PCell_Node_T
    = unwrap_Option_Perm_PCell_Node_T (lookup_Snapshot_Element_T self key)
-  
+
   meta "rewrite_def" function index_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   predicate invariant_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) =
     forall e: t_Element_T. contains_Element_T self.f0'2.domain e
       -> contains_Snapshot_Element_T self.f0'2.perms e
@@ -3242,33 +3242,33 @@ module M_implementation__make
           | Root _ _ -> true
           end
       /\ (@) self.f0'2.depth e <= self.f0'2.max_depth
-  
+
   meta "rewrite_def" predicate invariant_UnionFind_T
-  
+
   predicate inv_UnionFind_T (_1: t_UnionFind_T)
-  
+
   axiom inv_axiom'1 [@rewrite]: forall _1: t_UnionFind_T [inv_UnionFind_T _1]. inv_UnionFind_T _1
       = invariant_UnionFind_T _1
-  
+
   predicate invariant_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t t_UnionFind_T) =
     inv_UnionFind_T self.current /\ inv_UnionFind_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_UnionFind_T
-  
+
   predicate inv_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t t_UnionFind_T) = invariant_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_UnionFind_T
-  
+
   predicate invariant_Ghost_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t t_UnionFind_T) =
     inv_refmut_UnionFind_T self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_refmut_UnionFind_T
-  
+
   predicate inv_Ghost_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t t_UnionFind_T) =
     invariant_Ghost_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_refmut_UnionFind_T
-  
+
   let into_inner_refmut_UnionFind_T (self: MutBorrow.t t_UnionFind_T) (return (x: MutBorrow.t t_UnionFind_T)) =
   {[@stop_split] [@expl:into_inner 'self' type invariant] inv_Ghost_refmut_UnionFind_T self}
     any
@@ -3276,23 +3276,23 @@ module M_implementation__make
     {[@stop_split] [@expl:into_inner_refmut_UnionFind_T ensures] ([@stop_split] [@expl:into_inner result type invariant] inv_refmut_UnionFind_T result)
       /\ ([@stop_split] [@expl:into_inner ensures] result = self)}
       (! return {result}) ]
-  
+
   type tup2_Perm_PCell_Node_T_refmut_UnionFind_T = { f0'3: t_Perm_PCell_Node_T; f1'3: MutBorrow.t t_UnionFind_T }
-  
+
   type t_Option_ref_Perm_PCell_Node_T = None'0 | Some'0 t_Perm_PCell_Node_T
-  
+
   function map_Option_Perm_PCell_Node_T (self: t_Option_Perm_PCell_Node_T) (f: Map.map t_Perm_PCell_Node_T t_Perm_PCell_Node_T) : t_Option_ref_Perm_PCell_Node_T
    = match self with
       | None -> None'0
       | Some x -> Some'0 ((@) f x)
       end
-  
+
   let get_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (key: t_Element_T)
     (return (x: t_Option_ref_Perm_PCell_Node_T)) = any
     [ return (result: t_Option_ref_Perm_PCell_Node_T) -> {[@stop_split] [@expl:get ensures] result
       = map_Option_Perm_PCell_Node_T (lookup_Snapshot_Element_T self key) (fun (v: t_Perm_PCell_Node_T) -> v)}
       (! return {result}) ]
-  
+
   let elim_Some (_x: t_Option_ref_Perm_PCell_Node_T) (return (f0'4: t_Perm_PCell_Node_T)) = any
     [ _k (f0'4: t_Perm_PCell_Node_T) -> {Some'0 f0'4 = _x} (! return {f0'4})
     | _chk -> (! {[@expl:elim Some] match _x with
@@ -3300,43 +3300,43 @@ module M_implementation__make
         | _ -> false
         end}
       any) ]
-  
+
   predicate is_disjoint_PCell_Node_T [@inline:trivial] (self: t_PCell_Node_T) (_self_val: t_Node_T) (other: t_PCell_Node_T) (_other_val: t_Node_T) =
     self <> other
-  
+
   meta "rewrite_def" predicate is_disjoint_PCell_Node_T
-  
+
   let disjoint_lemma_PCell_Node_T (self: MutBorrow.t t_Perm_PCell_Node_T) (other: t_Perm_PCell_Node_T)
     (return (x: ())) = any
     [ return (result: ()) ->
     {[@stop_split] [@expl:disjoint_lemma_PCell_Node_T ensures] ([@stop_split] [@expl:disjoint_lemma ensures #0] is_disjoint_PCell_Node_T (ward_PCell_Node_T self.current) (val_unsized_PCell_Node_T self.current) (ward_PCell_Node_T other) (val_unsized_PCell_Node_T other))
       /\ ([@stop_split] [@expl:disjoint_lemma ensures #1] self.current = self.final)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_Perm_PCell_Node_T [@inline:trivial] (_1: MutBorrow.t t_Perm_PCell_Node_T) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_Perm_PCell_Node_T
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function len_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) : int
-  
+
   axiom len_Snapshot_Element_T_spec:
     forall self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T [len_Snapshot_Element_T self]. ge_log_Int (len_Snapshot_Element_T self) 0
-  
+
   function add_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) (v: t_Perm_PCell_Node_T) : t_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   axiom add_Snapshot_Element_T_spec:
     forall self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T, k: t_Element_T, v: t_Perm_PCell_Node_T [add_Snapshot_Element_T self k v]. to_mapping_Snapshot_Element_T (add_Snapshot_Element_T self k v)
       = Map.set (to_mapping_Snapshot_Element_T self) k (Some v)
-  
+
   axiom add_Snapshot_Element_T_spec'0:
     forall self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T, k: t_Element_T, v: t_Perm_PCell_Node_T [add_Snapshot_Element_T self k v]. len_Snapshot_Element_T (add_Snapshot_Element_T self k v)
       = (if contains_Snapshot_Element_T self k then len_Snapshot_Element_T self else len_Snapshot_Element_T self + 1)
-  
+
   let insert_Snapshot_Element_T (self: MutBorrow.t t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (key: t_Element_T)
     (value: t_Perm_PCell_Node_T) (return (x: t_Option_Perm_PCell_Node_T)) = any
     [ return (result: t_Option_Perm_PCell_Node_T) ->
@@ -3344,40 +3344,40 @@ module M_implementation__make
         = add_Snapshot_Element_T self.current key value)
       /\ ([@stop_split] [@expl:insert ensures #1] result = lookup_Snapshot_Element_T self.current key)}
       (! return {result}) ]
-  
+
   function add_Element_T [@inline:trivial] (self: Fset.fset t_Element_T) (e: t_Element_T) : Fset.fset t_Element_T =
     Fset.add e self
-  
+
   meta "rewrite_def" function add_Element_T
-  
+
   predicate resolve_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t t_UnionFind_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_UnionFind_T
-  
+
   let new_unit (x: ()) (return (x'0: ())) = any
     [ return (result: ()) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
-  
+
   function domain_T (self: t_UnionFind_T) : Fset.fset t_Element_T = self.f0'2.domain
-  
+
   predicate in_domain_T (self: t_UnionFind_T) (e: t_Element_T) = contains_Element_T (domain_T self) e
-  
+
   function fin_Ghost_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t t_UnionFind_T) : t_UnionFind_T = self.final
-  
+
   meta "rewrite_def" function fin_Ghost_refmut_UnionFind_T
-  
+
   function roots_map_T (self: t_UnionFind_T) : Map.map t_Element_T t_Element_T = self.f0'2.roots
-  
+
   axiom roots_map_T_spec: forall self: t_UnionFind_T [roots_map_T self]. inv_UnionFind_T self
       -> (forall e: t_Element_T. in_domain_T self e
         -> in_domain_T self ((@) (roots_map_T self) e)
         /\ (@) (roots_map_T self) e = (@) (roots_map_T self) ((@) (roots_map_T self) e))
-  
+
   function payloads_map_T (self: t_UnionFind_T) : Map.map t_Element_T t_T = self.f0'2.payloads
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let make_T (uf: MutBorrow.t t_UnionFind_T) (payload: t_T) (return (x: t_Element_T)) =
   {[@stop_split] [@expl:make_T requires] ([@stop_split] [@expl:make 'uf' type invariant] inv_Ghost_refmut_UnionFind_T uf)
     /\ ([@stop_split] [@expl:make 'payload' type invariant] inv_T payload)}
@@ -3482,72 +3482,72 @@ module M_implementation__new
   use map.Const
   use creusot.int.UInt64
   use int.Int
-  
+
   type t_Rc_PCell_Node_T_Global
-  
+
   type t_Element_T = { f0: t_Rc_PCell_Node_T_Global }
-  
+
   type t_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
-  
+
   meta "rewrite_def" predicate ge_log_Int
-  
+
   function len_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) : int
-  
+
   axiom len_Snapshot_Element_T_spec:
     forall self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T [len_Snapshot_Element_T self]. ge_log_Int (len_Snapshot_Element_T self) 0
-  
+
   type t_Perm_PCell_Node_T
-  
+
   type t_Option_Perm_PCell_Node_T = None | Some t_Perm_PCell_Node_T
-  
+
   function to_mapping_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) : Map.map t_Element_T t_Option_Perm_PCell_Node_T
-  
+
   function lookup_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) : t_Option_Perm_PCell_Node_T
    = (@) (to_mapping_Snapshot_Element_T self) k
-  
+
   meta "rewrite_def" function lookup_Snapshot_Element_T
-  
+
   predicate ext_eq_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (other: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) =
     forall k: t_Element_T. lookup_Snapshot_Element_T self k = lookup_Snapshot_Element_T other k
-  
+
   axiom ext_eq_Snapshot_Element_T_spec:
     forall self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T, other: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T [self
       = other]. ext_eq_Snapshot_Element_T self other = (self = other)
-  
+
   constant empty_Snapshot_Element_T : t_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   axiom empty_Snapshot_Element_T_spec: len_Snapshot_Element_T empty_Snapshot_Element_T = 0
-  
+
   axiom empty_Snapshot_Element_T_spec'0: to_mapping_Snapshot_Element_T empty_Snapshot_Element_T = Const.const (None)
-  
+
   predicate is_empty_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) =
     ext_eq_Snapshot_Element_T self empty_Snapshot_Element_T
-  
+
   axiom is_empty_Snapshot_Element_T_spec:
     forall self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T [is_empty_Snapshot_Element_T self]. is_empty_Snapshot_Element_T self
       = (len_Snapshot_Element_T self = 0)
-  
+
   let new_Snapshot_Element_T (return (x: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T)) = any
     [ return (result: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) ->
     {[@stop_split] [@expl:new ensures] is_empty_Snapshot_Element_T result}
       (! return {result}) ]
-  
+
   let into_inner_FMap_Snapshot_Element_T_Perm_PCell_Node_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T)
     (return (x: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T)) = any
     [ return (result: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) -> {[@stop_split] [@expl:into_inner ensures] result
       = self}
       (! return {result}) ]
-  
+
   type t_T
-  
+
   constant any_Mapping_Element_T_T : Map.map t_Element_T t_T
-  
+
   constant any_Mapping_Element_T_Int : Map.map t_Element_T int
-  
+
   constant any_Mapping_Element_T_Element_T : Map.map t_Element_T t_Element_T
-  
+
   type t_UFInner_T = {
     domain: Fset.fset t_Element_T;
     perms: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T;
@@ -3555,46 +3555,46 @@ module M_implementation__new
     roots: Map.map t_Element_T t_Element_T;
     depth: Map.map t_Element_T int;
     max_depth: int }
-  
+
   type t_UnionFind_T = { f0'0: t_UFInner_T }
-  
+
   predicate contains_Element_T [@inline:trivial] (self: Fset.fset t_Element_T) (e: t_Element_T) = Fset.mem e self
-  
+
   meta "rewrite_def" predicate contains_Element_T
-  
+
   predicate contains_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) =
     lookup_Snapshot_Element_T self k <> None
-  
+
   meta "rewrite_def" predicate contains_Snapshot_Element_T
-  
+
   type t_PCell_Node_T
-  
+
   function ward_PCell_Node_T (self: t_Perm_PCell_Node_T) : t_PCell_Node_T
-  
+
   constant any_Perm_PCell_Node_T : t_Perm_PCell_Node_T
-  
+
   function unwrap_Option_Perm_PCell_Node_T (self: t_Option_Perm_PCell_Node_T) : t_Perm_PCell_Node_T = match self with
       | Some x -> x
       | None -> any_Perm_PCell_Node_T
       end
-  
+
   function index_FMap_Snapshot_Element_T_Perm_PCell_Node_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (key: t_Element_T) : t_Perm_PCell_Node_T
    = unwrap_Option_Perm_PCell_Node_T (lookup_Snapshot_Element_T self key)
-  
+
   meta "rewrite_def" function index_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   function deref_Rc_PCell_Node_T_Global (self: t_Rc_PCell_Node_T_Global) : t_PCell_Node_T
-  
+
   type t_PeanoInt = { f0'1: UInt64.t }
-  
+
   type t_Node_T = Root t_PeanoInt t_T | Link t_Element_T
-  
+
   function val_unsized_PCell_Node_T (self: t_Perm_PCell_Node_T) : t_Node_T
-  
+
   function val_PCell_Node_T [@inline:trivial] (self: t_Perm_PCell_Node_T) : t_Node_T = val_unsized_PCell_Node_T self
-  
+
   meta "rewrite_def" function val_PCell_Node_T
-  
+
   predicate invariant_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) =
     forall e: t_Element_T. contains_Element_T self.f0'0.domain e
       -> contains_Snapshot_Element_T self.f0'0.perms e
@@ -3612,22 +3612,22 @@ module M_implementation__new
           | Root _ _ -> true
           end
       /\ (@) self.f0'0.depth e <= self.f0'0.max_depth
-  
+
   meta "rewrite_def" predicate invariant_UnionFind_T
-  
+
   predicate inv_UnionFind_T (_1: t_UnionFind_T)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_UnionFind_T [inv_UnionFind_T _1]. inv_UnionFind_T _1
       = invariant_UnionFind_T _1
-  
+
   predicate invariant_Ghost_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) = inv_UnionFind_T self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_UnionFind_T
-  
+
   predicate inv_Ghost_UnionFind_T [@inline:trivial] (_1: t_UnionFind_T) = invariant_Ghost_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_UnionFind_T
-  
+
   let new_UnionFind_T (x: t_UnionFind_T) (return (x'0: t_UnionFind_T)) =
   {[@stop_split] [@expl:new 'x' type invariant] inv_UnionFind_T x}
     any
@@ -3635,13 +3635,13 @@ module M_implementation__new
     {[@stop_split] [@expl:new_UnionFind_T ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_UnionFind_T result)
       /\ ([@stop_split] [@expl:new ensures] result = x)}
       (! return {result}) ]
-  
+
   function domain_T (self: t_UnionFind_T) : Fset.fset t_Element_T = self.f0'0.domain
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let new_T (return (x: t_UnionFind_T)) = (! bb0
     [ bb0 = s0
       [ s0 = [ &_4 <- Fset.empty: Fset.fset t_Element_T ] s1
@@ -3678,15 +3678,15 @@ module M_implementation__union
   use map.Map
   use creusot.int.UInt64
   use int.Int
-  
+
   type t_Rc_PCell_Node_T_Global
-  
+
   type t_Element_T = { f0: t_Rc_PCell_Node_T_Global }
-  
+
   type t_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   type t_T
-  
+
   type t_UFInner_T = {
     domain: Fset.fset t_Element_T;
     perms: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T;
@@ -3694,57 +3694,57 @@ module M_implementation__union
     roots: Map.map t_Element_T t_Element_T;
     depth: Map.map t_Element_T int;
     max_depth: int }
-  
+
   type t_UnionFind_T = { f0'0: t_UFInner_T }
-  
+
   predicate contains_Element_T [@inline:trivial] (self: Fset.fset t_Element_T) (e: t_Element_T) = Fset.mem e self
-  
+
   meta "rewrite_def" predicate contains_Element_T
-  
+
   type t_Perm_PCell_Node_T
-  
+
   type t_Option_Perm_PCell_Node_T = None | Some t_Perm_PCell_Node_T
-  
+
   function to_mapping_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) : Map.map t_Element_T t_Option_Perm_PCell_Node_T
-  
+
   function lookup_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) : t_Option_Perm_PCell_Node_T
    = (@) (to_mapping_Snapshot_Element_T self) k
-  
+
   meta "rewrite_def" function lookup_Snapshot_Element_T
-  
+
   predicate contains_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) =
     lookup_Snapshot_Element_T self k <> None
-  
+
   meta "rewrite_def" predicate contains_Snapshot_Element_T
-  
+
   type t_PCell_Node_T
-  
+
   function ward_PCell_Node_T (self: t_Perm_PCell_Node_T) : t_PCell_Node_T
-  
+
   constant any_Perm_PCell_Node_T : t_Perm_PCell_Node_T
-  
+
   function unwrap_Option_Perm_PCell_Node_T (self: t_Option_Perm_PCell_Node_T) : t_Perm_PCell_Node_T = match self with
       | Some x -> x
       | None -> any_Perm_PCell_Node_T
       end
-  
+
   function index_FMap_Snapshot_Element_T_Perm_PCell_Node_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (key: t_Element_T) : t_Perm_PCell_Node_T
    = unwrap_Option_Perm_PCell_Node_T (lookup_Snapshot_Element_T self key)
-  
+
   meta "rewrite_def" function index_FMap_Snapshot_Element_T_Perm_PCell_Node_T
-  
+
   function deref_Rc_PCell_Node_T_Global (self: t_Rc_PCell_Node_T_Global) : t_PCell_Node_T
-  
+
   type t_PeanoInt = { f0'1: UInt64.t }
-  
+
   type t_Node_T = Root t_PeanoInt t_T | Link t_Element_T
-  
+
   function val_unsized_PCell_Node_T (self: t_Perm_PCell_Node_T) : t_Node_T
-  
+
   function val_PCell_Node_T [@inline:trivial] (self: t_Perm_PCell_Node_T) : t_Node_T = val_unsized_PCell_Node_T self
-  
+
   meta "rewrite_def" function val_PCell_Node_T
-  
+
   predicate invariant_UnionFind_T [@inline:trivial] (self: t_UnionFind_T) =
     forall e: t_Element_T. contains_Element_T self.f0'0.domain e
       -> contains_Snapshot_Element_T self.f0'0.perms e
@@ -3762,53 +3762,53 @@ module M_implementation__union
           | Root _ _ -> true
           end
       /\ (@) self.f0'0.depth e <= self.f0'0.max_depth
-  
+
   meta "rewrite_def" predicate invariant_UnionFind_T
-  
+
   predicate inv_UnionFind_T (_1: t_UnionFind_T)
-  
+
   axiom inv_axiom [@rewrite]: forall _1: t_UnionFind_T [inv_UnionFind_T _1]. inv_UnionFind_T _1
       = invariant_UnionFind_T _1
-  
+
   predicate invariant_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t t_UnionFind_T) =
     inv_UnionFind_T self.current /\ inv_UnionFind_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_UnionFind_T
-  
+
   predicate inv_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t t_UnionFind_T) = invariant_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_UnionFind_T
-  
+
   predicate invariant_Ghost_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t t_UnionFind_T) =
     inv_refmut_UnionFind_T self
-  
+
   meta "rewrite_def" predicate invariant_Ghost_refmut_UnionFind_T
-  
+
   predicate inv_Ghost_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t t_UnionFind_T) =
     invariant_Ghost_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_Ghost_refmut_UnionFind_T
-  
+
   predicate invariant_refmut_Ghost_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t (MutBorrow.t t_UnionFind_T)) =
     inv_Ghost_refmut_UnionFind_T self.current /\ inv_Ghost_refmut_UnionFind_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_Ghost_refmut_UnionFind_T
-  
+
   predicate inv_refmut_Ghost_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t t_UnionFind_T)) =
     invariant_refmut_Ghost_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_Ghost_refmut_UnionFind_T
-  
+
   predicate invariant_refmut_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t (MutBorrow.t t_UnionFind_T)) =
     inv_refmut_UnionFind_T self.current /\ inv_refmut_UnionFind_T self.final
-  
+
   meta "rewrite_def" predicate invariant_refmut_refmut_UnionFind_T
-  
+
   predicate inv_refmut_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t t_UnionFind_T)) =
     invariant_refmut_refmut_UnionFind_T _1
-  
+
   meta "rewrite_def" predicate inv_refmut_refmut_UnionFind_T
-  
+
   let deref_mut_Ghost_refmut_UnionFind_T (self: MutBorrow.t (MutBorrow.t t_UnionFind_T))
     (return (x: MutBorrow.t (MutBorrow.t t_UnionFind_T))) =
   {[@stop_split] [@expl:deref_mut 'self' type invariant] inv_refmut_Ghost_refmut_UnionFind_T self}
@@ -3817,16 +3817,16 @@ module M_implementation__union
     {[@stop_split] [@expl:deref_mut_Ghost_refmut_UnionFind_T ensures] ([@stop_split] [@expl:deref_mut result type invariant] inv_refmut_refmut_UnionFind_T result)
       /\ ([@stop_split] [@expl:deref_mut ensures] result = self)}
       (! return {result}) ]
-  
+
   predicate resolve_refmut_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t t_UnionFind_T)) =
     _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_refmut_UnionFind_T
-  
+
   predicate resolve_refmut_UnionFind_T [@inline:trivial] (_1: MutBorrow.t t_UnionFind_T) = _1.final = _1.current
-  
+
   meta "rewrite_def" predicate resolve_refmut_UnionFind_T
-  
+
   let new_refmut_UnionFind_T (x: MutBorrow.t t_UnionFind_T) (return (x'0: MutBorrow.t t_UnionFind_T)) =
   {[@stop_split] [@expl:new 'x' type invariant] inv_refmut_UnionFind_T x}
     any
@@ -3834,33 +3834,33 @@ module M_implementation__union
     {[@stop_split] [@expl:new_refmut_UnionFind_T ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_refmut_UnionFind_T result)
       /\ ([@stop_split] [@expl:new ensures] result = x)}
       (! return {result}) ]
-  
+
   predicate inv_Rc_PCell_Node_T_Global (_1: t_Rc_PCell_Node_T_Global)
-  
+
   predicate inv_Element_T (_1: t_Element_T)
-  
+
   axiom inv_axiom'0 [@rewrite]: forall _1: t_Element_T [inv_Element_T _1]. inv_Element_T _1
       = inv_Rc_PCell_Node_T_Global _1.f0
-  
+
   function domain_T (self: t_UnionFind_T) : Fset.fset t_Element_T = self.f0'0.domain
-  
+
   predicate in_domain_T (self: t_UnionFind_T) (e: t_Element_T) = contains_Element_T (domain_T self) e
-  
+
   function roots_map_T (self: t_UnionFind_T) : Map.map t_Element_T t_Element_T = self.f0'0.roots
-  
+
   axiom roots_map_T_spec: forall self: t_UnionFind_T [roots_map_T self]. inv_UnionFind_T self
       -> (forall e: t_Element_T. in_domain_T self e
         -> in_domain_T self ((@) (roots_map_T self) e)
         /\ (@) (roots_map_T self) e = (@) (roots_map_T self) ((@) (roots_map_T self) e))
-  
+
   function root_T (self: t_UnionFind_T) (e: t_Element_T) : t_Element_T = (@) (roots_map_T self) e
-  
+
   function payloads_map_T (self: t_UnionFind_T) : Map.map t_Element_T t_T = self.f0'0.payloads
-  
+
   predicate unchanged_T (self: MutBorrow.t t_UnionFind_T) =
     domain_T self.current = domain_T self.final
     /\ roots_map_T self.current = roots_map_T self.final /\ payloads_map_T self.current = payloads_map_T self.final
-  
+
   let find_T (uf: MutBorrow.t t_UnionFind_T) (elem: t_Element_T) (return (x: t_Element_T)) =
   {[@stop_split] [@expl:find_T requires] ([@stop_split] [@expl:find 'uf' type invariant] inv_Ghost_refmut_UnionFind_T uf)
     /\ ([@stop_split] [@expl:find 'elem' type invariant] inv_Element_T elem)
@@ -3871,16 +3871,16 @@ module M_implementation__union
       /\ ([@stop_split] [@expl:find ensures #0] result = root_T uf.current elem)
       /\ ([@stop_split] [@expl:find ensures #1] unchanged_T uf)}
       (! return {result}) ]
-  
+
   predicate domain_unchanged_T (self: MutBorrow.t t_UnionFind_T) = domain_T self.current = domain_T self.final
-  
+
   predicate payloads_unchanged_T (self: MutBorrow.t t_UnionFind_T) =
     payloads_map_T self.current = payloads_map_T self.final
-  
+
   function fin_Ghost_refmut_UnionFind_T [@inline:trivial] (self: MutBorrow.t t_UnionFind_T) : t_UnionFind_T = self.final
-  
+
   meta "rewrite_def" function fin_Ghost_refmut_UnionFind_T
-  
+
   let link_T (uf: MutBorrow.t t_UnionFind_T) (x: t_Element_T) (y: t_Element_T) (return (x'0: t_Element_T)) =
   {[@stop_split] [@expl:link_T requires] ([@stop_split] [@expl:link 'uf' type invariant] inv_Ghost_refmut_UnionFind_T uf)
     /\ ([@stop_split] [@expl:link 'x' type invariant] inv_Element_T x)
@@ -3901,11 +3901,11 @@ module M_implementation__union
           root_T uf.current z
         ))}
       (! return {result}) ]
-  
+
   meta "compute_max_steps" 1000000
-  
+
   meta "select_lsinst" "all"
-  
+
   let union_T (uf: MutBorrow.t t_UnionFind_T) (x: t_Element_T) (y: t_Element_T) (return (x'0: t_Element_T)) =
   {[@stop_split] [@expl:union_T requires] ([@stop_split] [@expl:union 'uf' type invariant] inv_Ghost_refmut_UnionFind_T uf)
     /\ ([@stop_split] [@expl:union 'x' type invariant] inv_Element_T x)
