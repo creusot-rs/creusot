@@ -22,7 +22,8 @@ pub struct PrintDisplay<'a, A: Print>(&'a A);
 impl<A: Print> Display for PrintDisplay<'_, A> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let alloc = BoxAllocator;
-        self.0.pretty(&alloc, &mut Why3Scope::new()).1.render_fmt(120, f)?;
+        let doc = self.0.pretty(&alloc, &mut Why3Scope::new()).1;
+        doc.render_raw(120, &mut NoBlankIndent::new(FmtWrite::new(f)))?;
         Ok(())
     }
 }
@@ -35,12 +36,76 @@ pub fn render_decls<'a, W: Write>(
 ) -> std::io::Result<()> {
     let mut scope = Why3Scope::new();
     scope.open();
-    pretty_blocks(decls, &ALLOC, &mut scope).1.render(120, out)
+    let doc = pretty_blocks(decls, &ALLOC, &mut scope).1;
+    doc.render_raw(120, &mut NoBlankIndent::new(IoWrite::new(out)))
 }
 
 pub fn render_module<W: Write>(module: &Module, out: &mut W) -> std::io::Result<()> {
     let mut scope = Why3Scope::new();
-    module.pretty(&ALLOC, &mut scope).1.render(120, out)
+    let doc = module.pretty(&ALLOC, &mut scope).1;
+    doc.render_raw(120, &mut NoBlankIndent::new(IoWrite::new(out)))
+}
+
+/// Renderer wrapper which drops the indentation of lines containing only spaces.
+struct NoBlankIndent<W> {
+    inner: W,
+    at_line_start: bool,
+    pending: usize,
+}
+
+impl<W> NoBlankIndent<W> {
+    fn new(inner: W) -> Self {
+        NoBlankIndent { inner, at_line_start: true, pending: 0 }
+    }
+}
+
+impl<W: Render> Render for NoBlankIndent<W> {
+    type Error = W::Error;
+
+    fn write_str(&mut self, s: &str) -> Result<usize, W::Error> {
+        const SPACES: &str = "                                ";
+        for (i, line) in s.split('\n').enumerate() {
+            if i > 0 {
+                self.inner.write_str_all("\n")?;
+                self.at_line_start = true;
+                self.pending = 0;
+            }
+            let line = if self.at_line_start {
+                let rest = line.trim_start_matches(' ');
+                self.pending += line.len() - rest.len();
+                rest
+            } else {
+                line
+            };
+            if line.is_empty() {
+                continue;
+            }
+            if self.at_line_start {
+                while self.pending > 0 {
+                    let n = self.pending.min(SPACES.len());
+                    self.inner.write_str_all(&SPACES[..n])?;
+                    self.pending -= n;
+                }
+                self.at_line_start = false;
+            }
+            self.inner.write_str_all(line)?;
+        }
+        Ok(s.len())
+    }
+
+    fn fail_doc(&self) -> W::Error {
+        self.inner.fail_doc()
+    }
+}
+
+impl<'a, A, W: RenderAnnotated<'a, A>> RenderAnnotated<'a, A> for NoBlankIndent<W> {
+    fn push_annotation(&mut self, annotation: &'a A) -> Result<(), W::Error> {
+        self.inner.push_annotation(annotation)
+    }
+
+    fn pop_annotation(&mut self) -> Result<(), W::Error> {
+        self.inner.pop_annotation()
+    }
 }
 
 /// To pretty print Why3 code, we keep track of what `Ident` are in scope in order to
