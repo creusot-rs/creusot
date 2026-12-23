@@ -532,7 +532,7 @@ impl<'tcx, N: Namer<'tcx>> Lower<'_, 'tcx, N> {
 
     pub(crate) fn lower_literal(&self, lit: &Literal, ty: Ty<'tcx>) -> Exp {
         match *lit {
-            Literal::IntDigits10(i) => Constant::IntDigits10(i.to_string(), None).into(),
+            Literal::IntDigits10(i) => Exp::big_int(i.as_str().to_owned()),
             Literal::MachSigned(mut i, ity) => {
                 let why_ty = Type::qconstructor(self.names.in_pre(PreMod::I(ity), "t"));
                 if self.names.bitwise_mode() {
@@ -541,14 +541,14 @@ impl<'tcx, N: Namer<'tcx>> Lower<'_, 'tcx, N> {
                         let target_width = self.ctx.sess.target.pointer_width;
                         i += 1 << ity.normalize(target_width).bit_width().unwrap();
                     }
-                    Constant::IntDigits10((i as u128).to_string(), Some(why_ty)).into()
+                    Exp::uint(i as u128).ascribe(why_ty)
                 } else {
-                    Constant::IntDigits10(i.to_string(), Some(why_ty)).into()
+                    Exp::int(i).ascribe(why_ty)
                 }
             }
             Literal::MachUnsigned(u, uty) => {
                 let why_ty = Type::qconstructor(self.names.in_pre(PreMod::U(uty), "t"));
-                Constant::IntDigits10(u.to_string(), Some(why_ty)).into()
+                Exp::uint(u).ascribe(why_ty)
             }
             Literal::Bool(true) => Constant::const_true().into(),
             Literal::Bool(false) => Constant::const_false().into(),
