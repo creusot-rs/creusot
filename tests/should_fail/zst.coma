@@ -89,30 +89,33 @@ module M_zst_pointers_may_be_equal
   
   type t_Perm_ptr_unit
   
-  type t_Guarded_refmut_Perm_ptr_unit_ptr_unit = {
+  type t_WardGuard_ptr_unit = { f0: Opaque.ptr }
+  
+  type t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit = {
     inner: MutBorrow.t t_Perm_ptr_unit;
-    _guard: Opaque.ptr;
+    _guard: t_WardGuard_ptr_unit;
     _initial: MutBorrow.t t_Perm_ptr_unit }
   
-  type tup2_ptr_unit_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit = {
-    f0: Opaque.ptr;
-    f1: t_Guarded_refmut_Perm_ptr_unit_ptr_unit }
+  type tup2_ptr_unit_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit = {
+    f0'0: Opaque.ptr;
+    f1'0: t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit }
   
   function ward_ptr_unit (self: t_Perm_ptr_unit) : Opaque.ptr
   
-  predicate guards_ref_ptr_unit [@inline:trivial] (self: Opaque.ptr) (c: t_Perm_ptr_unit) = ward_ptr_unit c = self
+  predicate guards_ref_WardGuard_ptr_unit [@inline:trivial] (self: t_WardGuard_ptr_unit) (c: t_Perm_ptr_unit) =
+    ward_ptr_unit c = self.f0
   
-  meta "rewrite_def" predicate guards_ref_ptr_unit
+  meta "rewrite_def" predicate guards_ref_WardGuard_ptr_unit
   
-  predicate guards_ptr_unit [@inline:trivial] (self: Opaque.ptr) (initial: MutBorrow.t t_Perm_ptr_unit) (current': MutBorrow.t t_Perm_ptr_unit) =
-    guards_ref_ptr_unit self current'.current /\ initial.final = current'.final
+  predicate guards_WardGuard_ptr_unit [@inline:trivial] (self: t_WardGuard_ptr_unit) (initial: MutBorrow.t t_Perm_ptr_unit) (current': MutBorrow.t t_Perm_ptr_unit) =
+    guards_ref_WardGuard_ptr_unit self current'.current /\ initial.final = current'.final
   
-  meta "rewrite_def" predicate guards_ptr_unit
+  meta "rewrite_def" predicate guards_WardGuard_ptr_unit
   
-  predicate invariant_Guarded_refmut_Perm_ptr_unit_ptr_unit [@inline:trivial] (self: t_Guarded_refmut_Perm_ptr_unit_ptr_unit) =
-    guards_ptr_unit self._guard self._initial self.inner
+  predicate invariant_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit [@inline:trivial] (self: t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit) =
+    guards_WardGuard_ptr_unit self._guard self._initial self.inner
   
-  meta "rewrite_def" predicate invariant_Guarded_refmut_Perm_ptr_unit_ptr_unit
+  meta "rewrite_def" predicate invariant_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit
   
   predicate is_null_ptr_unit (self: Opaque.ptr) = Ptr.addr_logic_u64 self = (0: UInt64.t)
   
@@ -148,38 +151,39 @@ module M_zst_pointers_may_be_equal
   
   meta "rewrite_def" predicate inv_refmut_Perm_ptr_unit
   
-  predicate inv_Guarded_refmut_Perm_ptr_unit_ptr_unit (_1: t_Guarded_refmut_Perm_ptr_unit_ptr_unit)
+  predicate inv_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit (_1: t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit)
   
   axiom inv_axiom'0 [@rewrite]:
-    forall _1: t_Guarded_refmut_Perm_ptr_unit_ptr_unit [inv_Guarded_refmut_Perm_ptr_unit_ptr_unit _1]. inv_Guarded_refmut_Perm_ptr_unit_ptr_unit _1
-      = (invariant_Guarded_refmut_Perm_ptr_unit_ptr_unit _1 /\ inv_refmut_Perm_ptr_unit _1.inner)
+    forall _1: t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit [inv_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit _1]. inv_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit _1
+      = (invariant_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit _1 /\ inv_refmut_Perm_ptr_unit _1.inner)
   
-  predicate invariant_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit [@inline:trivial] (self: t_Guarded_refmut_Perm_ptr_unit_ptr_unit) =
-    inv_Guarded_refmut_Perm_ptr_unit_ptr_unit self
+  predicate invariant_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit [@inline:trivial] (self: t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit) =
+    inv_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit self
   
-  meta "rewrite_def" predicate invariant_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit
+  meta "rewrite_def" predicate invariant_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit
   
-  predicate inv_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit [@inline:trivial] (_1: t_Guarded_refmut_Perm_ptr_unit_ptr_unit) =
-    invariant_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit _1
+  predicate inv_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit [@inline:trivial] (_1: t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit) =
+    invariant_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit _1
   
-  meta "rewrite_def" predicate inv_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit
+  meta "rewrite_def" predicate inv_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit
   
-  predicate inv_tup2_ptr_unit_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit [@inline:trivial] (_1: tup2_ptr_unit_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit) =
-    inv_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit _1.f1
+  predicate inv_tup2_ptr_unit_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit [@inline:trivial] (_1: tup2_ptr_unit_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit) =
+    inv_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit _1.f1'0
   
-  meta "rewrite_def" predicate inv_tup2_ptr_unit_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit
+  meta "rewrite_def" predicate inv_tup2_ptr_unit_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit
   
-  function guard_refmut_Perm_ptr_unit [@inline:trivial] (self: t_Guarded_refmut_Perm_ptr_unit_ptr_unit) : Opaque.ptr =
-    self._guard
+  function guard_refmut_Perm_ptr_unit [@inline:trivial] (self: t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit) : t_WardGuard_ptr_unit
+   = self._guard
   
   meta "rewrite_def" function guard_refmut_Perm_ptr_unit
   
-  let from_mut_unit (r: MutBorrow.t ()) (return (x: tup2_ptr_unit_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit)) = any
-    [ return (result: tup2_ptr_unit_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit) ->
-    {[@stop_split] [@expl:from_mut_unit ensures] ([@stop_split] [@expl:from_mut result type invariant] inv_tup2_ptr_unit_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit result)
-      /\ ([@stop_split] [@expl:from_mut ensures #0] guard_refmut_Perm_ptr_unit result.f1 = result.f0)
-      /\ ([@stop_split] [@expl:from_mut ensures #1] val_unsized_ptr_unit result.f1.inner.current = r.current)
-      /\ ([@stop_split] [@expl:from_mut ensures #2] val_unsized_ptr_unit result.f1.inner.final = r.final)}
+  let from_mut_unit (r: MutBorrow.t ())
+    (return (x: tup2_ptr_unit_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit)) = any
+    [ return (result: tup2_ptr_unit_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit) ->
+    {[@stop_split] [@expl:from_mut_unit ensures] ([@stop_split] [@expl:from_mut result type invariant] inv_tup2_ptr_unit_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit result)
+      /\ ([@stop_split] [@expl:from_mut ensures #0] (guard_refmut_Perm_ptr_unit result.f1'0).f0 = result.f0'0)
+      /\ ([@stop_split] [@expl:from_mut ensures #1] val_unsized_ptr_unit result.f1'0.inner.current = r.current)
+      /\ ([@stop_split] [@expl:from_mut ensures #2] val_unsized_ptr_unit result.f1'0.inner.final = r.final)}
       (! return {result}) ]
   
   predicate resolve_refmut_unit [@inline:trivial] (_1: MutBorrow.t ()) = _1.final = _1.current
@@ -193,7 +197,7 @@ module M_zst_pointers_may_be_equal
     {[@stop_split] [@expl:index ensures] has_value_usize index (view_Vec_unit_Global self) result}
       (! return {result}) ]
   
-  type tup2_ptr_unit_Ghost_ref_Perm_ptr_unit = { f0'0: Opaque.ptr; f1'0: t_Perm_ptr_unit }
+  type tup2_ptr_unit_Ghost_ref_Perm_ptr_unit = { f0'1: Opaque.ptr; f1'1: t_Perm_ptr_unit }
   
   predicate invariant_ref_Perm_ptr_unit [@inline:trivial] (self: t_Perm_ptr_unit) = inv_Perm_ptr_unit self
   
@@ -212,44 +216,46 @@ module M_zst_pointers_may_be_equal
   meta "rewrite_def" predicate inv_Ghost_ref_Perm_ptr_unit
   
   predicate inv_tup2_ptr_unit_Ghost_ref_Perm_ptr_unit [@inline:trivial] (_1: tup2_ptr_unit_Ghost_ref_Perm_ptr_unit) =
-    inv_Ghost_ref_Perm_ptr_unit _1.f1'0
+    inv_Ghost_ref_Perm_ptr_unit _1.f1'1
   
   meta "rewrite_def" predicate inv_tup2_ptr_unit_Ghost_ref_Perm_ptr_unit
   
   let from_ref_unit (r: ()) (return (x: tup2_ptr_unit_Ghost_ref_Perm_ptr_unit)) = any
     [ return (result: tup2_ptr_unit_Ghost_ref_Perm_ptr_unit) ->
     {[@stop_split] [@expl:from_ref_unit ensures] ([@stop_split] [@expl:from_ref result type invariant] inv_tup2_ptr_unit_Ghost_ref_Perm_ptr_unit result)
-      /\ ([@stop_split] [@expl:from_ref ensures #0] ward_ptr_unit result.f1'0 = result.f0'0)
-      /\ ([@stop_split] [@expl:from_ref ensures #1] val_unsized_ptr_unit result.f1'0 = r)}
+      /\ ([@stop_split] [@expl:from_ref ensures #0] ward_ptr_unit result.f1'1 = result.f0'1)
+      /\ ([@stop_split] [@expl:from_ref ensures #1] val_unsized_ptr_unit result.f1'1 = r)}
       (! return {result}) ]
   
-  predicate invariant_refmut_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit [@inline:trivial] (self: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_ptr_unit) =
-    inv_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit self.current
-    /\ inv_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit self.final
+  predicate invariant_refmut_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit [@inline:trivial] (self: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit) =
+    inv_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit self.current
+    /\ inv_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit self.final
   
-  meta "rewrite_def" predicate invariant_refmut_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit
+  meta "rewrite_def" predicate invariant_refmut_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit
   
-  predicate inv_refmut_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit [@inline:trivial] (_1: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_ptr_unit) =
-    invariant_refmut_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit _1
+  predicate inv_refmut_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit [@inline:trivial] (_1: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit) =
+    invariant_refmut_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit _1
   
-  meta "rewrite_def" predicate inv_refmut_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit
+  meta "rewrite_def" predicate inv_refmut_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit
   
-  predicate invariant_refmut_Guarded_refmut_Perm_ptr_unit_ptr_unit [@inline:trivial] (self: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_ptr_unit) =
-    inv_Guarded_refmut_Perm_ptr_unit_ptr_unit self.current /\ inv_Guarded_refmut_Perm_ptr_unit_ptr_unit self.final
+  predicate invariant_refmut_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit [@inline:trivial] (self: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit) =
+    inv_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit self.current
+    /\ inv_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit self.final
   
-  meta "rewrite_def" predicate invariant_refmut_Guarded_refmut_Perm_ptr_unit_ptr_unit
+  meta "rewrite_def" predicate invariant_refmut_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit
   
-  predicate inv_refmut_Guarded_refmut_Perm_ptr_unit_ptr_unit [@inline:trivial] (_1: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_ptr_unit) =
-    invariant_refmut_Guarded_refmut_Perm_ptr_unit_ptr_unit _1
+  predicate inv_refmut_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit [@inline:trivial] (_1: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit) =
+    invariant_refmut_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit _1
   
-  meta "rewrite_def" predicate inv_refmut_Guarded_refmut_Perm_ptr_unit_ptr_unit
+  meta "rewrite_def" predicate inv_refmut_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit
   
-  let deref_mut_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit (self: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_ptr_unit)
-    (return (x: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_ptr_unit)) =
-  {[@stop_split] [@expl:deref_mut 'self' type invariant] inv_refmut_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit self}
+  let deref_mut_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit
+    (self: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit)
+    (return (x: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit)) =
+  {[@stop_split] [@expl:deref_mut 'self' type invariant] inv_refmut_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit self}
     any
-    [ return (result: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_ptr_unit) ->
-    {[@stop_split] [@expl:deref_mut_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit ensures] ([@stop_split] [@expl:deref_mut result type invariant] inv_refmut_Guarded_refmut_Perm_ptr_unit_ptr_unit result)
+    [ return (result: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit) ->
+    {[@stop_split] [@expl:deref_mut_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit ensures] ([@stop_split] [@expl:deref_mut result type invariant] inv_refmut_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit result)
       /\ ([@stop_split] [@expl:deref_mut ensures] result = self)}
       (! return {result}) ]
   
@@ -318,26 +324,26 @@ module M_zst_pointers_may_be_equal
   
   meta "rewrite_def" predicate resolve_refmut_Perm_ptr_unit
   
-  predicate resolve_refmut_Guarded_refmut_Perm_ptr_unit_ptr_unit [@inline:trivial] (_1: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_ptr_unit) =
+  predicate resolve_refmut_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit [@inline:trivial] (_1: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit) =
     _1.final = _1.current
   
-  meta "rewrite_def" predicate resolve_refmut_Guarded_refmut_Perm_ptr_unit_ptr_unit
+  meta "rewrite_def" predicate resolve_refmut_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit
   
-  predicate resolve_Guarded_refmut_Perm_ptr_unit_ptr_unit (_1: t_Guarded_refmut_Perm_ptr_unit_ptr_unit)
+  predicate resolve_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit (_1: t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit)
   
   axiom resolve_axiom [@rewrite]:
-    forall _1: t_Guarded_refmut_Perm_ptr_unit_ptr_unit [resolve_Guarded_refmut_Perm_ptr_unit_ptr_unit _1]. resolve_Guarded_refmut_Perm_ptr_unit_ptr_unit _1
+    forall _1: t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit [resolve_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit _1]. resolve_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit _1
       = resolve_refmut_Perm_ptr_unit _1.inner
   
-  predicate resolve_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit [@inline:trivial] (self: t_Guarded_refmut_Perm_ptr_unit_ptr_unit) =
-    resolve_Guarded_refmut_Perm_ptr_unit_ptr_unit self
+  predicate resolve_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit [@inline:trivial] (self: t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit) =
+    resolve_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit self
   
-  meta "rewrite_def" predicate resolve_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit
+  meta "rewrite_def" predicate resolve_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit
   
-  predicate resolve_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit'0 [@inline:trivial] (_1: t_Guarded_refmut_Perm_ptr_unit_ptr_unit) =
-    resolve_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit _1
+  predicate resolve_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit'0 [@inline:trivial] (_1: t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit) =
+    resolve_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit _1
   
-  meta "rewrite_def" predicate resolve_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit'0
+  meta "rewrite_def" predicate resolve_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit'0
   
   let new_unit (x: ()) (return (x'0: ())) = any
     [ return (result: ()) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
@@ -370,23 +376,23 @@ module M_zst_pointers_may_be_equal
       | s11 = MutBorrow.borrow_final <()> {_13.current} {MutBorrow.get_id _13}
           (fun (_bor: MutBorrow.t ()) -> [ &_12 <- _bor ] [ &_13 <- { _13 with current = _bor.final } ] s12)
       | s12 = from_mut_unit {_12}
-          (fun (_x: tup2_ptr_unit_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit) -> [ &_11 <- _x ] s13)
-      | s13 = [ &p1 <- _11.f0 ] s14
-      | s14 = [ &own1 <- _11.f1 ] s15
+          (fun (_x: tup2_ptr_unit_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit) -> [ &_11 <- _x ] s13)
+      | s13 = [ &p1 <- _11.f0'0 ] s14
+      | s14 = [ &own1 <- _11.f1'0 ] s15
       | s15 = -{resolve_refmut_unit _14}- s16
       | s16 = -{resolve_refmut_unit _13}- s17
       | s17 = index_Vec_unit_Global {v1} {(0: UInt64.t)} (fun (_x: ()) -> [ &_21 <- _x ] s18)
       | s18 = [ &_20 <- _21 ] s19
       | s19 = from_ref_unit {_20} (fun (_x: tup2_ptr_unit_Ghost_ref_Perm_ptr_unit) -> [ &_18 <- _x ] s20)
-      | s20 = [ &p2 <- _18.f0'0 ] s21
-      | s21 = [ &own2 <- _18.f1'0 ] s22
-      | s22 = MutBorrow.borrow_mut <t_Guarded_refmut_Perm_ptr_unit_ptr_unit> {own1}
-          (fun (_bor: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_ptr_unit) ->
-            [ &_25 <- _bor ] -{inv_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit _bor.final}-
+      | s20 = [ &p2 <- _18.f0'1 ] s21
+      | s21 = [ &own2 <- _18.f1'1 ] s22
+      | s22 = MutBorrow.borrow_mut <t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit> {own1}
+          (fun (_bor: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit) ->
+            [ &_25 <- _bor ] -{inv_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit _bor.final}-
             [ &own1 <- _bor.final ] s23)
-        [ _ck -> (! {[@expl:type invariant] inv_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit own1} any) ]
-      | s23 = deref_mut_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit {_25}
-          (fun (_x: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_ptr_unit) -> [ &_24 <- _x ] s24)
+        [ _ck -> (! {[@expl:type invariant] inv_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit own1} any) ]
+      | s23 = deref_mut_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit {_25}
+          (fun (_x: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit) -> [ &_24 <- _x ] s24)
       | s24 = MutBorrow.borrow_mut <t_Perm_ptr_unit> {_24.current.inner.current}
           (fun (_bor: MutBorrow.t t_Perm_ptr_unit) ->
             [ &__temp <- _bor ] -{inv_Perm_ptr_unit _bor.final}-
@@ -403,10 +409,12 @@ module M_zst_pointers_may_be_equal
       | s29 = disjoint_lemma_ptr_unit {_30} {_34} (fun (_x: ()) -> [ &_29 <- _x ] s30)
       | s30 = s31 [ _ck -> (! {[@expl:type invariant] inv_refmut_Perm_ptr_unit _31} any) ]
       | s31 = -{resolve_refmut_Perm_ptr_unit _31}- s32
-      | s32 = s33 [ _ck -> (! {[@expl:type invariant] inv_refmut_Guarded_refmut_Perm_ptr_unit_ptr_unit _24} any) ]
-      | s33 = -{resolve_refmut_Guarded_refmut_Perm_ptr_unit_ptr_unit _24}- s34
-      | s34 = s35 [ _ck -> (! {[@expl:type invariant] inv_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit own1} any) ]
-      | s35 = -{resolve_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit'0 own1}- s36
+      | s32 = s33
+        [ _ck -> (! {[@expl:type invariant] inv_refmut_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit _24} any) ]
+      | s33 = -{resolve_refmut_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit _24}- s34
+      | s34 = s35
+        [ _ck -> (! {[@expl:type invariant] inv_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit own1} any) ]
+      | s35 = -{resolve_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit'0 own1}- s36
       | s36 = new_unit {_29} (fun (_x: ()) -> [ &_28 <- _x ] s37)
       | s37 = {[@expl:assertion] Ptr.addr_logic_u64 p1 <> Ptr.addr_logic_u64 p2} s38
       | s38 = return {_ret} ] ]
@@ -418,8 +426,8 @@ module M_zst_pointers_may_be_equal
     | & _7: t_MaybeUninit_array_unit_1 = Any.any_l ()
     | & _8: () = Any.any_l ()
     | & p1: Opaque.ptr = Any.any_l ()
-    | & own1: t_Guarded_refmut_Perm_ptr_unit_ptr_unit = Any.any_l ()
-    | & _11: tup2_ptr_unit_Ghost_Guarded_refmut_Perm_ptr_unit_ptr_unit = Any.any_l ()
+    | & own1: t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit = Any.any_l ()
+    | & _11: tup2_ptr_unit_Ghost_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit = Any.any_l ()
     | & _12: MutBorrow.t () = Any.any_l ()
     | & _13: MutBorrow.t () = Any.any_l ()
     | & _14: MutBorrow.t () = Any.any_l ()
@@ -430,8 +438,8 @@ module M_zst_pointers_may_be_equal
     | & _20: () = Any.any_l ()
     | & _21: () = Any.any_l ()
     | & __temp: MutBorrow.t t_Perm_ptr_unit = Any.any_l ()
-    | & _24: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_ptr_unit = Any.any_l ()
-    | & _25: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_ptr_unit = Any.any_l ()
+    | & _24: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit = Any.any_l ()
+    | & _25: MutBorrow.t t_Guarded_refmut_Perm_ptr_unit_WardGuard_ptr_unit = Any.any_l ()
     | & own1'0: MutBorrow.t t_Perm_ptr_unit = Any.any_l ()
     | & _28: () = Any.any_l ()
     | & _29: () = Any.any_l ()

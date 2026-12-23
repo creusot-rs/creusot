@@ -14,12 +14,12 @@ pub trait Guard<T> {
 ///
 /// Notably, `G: GuardRef<T>` implies `G: Guard<&mut T>`
 /// and `G: Guard<FullBorrow<T>>`.
-pub trait GuardRef<T> {
+pub trait GuardRef<T: ?Sized> {
     #[logic(prophetic)]
     fn guards_ref(self, x: T) -> bool;
 }
 
-impl<'a, G: GuardRef<T>, T> Guard<&'a mut T> for G {
+impl<'a, T: ?Sized, G: GuardRef<T>> Guard<&'a mut T> for G {
     #[logic(open, prophetic, inline)]
     fn guards(self, initial: &'a mut T, current: &'a mut T) -> bool {
         pearlite! { self.guards_ref(*current) && ^initial == ^current }

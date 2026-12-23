@@ -161,9 +161,12 @@ impl<C: ?Sized + PermTarget> Resolve for Perm<C> {
     fn resolve_coherence(self) {}
 }
 
-impl<C: ?Sized + PermTarget> GuardRef<Perm<C>> for C {
+/// A guard that guarantees the ward of a permission does not change.
+pub struct WardGuard<C: ?Sized>(pub Snapshot<C>);
+
+impl<C: ?Sized + PermTarget> GuardRef<Perm<C>> for WardGuard<C> {
     #[logic(open, inline)]
     fn guards_ref(self, c: Perm<C>) -> bool {
-        pearlite! { *c.ward() == self }
+        pearlite! { *c.ward() == *self.0 }
     }
 }

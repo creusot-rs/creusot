@@ -4,7 +4,11 @@
 //! track of the logical value.
 
 use crate::{
-    ghost::{NotObjective, Perm, perm::PermTarget},
+    ghost::{
+        NotObjective, Perm,
+        perm::{PermTarget, WardGuard},
+    },
+    invariant::Guarded,
     prelude::*,
 };
 use core::cell::UnsafeCell;
@@ -209,10 +213,12 @@ impl<T: ?Sized> PCell<T> {
     /// Returns a `&PCell<T>` from a `&mut T`
     #[trusted]
     #[check(terminates)]
-    #[ensures(result.0 == result.1.ward())]
-    #[ensures(^t == *(^result.1).val_unsized())]
-    #[ensures(*t == *result.1.val_unsized())]
-    pub fn from_mut(t: &mut T) -> (&PCell<T>, Ghost<&mut Perm<PCell<T>>>) {
+    #[ensures(result.0 == result.1.inner.ward())]
+    #[ensures(^t == *(^result.1.inner).val_unsized())]
+    #[ensures(*t == *result.1.inner.val_unsized())]
+    pub fn from_mut(
+        t: &mut T,
+    ) -> (&PCell<T>, Ghost<Guarded<&mut Perm<PCell<T>>, WardGuard<PCell<T>>>>) {
         // SAFETY: `PCell` is layout-compatible with `Cell` and `T` because it is `repr(transparent)`.
         // SAFETY: `&mut` ensures unique access
         let cell: &PCell<T> = unsafe { &*(t as *mut T as *const Self) };

@@ -5,7 +5,7 @@ use creusot_std::{
     ghost::{
         invariant::{AtomicInvariantSC, Protocol, Tokens, declare_namespace},
         lifetime_logic::{EndBorrow, FullBorrow, Lifetime, LifetimeToken},
-        perm::Perm,
+        perm::{Perm, WardGuard},
         resource::Authority,
     },
     invariant::Guarded,
@@ -30,7 +30,7 @@ type StoreCommitter = Committer<AtomicU32, u32, (), SeqCst>;
 struct TicketLockInv<T> {
     cell: Snapshot<PCell<T>>,
     lft: Snapshot<Lifetime>,
-    data_perm: Option<Guarded<FullBorrow<Perm<PCell<T>>>, PCell<T>>>,
+    data_perm: Option<Guarded<FullBorrow<Perm<PCell<T>>>, WardGuard<PCell<T>>>>,
     next_ticket_perm: Perm<AtomicU32>,
     now_serving_perm: Perm<AtomicU32>,
     auth_tickets: Authority<FMap<Int, Excl<()>>>,
@@ -63,7 +63,7 @@ impl<T> Protocol for TicketLockInv<T> {
             match self.data_perm {
                 Some(bor) => {
                     bor.inner.lft() == lft &&
-                    bor.guard() == cell &&
+                    *bor.guard().0 == cell &&
                     inv[bor.inner.cur().val()]
                 }
                 None => {
@@ -102,7 +102,7 @@ impl<T> Invariant for TicketLock<T> {
 
 pub struct TicketLockGuard<'a, T> {
     lock: &'a TicketLock<T>,
-    data_perm: Ghost<Guarded<FullBorrow<Perm<PCell<T>>>, PCell<T>>>,
+    data_perm: Ghost<Guarded<FullBorrow<Perm<PCell<T>>>, WardGuard<PCell<T>>>>,
     pub inv: Snapshot<Mapping<T, bool>>,
 }
 
@@ -119,7 +119,7 @@ impl<'a, T> Invariant for TicketLockGuard<'a, T> {
     #[logic(inline)]
     fn invariant(self) -> bool {
         pearlite! {
-            self.data_perm.guard() == self.lock.data
+            *self.data_perm.guard().0 == self.lock.data
                 && self.data_perm.inner.lft() == self.lock.lft_tok.lft()
                 && self.inv == self.lock.inv
         }
@@ -145,7 +145,9 @@ impl<T> TicketLock<T> {
                 ghost!(TicketLockInv {
                     cell: snapshot!(data),
                     lft: snapshot!(lft_tok.lft()),
-                    data_perm: Some(bor.into_inner().add_guard(snapshot!(data))),
+                    data_perm: Some(
+                        bor.into_inner().add_guard(snapshot!(WardGuard(Snapshot::new(data))))
+                    ),
                     next_ticket_perm: next_ticket_perm.into_inner(),
                     now_serving_perm: now_serving_perm.into_inner(),
                     auth_tickets: Authority::alloc().into_inner(),
