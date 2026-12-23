@@ -23,7 +23,8 @@ use rustc_middle::{
         StmtId, StmtKind, Thir,
     },
     ty::{
-        CapturedPlace, FloatTy, Ty, TyKind, TypingEnv, Unnormalized, adjustment::PointerCoercion,
+        CapturedPlace, FloatTy, Ty, TyKind, TypingEnv, UintTy, Unnormalized,
+        adjustment::PointerCoercion,
     },
 };
 use rustc_span::{ErrorGuaranteed, Span, Spanned, Symbol, sym};
@@ -479,6 +480,9 @@ impl<'tcx> ThirTerm<'_, 'tcx> {
                         let f = f.unwrap();
                         Literal::Float(Float(if neg { -f } else { f }), fty)
                     }
+                    LitKind::Str(sym, _) => Literal::String(sym.as_str().into()),
+                    LitKind::ByteStr(sym, _) => Literal::Bytes(sym.as_byte_str().into()),
+                    LitKind::Byte(b) => Literal::MachUnsigned(b as u128, UintTy::U8),
                     _ => self.ctx.dcx().span_fatal(span, "Unsupported literal"),
                 };
                 Ok(Term { ty, span, kind: TermKind::Lit(lit) })

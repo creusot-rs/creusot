@@ -1,0 +1,65 @@
+module M_test
+  use creusot.int.UInt8
+  use creusot.slice.Slice64
+  use creusot.int.UInt64
+  use creusot.prelude.Any
+  use seq.Seq
+
+  function seq1 (x0: 'a) : Seq.seq 'a
+
+  axiom seq_1_length: forall x0: 'a. Seq.length (seq1 x0) = 1
+
+  axiom seq_1_get_0: forall x0: 'a. Seq.get (seq1 x0) 0 = x0
+
+  axiom elts_of_seq: forall s: Seq.seq UInt8.t [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
+
+  let len_u8 (self: Slice64.slice UInt8.t) (return (x: UInt64.t)) = any
+    [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] Seq.length (Slice64.view self)
+      = UInt64.t'int result}
+      (! return {result}) ]
+
+  function seq2 (x0: 'a) (x1: 'a) : Seq.seq 'a
+
+  axiom seq_2_length: forall x0: 'a, x1: 'a. Seq.length (seq2 x0 x1) = 2
+
+  axiom seq_2_get_0: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 0 = x0
+
+  axiom seq_2_get_1: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 1 = x1
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let test (return (x: ())) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_4 <- Slice64.of_seq (seq1 (65: UInt8.t)) ] s1
+      | s1 = [ &_5 <- 0: UInt64.t ] s2
+      | s2 = [ &_6 <- UInt64.lt _5 (1: UInt64.t) ] s3
+      | s3 = {[@expl:index in bounds] _6} s4
+      | s4 = Slice64.get <UInt8.t> {_4} {_5} (fun (r: UInt8.t) -> [ &_3 <- r ] s5)
+      | s5 = [ &_2 <- _3 = (65: UInt8.t) ] s6
+      | s6 = any [ br0 -> {_2 = false} (! bb3) | br1 -> {_2} (! bb2) ] ]
+    | bb2 = s0
+      [ s0 = [ &_13 <- Slice64.of_seq (Seq.empty: Seq.seq UInt8.t) ] s1
+      | s1 = len_u8 {_13} (fun (_x: UInt64.t) -> [ &_10 <- _x ] s2)
+      | s2 = [ &_9 <- _10 = (0: UInt64.t) ] s3
+      | s3 = any [ br0 -> {_9 = false} (! bb6) | br1 -> {_9} (! bb5) ] ]
+    | bb5 = s0
+      [ s0 = {[@expl:assertion] Seq.get (Slice64.view (Slice64.of_seq (seq2 (65: UInt8.t) (66: UInt8.t)))) 0
+        = (65: UInt8.t)}
+        s1
+      | s1 = {[@expl:assertion] Seq.length (Slice64.view (Slice64.of_seq (Seq.empty: Seq.seq UInt8.t))) = 0} s2
+      | s2 = return {_ret} ]
+    | bb6 = {[@expl:panic requires false] false} any
+    | bb3 = {[@expl:panic requires false] false} any ]
+    [ & _ret: () = Any.any_l ()
+    | & _2: bool = Any.any_l ()
+    | & _3: UInt8.t = Any.any_l ()
+    | & _4: Slice64.array UInt8.t = Any.any_l ()
+    | & _5: UInt64.t = Any.any_l ()
+    | & _6: bool = Any.any_l ()
+    | & _9: bool = Any.any_l ()
+    | & _10: UInt64.t = Any.any_l ()
+    | & _13: Slice64.array UInt8.t = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+end
