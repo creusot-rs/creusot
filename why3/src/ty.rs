@@ -1,4 +1,4 @@
-use crate::{Ident, Name, QName};
+use crate::{Name, QName, Symbol};
 
 #[cfg(feature = "serialize")]
 use serde::{Deserialize, Serialize};
@@ -6,7 +6,10 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[cfg_attr(feature = "serialize", derive(Serialize, Deserialize))]
 pub enum Type {
-    TVar(Ident),
+    /// Type variables are just symbols.
+    /// We let the user manage their naming because
+    /// they have much simpler scopes than term-level variables.
+    TVar(Symbol),
     TConstructor(Name),
     TApp(Box<Type>, Box<[Type]>),
     Tuple(Box<[Type]>),

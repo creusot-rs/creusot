@@ -732,7 +732,7 @@ impl Print for Type {
     {
         use Type::*;
         match self {
-            TVar(v) => v.pretty_type_name(alloc, scope),
+            TVar(v) => alloc.text(v.as_str()),
             TConstructor(ty) => ty.pretty_type_name(alloc, scope),
             TFun(a, b) => {
                 ty_parens!(alloc, scope, a).append(" -> ").append(ty_parens!(alloc, scope, b))
@@ -1242,39 +1242,26 @@ impl Print for TyDecl {
         let ty_decl = match self {
             TyDecl::Opaque { ty_name, ty_params } => {
                 scope.bind_type(*ty_name);
-                scope.open();
-                let decl = alloc
-                    .text("type ")
-                    .append(ty_name.pretty_type_name(alloc, scope))
-                    .append(pre_separate(
+                alloc.text("type ").append(ty_name.pretty_type_name(alloc, scope)).append(
+                    pre_separate(
                         alloc,
-                        ty_params.iter().map(|p| {
-                            scope.bind_type(*p);
-                            alloc.text("'").append(p.pretty_type_name(alloc, scope))
-                        }),
+                        ty_params.iter().map(|p| alloc.text("'").append(alloc.text(p.as_str()))),
                         alloc.space(),
-                    ));
-                scope.close();
-                decl
+                    ),
+                )
             }
             TyDecl::Alias { ty_name, ty_params, alias } => {
                 scope.bind_type(*ty_name);
-                scope.open();
-                let doc = alloc
+                alloc
                     .text("type ")
                     .append(ty_name.pretty_type_name(alloc, scope))
                     .append(pre_separate(
                         alloc,
-                        ty_params.iter().map(|p| {
-                            scope.bind_type(*p);
-                            alloc.text("'").append(p.pretty_type_name(alloc, scope))
-                        }),
+                        ty_params.iter().map(|p| alloc.text("'").append(alloc.text(p.as_str()))),
                         alloc.space(),
                     ))
                     .append(alloc.text(" ="))
-                    .append(alloc.softline().append(alias.pretty(alloc, scope)).nest(2));
-                scope.close();
-                doc
+                    .append(alloc.softline().append(alias.pretty(alloc, scope)).nest(2))
             }
             TyDecl::Adt { tys } => {
                 // First bind all type and constructor names (i.e., pick concrete unused strings as their names)
@@ -1292,7 +1279,6 @@ impl Print for TyDecl {
                         }
                     }
                 }
-                scope.open();
                 let header = once("type").chain(repeat("with"));
                 let mut decls = Vec::new();
                 for (hdr, AdtDecl { ty_name, ty_params, sumrecord }) in header.zip(tys.iter()) {
@@ -1303,10 +1289,9 @@ impl Print for TyDecl {
                         .append(ty_name.pretty_type_name(alloc, scope))
                         .append(pre_separate(
                             alloc,
-                            ty_params.iter().map(|p| {
-                                scope.bind_type(*p);
-                                alloc.text("'").append(p.pretty_type_name(alloc, scope))
-                            }),
+                            ty_params
+                                .iter()
+                                .map(|p| alloc.text("'").append(alloc.text(p.as_str()))),
                             alloc.space(),
                         ));
                     let inner_doc = match sumrecord {
@@ -1337,7 +1322,6 @@ impl Print for TyDecl {
                     let decl = decl.append(alloc.text(" =")).append(inner_doc.nest(2));
                     decls.push(decl);
                 }
-                scope.close();
                 alloc.intersperse(decls, alloc.hardline())
             }
         };
@@ -1381,19 +1365,6 @@ impl Print for FieldDecl {
             .pretty_value_name(alloc, scope)
             .append(alloc.text(": "))
             .append(self.ty.pretty(alloc, scope))
-    }
-}
-
-impl Print for Symbol {
-    fn pretty<'a, A: DocAllocator<'a>>(
-        &'a self,
-        alloc: &'a A,
-        _: &mut Why3Scope,
-    ) -> DocBuilder<'a, A>
-    where
-        A::Doc: Clone,
-    {
-        alloc.text(self.as_str())
     }
 }
 
