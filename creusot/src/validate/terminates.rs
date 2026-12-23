@@ -37,7 +37,7 @@
 use crate::{
     backend::is_trusted_item,
     contracts_items::{
-        has_variant_clause, is_logic, is_loop_variant, is_no_translate, is_pearlite,
+        has_variant_clause, is_law, is_logic, is_loop_variant, is_no_translate, is_pearlite,
         is_trusted_ghost, is_trusted_terminates,
     },
     ctx::{HasTyCtxt as _, TranslationCtx},
@@ -225,6 +225,13 @@ pub(crate) fn validate_terminates(ctx: &TranslationCtx) -> RecursiveCalls {
                         format!("{adverb}the method `{f2}` might be called"),
                     );
                 }
+                Law(item_id, span) => {
+                    let f3 = ctx.def_path_str(item_id);
+                    error.span_note(
+                        span,
+                        format!("{adverb}`{f1}` uses the law `{f2}` via `{f3}`{punct}"),
+                    );
+                }
             }
         }
         error.emit();
@@ -324,6 +331,9 @@ enum DepKind {
     GenericBound(DefId, Span),
     /// Edge from an impl block to its member
     ImplMember,
+    /// Dependency on a law, brought into scope by the use of an item (the `DefId`) of the same
+    /// trait or impl.
+    Law(DefId, Span),
 }
 
 impl<'tcx> BuildFunctionsGraph<'tcx> {
@@ -399,9 +409,48 @@ impl<'tcx> BuildFunctionsGraph<'tcx> {
             let kind = if is_call { DepKind::Call(span) } else { DepKind::NonCall(span) };
             self.update_edge(node, called_node, kind);
         }
+        self.law_deps(ctx, node, typing_env, fun_id, subst, span);
         for impl_id in proof_tree_nodes(ctx.tcx, typing_env, bounds) {
             let item_node = self.insert_node(GraphNode::impl_(impl_id));
             self.graph.update_edge(node, item_node, DepKind::GenericBound(fun_id, span));
+        }
+    }
+
+    fn law_deps(
+        &mut self,
+        ctx: &TranslationCtx<'tcx>,
+        node: graph::NodeIndex,
+        typing_env: TypingEnv<'tcx>,
+        fun_id: DefId,
+        subst: GenericArgs<'tcx>,
+        span: Span,
+    ) {
+        let Some(ai) = ctx.opt_associated_item(fun_id) else { return };
+        let container = ai.container_id(ctx.tcx);
+        // Laws are not added to the trait / impl which defines them.
+        let caller = self.graph[node];
+        let caller_container = match caller.kind {
+            GraphNodeKind::ImplDefaultTransparent { impl_id } => Some(impl_id.to_def_id()),
+            GraphNodeKind::Function => {
+                ctx.opt_associated_item(caller.def_id).map(|ai| ai.container_id(ctx.tcx))
+            }
+            GraphNodeKind::Impl => None,
+        };
+        if caller_container == Some(container) {
+            return;
+        }
+        for &law in ctx.laws(container) {
+            let law_def = match TraitResolved::resolve_item(ctx.tcx, typing_env, law, subst) {
+                TraitResolved::Instance { def: (def, _), .. } => def,
+                _ => law,
+            };
+            if !is_law(ctx.tcx, law_def) {
+                continue;
+            }
+            let law_node = self.insert_node(GraphNode::function(law_def));
+            if law_node != node {
+                self.update_edge(node, law_node, DepKind::Law(fun_id, span));
+            }
         }
     }
 

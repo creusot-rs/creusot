@@ -67,34 +67,23 @@ axiom is_empty_log_B_def: forall self: Seq.seq t_B [is_empty_log_B self]. is_emp
 axiom is_empty_log_B_spec: forall self: Seq.seq t_B [is_empty_log_B self]. is_empty_log_B self
     = (self = (Seq.empty: Seq.seq t_B))
 
-predicate produces_Map_I_F [@inline:trivial] (self: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
-  hist_inv_F (func_Map_I_F self) (func_Map_I_F succ)
+predicate produces_def_I [@inline:trivial] (this: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) =
+  hist_inv_F (func_Map_I_F this) (func_Map_I_F succ)
   /\ (exists fs: Seq.seq (MutBorrow.t t_F). Seq.length fs = Seq.length visited
-    /\ (exists s: Seq.seq t_Item [produces_I (iter_Map_I_F self) s (iter_Map_I_F succ)]. Seq.length s
+    /\ (exists s: Seq.seq t_Item [produces_I (iter_Map_I_F this) s (iter_Map_I_F succ)]. Seq.length s
         = Seq.length visited
-      /\ produces_I (iter_Map_I_F self) s (iter_Map_I_F succ)
+      /\ produces_I (iter_Map_I_F this) s (iter_Map_I_F succ)
       /\ (forall i: int. 1 <= i /\ i < Seq.length fs -> (Seq.get fs (i - 1)).final = (Seq.get fs i).current)
       /\ (if is_empty_log_B visited then
-          func_Map_I_F self = func_Map_I_F succ
+          func_Map_I_F this = func_Map_I_F succ
         else
-          (Seq.get fs 0).current = func_Map_I_F self /\ (Seq.get fs (Seq.length visited - 1)).final = func_Map_I_F succ
+          (Seq.get fs 0).current = func_Map_I_F this /\ (Seq.get fs (Seq.length visited - 1)).final = func_Map_I_F succ
         )
       /\ (forall i: int. 0 <= i /\ i < Seq.length visited
-        -> hist_inv_F (func_Map_I_F self) (Seq.get fs i).current
+        -> hist_inv_F (func_Map_I_F this) (Seq.get fs i).current
         /\ postcondition_mut_F (Seq.get fs i).current (Seq.get s i) (Seq.get fs i).final (Seq.get visited i))))
 
-meta "rewrite_def" predicate produces_Map_I_F
-
-function produces_trans_Map_I_F (a: t_Map_I_F) (ab: Seq.seq t_B) (b: t_Map_I_F) (bc: Seq.seq t_B) (c: t_Map_I_F) : () =
-  ()
-
-axiom produces_trans_Map_I_F_spec:
-  forall a: t_Map_I_F, ab: Seq.seq t_B, b: t_Map_I_F, bc: Seq.seq t_B, c: t_Map_I_F. produces_Map_I_F a ab b
-    -> produces_Map_I_F b bc c -> produces_Map_I_F a (Seq.(++) ab bc) c
-
-function produces_refl_Map_I_F (self: t_Map_I_F) : () = ()
-
-axiom produces_refl_Map_I_F_spec: forall self: t_Map_I_F. produces_Map_I_F self (Seq.empty: Seq.seq t_B) self
+meta "rewrite_def" predicate produces_def_I
 
 function such_that_tup2_Seq_refmut_F_Seq_Item (p: Map.map tup2_Seq_refmut_F_Seq_Item bool) : tup2_Seq_refmut_F_Seq_Item
 
@@ -114,7 +103,7 @@ constant succ : t_Map_I_F
 
 function produces_instantiate_existential_I (this: t_Map_I_F) (visited: Seq.seq t_B) (succ: t_Map_I_F) : tup2_Seq_refmut_F_Seq_Item
 
-goal vc_produces_instantiate_existential_I: produces_Map_I_F this visited succ
+goal vc_produces_instantiate_existential_I: produces_def_I this visited succ
   -> (forall f: Map.map tup2_Seq_refmut_F_Seq_Item bool. (forall _0: tup2_Seq_refmut_F_Seq_Item. let {f0 = fs; f1 = s} = _0 in if Seq.length fs
         = Seq.length visited then
           if Seq.length s = Seq.length visited then
