@@ -122,15 +122,15 @@ pub struct Predicate {
 #[cfg_attr(feature = "serialize", derive(Serialize, Deserialize))]
 pub enum TyDecl {
     Adt { tys: Box<[AdtDecl]> },
-    Alias { ty_name: Ident, ty_params: Box<[Ident]>, alias: Type },
-    Opaque { ty_name: Ident, ty_params: Box<[Ident]> },
+    Alias { ty_name: Ident, ty_params: Box<[Symbol]>, alias: Type },
+    Opaque { ty_name: Ident, ty_params: Box<[Symbol]> },
 }
 
 #[derive(Debug, Clone)]
 #[cfg_attr(feature = "serialize", derive(Serialize, Deserialize))]
 pub struct AdtDecl {
     pub ty_name: Ident,
-    pub ty_params: Box<[Ident]>,
+    pub ty_params: Box<[Symbol]>,
     pub sumrecord: SumRecord,
 }
 
