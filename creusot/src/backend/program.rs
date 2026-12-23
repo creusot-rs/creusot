@@ -848,33 +848,11 @@ impl<'tcx> RValue<'tcx> {
                 }
             }
             RValue::Array(fields) => {
-                let id = Ident::fresh_local("__arr_temp");
-                let ty = lower.ty(ty);
-
-                let len = fields.len();
-
-                let record = Exp::var(id).boxed();
-                let label = Name::Global(lower.names.in_pre(PreMod::Slice, "elts"));
-                let arr_elts = Exp::RecField { record, label };
-
-                istmts.push(IntermediateStmt::Any(id, ty.clone()));
-                let mut assumptions = fields
-                    .into_iter()
-                    .enumerate()
-                    .map(|(ix, f)| {
-                        Exp::qvar(name::seq_get())
-                            .app([arr_elts.clone(), Exp::uint(ix as u128)])
-                            .eq(f.into_why(lower, istmts, span))
-                    })
-                    .chain([Exp::qvar(name::seq_length())
-                        .app([arr_elts.clone()])
-                        .eq(Exp::uint(len as u128))])
-                    .reduce(Exp::log_and)
-                    .expect("array literal missing assumption");
-                assumptions.reassociate();
-
-                istmts.push(IntermediateStmt::Assume(assumptions));
-                Exp::var(id)
+                let &TyKind::Array(ty, _) = ty.kind() else { unreachable!() };
+                let fields = fields.into_iter().map(|f| f.into_why(lower, istmts, span)).collect();
+                let seq_exp = lower.names.seq(fields, || lower.ty(ty));
+                lower.names.elts_of_seq_axiom(ty);
+                Exp::qvar(lower.names.in_pre(PreMod::Slice, "of_seq")).app([seq_exp])
             }
             RValue::Repeat(e, len) => {
                 let args = [

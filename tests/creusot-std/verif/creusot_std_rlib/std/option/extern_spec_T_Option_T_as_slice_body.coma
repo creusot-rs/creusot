@@ -1,6 +1,7 @@
 use creusot.slice.Slice64
 use creusot.prelude.Any
 use seq.Seq
+use creusot.int.UInt64
 use int.Int
 
 type t_T
@@ -57,6 +58,9 @@ let from_ref_T (s: t_T) (return (x: Slice64.slice t_T)) =
     /\ ([@stop_split] [@expl:from_ref ensures #1] Seq.get (Slice64.view result) 0 = s)}
     (! return {result}) ]
 
+axiom elts_of_seq: forall s: Seq.seq t_T [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+    -> (Slice64.of_seq s).elts = s
+
 predicate inv_Option_T (_1: t_Option_T)
 
 axiom inv_axiom [@rewrite]: forall _1: t_Option_T [inv_Option_T _1]. inv_Option_T _1
@@ -96,9 +100,7 @@ let extern_spec_T_Option_T_as_slice_body_T (self_: t_Option_T) (return (x: Slice
   | bb4 = s0
     [ s0 = bb0'0
       [ bb0'0 = s0'0
-        [ s0'0 = any
-          [ any_ (__arr_temp: Slice64.array t_T) -> (! -{Seq.length __arr_temp.Slice64.elts = 0}-
-            [ &_1 <- __arr_temp ] s1'0) ]
+        [ s0'0 = [ &_1 <- Slice64.of_seq (Seq.empty: Seq.seq t_T) ] s1'0
         | s1'0 = [ &_ret'0 <- _1 ] s2'0
         | s2'0 = _const_ret {_ret'0} ] ]
       [ & _ret'0: Slice64.array t_T = Any.any_l () | & _1: Slice64.array t_T = Any.any_l () ]

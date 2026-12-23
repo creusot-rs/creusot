@@ -24,7 +24,7 @@ use rustc_middle::{
     ty::{self, GenericArg, Ty, TyCtxt, TyKind},
 };
 use rustc_span::Span;
-use rustc_type_ir::IntTy;
+use rustc_type_ir::{IntTy, inherent::Ty as _};
 use why3::{
     Ident, Name,
     declaration::Condition as WCondition,
@@ -171,9 +171,14 @@ impl<'tcx, N: Namer<'tcx>> Lower<'_, 'tcx, N> {
             }
             TermKind::Lit(l) => self.lower_literal(l, term.ty),
             TermKind::SeqLiteral(elts) => {
-                let elts: Box<[Exp]> = elts.iter().map(|elt| self.lower_term(elt)).collect();
-                Exp::qvar(name::seq_create())
-                    .app([Exp::int(elts.len() as i128), Exp::FunLiteral(elts)])
+                let elts = elts.iter().map(|elt| self.lower_term(elt)).collect();
+                let elt_ty = || {
+                    let TyKind::Adt(_, args) = term.ty.kind() else {
+                        unreachable!();
+                    };
+                    self.lower_ty(args.type_at(0))
+                };
+                self.names.seq(elts, elt_ty)
             }
             TermKind::Cast { arg } => {
                 let argty = arg.ty;
@@ -579,7 +584,16 @@ impl<'tcx, N: Namer<'tcx>> Lower<'_, 'tcx, N> {
                 Exp::unit()
             }
             Literal::String(ref string) => Constant::String(string.clone()).into(),
-            Literal::Bytes(ref _bytes) => todo!(),
+            Literal::Bytes(ref bytes) => {
+                let u8_ty = Type::qconstructor(
+                    self.names.in_pre(PreMod::U(rustc_middle::ty::UintTy::U8), "t"),
+                );
+                let bytes: Box<[Exp]> =
+                    bytes.iter().map(|&b| Exp::uint(b as u128).ascribe(u8_ty.clone())).collect();
+                let seq_exp = self.names.seq(bytes, || u8_ty);
+                self.names.elts_of_seq_axiom(Ty::new_u8(self.tcx()));
+                Exp::qvar(self.names.in_pre(PreMod::Slice, "of_seq")).app([seq_exp])
+            }
         }
     }
 }

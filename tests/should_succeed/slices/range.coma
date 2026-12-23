@@ -92,13 +92,25 @@ module M_slice_range_inclusive
 
   meta "rewrite_def" predicate resolve_refmut_slice_u32
 
+  function seq4 (x0: 'a) (x1: 'a) (x2: 'a) (x3: 'a) : Seq.seq 'a
+
+  axiom seq_4_length: forall x0: 'a, x1: 'a, x2: 'a, x3: 'a. Seq.length (seq4 x0 x1 x2 x3) = 4
+
+  axiom seq_4_get_0: forall x0: 'a, x1: 'a, x2: 'a, x3: 'a. Seq.get (seq4 x0 x1 x2 x3) 0 = x0
+
+  axiom seq_4_get_1: forall x0: 'a, x1: 'a, x2: 'a, x3: 'a. Seq.get (seq4 x0 x1 x2 x3) 1 = x1
+
+  axiom seq_4_get_2: forall x0: 'a, x1: 'a, x2: 'a, x3: 'a. Seq.get (seq4 x0 x1 x2 x3) 2 = x2
+
+  axiom seq_4_get_3: forall x0: 'a, x1: 'a, x2: 'a, x3: 'a. Seq.get (seq4 x0 x1 x2 x3) 3 = x3
+
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
 
   let slice_range_inclusive (a: MutBorrow.t (Slice64.slice UInt32.t)) (return (x: ())) =
   {[@stop_split] [@expl:slice_range_inclusive requires] Slice64.view a.current
-    = Seq.create 4 [|0: UInt32.t;0: UInt32.t;0: UInt32.t;0: UInt32.t|]}
+    = seq4 (0: UInt32.t) (0: UInt32.t) (0: UInt32.t) (0: UInt32.t)}
     (! bb0
     [ bb0 = s0
       [ s0 = MutBorrow.borrow_final <Slice64.slice UInt32.t> {a.current} {MutBorrow.get_id a}
@@ -144,6 +156,6 @@ module M_slice_range_inclusive
     | & _16: UInt64.t = Any.any_l ()
     | & _17: bool = Any.any_l () ])
     [ return (result: ()) -> {[@stop_split] [@expl:slice_range_inclusive ensures] Slice64.view a.final
-      = Seq.create 4 [|0: UInt32.t;1: UInt32.t;1: UInt32.t;0: UInt32.t|]}
+      = seq4 (0: UInt32.t) (1: UInt32.t) (1: UInt32.t) (0: UInt32.t)}
       (! return {result}) ]
 end

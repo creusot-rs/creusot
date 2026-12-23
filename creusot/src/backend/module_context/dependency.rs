@@ -27,6 +27,10 @@ pub(crate) enum Dependency<'tcx> {
     PrivateFields(DefId, GenericArgs<'tcx>),
     PrivateResolve(DefId, GenericArgs<'tcx>),
     PrivateTyInv(DefId, GenericArgs<'tcx>),
+    /// Sequence constructor
+    Seq(usize), // FIXME: Add sequence literals to Why3
+    /// Monomorphized axiom `(of_seq s).elts = s` to a fixed type of elements
+    AxiomEltsOfSeq(Ty<'tcx>), // FIXME: Fix the Why3 bug that this avoids
 }
 
 impl<'tcx> Dependency<'tcx> {
@@ -114,6 +118,8 @@ impl<'tcx> Dependency<'tcx> {
             }
             Dependency::PrivateResolve(..) => "resolve__private",
             Dependency::PrivateTyInv(..) => "inv__private",
+            Dependency::Seq(n) => &format!("seq{n}"),
+            Dependency::AxiomEltsOfSeq(_) => return DepName::Unnamed,
         };
         DepName::Named(Ident::fresh_local(base))
     }

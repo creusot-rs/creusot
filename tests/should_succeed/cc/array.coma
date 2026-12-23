@@ -1,11 +1,22 @@
 module M_test_array
-  use creusot.slice.Slice64
   use creusot.int.Int32
+  use creusot.slice.Slice64
   use creusot.prelude.Any
   use creusot.prelude.MutBorrow
   use seq.Seq
   use creusot.int.UInt64
   use int.Int
+
+  function seq2 (x0: 'a) (x1: 'a) : Seq.seq 'a
+
+  axiom seq_2_length: forall x0: 'a, x1: 'a. Seq.length (seq2 x0 x1) = 2
+
+  axiom seq_2_get_0: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 0 = x0
+
+  axiom seq_2_get_1: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 1 = x1
+
+  axiom elts_of_seq: forall s: Seq.seq Int32.t [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
 
   type t_Iter_i32
 
@@ -105,6 +116,12 @@ module M_test_array
       (! return {result}) ]
 
   predicate resolve_Iter_i32 (_1: t_Iter_i32)
+
+  function seq1 (x0: 'a) : Seq.seq 'a
+
+  axiom seq_1_length: forall x0: 'a. Seq.length (seq1 x0) = 1
+
+  axiom seq_1_get_0: forall x0: 'a. Seq.get (seq1 x0) 0 = x0
 
   type t_IntoIter_i32
 
@@ -206,10 +223,7 @@ module M_test_array
     [ bb0 = s0
       [ s0 = bb0'0
         [ bb0'0 = s0'0
-          [ s0'0 = any
-            [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
-              /\ Seq.get __arr_temp.Slice64.elts 1 = (2: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 2}-
-              [ &_1 <- __arr_temp ] s1'0) ]
+          [ s0'0 = [ &_1 <- Slice64.of_seq (seq2 (1: Int32.t) (2: Int32.t)) ] s1'0
           | s1'0 = [ &_ret'0 <- _1 ] s2'0
           | s2'0 = _const_ret {_ret'0} ] ]
         [ & _ret'0: Slice64.array Int32.t = Any.any_l () | & _1: Slice64.array Int32.t = Any.any_l () ]
@@ -261,10 +275,7 @@ module M_test_array
       | s8 = eq_Option_ref_i32 {left_val'1} {right_val'1} (fun (_x: bool) -> [ &_60 <- _x ] s9)
       | s9 = any [ br0 -> {_60 = false} (! bb13) | br1 -> {_60} (! bb12) ] ]
     | bb12 = s0
-      [ s0 = any
-        [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
-          /\ Seq.length __arr_temp.Slice64.elts = 1}-
-          [ &_73 <- __arr_temp ] s1) ]
+      [ s0 = [ &_73 <- Slice64.of_seq (seq1 (1: Int32.t)) ] s1
       | s1 = into_iter_array_i32_1 {_73} (fun (_x: t_IntoIter_i32) -> [ &b <- _x ] s2)
       | s2 = MutBorrow.borrow_mut <t_IntoIter_i32> {b}
           (fun (_bor: MutBorrow.t t_IntoIter_i32) ->
@@ -387,12 +398,23 @@ module M_test_array
     | & _121: Slice64.array Int32.t = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_test_index
-  use creusot.slice.Slice64
   use creusot.int.Int32
+  use creusot.slice.Slice64
   use creusot.prelude.Any
   use creusot.int.UInt64
   use seq.Seq
   use int.Int
+
+  function seq2 (x0: 'a) (x1: 'a) : Seq.seq 'a
+
+  axiom seq_2_length: forall x0: 'a, x1: 'a. Seq.length (seq2 x0 x1) = 2
+
+  axiom seq_2_get_0: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 0 = x0
+
+  axiom seq_2_get_1: forall x0: 'a, x1: 'a. Seq.get (seq2 x0 x1) 1 = x1
+
+  axiom elts_of_seq: forall s: Seq.seq Int32.t [Slice64.of_seq s]. UInt64.in_bounds (Seq.length s)
+      -> (Slice64.of_seq s).elts = s
 
   type t_RangeTo_usize = { end': UInt64.t }
 
@@ -428,6 +450,12 @@ module M_test_index
     [ return (result: Slice64.slice Int32.t) ->
     {[@stop_split] [@expl:index ensures] has_value_RangeTo_usize index (Slice64.view self) result}
       (! return {result}) ]
+
+  function seq1 (x0: 'a) : Seq.seq 'a
+
+  axiom seq_1_length: forall x0: 'a. Seq.length (seq1 x0) = 1
+
+  axiom seq_1_get_0: forall x0: 'a. Seq.get (seq1 x0) 0 = x0
 
   type tup2_ref_slice_i32_ref_array_i32_1 = { f0: Slice64.slice Int32.t; f1: Slice64.array Int32.t }
 
@@ -556,10 +584,7 @@ module M_test_index
     [ bb0 = s0
       [ s0 = bb0'0
         [ bb0'0 = s0'0
-          [ s0'0 = any
-            [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
-              /\ Seq.get __arr_temp.Slice64.elts 1 = (42: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 2}-
-              [ &_1 <- __arr_temp ] s1'0) ]
+          [ s0'0 = [ &_1 <- Slice64.of_seq (seq2 (1: Int32.t) (42: Int32.t)) ] s1'0
           | s1'0 = [ &_ret'0 <- _1 ] s2'0
           | s2'0 = _const_ret {_ret'0} ] ]
         [ & _ret'0: Slice64.array Int32.t = Any.any_l () | & _1: Slice64.array Int32.t = Any.any_l () ]
@@ -568,10 +593,7 @@ module M_test_index
       | s2 = index_array_i32_2 {_50} {_7} (fun (_x: Slice64.slice Int32.t) -> [ &_4 <- _x ] s3)
       | s3 = bb0'0
         [ bb0'0 = s0'0
-          [ s0'0 = any
-            [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
-              /\ Seq.length __arr_temp.Slice64.elts = 1}-
-              [ &_1 <- __arr_temp ] s1'0) ]
+          [ s0'0 = [ &_1 <- Slice64.of_seq (seq1 (1: Int32.t)) ] s1'0
           | s1'0 = [ &_ret'0 <- _1 ] s2'0
           | s2'0 = _const_ret {_ret'0} ] ]
         [ & _ret'0: Slice64.array Int32.t = Any.any_l () | & _1: Slice64.array Int32.t = Any.any_l () ]
@@ -584,10 +606,7 @@ module M_test_index
     | bb3 = s0
       [ s0 = bb0'0
         [ bb0'0 = s0'0
-          [ s0'0 = any
-            [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
-              /\ Seq.get __arr_temp.Slice64.elts 1 = (42: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 2}-
-              [ &_1 <- __arr_temp ] s1'0) ]
+          [ s0'0 = [ &_1 <- Slice64.of_seq (seq2 (1: Int32.t) (42: Int32.t)) ] s1'0
           | s1'0 = [ &_ret'0 <- _1 ] s2'0
           | s2'0 = _const_ret {_ret'0} ] ]
         [ & _ret'0: Slice64.array Int32.t = Any.any_l () | & _1: Slice64.array Int32.t = Any.any_l () ]
@@ -596,10 +615,7 @@ module M_test_index
       | s2 = index_array_i32_2'0 {_48} {_30} (fun (_x: Slice64.slice Int32.t) -> [ &_27 <- _x ] s3)
       | s3 = bb0'0
         [ bb0'0 = s0'0
-          [ s0'0 = any
-            [ any_ (__arr_temp: Slice64.array Int32.t) -> (! -{Seq.get __arr_temp.Slice64.elts 0 = (1: Int32.t)
-              /\ Seq.get __arr_temp.Slice64.elts 1 = (42: Int32.t) /\ Seq.length __arr_temp.Slice64.elts = 2}-
-              [ &_1 <- __arr_temp ] s1'0) ]
+          [ s0'0 = [ &_1 <- Slice64.of_seq (seq2 (1: Int32.t) (42: Int32.t)) ] s1'0
           | s1'0 = [ &_ret'0 <- _1 ] s2'0
           | s2'0 = _const_ret {_ret'0} ] ]
         [ & _ret'0: Slice64.array Int32.t = Any.any_l () | & _1: Slice64.array Int32.t = Any.any_l () ]
