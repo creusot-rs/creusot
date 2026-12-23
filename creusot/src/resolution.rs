@@ -6,8 +6,8 @@ use rustc_infer::{
     traits::{CodegenObligationError, ObligationCause, specialization_graph::Graph},
 };
 use rustc_middle::ty::{
-    self, Const, ConstKind, EarlyBinder, GenericArgs, ParamConst, ParamEnv, ParamEnvAnd, ParamTy,
-    TraitRef, Ty, TyCtxt, TyKind, TypeFoldable, TypeFolder, TypingEnv, TypingMode,
+    self, Const, ConstKind, GenericArgs, ParamConst, ParamEnv, ParamEnvAnd, ParamTy, TraitRef, Ty,
+    TyCtxt, TyKind, TypeFoldable, TypeFolder, TypingEnv, TypingMode,
 };
 use rustc_span::{DUMMY_SP, ErrorGuaranteed};
 use rustc_trait_selection::traits::{ImplSource, InCrate, orphan_check_trait_ref};
@@ -219,10 +219,8 @@ impl<'tcx> TraitResolved<'tcx> {
         } else {
             return TraitResolved::NotATraitItem;
         };
-        let trait_ref = tcx.normalize_erasing_regions(
-            typing_env,
-            EarlyBinder::bind(tcx, trait_ref).instantiate_identity(),
-        );
+        let trait_ref =
+            tcx.normalize_erasing_regions(typing_env, ty::set_aliases_to_non_rigid(tcx, trait_ref));
 
         let source = match select_trait_impl(tcx, typing_env, trait_ref) {
             ImplSelection::Found(source) => source,

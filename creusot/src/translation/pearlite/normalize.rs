@@ -10,7 +10,7 @@ use crate::{
 };
 use rustc_hir::def_id::DefId;
 use rustc_middle::ty::{
-    EarlyBinder, GenericArgs, TypingEnv, normalize_erasing_regions::NormalizationError,
+    GenericArgs, TypingEnv, Unnormalized, normalize_erasing_regions::NormalizationError,
 };
 use rustc_span::{DUMMY_SP, Span};
 
@@ -36,23 +36,28 @@ impl<'tcx> NormalizeError<'tcx> {
     }
 }
 
+/// Resolve trait method calls, inline logic aliases and normalize types in `term`.
+///
+/// Rigid aliases in `term` are kept rigid: if `term` comes from a different
+/// `TypingEnv` (or was not obtained from `EarlyBinder::instantiate`), the caller should
+/// make it non-rigid with `ty::set_aliases_to_non_rigid` first.
 pub(crate) fn try_normalize<'tcx>(
     ctx: &TranslationCtx<'tcx>,
     typing_env: TypingEnv<'tcx>,
-    mut term: Term<'tcx>,
+    term: Unnormalized<'tcx, Term<'tcx>>,
 ) -> Result<Term<'tcx>, NormalizeError<'tcx>> {
+    let mut term = term.skip_normalization();
     NormalizeTerm { typing_env, ctx }.visit_mut_term(&mut term)?;
-    ctx.try_normalize_erasing_regions(
-        typing_env,
-        EarlyBinder::bind(ctx.tcx, term).instantiate_identity(),
-    )
-    .map_err(NormalizeError::Normalize)
+    // The visitor only introduces terms that are already normalized in `typing_env`
+    // (resolved instances, normalized logic aliases), so the rigid markers stay valid.
+    ctx.try_normalize_erasing_regions(typing_env, Unnormalized::new(term))
+        .map_err(NormalizeError::Normalize)
 }
 
 pub(crate) fn normalize<'tcx>(
     ctx: &TranslationCtx<'tcx>,
     typing_env: TypingEnv<'tcx>,
-    term: Term<'tcx>,
+    term: Unnormalized<'tcx, Term<'tcx>>,
 ) -> Term<'tcx> {
     try_normalize(ctx, typing_env, term).unwrap_or_else(|err| err.report(ctx))
 }

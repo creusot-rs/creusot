@@ -1472,14 +1472,12 @@ fn erase_types<'tcx, T: TypeFoldable<TyCtxt<'tcx>>>(
                     if let Some(Some(erasure)) = self.ctx.erasure(fun_id) =>
                 {
                     let tcx = self.cx();
-                    self.cx().normalize_erasing_regions(
+                    tcx.instantiate_and_normalize_erasing_regions(
+                        ty::EarlyBinder::bind(tcx, erasure.def.1)
+                            .instantiate(tcx, args.skip_binder())
+                            .skip_normalization(),
                         self.typing_env,
-                        tcx.type_of(erasure.def.0).instantiate(
-                            tcx,
-                            ty::EarlyBinder::bind(self.cx(), erasure.def.1)
-                                .instantiate(tcx, args.skip_binder())
-                                .skip_normalization(),
-                        ),
+                        tcx.type_of(erasure.def.0),
                     )
                 }
                 _ => t,

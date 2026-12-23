@@ -364,12 +364,18 @@ impl<'tcx> TranslationCtx<'tcx> {
     pub(crate) fn term(&self, def_id: DefId, sort: TermSort<'tcx, '_>) -> TermWithTriggers<'tcx> {
         let mut t = pearlite::from_thir(self, def_id.expect_local(), &mut HashMap::new(), sort)
             .unwrap_or_else(|err| err.raise_fatal());
-        *t.term = pearlite::normalize(self, self.typing_env(def_id), *t.term);
+        // The term's types come from typeck of `def_id`, under the same `ParamEnv` as
+        // `self.typing_env(def_id)` (local items have no extern spec), so their rigid aliases
+        // are still rigid here.
+        *t.term =
+            pearlite::normalize(self, self.typing_env(def_id), ty::Unnormalized::new(*t.term));
         for trigger in &mut t.triggers {
             let t = std::mem::take(&mut trigger.0);
             trigger.0 = t
                 .into_iter()
-                .map(|t| pearlite::normalize(self, self.typing_env(def_id), t))
+                .map(|t| {
+                    pearlite::normalize(self, self.typing_env(def_id), ty::Unnormalized::new(t))
+                })
                 .collect();
         }
         t

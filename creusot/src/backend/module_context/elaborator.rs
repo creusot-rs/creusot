@@ -250,7 +250,8 @@ impl<'a, 'ctx, 'tcx> Expander<'a, 'ctx, 'tcx> {
         let pre_sig = ctx.sig(def_id).clone().instantiate_and_normalize(ctx, subst, typing_env);
 
         // Inline the body of closures
-        let mut decls = vec![Decl::Coma(program::to_why(ctx, &names, name, def_id))];
+        let mut decls =
+            vec![Decl::Coma(program::to_why(ctx, &names, name, def_id, pre_sig.clone()))];
         if !pre_sig.contract.has_user_contract() {
             decls.extend(["'pre", "'post'return"].map(|s| {
                 Decl::Meta(Meta {
@@ -1492,7 +1493,7 @@ fn term<'tcx>(
         Intrinsic::MetadataMatches => metadata_matches_term(ctx, names, subst, inputs),
         _ => {
             let term = EarlyBinder::bind(ctx.tcx, ctx.logic_term(def_id).unwrap().clone());
-            Some(normalize(ctx, typing_env, term.instantiate(ctx.tcx, subst).skip_normalization()))
+            Some(normalize(ctx, typing_env, term.instantiate(ctx.tcx, subst)))
         }
     }
 }
