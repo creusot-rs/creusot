@@ -2275,6 +2275,14 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
       /\ ([@stop_split] [@expl:into_inner ensures] result = self)}
       (! return {result}) ]
   
+  constant any_Guarded_FullBorrow_Perm_PCell_T_PCell_T : t_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  
+  function unwrap_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T (self: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) : t_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+   = match self with
+      | Some x -> x
+      | None -> any_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+      end
+  
   let unwrap_Guarded_FullBorrow_Perm_PCell_T_PCell_T (self: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T)
     (return (x: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T)) =
   {[@stop_split] [@expl:unwrap_Guarded_FullBorrow_Perm_PCell_T_PCell_T requires] ([@stop_split] [@expl:unwrap 'self' type invariant] inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T self)
@@ -2282,7 +2290,8 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
     any
     [ return (result: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) ->
     {[@stop_split] [@expl:unwrap_Guarded_FullBorrow_Perm_PCell_T_PCell_T ensures] ([@stop_split] [@expl:unwrap result type invariant] inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T result)
-      /\ ([@stop_split] [@expl:unwrap ensures] Some result = self)}
+      /\ ([@stop_split] [@expl:unwrap ensures #0] Some result = self)
+      /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T self)}
       (! return {result}) ]
   
   predicate invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =

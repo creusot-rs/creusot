@@ -274,13 +274,21 @@ predicate resolve_refmut_Option_G [@inline:trivial] (_1: MutBorrow.t t_Option_G)
 
 meta "rewrite_def" predicate resolve_refmut_Option_G
 
+constant any_G : t_G
+
+function unwrap_Option_G (self: t_Option_G) : t_G = match self with
+    | Some x -> x
+    | None -> any_G
+    end
+
 let unwrap_G (self: t_Option_G) (return (x: t_G)) =
 {[@stop_split] [@expl:unwrap_G requires] ([@stop_split] [@expl:unwrap 'self' type invariant] inv_Option_G self)
   /\ ([@stop_split] [@expl:unwrap requires] self <> None)}
   any
   [ return (result: t_G) ->
   {[@stop_split] [@expl:unwrap_G ensures] ([@stop_split] [@expl:unwrap result type invariant] inv_G result)
-    /\ ([@stop_split] [@expl:unwrap ensures] Some result = self)}
+    /\ ([@stop_split] [@expl:unwrap ensures #0] Some result = self)
+    /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_G self)}
     (! return {result}) ]
 
 predicate precondition_G (self: t_G) (args: MutBorrow.t t_Committer_AtomicU16_u16_SeqCst_SeqCst)

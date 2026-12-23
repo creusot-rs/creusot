@@ -321,16 +321,28 @@ module M_unwrap [#"spans.rs" 80 0 80 34]
   let%span sspans'0 = "spans.rs" 79 11 79 20
   let%span soption = "../../creusot-std/src/std/option.rs" 137 19 137 23
   let%span soption'0 = "../../creusot-std/src/std/option.rs" 138 34 138 38
+  let%span soption'1 = "../../creusot-std/src/std/option.rs" 139 8 139 43
+  let%span soption'2 = "../../creusot-std/src/std/option.rs" 829 15 829 27
+  let%span soption'3 = "../../creusot-std/src/std/option.rs" 831 8 834 9
   
   use creusot.int.UInt8
   use creusot.prelude.Any
   
   type t_Option_u8 = None | Some UInt8.t
   
+  constant any_u8 : UInt8.t
+  
+  function unwrap_Option_u8 (self: t_Option_u8) : UInt8.t = [%#soption'3] match self with
+      | Some x -> x
+      | None -> any_u8
+      end
+  
   let unwrap_u8 (self: t_Option_u8) (return (x: UInt8.t)) = {[@stop_split] [@expl:unwrap requires] [%#soption] self
     <> None}
     any
-    [ return (result: UInt8.t) -> {[@stop_split] [@expl:unwrap ensures] [%#soption'0] Some result = self}
+    [ return (result: UInt8.t) ->
+    {[@stop_split] [@expl:unwrap_u8 ensures] ([@stop_split] [@expl:unwrap ensures #0] [%#soption'0] Some result = self)
+      /\ ([@stop_split] [@expl:unwrap ensures #1] [%#soption'1] result = unwrap_Option_u8 self)}
       (! return {result}) ]
   
   meta "compute_max_steps" 1000000

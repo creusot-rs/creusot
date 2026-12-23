@@ -22,8 +22,19 @@ module M_test_result
       /\ ([@stop_split] [@expl:ok ensures #1] (exists e: Int32.t. self = Err e) -> result = None)}
       (! return {result}) ]
   
+  constant any_i32 : Int32.t
+  
+  function unwrap_Option_i32 (self: t_Option_i32) : Int32.t = match self with
+      | Some x -> x
+      | None -> any_i32
+      end
+  
   let unwrap_i32 (self: t_Option_i32) (return (x: Int32.t)) = {[@stop_split] [@expl:unwrap requires] self <> None}
-    any [ return (result: Int32.t) -> {[@stop_split] [@expl:unwrap ensures] Some result = self} (! return {result}) ]
+    any
+    [ return (result: Int32.t) ->
+    {[@stop_split] [@expl:unwrap_i32 ensures] ([@stop_split] [@expl:unwrap ensures #0] Some result = self)
+      /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_i32 self)}
+      (! return {result}) ]
   
   let is_none_i32 (self: t_Option_i32) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:is_none ensures] result = (self = None)} (! return {result}) ]
@@ -202,10 +213,19 @@ module M_test_result
   let is_none_Result_i32_i32 (self: t_Option_Result_i32_i32) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:is_none ensures] result = (self = None'0)} (! return {result}) ]
   
+  constant any_Result_i32_i32 : t_Result_i32_i32
+  
+  function unwrap_Option_Result_i32_i32 (self: t_Option_Result_i32_i32) : t_Result_i32_i32 = match self with
+      | Some'0 x -> x
+      | None'0 -> any_Result_i32_i32
+      end
+  
   let unwrap_Result_i32_i32 (self: t_Option_Result_i32_i32) (return (x: t_Result_i32_i32)) =
   {[@stop_split] [@expl:unwrap requires] self <> None'0}
     any
-    [ return (result: t_Result_i32_i32) -> {[@stop_split] [@expl:unwrap ensures] Some'0 result = self}
+    [ return (result: t_Result_i32_i32) ->
+    {[@stop_split] [@expl:unwrap_Result_i32_i32 ensures] ([@stop_split] [@expl:unwrap ensures #0] Some'0 result = self)
+      /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_Result_i32_i32 self)}
       (! return {result}) ]
   
   meta "compute_max_steps" 1000000

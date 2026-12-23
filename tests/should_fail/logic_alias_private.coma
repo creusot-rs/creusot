@@ -1,0 +1,29 @@
+module M_is_zero
+  use creusot.int.Int64
+  use creusot.prelude.Any
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let is_zero (x: Int64.t) (return (x'0: bool)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- x = (0: Int64.t) ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l () | & x: Int64.t = x ])
+    [ return (result: bool) -> {[@stop_split] [@expl:is_zero ensures] result = (x = (0: Int64.t))} (! return {result}) ]
+end
+module M_use_is_zero
+  use creusot.int.Int64
+  use creusot.prelude.Any
+  
+  let is_zero (x: Int64.t) (return (x'0: bool)) = any [ return (result: bool) -> (! return {result}) ]
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let use_is_zero (x: Int64.t) (return (x'0: bool)) = (! bb0
+    [ bb0 = s0 [ s0 = is_zero {x} (fun (_x: bool) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l () | & x: Int64.t = x ])
+    [ return (result: bool) -> {[@stop_split] [@expl:use_is_zero ensures] result = (x = (0: Int64.t))}
+      (! return {result}) ]
+end

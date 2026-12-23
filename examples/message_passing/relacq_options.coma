@@ -1007,13 +1007,22 @@ module M_message_passing
       /\ ([@stop_split] [@expl:take ensures] result = self.current /\ self.final = None'1)}
       (! return {result}) ]
   
+  constant any_AtView_Perm_PCell_i32 : t_AtView_Perm_PCell_i32
+  
+  function unwrap_Option_AtView_Perm_PCell_i32 (self: t_Option_AtView_Perm_PCell_i32) : t_AtView_Perm_PCell_i32 =
+    match self with
+      | Some'1 x -> x
+      | None'1 -> any_AtView_Perm_PCell_i32
+      end
+  
   let unwrap_AtView_Perm_PCell_i32 (self: t_Option_AtView_Perm_PCell_i32) (return (x: t_AtView_Perm_PCell_i32)) =
   {[@stop_split] [@expl:unwrap_AtView_Perm_PCell_i32 requires] ([@stop_split] [@expl:unwrap 'self' type invariant] inv_Option_AtView_Perm_PCell_i32 self)
     /\ ([@stop_split] [@expl:unwrap requires] self <> None'1)}
     any
     [ return (result: t_AtView_Perm_PCell_i32) ->
     {[@stop_split] [@expl:unwrap_AtView_Perm_PCell_i32 ensures] ([@stop_split] [@expl:unwrap result type invariant] inv_AtView_Perm_PCell_i32 result)
-      /\ ([@stop_split] [@expl:unwrap ensures] Some'1 result = self)}
+      /\ ([@stop_split] [@expl:unwrap ensures #0] Some'1 result = self)
+      /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_AtView_Perm_PCell_i32 self)}
       (! return {result}) ]
   
   let sync_Perm_PCell_i32 (self: t_AtView_Perm_PCell_i32) (sync_view: t_SyncView) (return (x: t_Perm_PCell_i32)) =
@@ -1354,10 +1363,21 @@ module M_message_passing
         /\ self.current = Some'3 (r.current) /\ self.final = Some'3 (r.final)))}
       (! return {result}) ]
   
+  constant any_refmut_Perm_PCell_i32 : MutBorrow.t t_Perm_PCell_i32
+  
+  function unwrap_Option_refmut_Perm_PCell_i32 (self: t_Option_refmut_Perm_PCell_i32) : MutBorrow.t t_Perm_PCell_i32 =
+    match self with
+      | Some'4 x -> x
+      | None'4 -> any_refmut_Perm_PCell_i32
+      end
+  
   let unwrap_refmut_Perm_PCell_i32 (self: t_Option_refmut_Perm_PCell_i32) (return (x: MutBorrow.t t_Perm_PCell_i32)) =
   {[@stop_split] [@expl:unwrap requires] self <> None'4}
     any
-    [ return (result: MutBorrow.t t_Perm_PCell_i32) -> {[@stop_split] [@expl:unwrap ensures] Some'4 result = self}
+    [ return (result: MutBorrow.t t_Perm_PCell_i32) ->
+    {[@stop_split] [@expl:unwrap_refmut_Perm_PCell_i32 ensures] ([@stop_split] [@expl:unwrap ensures #0] Some'4 result
+        = self)
+      /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_refmut_Perm_PCell_i32 self)}
       (! return {result}) ]
   
   predicate resolve_closure1 [@inline:trivial] (_1: closure1) = resolve_refmut_Ghost_Resource_Option_Excl_unit _1.c0'3

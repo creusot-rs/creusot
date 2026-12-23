@@ -32,6 +32,13 @@ axiom resolve_axiom [@rewrite]: forall _1: t_Option_T [resolve_Option_T _1]. res
       | Some x0 -> resolve_T x0
       end
 
+constant any_T : t_T
+
+function unwrap_Option_T (self: t_Option_T) : t_T = match self with
+    | Some x -> x
+    | None -> any_T
+    end
+
 meta "compute_max_steps" 1000000
 
 meta "select_lsinst" "all"
@@ -49,5 +56,6 @@ let extern_spec_T_Option_T_unwrap_body_T (self_: t_Option_T) (return (x: t_T)) =
   [ & _ret: t_T = Any.any_l () | & self_: t_Option_T = self_ | & t: t_T = Any.any_l () ])
   [ return (result: t_T) ->
   {[@stop_split] [@expl:extern_spec_T_Option_T_unwrap_body_T ensures] ([@stop_split] [@expl:extern_spec_T_Option_T_unwrap_body result type invariant] inv_T result)
-    /\ ([@stop_split] [@expl:extern_spec_T_Option_T_unwrap_body ensures] Some result = self_)}
+    /\ ([@stop_split] [@expl:extern_spec_T_Option_T_unwrap_body ensures #0] Some result = self_)
+    /\ ([@stop_split] [@expl:extern_spec_T_Option_T_unwrap_body ensures #1] result = unwrap_Option_T self_)}
     (! return {result}) ]

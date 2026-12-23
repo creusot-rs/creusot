@@ -1,0 +1,113 @@
+module M_final_value
+  use creusot.int.Int64
+  use creusot.prelude.Any
+  use creusot.prelude.MutBorrow
+  
+  predicate resolve_refmut_i64 [@inline:trivial] (_1: MutBorrow.t Int64.t) = _1.final = _1.current
+  
+  meta "rewrite_def" predicate resolve_refmut_i64
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let final_value (x: MutBorrow.t Int64.t) (return (x'0: Int64.t)) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &x <- { x with current = (0: Int64.t) } ] s1
+      | s1 = -{resolve_refmut_i64 x}- s2
+      | s2 = [ &_ret <- (0: Int64.t) ] s3
+      | s3 = return {_ret} ] ] [ & _ret: Int64.t = Any.any_l () | & x: MutBorrow.t Int64.t = x ])
+    [ return (result: Int64.t) -> {[@stop_split] [@expl:final_value ensures] result = x.final} (! return {result}) ]
+end
+module M_id
+  use creusot.int.Int64
+  use creusot.prelude.Any
+  
+  function private' (x: Int64.t) : Int64.t = x
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let id (x: Int64.t) (return (x'0: Int64.t)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- x ] s1 | s1 = return {_ret} ] ] [ & _ret: Int64.t = Any.any_l () | & x: Int64.t = x ])
+    [ return (result: Int64.t) -> {[@stop_split] [@expl:id ensures] result = private' x} (! return {result}) ]
+end
+module M_is_odd
+  use creusot.int.Int64
+  use creusot.prelude.Any
+  
+  predicate is_odd (a: Int64.t) = Int64.bw_and a (1: Int64.t) <> (0: Int64.t)
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let is_odd'0 (x: Int64.t) (return (x'0: bool)) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_4 <- Int64.bw_and x (1: Int64.t) ] s1
+      | s1 = [ &_ret <- _4 <> (0: Int64.t) ] s2
+      | s2 = return {_ret} ] ] [ & _ret: bool = Any.any_l () | & x: Int64.t = x | & _4: Int64.t = Any.any_l () ])
+    [ return (result: bool) -> {[@stop_split] [@expl:is_odd ensures] result = is_odd x} (! return {result}) ]
+end
+module M_is_odd_spec
+  use creusot.prelude.Any
+  use creusot.int.Int64
+  
+  predicate is_odd (a: Int64.t) = Int64.bw_and a (1: Int64.t) <> (0: Int64.t)
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let is_odd_spec (x: Int64.t) (return (x'0: ())) = (! bb0
+    [ bb0 = return {_ret} ] [ & _ret: () = Any.any_l () ])
+    [ return (result: ()) -> {[@stop_split] [@expl:is_odd_spec ensures] is_odd x = is_odd x} (! return {result}) ]
+end
+module M_is_zero
+  use creusot.int.Int64
+  use creusot.prelude.Any
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let is_zero (x: Int64.t) (return (x'0: bool)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- x = (0: Int64.t) ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l () | & x: Int64.t = x ])
+    [ return (result: bool) -> {[@stop_split] [@expl:is_zero ensures] ([@stop_split] [@expl:is_zero ensures #0] result
+        = (x = (0: Int64.t)))
+      /\ ([@stop_split] [@expl:is_zero ensures #1] result -> x = (0: Int64.t))}
+      (! return {result}) ]
+end
+module M_is_zero_in_spec
+  use creusot.prelude.Any
+  use creusot.int.Int64
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let is_zero_in_spec (x: Int64.t) (return (x'0: ())) = (! bb0
+    [ bb0 = return {_ret} ] [ & _ret: () = Any.any_l () ])
+    [ return (result: ()) -> {[@stop_split] [@expl:is_zero_in_spec ensures] (x = (0: Int64.t)) = (x = (0: Int64.t))}
+      (! return {result}) ]
+end
+module M_use_is_zero
+  use creusot.int.Int64
+  use creusot.prelude.Any
+  
+  let is_zero (x: Int64.t) (return (x'0: bool)) = any
+    [ return (result: bool) -> {[@stop_split] [@expl:is_zero ensures #1] result -> x = (0: Int64.t)}
+      (! return {result}) ]
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let use_is_zero (x: Int64.t) (return (x'0: bool)) = (! bb0
+    [ bb0 = s0 [ s0 = is_zero {x} (fun (_x: bool) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l () | & x: Int64.t = x ])
+    [ return (result: bool) -> {[@stop_split] [@expl:use_is_zero ensures] result -> x = (0: Int64.t)}
+      (! return {result}) ]
+end

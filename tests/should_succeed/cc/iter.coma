@@ -193,9 +193,20 @@ module M_test_filter
   
   meta "rewrite_def" predicate resolve_refmut_Filter_Iter_bool_closure0
   
+  constant any_ref_bool : bool
+  
+  function unwrap_Option_ref_bool (self: t_Option_ref_bool) : bool = match self with
+      | Some x -> x
+      | None -> any_ref_bool
+      end
+  
   let unwrap_ref_bool (self: t_Option_ref_bool) (return (x: bool)) = {[@stop_split] [@expl:unwrap requires] self
     <> None}
-    any [ return (result: bool) -> {[@stop_split] [@expl:unwrap ensures] Some result = self} (! return {result}) ]
+    any
+    [ return (result: bool) ->
+    {[@stop_split] [@expl:unwrap_ref_bool ensures] ([@stop_split] [@expl:unwrap ensures #0] Some result = self)
+      /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_ref_bool self)}
+      (! return {result}) ]
   
   type tup2_ref_ref_bool_ref_ref_bool = { f0: bool; f1: bool }
   
@@ -584,8 +595,20 @@ module M_test_filter_map
   
   meta "rewrite_def" predicate resolve_refmut_FilterMap_Iter_bool_closure0
   
+  predicate any_bool
+  
+  predicate unwrap_Option_bool (self: t_Option_bool) =
+    match self with
+      | Some x -> x
+      | None -> any_bool
+      end
+  
   let unwrap_bool (self: t_Option_bool) (return (x: bool)) = {[@stop_split] [@expl:unwrap requires] self <> None}
-    any [ return (result: bool) -> {[@stop_split] [@expl:unwrap ensures] Some result = self} (! return {result}) ]
+    any
+    [ return (result: bool) ->
+    {[@stop_split] [@expl:unwrap_bool ensures] ([@stop_split] [@expl:unwrap ensures #0] Some result = self)
+      /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_bool self)}
+      (! return {result}) ]
   
   type tup2_ref_bool_ref_bool = { f0: bool; f1: bool }
   

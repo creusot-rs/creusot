@@ -71,6 +71,7 @@ attribute_functions! {
     [creusot::decl::trusted_terminates]         => is_trusted_terminates
     [creusot::decl::new_namespace]              => is_new_namespace
     [creusot::decl::open_inv_result]            => is_open_inv_result
+    [creusot::decl::private_alias]              => is_private_alias
     [creusot::extern_spec]                      => is_extern_spec
     [creusot::extern_type]                      => is_extern_type
     [creusot::trusted_trivial_if_param_trivial] => is_trivial_if_param_trivial

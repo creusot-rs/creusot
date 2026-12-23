@@ -1,0 +1,68 @@
+module M_is_nonzero
+  use creusot.int.Int64
+  use creusot.prelude.Any
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let is_nonzero (x: Int64.t) (return (x'0: bool)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- x <> (0: Int64.t) ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l () | & x: Int64.t = x ])
+    [ return (result: bool) -> {[@stop_split] [@expl:is_nonzero ensures] result = (x <> (0: Int64.t))}
+      (! return {result}) ]
+end
+module M_or
+  use creusot.prelude.Any
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let or (a: bool) (b: bool) (return (x: bool)) = (! bb0
+    [ bb0 = any [ br0 -> {a = false} (! bb2) | br1 -> {a} (! bb1) ]
+    | bb1 = s0 [ s0 = [ &_ret <- true ] s1 | s1 = return {_ret} ]
+    | bb2 = s0 [ s0 = [ &_ret <- b ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l () | & a: bool = a | & b: bool = b ])
+    [ return (result: bool) -> {[@stop_split] [@expl:or ensures] result = (a \/ b)} (! return {result}) ]
+end
+module M_use_both
+  use creusot.int.Int64
+  use creusot.prelude.Any
+  
+  let is_nonzero (x: Int64.t) (return (x'0: bool)) = any
+    [ return (result: bool) -> {[@stop_split] [@expl:is_nonzero ensures] result = (x <> (0: Int64.t))}
+      (! return {result}) ]
+  
+  let or (a: bool) (b: bool) (return (x: bool)) = any
+    [ return (result: bool) -> {[@stop_split] [@expl:or ensures] result = (a \/ b)} (! return {result}) ]
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let use_both (x: Int64.t) (b: bool) (return (x'0: bool)) = (! bb0
+    [ bb0 = s0
+      [ s0 = is_nonzero {x} (fun (_x: bool) -> [ &_6 <- _x ] s1)
+      | s1 = or {_6} {b} (fun (_x: bool) -> [ &_ret <- _x ] s2)
+      | s2 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l () | & x: Int64.t = x | & b: bool = b | & _6: bool = Any.any_l () ])
+    [ return (result: bool) -> {[@stop_split] [@expl:use_both ensures] result = (x <> (0: Int64.t) \/ b)}
+      (! return {result}) ]
+end
+module M_use_in_spec
+  use creusot.prelude.Any
+  use creusot.int.Int64
+  
+  meta "compute_max_steps" 1000000
+  
+  meta "select_lsinst" "all"
+  
+  let use_in_spec (x: Int64.t) (b: bool) (return (x'0: ())) = (! bb0
+    [ bb0 = return {_ret} ] [ & _ret: () = Any.any_l () ])
+    [ return (result: ()) -> {[@stop_split] [@expl:use_in_spec ensures] ([@stop_split] [@expl:use_in_spec ensures #0] (x
+          <> (0: Int64.t))
+        = (x <> (0: Int64.t)))
+      /\ ([@stop_split] [@expl:use_in_spec ensures #1] (false \/ b) = b)}
+      (! return {result}) ]
+end

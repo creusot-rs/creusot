@@ -97,13 +97,26 @@ let get_K (self: t_FMap_K_V) (key: t_K) (return (x: t_Option_ref_V)) =
     /\ ([@stop_split] [@expl:get ensures] result = map_Option_V (lookup_K self key) (fun (v: t_V) -> v))}
     (! return {result}) ]
 
+function such_that_ref_V (p: Map.map t_V bool) : t_V
+
+axiom such_that_ref_V_spec: forall p: Map.map t_V bool [such_that_ref_V p]. (exists x: t_V. (@) p x)
+    -> (@) p (such_that_ref_V p)
+
+constant any_ref_V: t_V = such_that_ref_V (fun (_0: t_V) -> true)
+
+function unwrap_Option_ref_V (self: t_Option_ref_V) : t_V = match self with
+    | Some x -> x
+    | None -> any_ref_V
+    end
+
 let unwrap_ref_V (self: t_Option_ref_V) (return (x: t_V)) =
 {[@stop_split] [@expl:unwrap_ref_V requires] ([@stop_split] [@expl:unwrap 'self' type invariant] inv_Option_ref_V self)
   /\ ([@stop_split] [@expl:unwrap requires] self <> None)}
   any
   [ return (result: t_V) ->
   {[@stop_split] [@expl:unwrap_ref_V ensures] ([@stop_split] [@expl:unwrap result type invariant] inv_ref_V result)
-    /\ ([@stop_split] [@expl:unwrap ensures] Some result = self)}
+    /\ ([@stop_split] [@expl:unwrap ensures #0] Some result = self)
+    /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_ref_V self)}
     (! return {result}) ]
 
 meta "compute_max_steps" 1000000

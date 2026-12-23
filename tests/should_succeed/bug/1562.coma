@@ -71,13 +71,21 @@ module M_impl_List_T__foo (* List<T> *)
   
   meta "rewrite_def" predicate resolve_refmut_List_T
   
+  constant any_Node_T : t_Node_T
+  
+  function unwrap_Option_Node_T (self: t_Option_Node_T) : t_Node_T = match self with
+      | Some x -> x
+      | None -> any_Node_T
+      end
+  
   let unwrap_Node_T (self: t_Option_Node_T) (return (x: t_Node_T)) =
   {[@stop_split] [@expl:unwrap_Node_T requires] ([@stop_split] [@expl:unwrap 'self' type invariant] inv_Option_Node_T self)
     /\ ([@stop_split] [@expl:unwrap requires] self <> None)}
     any
     [ return (result: t_Node_T) ->
     {[@stop_split] [@expl:unwrap_Node_T ensures] ([@stop_split] [@expl:unwrap result type invariant] inv_Node_T result)
-      /\ ([@stop_split] [@expl:unwrap ensures] Some result = self)}
+      /\ ([@stop_split] [@expl:unwrap ensures #0] Some result = self)
+      /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_Node_T self)}
       (! return {result}) ]
   
   predicate resolve_Rc_PCell_List_T_Global (_1: t_Rc_PCell_List_T_Global)

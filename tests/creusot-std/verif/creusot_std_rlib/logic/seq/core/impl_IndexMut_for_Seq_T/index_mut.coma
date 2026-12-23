@@ -3,6 +3,7 @@
 use creusot.prelude.MutBorrow
 use creusot.prelude.Any
 use seq.Seq
+use map.Map
 use int.Int
 
 type t_T
@@ -82,13 +83,27 @@ let get_mut_T (self: MutBorrow.t (Seq.seq t_T)) (index: int) (return (x: t_Optio
     /\ ([@stop_split] [@expl:get_mut ensures #2] Seq.length self.current = Seq.length self.final)}
     (! return {result}) ]
 
+function such_that_refmut_T (p: Map.map (MutBorrow.t t_T) bool) : MutBorrow.t t_T
+
+axiom such_that_refmut_T_spec:
+  forall p: Map.map (MutBorrow.t t_T) bool [such_that_refmut_T p]. (exists x: MutBorrow.t t_T. (@) p x)
+    -> (@) p (such_that_refmut_T p)
+
+constant any_refmut_T: MutBorrow.t t_T = such_that_refmut_T (fun (_0: MutBorrow.t t_T) -> true)
+
+function unwrap_Option_refmut_T (self: t_Option_refmut_T) : MutBorrow.t t_T = match self with
+    | Some x -> x
+    | None -> any_refmut_T
+    end
+
 let unwrap_refmut_T (self: t_Option_refmut_T) (return (x: MutBorrow.t t_T)) =
 {[@stop_split] [@expl:unwrap_refmut_T requires] ([@stop_split] [@expl:unwrap 'self' type invariant] inv_Option_refmut_T self)
   /\ ([@stop_split] [@expl:unwrap requires] self <> None)}
   any
   [ return (result: MutBorrow.t t_T) ->
   {[@stop_split] [@expl:unwrap_refmut_T ensures] ([@stop_split] [@expl:unwrap result type invariant] inv_refmut_T result)
-    /\ ([@stop_split] [@expl:unwrap ensures] Some result = self)}
+    /\ ([@stop_split] [@expl:unwrap ensures #0] Some result = self)
+    /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_refmut_T self)}
     (! return {result}) ]
 
 predicate resolve_refmut_T [@inline:trivial] (_1: MutBorrow.t t_T) = _1.final = _1.current

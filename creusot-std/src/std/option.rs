@@ -37,7 +37,7 @@ extern_spec! {
     impl<T> Option<T> {
         #[check(ghost)]
         #[erasure]
-        #[ensures(result == (*self != None))]
+        #[logic_alias(*self != None)]
         fn is_some(&self) -> bool {
             match *self {
                 Some(_) => true,
@@ -60,7 +60,7 @@ extern_spec! {
 
         #[check(ghost)]
         #[erasure]
-        #[ensures(result == (*self == None))]
+        #[logic_alias(*self == None)]
         fn is_none(&self) -> bool {
             !self.is_some()
         }
@@ -136,6 +136,7 @@ extern_spec! {
         #[check(ghost)]
         #[requires(self != None)]
         #[ensures(Some(result) == self)]
+        #[logic_alias(self.unwrap_logic())]
         fn unwrap(self) -> T {
             match self {
                 None => panic!(),

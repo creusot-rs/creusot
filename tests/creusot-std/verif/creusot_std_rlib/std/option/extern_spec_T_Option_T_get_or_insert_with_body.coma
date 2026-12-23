@@ -94,13 +94,21 @@ let as_mut_T (self: MutBorrow.t t_Option_T) (return (x: t_Option_refmut_T)) =
       /\ self.current = Some (r.current) /\ self.final = Some (r.final)))}
     (! return {result}) ]
 
+constant any_refmut_T : MutBorrow.t t_T
+
+function unwrap_Option_refmut_T (self: t_Option_refmut_T) : MutBorrow.t t_T = match self with
+    | Some'0 x -> x
+    | None'0 -> any_refmut_T
+    end
+
 let unwrap_refmut_T (self: t_Option_refmut_T) (return (x: MutBorrow.t t_T)) =
 {[@stop_split] [@expl:unwrap_refmut_T requires] ([@stop_split] [@expl:unwrap 'self' type invariant] inv_Option_refmut_T self)
   /\ ([@stop_split] [@expl:unwrap requires] self <> None'0)}
   any
   [ return (result: MutBorrow.t t_T) ->
   {[@stop_split] [@expl:unwrap_refmut_T ensures] ([@stop_split] [@expl:unwrap result type invariant] inv_refmut_T result)
-    /\ ([@stop_split] [@expl:unwrap ensures] Some'0 result = self)}
+    /\ ([@stop_split] [@expl:unwrap ensures #0] Some'0 result = self)
+    /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_refmut_T self)}
     (! return {result}) ]
 
 predicate resolve_refmut_Option_T [@inline:trivial] (_1: MutBorrow.t t_Option_T) = _1.final = _1.current

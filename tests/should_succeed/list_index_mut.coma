@@ -112,10 +112,21 @@ module M_index_mut
         /\ self.current = Some (r.current) /\ self.final = Some (r.final)))}
       (! return {result}) ]
   
+  constant any_refmut_Box_List_Global : MutBorrow.t t_List
+  
+  function unwrap_Option_refmut_Box_List_Global (self: t_Option_refmut_Box_List_Global) : MutBorrow.t t_List =
+    match self with
+      | Some'1 x -> x
+      | None'1 -> any_refmut_Box_List_Global
+      end
+  
   let unwrap_refmut_Box_List_Global (self: t_Option_refmut_Box_List_Global) (return (x: MutBorrow.t t_List)) =
   {[@stop_split] [@expl:unwrap requires] self <> None'1}
     any
-    [ return (result: MutBorrow.t t_List) -> {[@stop_split] [@expl:unwrap ensures] Some'1 result = self}
+    [ return (result: MutBorrow.t t_List) ->
+    {[@stop_split] [@expl:unwrap_refmut_Box_List_Global ensures] ([@stop_split] [@expl:unwrap ensures #0] Some'1 result
+        = self)
+      /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_refmut_Box_List_Global self)}
       (! return {result}) ]
   
   predicate resolve_refmut_List [@inline:trivial] (_1: MutBorrow.t t_List) = _1.final = _1.current

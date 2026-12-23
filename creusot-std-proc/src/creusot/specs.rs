@@ -89,7 +89,29 @@ pub fn ensures(attr: TS1, tokens: TS1) -> TS1 {
     ensures_inner(attr, tokens, None)
 }
 
-fn ensures_inner(attr: TS1, tokens: TS1, has_logic_alias: Option<bool>) -> TS1 {
+/// Options of a `logic_alias` or `prophetic_alias` attribute.
+#[derive(Clone, Copy)]
+struct AliasKind {
+    prophetic: bool,
+    /// `private` aliases are checked, but are not part of the contract seen by callers.
+    private: bool,
+}
+
+impl AliasKind {
+    fn attrs(self, span: Span, name_tag: &str) -> TokenStream {
+        let mut attrs = if self.prophetic {
+            quote_spanned! { span => #[creusot::decl::prophetic_alias = #name_tag] }
+        } else {
+            quote_spanned! { span => #[creusot::decl::logic_alias = #name_tag] }
+        };
+        if self.private {
+            attrs.extend(quote_spanned! { span => #[creusot::decl::private_alias] });
+        }
+        attrs
+    }
+}
+
+fn ensures_inner(attr: TS1, tokens: TS1, has_logic_alias: Option<AliasKind>) -> TS1 {
     const ENSURES_LEN: usize = "#[ensures(".len();
     let documentation = document_spec("ensures", doc::LogicBody::term(ENSURES_LEN, attr.clone()));
 
@@ -158,15 +180,8 @@ fn ensures_inner(attr: TS1, tokens: TS1, has_logic_alias: Option<bool>) -> TS1 {
             let attrs = std::mem::take(&mut fn_or_meth.attrs);
 
             let logic_alias = match has_logic_alias {
-                Some(true) => {
-                    quote_spanned! { ensures_tokens.span() => #[creusot::decl::prophetic_alias = #name_tag] }
-                }
-                Some(false) => {
-                    quote_spanned! { ensures_tokens.span() => #[creusot::decl::logic_alias = #name_tag] }
-                }
-                None => {
-                    quote!()
-                }
+                Some(kind) => kind.attrs(ensures_tokens.span(), &name_tag),
+                None => quote!(),
             };
 
             let mut companion = TokenStream::new();
@@ -206,15 +221,8 @@ fn ensures_inner(attr: TS1, tokens: TS1, has_logic_alias: Option<bool>) -> TS1 {
                 fn_spec_item(ens_name.clone(), FnSpecResultKind::NoResult, ens_body);
 
             let logic_alias = match has_logic_alias {
-                Some(true) => {
-                    quote_spanned! { ensures_tokens.span() => #[creusot::decl::prophetic_alias = #name_tag] }
-                }
-                Some(false) => {
-                    quote_spanned! { ensures_tokens.span() => #[creusot::decl::logic_alias = #name_tag] }
-                }
-                None => {
-                    quote!()
-                }
+                Some(kind) => kind.attrs(ensures_tokens.span(), &name_tag),
+                None => quote!(),
             };
 
             let attrs = std::mem::take(&mut item.attrs);
@@ -329,7 +337,23 @@ pub fn bitwise_proof(_: TS1, tokens: TS1) -> TS1 {
     })
 }
 
+/// Strip a leading `private` keyword from the attribute of `logic_alias`.
+///
+/// `private` alone is not stripped: it is then the path to a logic function named `private`.
+fn strip_private(attr: TS1) -> (bool, TS1) {
+    let tokens: TokenStream = attr.clone().into();
+    let mut iter = tokens.into_iter();
+    match iter.next() {
+        Some(proc_macro2::TokenTree::Ident(id)) if id == "private" => {
+            let rest: TokenStream = iter.collect();
+            if rest.is_empty() { (false, attr) } else { (true, rest.into()) }
+        }
+        _ => (false, attr),
+    }
+}
+
 fn logic_alias_inner(attr: TS1, tokens: TS1, is_prophetic: bool) -> TS1 {
+    let (is_private, attr) = strip_private(attr);
     let ensures_contract = {
         match syn::parse::<Term>(attr.clone()) {
             Ok(Term::Path(logic_path)) => {
@@ -349,7 +373,7 @@ fn logic_alias_inner(attr: TS1, tokens: TS1, is_prophetic: bool) -> TS1 {
                 quote!(result == #logic_path(#(#args), *)).into()
             }
             Ok(term) => {
-                quote!(result == #term)
+                quote!(result == (#term))
             }
             r => {
                 let span = r.map_or_else(|t| t.span(), |e| e.span());
@@ -365,7 +389,11 @@ fn logic_alias_inner(attr: TS1, tokens: TS1, is_prophetic: bool) -> TS1 {
         }
     };
 
-    ensures_inner(ensures_contract.into(), tokens, Some(is_prophetic))
+    ensures_inner(
+        ensures_contract.into(),
+        tokens,
+        Some(AliasKind { prophetic: is_prophetic, private: is_private }),
+    )
 }
 
 pub fn logic_alias(attr: TS1, tokens: TS1) -> TS1 {

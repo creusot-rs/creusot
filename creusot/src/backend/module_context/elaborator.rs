@@ -162,6 +162,8 @@ impl<'a, 'ctx, 'tcx> Expander<'a, 'ctx, 'tcx> {
         let name = names.dependency(dep).ident();
 
         let mut pre_sig = ctx.sig(def_id).clone().instantiate_and_normalize(ctx, subst, typing_env);
+        // Callers do not see the postcondition of a `private` logic alias.
+        pre_sig.contract.erase_private_alias();
 
         if matches!(ctx.intrinsic(def_id), Intrinsic::GhostDeref | Intrinsic::GhostDerefMut) {
             // If `Ghost::deref`` or `Ghost::deref_mut` are called direclty, then
@@ -1081,6 +1083,7 @@ fn post_fndef<'tcx>(
     }
 
     let mut sig = ctx.sig(did).clone().instantiate_and_normalize(ctx, subst, names.typing_env());
+    sig.contract.erase_private_alias();
     sig_add_type_invariant_spec(ctx, names.typing_env(), names.source_id(), &mut sig, did);
     let post = sig.contract.ensures_conj(ctx.tcx);
     let pattern = Pattern::tuple(

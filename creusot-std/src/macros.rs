@@ -348,15 +348,44 @@ pub use base_macros::logic;
 /// ```
 /// use creusot_std::prelude::*;
 ///
-/// #[logic_alias(forall<i, j> 0 <= i && && i < j && j < elems@.len() ==> elems@[i] <= elems@[j])]
+/// #[logic_alias(forall<i, j> 0 <= i && i < j && j < elems@.len() ==> elems@[i] <= elems@[j])]
 /// fn is_sorted(elems: &[i64]) -> bool {
 ///     // ...
 /// # true
 /// }
 /// ```
+///
+/// ## Private aliases
+///
+/// By default, a logic alias adds the postcondition `result == alias` to the contract of the
+/// function. Prefixing the alias with `private` still checks this postcondition against the
+/// body of the function, but erases it from the contract seen by callers: program callers
+/// only see the other clauses of the contract. The alias can still be used in logic.
+///
+/// ```
+/// use creusot_std::prelude::*;
+///
+/// #[logic_alias(private x == 0i64)]
+/// #[ensures(result ==> x == 0i64)]
+/// fn is_zero(x: i64) -> bool {
+///     x == 0
+/// }
+///
+/// // Callers of `is_zero` only know `result ==> x == 0i64`.
+/// #[ensures(result ==> x == 0i64)]
+/// fn use_is_zero(x: i64) -> bool {
+///     is_zero(x)
+/// }
+///
+/// // In logic, `is_zero(x)` means `x == 0i64`.
+/// #[ensures(is_zero(x) == (x == 0i64))]
+/// fn is_zero_in_spec(x: i64) {}
+/// ```
 pub use base_macros::logic_alias;
 
-/// Same as `logic_alias`, but the alias is a prophetic term
+/// Same as `logic_alias`, but the alias is a prophetic term.
+///
+/// It also accepts the `private` modifier: `#[prophetic_alias(private term)]`.
 pub use base_macros::prophetic_alias;
 
 /// Inserts a *logical* assertion into the code

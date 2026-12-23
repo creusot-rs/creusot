@@ -1195,13 +1195,22 @@ module M_message_passing
       /\ ([@stop_split] [@expl:take ensures] result = self.current /\ self.final = None'1)}
       (! return {result}) ]
   
+  constant any_AtView_Perm_PCell_i32 : t_AtView_Perm_PCell_i32
+  
+  function unwrap_Option_AtView_Perm_PCell_i32 (self: t_Option_AtView_Perm_PCell_i32) : t_AtView_Perm_PCell_i32 =
+    match self with
+      | Some'1 x -> x
+      | None'1 -> any_AtView_Perm_PCell_i32
+      end
+  
   let unwrap_AtView_Perm_PCell_i32 (self: t_Option_AtView_Perm_PCell_i32) (return (x: t_AtView_Perm_PCell_i32)) =
   {[@stop_split] [@expl:unwrap_AtView_Perm_PCell_i32 requires] ([@stop_split] [@expl:unwrap 'self' type invariant] inv_Option_AtView_Perm_PCell_i32 self)
     /\ ([@stop_split] [@expl:unwrap requires] self <> None'1)}
     any
     [ return (result: t_AtView_Perm_PCell_i32) ->
     {[@stop_split] [@expl:unwrap_AtView_Perm_PCell_i32 ensures] ([@stop_split] [@expl:unwrap result type invariant] inv_AtView_Perm_PCell_i32 result)
-      /\ ([@stop_split] [@expl:unwrap ensures] Some'1 result = self)}
+      /\ ([@stop_split] [@expl:unwrap ensures #0] Some'1 result = self)
+      /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_AtView_Perm_PCell_i32 self)}
       (! return {result}) ]
   
   predicate invariant_refmut_Ghost_Option_AtView_Perm_PCell_i32 [@inline:trivial] (self: MutBorrow.t t_Option_AtView_Perm_PCell_i32) =
@@ -1638,10 +1647,19 @@ module M_message_passing
     [ return (result: t_Option_AcquireSyncView) -> {[@stop_split] [@expl:deref ensures] result = self}
       (! return {result}) ]
   
+  constant any_AcquireSyncView : t_AcquireSyncView
+  
+  function unwrap_Option_AcquireSyncView (self: t_Option_AcquireSyncView) : t_AcquireSyncView = match self with
+      | Some'3 x -> x
+      | None'3 -> any_AcquireSyncView
+      end
+  
   let unwrap_AcquireSyncView (self: t_Option_AcquireSyncView) (return (x: t_AcquireSyncView)) =
   {[@stop_split] [@expl:unwrap requires] self <> None'3}
     any
-    [ return (result: t_AcquireSyncView) -> {[@stop_split] [@expl:unwrap ensures] Some'3 result = self}
+    [ return (result: t_AcquireSyncView) ->
+    {[@stop_split] [@expl:unwrap_AcquireSyncView ensures] ([@stop_split] [@expl:unwrap ensures #0] Some'3 result = self)
+      /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_AcquireSyncView self)}
       (! return {result}) ]
   
   let new_AcquireSyncView (x: t_AcquireSyncView) (return (x'0: t_AcquireSyncView)) = any

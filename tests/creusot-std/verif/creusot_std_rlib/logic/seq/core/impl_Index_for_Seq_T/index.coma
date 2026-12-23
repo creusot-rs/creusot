@@ -2,6 +2,7 @@
 
 use creusot.prelude.Any
 use seq.Seq
+use map.Map
 use int.Int
 
 type t_T
@@ -52,13 +53,26 @@ let get_T (self: Seq.seq t_T) (index: int) (return (x: t_Option_ref_T)) =
     = (if 0 <= index /\ index < Seq.length self then Some (Seq.get self index) else None))}
     (! return {result}) ]
 
+function such_that_ref_T (p: Map.map t_T bool) : t_T
+
+axiom such_that_ref_T_spec: forall p: Map.map t_T bool [such_that_ref_T p]. (exists x: t_T. (@) p x)
+    -> (@) p (such_that_ref_T p)
+
+constant any_ref_T: t_T = such_that_ref_T (fun (_0: t_T) -> true)
+
+function unwrap_Option_ref_T (self: t_Option_ref_T) : t_T = match self with
+    | Some x -> x
+    | None -> any_ref_T
+    end
+
 let unwrap_ref_T (self: t_Option_ref_T) (return (x: t_T)) =
 {[@stop_split] [@expl:unwrap_ref_T requires] ([@stop_split] [@expl:unwrap 'self' type invariant] inv_Option_ref_T self)
   /\ ([@stop_split] [@expl:unwrap requires] self <> None)}
   any
   [ return (result: t_T) ->
   {[@stop_split] [@expl:unwrap_ref_T ensures] ([@stop_split] [@expl:unwrap result type invariant] inv_ref_T result)
-    /\ ([@stop_split] [@expl:unwrap ensures] Some result = self)}
+    /\ ([@stop_split] [@expl:unwrap ensures #0] Some result = self)
+    /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_ref_T self)}
     (! return {result}) ]
 
 meta "compute_max_steps" 1000000

@@ -959,10 +959,21 @@ module M_message_passing
         /\ self.current = Some'0 (r.current) /\ self.final = Some'0 (r.final)))}
       (! return {result}) ]
   
+  constant any_refmut_Perm_PCell_i32 : MutBorrow.t t_Perm_PCell_i32
+  
+  function unwrap_Option_refmut_Perm_PCell_i32 (self: t_Option_refmut_Perm_PCell_i32) : MutBorrow.t t_Perm_PCell_i32 =
+    match self with
+      | Some'2 x -> x
+      | None'2 -> any_refmut_Perm_PCell_i32
+      end
+  
   let unwrap_refmut_Perm_PCell_i32 (self: t_Option_refmut_Perm_PCell_i32) (return (x: MutBorrow.t t_Perm_PCell_i32)) =
   {[@stop_split] [@expl:unwrap requires] self <> None'2}
     any
-    [ return (result: MutBorrow.t t_Perm_PCell_i32) -> {[@stop_split] [@expl:unwrap ensures] Some'2 result = self}
+    [ return (result: MutBorrow.t t_Perm_PCell_i32) ->
+    {[@stop_split] [@expl:unwrap_refmut_Perm_PCell_i32 ensures] ([@stop_split] [@expl:unwrap ensures #0] Some'2 result
+        = self)
+      /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_refmut_Perm_PCell_i32 self)}
       (! return {result}) ]
   
   predicate resolve_closure1 [@inline:trivial] (_1: closure1) = resolve_refmut_Ghost_Resource_Option_Excl_unit _1.c0'3

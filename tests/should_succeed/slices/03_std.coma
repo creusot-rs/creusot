@@ -197,9 +197,20 @@ module M_check_iter
         end}
       (! return {result}) ]
   
+  constant any_ref_i32 : Int32.t
+  
+  function unwrap_Option_ref_i32 (self: t_Option_ref_i32) : Int32.t = match self with
+      | Some'0 x -> x
+      | None'0 -> any_ref_i32
+      end
+  
   let unwrap_ref_i32 (self: t_Option_ref_i32) (return (x: Int32.t)) = {[@stop_split] [@expl:unwrap requires] self
     <> None'0}
-    any [ return (result: Int32.t) -> {[@stop_split] [@expl:unwrap ensures] Some'0 result = self} (! return {result}) ]
+    any
+    [ return (result: Int32.t) ->
+    {[@stop_split] [@expl:unwrap_ref_i32 ensures] ([@stop_split] [@expl:unwrap ensures #0] Some'0 result = self)
+      /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_ref_i32 self)}
+      (! return {result}) ]
   
   let next_Iter_i32 (self: MutBorrow.t t_Iter_i32) (return (x: t_Option_ref_i32)) =
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Iter_i32 self}
@@ -667,10 +678,19 @@ module M_check_iter_mut
         end}
       (! return {result}) ]
   
+  constant any_refmut_i32 : MutBorrow.t Int32.t
+  
+  function unwrap_Option_refmut_i32 (self: t_Option_refmut_i32) : MutBorrow.t Int32.t = match self with
+      | Some'0 x -> x
+      | None'0 -> any_refmut_i32
+      end
+  
   let unwrap_refmut_i32 (self: t_Option_refmut_i32) (return (x: MutBorrow.t Int32.t)) =
   {[@stop_split] [@expl:unwrap requires] self <> None'0}
     any
-    [ return (result: MutBorrow.t Int32.t) -> {[@stop_split] [@expl:unwrap ensures] Some'0 result = self}
+    [ return (result: MutBorrow.t Int32.t) ->
+    {[@stop_split] [@expl:unwrap_refmut_i32 ensures] ([@stop_split] [@expl:unwrap ensures #0] Some'0 result = self)
+      /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_refmut_i32 self)}
       (! return {result}) ]
   
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
@@ -876,10 +896,19 @@ module M_check_iter_mut_as_slice
         end}
       (! return {result}) ]
   
+  constant any_refmut_i32 : MutBorrow.t Int32.t
+  
+  function unwrap_Option_refmut_i32 (self: t_Option_refmut_i32) : MutBorrow.t Int32.t = match self with
+      | Some x -> x
+      | None -> any_refmut_i32
+      end
+  
   let unwrap_refmut_i32 (self: t_Option_refmut_i32) (return (x: MutBorrow.t Int32.t)) =
   {[@stop_split] [@expl:unwrap requires] self <> None}
     any
-    [ return (result: MutBorrow.t Int32.t) -> {[@stop_split] [@expl:unwrap ensures] Some result = self}
+    [ return (result: MutBorrow.t Int32.t) ->
+    {[@stop_split] [@expl:unwrap_refmut_i32 ensures] ([@stop_split] [@expl:unwrap ensures #0] Some result = self)
+      /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_refmut_i32 self)}
       (! return {result}) ]
   
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current

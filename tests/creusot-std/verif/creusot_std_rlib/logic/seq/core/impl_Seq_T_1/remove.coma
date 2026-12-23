@@ -3,6 +3,7 @@
 use creusot.prelude.MutBorrow
 use creusot.prelude.Any
 use seq.Seq
+use map.Map
 use int.Int
 
 type t_T
@@ -96,13 +97,25 @@ let pop_front_T (self: MutBorrow.t (Seq.seq t_T)) (return (x: t_Option_T)) =
       end)}
     (! return {result}) ]
 
+function such_that_T (p: Map.map t_T bool) : t_T
+
+axiom such_that_T_spec: forall p: Map.map t_T bool [such_that_T p]. (exists x: t_T. (@) p x) -> (@) p (such_that_T p)
+
+constant any_T: t_T = such_that_T (fun (_0: t_T) -> true)
+
+function unwrap_Option_T (self: t_Option_T) : t_T = match self with
+    | Some x -> x
+    | None -> any_T
+    end
+
 let unwrap_T (self: t_Option_T) (return (x: t_T)) =
 {[@stop_split] [@expl:unwrap_T requires] ([@stop_split] [@expl:unwrap 'self' type invariant] inv_Option_T self)
   /\ ([@stop_split] [@expl:unwrap requires] self <> None)}
   any
   [ return (result: t_T) ->
   {[@stop_split] [@expl:unwrap_T ensures] ([@stop_split] [@expl:unwrap result type invariant] inv_T result)
-    /\ ([@stop_split] [@expl:unwrap ensures] Some result = self)}
+    /\ ([@stop_split] [@expl:unwrap ensures #0] Some result = self)
+    /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_T self)}
     (! return {result}) ]
 
 let extend_T (self: MutBorrow.t (Seq.seq t_T)) (rhs: Seq.seq t_T) (return (x: ())) =

@@ -61,10 +61,21 @@ module M_f
       /\ ([@stop_split] [@expl:get_mut ensures #2] Seq.length self.current = Seq.length self.final)}
       (! return {result}) ]
   
+  constant any_refmut_refmut_usize : MutBorrow.t (MutBorrow.t UInt64.t)
+  
+  function unwrap_Option_refmut_refmut_usize (self: t_Option_refmut_refmut_usize) : MutBorrow.t (MutBorrow.t UInt64.t) =
+    match self with
+      | Some x -> x
+      | None -> any_refmut_refmut_usize
+      end
+  
   let unwrap_refmut_refmut_usize (self: t_Option_refmut_refmut_usize) (return (x: MutBorrow.t (MutBorrow.t UInt64.t))) =
   {[@stop_split] [@expl:unwrap requires] self <> None}
     any
-    [ return (result: MutBorrow.t (MutBorrow.t UInt64.t)) -> {[@stop_split] [@expl:unwrap ensures] Some result = self}
+    [ return (result: MutBorrow.t (MutBorrow.t UInt64.t)) ->
+    {[@stop_split] [@expl:unwrap_refmut_refmut_usize ensures] ([@stop_split] [@expl:unwrap ensures #0] Some result
+        = self)
+      /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_refmut_refmut_usize self)}
       (! return {result}) ]
   
   predicate resolve_refmut_refmut_usize [@inline:trivial] (_1: MutBorrow.t (MutBorrow.t UInt64.t)) =

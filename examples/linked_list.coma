@@ -366,13 +366,21 @@ module M_impl_List_T__pop_front (* List<T> *)
   
   meta "rewrite_def" predicate resolve_refmut_Seq_Perm_ptr_Link_T
   
+  constant any_Perm_ptr_Link_T : t_Perm_ptr_Link_T
+  
+  function unwrap_Option_Perm_ptr_Link_T (self: t_Option_Perm_ptr_Link_T) : t_Perm_ptr_Link_T = match self with
+      | Some'0 x -> x
+      | None'0 -> any_Perm_ptr_Link_T
+      end
+  
   let unwrap_Perm_ptr_Link_T (self: t_Option_Perm_ptr_Link_T) (return (x: t_Perm_ptr_Link_T)) =
   {[@stop_split] [@expl:unwrap_Perm_ptr_Link_T requires] ([@stop_split] [@expl:unwrap 'self' type invariant] inv_Option_Perm_ptr_Link_T self)
     /\ ([@stop_split] [@expl:unwrap requires] self <> None'0)}
     any
     [ return (result: t_Perm_ptr_Link_T) ->
     {[@stop_split] [@expl:unwrap_Perm_ptr_Link_T ensures] ([@stop_split] [@expl:unwrap result type invariant] inv_Perm_ptr_Link_T result)
-      /\ ([@stop_split] [@expl:unwrap ensures] Some'0 result = self)}
+      /\ ([@stop_split] [@expl:unwrap ensures #0] Some'0 result = self)
+      /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_Perm_ptr_Link_T self)}
       (! return {result}) ]
   
   predicate invariant_Ghost_Perm_ptr_Link_T [@inline:trivial] (self: t_Perm_ptr_Link_T) = inv_Perm_ptr_Link_T self
@@ -765,6 +773,14 @@ module M_impl_List_T__push_back (* List<T> *)
       /\ ([@stop_split] [@expl:get_mut ensures #2] Seq.length self.current = Seq.length self.final)}
       (! return {result}) ]
   
+  constant any_refmut_Perm_ptr_Link_T : MutBorrow.t t_Perm_ptr_Link_T
+  
+  function unwrap_Option_refmut_Perm_ptr_Link_T (self: t_Option_refmut_Perm_ptr_Link_T) : MutBorrow.t t_Perm_ptr_Link_T
+   = match self with
+      | Some x -> x
+      | None -> any_refmut_Perm_ptr_Link_T
+      end
+  
   let unwrap_refmut_Perm_ptr_Link_T (self: t_Option_refmut_Perm_ptr_Link_T)
     (return (x: MutBorrow.t t_Perm_ptr_Link_T)) =
   {[@stop_split] [@expl:unwrap_refmut_Perm_ptr_Link_T requires] ([@stop_split] [@expl:unwrap 'self' type invariant] inv_Option_refmut_Perm_ptr_Link_T self)
@@ -772,7 +788,8 @@ module M_impl_List_T__push_back (* List<T> *)
     any
     [ return (result: MutBorrow.t t_Perm_ptr_Link_T) ->
     {[@stop_split] [@expl:unwrap_refmut_Perm_ptr_Link_T ensures] ([@stop_split] [@expl:unwrap result type invariant] inv_refmut_Perm_ptr_Link_T result)
-      /\ ([@stop_split] [@expl:unwrap ensures] Some result = self)}
+      /\ ([@stop_split] [@expl:unwrap ensures #0] Some result = self)
+      /\ ([@stop_split] [@expl:unwrap ensures #1] result = unwrap_Option_refmut_Perm_ptr_Link_T self)}
       (! return {result}) ]
   
   predicate resolve_refmut_Seq_Perm_ptr_Link_T [@inline:trivial] (_1: MutBorrow.t (Seq.seq t_Perm_ptr_Link_T)) =
