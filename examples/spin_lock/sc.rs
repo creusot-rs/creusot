@@ -5,7 +5,7 @@ use creusot_std::{
     ghost::{
         invariant::{AtomicInvariantSC, Protocol, Tokens, declare_namespace},
         lifetime_logic::{EndBorrow, FullBorrow, Lifetime, LifetimeToken},
-        perm::Perm,
+        perm::{Perm, WardGuard},
     },
     invariant::Guarded,
     logic::{Mapping, real::PositiveReal},
@@ -24,7 +24,7 @@ type StoreCommitter = Committer<AtomicBool, bool, (), SeqCst>;
 struct SpinLockInv<T> {
     cell: Snapshot<PCell<T>>,
     lft: Snapshot<Lifetime>,
-    data_perm: Option<Guarded<FullBorrow<Perm<PCell<T>>>, PCell<T>>>,
+    data_perm: Option<Guarded<FullBorrow<Perm<PCell<T>>>, WardGuard<PCell<T>>>>,
     flag_perm: Perm<AtomicBool>,
     inv: Snapshot<Mapping<T, bool>>,
 }
@@ -46,7 +46,7 @@ impl<T> Protocol for SpinLockInv<T> {
                 (true, None) => true,
                 (false, Some(bor)) => {
                     bor.inner.lft() == lft &&
-                    bor.guard() == cell &&
+                    *bor.guard().0 == cell &&
                     inv[bor.inner.cur().val()]
                 },
                 _ => false,
@@ -79,7 +79,7 @@ impl<T> Invariant for SpinLock<T> {
 
 pub struct SpinLockGuard<'a, T> {
     lock: &'a SpinLock<T>,
-    data_perm: Ghost<Guarded<FullBorrow<Perm<PCell<T>>>, PCell<T>>>,
+    data_perm: Ghost<Guarded<FullBorrow<Perm<PCell<T>>>, WardGuard<PCell<T>>>>,
     pub inv: Snapshot<Mapping<T, bool>>,
 }
 
@@ -95,7 +95,7 @@ impl<'a, T> View for SpinLockGuard<'a, T> {
 impl<'a, T> Invariant for SpinLockGuard<'a, T> {
     #[logic]
     fn invariant(self) -> bool {
-        self.data_perm.guard() == self.lock.data
+        *self.data_perm.guard().0 == self.lock.data
             && self.data_perm.inner.lft() == self.lock.lft_tok.lft()
             && self.inv == self.lock.inv
     }
@@ -119,7 +119,9 @@ impl<T> SpinLock<T> {
                 ghost!(SpinLockInv {
                     cell: snapshot!(data),
                     lft: snapshot!(lft_tok.lft()),
-                    data_perm: Some(bor.into_inner().add_guard(snapshot!(data))),
+                    data_perm: Some(
+                        bor.into_inner().add_guard(snapshot!(WardGuard(Snapshot::new(data))))
+                    ),
                     flag_perm: flag_perm.into_inner(),
                     inv
                 }),

@@ -5,7 +5,7 @@ use creusot_std::{
     ghost::{
         invariant::{AtomicInvariant, Protocol, Tokens, declare_namespace},
         lifetime_logic::{EndBorrow, FullBorrow, Lifetime, LifetimeToken},
-        perm::Perm,
+        perm::{Perm, WardGuard},
         resource::Resource,
     },
     invariant::Guarded,
@@ -29,7 +29,7 @@ type StoreCommitter = Committer<AtomicBool, bool, (), Release>;
 struct SpinLockInv<T> {
     cell: Snapshot<PCell<T>>,
     lft: Snapshot<Lifetime>,
-    data_perm: Option<AtView<Guarded<FullBorrow<Perm<PCell<T>>>, PCell<T>>>>,
+    data_perm: Option<AtView<Guarded<FullBorrow<Perm<PCell<T>>>, WardGuard<PCell<T>>>>>,
     flag_perm: Perm<AtomicBool>,
     excl: Resource<Option<Excl<()>>>,
     ts: Option<Timestamp>,
@@ -56,7 +56,7 @@ impl<T> Protocol for SpinLockInv<T> {
                 (Some(bor), Some(ts), Some(_)) => {
                     bor.view() <= self.flag_perm.val()[ts].1 &&
                     bor.val().inner.lft() == lft &&
-                    bor.val().guard() == cell &&
+                    *bor.val().guard().0 == cell &&
                     inv[bor.val().inner.cur().val()]
                 },
                 _ => false
@@ -91,7 +91,7 @@ impl<T> Invariant for SpinLock<T> {
 
 pub struct SpinLockGuard<'a, T> {
     lock: &'a SpinLock<T>,
-    data_perm: Ghost<Guarded<FullBorrow<Perm<PCell<T>>>, PCell<T>>>,
+    data_perm: Ghost<Guarded<FullBorrow<Perm<PCell<T>>>, WardGuard<PCell<T>>>>,
     excl: Ghost<Resource<Option<Excl<()>>>>,
     pub inv: Snapshot<Mapping<T, bool>>,
 }
@@ -110,7 +110,7 @@ impl<'a, T> Invariant for SpinLockGuard<'a, T> {
     fn invariant(self) -> bool {
         let (_, id) = self.lock.inner_inv.public();
 
-        self.data_perm.guard() == self.lock.data
+        *self.data_perm.guard().0 == self.lock.data
             && self.data_perm.inner.lft() == self.lock.lft_tok.lft()
             && self.excl.val() != None
             && self.excl.id() == id
@@ -126,7 +126,9 @@ impl<T> SpinLock<T> {
 
         let lft_tok = ghost!(LifetimeToken::new());
         let (bor, end) = ghost!(FullBorrow::new(data_perm, snapshot!(lft_tok.lft()))).split();
-        let bor = ghost!(bor.into_inner().into_inner().add_guard(snapshot!(data)));
+        let bor = ghost!(
+            bor.into_inner().into_inner().add_guard(snapshot!(WardGuard(Snapshot::new(data))))
+        );
         let end = ghost!(end.into_inner().into_inner());
 
         let (mut view, data_perm) = ghost!(AtView::new(bor).into_inner()).split();

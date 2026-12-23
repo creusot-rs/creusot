@@ -38,14 +38,16 @@ meta "rewrite_def" predicate inv_slice_T
 
 type t_Perm_ptr_slice_T
 
-type t_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T = {
+type t_WardGuard_ptr_slice_T = { f0: Opaque.ptr }
+
+type t_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T = {
   inner: MutBorrow.t t_Perm_ptr_slice_T;
-  _guard: Opaque.ptr;
+  _guard: t_WardGuard_ptr_slice_T;
   _initial: MutBorrow.t t_Perm_ptr_slice_T }
 
-type tup2_ptr_slice_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T = {
-  f0: Opaque.ptr;
-  f1: t_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T }
+type tup2_ptr_slice_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T = {
+  f0'0: Opaque.ptr;
+  f1'0: t_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T }
 
 predicate invariant_refmut_slice_T [@inline:trivial] (self: MutBorrow.t (Slice64.slice t_T)) =
   inv_slice_T self.current /\ inv_slice_T self.final
@@ -58,20 +60,20 @@ meta "rewrite_def" predicate inv_refmut_slice_T
 
 function ward_ptr_slice_T (self: t_Perm_ptr_slice_T) : Opaque.ptr
 
-predicate guards_ref_ptr_slice_T [@inline:trivial] (self: Opaque.ptr) (c: t_Perm_ptr_slice_T) =
-  ward_ptr_slice_T c = self
+predicate guards_ref_WardGuard_ptr_slice_T [@inline:trivial] (self: t_WardGuard_ptr_slice_T) (c: t_Perm_ptr_slice_T) =
+  ward_ptr_slice_T c = self.f0
 
-meta "rewrite_def" predicate guards_ref_ptr_slice_T
+meta "rewrite_def" predicate guards_ref_WardGuard_ptr_slice_T
 
-predicate guards_ptr_slice_T [@inline:trivial] (self: Opaque.ptr) (initial: MutBorrow.t t_Perm_ptr_slice_T) (current': MutBorrow.t t_Perm_ptr_slice_T) =
-  guards_ref_ptr_slice_T self current'.current /\ initial.final = current'.final
+predicate guards_WardGuard_ptr_slice_T [@inline:trivial] (self: t_WardGuard_ptr_slice_T) (initial: MutBorrow.t t_Perm_ptr_slice_T) (current': MutBorrow.t t_Perm_ptr_slice_T) =
+  guards_ref_WardGuard_ptr_slice_T self current'.current /\ initial.final = current'.final
 
-meta "rewrite_def" predicate guards_ptr_slice_T
+meta "rewrite_def" predicate guards_WardGuard_ptr_slice_T
 
-predicate invariant_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T [@inline:trivial] (self: t_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T) =
-  guards_ptr_slice_T self._guard self._initial self.inner
+predicate invariant_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T [@inline:trivial] (self: t_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T) =
+  guards_WardGuard_ptr_slice_T self._guard self._initial self.inner
 
-meta "rewrite_def" predicate invariant_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T
+meta "rewrite_def" predicate invariant_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T
 
 predicate is_null_ptr_slice_T (self: Opaque.ptr) = Ptr.addr_logic_u64 self = (0: UInt64.t)
 
@@ -112,55 +114,55 @@ predicate inv_refmut_Perm_ptr_slice_T [@inline:trivial] (_1: MutBorrow.t t_Perm_
 
 meta "rewrite_def" predicate inv_refmut_Perm_ptr_slice_T
 
-predicate inv_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T (_1: t_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T)
+predicate inv_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T (_1: t_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T)
 
 axiom inv_axiom'0 [@rewrite]:
-  forall _1: t_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T [inv_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T _1]. inv_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T _1
-    = (invariant_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T _1 /\ inv_refmut_Perm_ptr_slice_T _1.inner)
+  forall _1: t_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T [inv_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T _1]. inv_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T _1
+    = (invariant_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T _1 /\ inv_refmut_Perm_ptr_slice_T _1.inner)
 
-predicate invariant_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T [@inline:trivial] (self: t_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T) =
-  inv_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T self
+predicate invariant_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T [@inline:trivial] (self: t_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T) =
+  inv_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T self
 
-meta "rewrite_def" predicate invariant_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T
+meta "rewrite_def" predicate invariant_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T
 
-predicate inv_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T [@inline:trivial] (_1: t_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T) =
-  invariant_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T _1
+predicate inv_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T [@inline:trivial] (_1: t_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T) =
+  invariant_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T _1
 
-meta "rewrite_def" predicate inv_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T
+meta "rewrite_def" predicate inv_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T
 
-predicate inv_tup2_ptr_slice_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T [@inline:trivial] (_1: tup2_ptr_slice_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T) =
-  inv_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T _1.f1
+predicate inv_tup2_ptr_slice_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T [@inline:trivial] (_1: tup2_ptr_slice_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T) =
+  inv_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T _1.f1'0
 
-meta "rewrite_def" predicate inv_tup2_ptr_slice_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T
+meta "rewrite_def" predicate inv_tup2_ptr_slice_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T
 
-function guard_refmut_Perm_ptr_slice_T [@inline:trivial] (self: t_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T) : Opaque.ptr
+function guard_refmut_Perm_ptr_slice_T [@inline:trivial] (self: t_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T) : t_WardGuard_ptr_slice_T
  = self._guard
 
 meta "rewrite_def" function guard_refmut_Perm_ptr_slice_T
 
 let from_mut_slice_T (r: MutBorrow.t (Slice64.slice t_T))
-  (return (x: tup2_ptr_slice_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T)) =
+  (return (x: tup2_ptr_slice_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T)) =
 {[@stop_split] [@expl:from_mut 'r' type invariant] inv_refmut_slice_T r}
   any
-  [ return (result: tup2_ptr_slice_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T) ->
-  {[@stop_split] [@expl:from_mut_slice_T ensures] ([@stop_split] [@expl:from_mut result type invariant] inv_tup2_ptr_slice_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T result)
-    /\ ([@stop_split] [@expl:from_mut ensures #0] guard_refmut_Perm_ptr_slice_T result.f1 = result.f0)
-    /\ ([@stop_split] [@expl:from_mut ensures #1] val_unsized_ptr_slice_T result.f1.inner.current = r.current)
-    /\ ([@stop_split] [@expl:from_mut ensures #2] val_unsized_ptr_slice_T result.f1.inner.final = r.final)}
+  [ return (result: tup2_ptr_slice_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T) ->
+  {[@stop_split] [@expl:from_mut_slice_T ensures] ([@stop_split] [@expl:from_mut result type invariant] inv_tup2_ptr_slice_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T result)
+    /\ ([@stop_split] [@expl:from_mut ensures #0] (guard_refmut_Perm_ptr_slice_T result.f1'0).f0 = result.f0'0)
+    /\ ([@stop_split] [@expl:from_mut ensures #1] val_unsized_ptr_slice_T result.f1'0.inner.current = r.current)
+    /\ ([@stop_split] [@expl:from_mut ensures #2] val_unsized_ptr_slice_T result.f1'0.inner.final = r.final)}
     (! return {result}) ]
 
-type tup2_ptr_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T = {
-  f0'0: Opaque.ptr;
-  f1'0: t_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T }
+type tup2_ptr_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T = {
+  f0'1: Opaque.ptr;
+  f1'1: t_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T }
 
 predicate resolve_refmut_slice_T [@inline:trivial] (_1: MutBorrow.t (Slice64.slice t_T)) = _1.final = _1.current
 
 meta "rewrite_def" predicate resolve_refmut_slice_T
 
-predicate inv_tup2_ptr_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T [@inline:trivial] (_1: tup2_ptr_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T) =
-  inv_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T _1.f1'0
+predicate inv_tup2_ptr_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T [@inline:trivial] (_1: tup2_ptr_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T) =
+  inv_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T _1.f1'1
 
-meta "rewrite_def" predicate inv_tup2_ptr_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T
+meta "rewrite_def" predicate inv_tup2_ptr_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T
 
 function len_ptr_slice_T [@inline:trivial] (self: Opaque.ptr) : UInt64.t = metadata_slice_T self
 
@@ -181,7 +183,7 @@ meta "compute_max_steps" 1000000
 meta "select_lsinst" "all"
 
 let as_mut_ptr_perm_slice_T (self: MutBorrow.t (Slice64.slice t_T))
-  (return (x: tup2_ptr_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T)) =
+  (return (x: tup2_ptr_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T)) =
 {[@stop_split] [@expl:as_mut_ptr_perm 'self' type invariant] inv_refmut_slice_T self}
   (! bb0
   [ bb0 = s0
@@ -191,26 +193,26 @@ let as_mut_ptr_perm_slice_T (self: MutBorrow.t (Slice64.slice t_T))
           [ &self <- { self with current = _bor.final } ] s1)
       [ _ck -> (! {[@expl:type invariant] inv_slice_T self.current} any) ]
     | s1 = from_mut_slice_T {_11}
-        (fun (_x: tup2_ptr_slice_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T) -> [ &_10 <- _x ] s2)
-    | s2 = [ &ptr <- _10.f0 ] s3
-    | s3 = [ &own <- _10.f1 ] s4
+        (fun (_x: tup2_ptr_slice_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T) -> [ &_10 <- _x ] s2)
+    | s2 = [ &ptr <- _10.f0'0 ] s3
+    | s3 = [ &own <- _10.f1'0 ] s4
     | s4 = [ &_13 <- Opaque.thin ptr ] s5
-    | s5 = [ &_ret <- { f0'0 = _13; f1'0 = own } ] s6
+    | s5 = [ &_ret <- { f0'1 = _13; f1'1 = own } ] s6
     | s6 = s7 [ _ck -> (! {[@expl:type invariant] inv_refmut_slice_T self} any) ]
     | s7 = -{resolve_refmut_slice_T self}- s8
     | s8 = return {_ret} ] ]
-  [ & _ret: tup2_ptr_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T = Any.any_l ()
+  [ & _ret: tup2_ptr_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T = Any.any_l ()
   | & self: MutBorrow.t (Slice64.slice t_T) = self
   | & ptr: Opaque.ptr = Any.any_l ()
-  | & own: t_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T = Any.any_l ()
-  | & _10: tup2_ptr_slice_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T = Any.any_l ()
+  | & own: t_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T = Any.any_l ()
+  | & _10: tup2_ptr_slice_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T = Any.any_l ()
   | & _11: MutBorrow.t (Slice64.slice t_T) = Any.any_l ()
   | & _13: Opaque.ptr = Any.any_l () ])
-  [ return (result: tup2_ptr_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T) ->
-  {[@stop_split] [@expl:as_mut_ptr_perm_slice_T ensures] ([@stop_split] [@expl:as_mut_ptr_perm result type invariant] inv_tup2_ptr_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_ptr_slice_T result)
-    /\ ([@stop_split] [@expl:as_mut_ptr_perm ensures #0] thin_ptr_slice_T (guard_refmut_Perm_ptr_slice_T result.f1'0)
-      = result.f0'0)
+  [ return (result: tup2_ptr_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T) ->
+  {[@stop_split] [@expl:as_mut_ptr_perm_slice_T ensures] ([@stop_split] [@expl:as_mut_ptr_perm result type invariant] inv_tup2_ptr_T_Ghost_Guarded_refmut_Perm_ptr_slice_T_WardGuard_ptr_slice_T result)
+    /\ ([@stop_split] [@expl:as_mut_ptr_perm ensures #0] thin_ptr_slice_T (guard_refmut_Perm_ptr_slice_T result.f1'1).f0
+      = result.f0'1)
     /\ ([@stop_split] [@expl:as_mut_ptr_perm ensures #1] self.current
-      = val_unsized_ptr_slice_T result.f1'0.inner.current)
-    /\ ([@stop_split] [@expl:as_mut_ptr_perm ensures #2] self.final = val_unsized_ptr_slice_T result.f1'0.inner.final)}
+      = val_unsized_ptr_slice_T result.f1'1.inner.current)
+    /\ ([@stop_split] [@expl:as_mut_ptr_perm ensures #2] self.final = val_unsized_ptr_slice_T result.f1'1.inner.final)}
     (! return {result}) ]

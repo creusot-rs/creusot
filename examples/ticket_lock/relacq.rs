@@ -7,7 +7,7 @@ use creusot_std::{
     ghost::{
         invariant::{AtomicInvariant, Protocol, Tokens, declare_namespace},
         lifetime_logic::{EndBorrow, FullBorrow, Lifetime, LifetimeToken},
-        perm::Perm,
+        perm::{Perm, WardGuard},
         resource::{Authority, Resource},
     },
     invariant::Guarded,
@@ -36,7 +36,7 @@ type StoreCommitter = Committer<AtomicU32, u32, (), Release>;
 struct TicketLockInv<T> {
     cell: Snapshot<PCell<T>>,
     lft: Snapshot<Lifetime>,
-    data_perm: Option<AtView<Guarded<FullBorrow<Perm<PCell<T>>>, PCell<T>>>>,
+    data_perm: Option<AtView<Guarded<FullBorrow<Perm<PCell<T>>>, WardGuard<PCell<T>>>>>,
     next_ticket_perm: Perm<AtomicU32>,
     now_serving_perm: Perm<AtomicU32>,
     auth_tickets: Authority<FMap<Int, Excl<()>>>,
@@ -89,7 +89,7 @@ impl<T> Protocol for TicketLockInv<T> {
                 (Some(bor), Some(ts)) => {
                     bor.view() <= self.now_serving_perm.val()[ts].1 &&
                     bor.val().inner.lft() == lft &&
-                    bor.val().guard() == cell &&
+                    *bor.val().guard().0 == cell &&
                     inv[bor.val().inner.cur().val()] &&
                     self.token.val() == Some(Excl(()))
                 }
@@ -127,7 +127,7 @@ impl<T> Invariant for TicketLock<T> {
 
 pub struct TicketLockGuard<'a, T> {
     lock: &'a TicketLock<T>,
-    data_perm: Ghost<Guarded<FullBorrow<Perm<PCell<T>>>, PCell<T>>>,
+    data_perm: Ghost<Guarded<FullBorrow<Perm<PCell<T>>>, WardGuard<PCell<T>>>>,
     token: Ghost<Resource<Option<Excl<()>>>>,
     pub inv: Snapshot<Mapping<T, bool>>,
 }
@@ -147,7 +147,7 @@ impl<'a, T> Invariant for TicketLockGuard<'a, T> {
         pearlite! {
             let (_, _, id) = self.lock.inner_inv.public();
 
-            self.data_perm.guard() == self.lock.data
+            *self.data_perm.guard().0 == self.lock.data
                 && self.data_perm.inner.lft() == self.lock.lft_tok.lft()
                 && self.inv == self.lock.inv
                 && self.token.id() == id
@@ -164,7 +164,9 @@ impl<T> TicketLock<T> {
 
         let lft_tok = ghost!(LifetimeToken::new());
         let (bor, end) = ghost!(FullBorrow::new(data_perm, snapshot!(lft_tok.lft()))).split();
-        let bor = ghost!(bor.into_inner().into_inner().add_guard(snapshot!(data)));
+        let bor = ghost!(
+            bor.into_inner().into_inner().add_guard(snapshot!(WardGuard(Snapshot::new(data))))
+        );
         let end = ghost!(end.into_inner().into_inner());
 
         let mut view_next_ticket = ghost!(SyncView::new().into_inner());

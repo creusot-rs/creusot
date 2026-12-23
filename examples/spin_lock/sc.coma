@@ -12,9 +12,11 @@ module M_impl_SpinLockGuard_T__deref (* SpinLockGuard<'a, T> *)
   
   type t_PCell_T
   
-  type t_Guarded_FullBorrow_Perm_PCell_T_PCell_T = {
+  type t_WardGuard_PCell_T = { f0: t_PCell_T }
+  
+  type t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = {
     inner: t_FullBorrow_Perm_PCell_T;
-    _guard: t_PCell_T;
+    _guard: t_WardGuard_PCell_T;
     _initial: t_FullBorrow_Perm_PCell_T }
   
   type t_AtomicBool
@@ -37,74 +39,76 @@ module M_impl_SpinLockGuard_T__deref (* SpinLockGuard<'a, T> *)
   
   type t_SpinLockGuard_T = {
     lock'0: t_SpinLock_T;
-    data_perm'0: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T;
+    data_perm'0: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T;
     inv'0: Map.map t_T bool }
   
   type t_Perm_PCell_T
   
   function ward_PCell_T (self: t_Perm_PCell_T) : t_PCell_T
   
-  predicate guards_ref_PCell_T [@inline:trivial] (self: t_PCell_T) (c: t_Perm_PCell_T) = ward_PCell_T c = self
+  predicate guards_ref_WardGuard_PCell_T [@inline:trivial] (self: t_WardGuard_PCell_T) (c: t_Perm_PCell_T) =
+    ward_PCell_T c = self.f0
   
-  meta "rewrite_def" predicate guards_ref_PCell_T
+  meta "rewrite_def" predicate guards_ref_WardGuard_PCell_T
   
   function cur_Perm_PCell_T (self: t_FullBorrow_Perm_PCell_T) : t_Perm_PCell_T
   
   function fin_FullBorrow_Perm_PCell_T (self: t_FullBorrow_Perm_PCell_T) : t_Perm_PCell_T
   
-  predicate guards_PCell_T [@inline:trivial] (self: t_PCell_T) (initial: t_FullBorrow_Perm_PCell_T) (current': t_FullBorrow_Perm_PCell_T) =
-    guards_ref_PCell_T self (cur_Perm_PCell_T current')
+  predicate guards_WardGuard_PCell_T [@inline:trivial] (self: t_WardGuard_PCell_T) (initial: t_FullBorrow_Perm_PCell_T) (current': t_FullBorrow_Perm_PCell_T) =
+    guards_ref_WardGuard_PCell_T self (cur_Perm_PCell_T current')
     /\ fin_FullBorrow_Perm_PCell_T initial = fin_FullBorrow_Perm_PCell_T current'
   
-  meta "rewrite_def" predicate guards_PCell_T
+  meta "rewrite_def" predicate guards_WardGuard_PCell_T
   
-  predicate invariant_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    guards_PCell_T self._guard self._initial self.inner
+  predicate invariant_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    guards_WardGuard_PCell_T self._guard self._initial self.inner
   
-  meta "rewrite_def" predicate invariant_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate invariant_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  predicate inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T (_1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T)
+  predicate inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T (_1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)
   
   axiom inv_axiom [@rewrite]:
-    forall _1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T [inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1]. inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
-      = invariant_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+    forall _1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1]. inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
+      = invariant_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
   
-  predicate invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T self
+  predicate invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self
   
-  meta "rewrite_def" predicate invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  predicate inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (_1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+  predicate inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (_1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
   
-  meta "rewrite_def" predicate inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  predicate invariant_ref_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T self
+  predicate invariant_ref_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self
   
-  meta "rewrite_def" predicate invariant_ref_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate invariant_ref_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  predicate inv_ref_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (_1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    invariant_ref_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+  predicate inv_ref_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (_1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    invariant_ref_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
   
-  meta "rewrite_def" predicate inv_ref_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate inv_ref_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  predicate invariant_ref_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T self
+  predicate invariant_ref_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self
   
-  meta "rewrite_def" predicate invariant_ref_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate invariant_ref_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  predicate inv_ref_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (_1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    invariant_ref_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+  predicate inv_ref_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (_1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    invariant_ref_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
   
-  meta "rewrite_def" predicate inv_ref_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate inv_ref_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  let deref_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T (self: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T)
-    (return (x: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T)) =
-  {[@stop_split] [@expl:deref 'self' type invariant] inv_ref_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T self}
+  let deref_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
+    (self: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)
+    (return (x: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)) =
+  {[@stop_split] [@expl:deref 'self' type invariant] inv_ref_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self}
     any
-    [ return (result: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) ->
-    {[@stop_split] [@expl:deref_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T ensures] ([@stop_split] [@expl:deref result type invariant] inv_ref_Guarded_FullBorrow_Perm_PCell_T_PCell_T result)
+    [ return (result: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) ->
+    {[@stop_split] [@expl:deref_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T ensures] ([@stop_split] [@expl:deref result type invariant] inv_ref_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T result)
       /\ ([@stop_split] [@expl:deref ensures] result = self)}
       (! return {result}) ]
   
@@ -178,20 +182,20 @@ module M_impl_SpinLockGuard_T__deref (* SpinLockGuard<'a, T> *)
       /\ ([@stop_split] [@expl:borrow ensures] result = val_unsized_PCell_T perm)}
       (! return {result}) ]
   
-  function guard_FullBorrow_Perm_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) : t_PCell_T
+  function guard_FullBorrow_Perm_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) : t_WardGuard_PCell_T
    = self._guard
   
   meta "rewrite_def" function guard_FullBorrow_Perm_PCell_T
   
   predicate invariant_SpinLockGuard_T (self: t_SpinLockGuard_T) =
-    guard_FullBorrow_Perm_PCell_T self.data_perm'0 = self.lock'0.data
+    (guard_FullBorrow_Perm_PCell_T self.data_perm'0).f0 = self.lock'0.data
     /\ lft_Perm_PCell_T self.data_perm'0.inner = lft self.lock'0.lft_tok /\ self.inv'0 = self.lock'0.inv
   
   type tup4_PCell_T_AtomicBool_Lifetime_Mapping_T_bool = {
-    f0: t_PCell_T;
-    f1: t_AtomicBool;
-    f2: t_Lifetime;
-    f3: Map.map t_T bool }
+    f0'0: t_PCell_T;
+    f1'0: t_AtomicBool;
+    f2'0: t_Lifetime;
+    f3'0: Map.map t_T bool }
   
   function public_SpinLockInv_T (self: t_AtomicInvariantSC_SpinLockInv_T) : tup4_PCell_T_AtomicBool_Lifetime_Mapping_T_bool
   
@@ -227,7 +231,8 @@ module M_impl_SpinLockGuard_T__deref (* SpinLockGuard<'a, T> *)
   function namespace_SpinLockInv_T (self: t_AtomicInvariantSC_SpinLockInv_T) : t_Namespace
   
   predicate invariant_SpinLock_T (self: t_SpinLock_T) =
-    public_SpinLockInv_T self.inner_inv = { f0 = self.data; f1 = self.flag; f2 = lft self.lft_tok; f3 = self.inv }
+    public_SpinLockInv_T self.inner_inv
+      = { f0'0 = self.data; f1'0 = self.flag; f2'0 = lft self.lft_tok; f3'0 = self.inv }
     /\ frac self.lft_tok = from_int 1
     /\ lft_Perm_PCell_T'0 self.end' = lft self.lft_tok
     /\ ward_PCell_T (fin_Ghost_EndBorrow_Perm_PCell_T self.end') = self.data
@@ -252,7 +257,7 @@ module M_impl_SpinLockGuard_T__deref (* SpinLockGuard<'a, T> *)
   
   axiom inv_axiom'1 [@rewrite]: forall _1: t_SpinLockGuard_T [inv_SpinLockGuard_T _1]. inv_SpinLockGuard_T _1
       = (invariant_SpinLockGuard_T _1
-      /\ inv_ref_SpinLock_T _1.lock'0 /\ inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1.data_perm'0)
+      /\ inv_ref_SpinLock_T _1.lock'0 /\ inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1.data_perm'0)
   
   predicate invariant_ref_SpinLockGuard_T [@inline:trivial] (self: t_SpinLockGuard_T) = inv_SpinLockGuard_T self
   
@@ -276,8 +281,8 @@ module M_impl_SpinLockGuard_T__deref (* SpinLockGuard<'a, T> *)
   {[@stop_split] [@expl:deref 'self' type invariant] inv_ref_SpinLockGuard_T self}
     (! bb0
     [ bb0 = s0
-      [ s0 = deref_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T {self.data_perm'0}
-          (fun (_x: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) -> [ &_10 <- _x ] s1)
+      [ s0 = deref_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T {self.data_perm'0}
+          (fun (_x: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) -> [ &_10 <- _x ] s1)
       | s1 = [ &_15 <- self.lock'0.lft_tok ] s2
       | s2 = deref_Ghost_LifetimeToken {_15} (fun (_x: t_LifetimeToken) -> [ &_13 <- _x ] s3)
       | s3 = borrow_Perm_PCell_T {_10.inner} {_13} (fun (_x: t_Perm_PCell_T) -> [ &_8 <- _x ] s4)
@@ -290,7 +295,7 @@ module M_impl_SpinLockGuard_T__deref (* SpinLockGuard<'a, T> *)
     | & _4: t_T = Any.any_l ()
     | & _6: t_Perm_PCell_T = Any.any_l ()
     | & _8: t_Perm_PCell_T = Any.any_l ()
-    | & _10: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T = Any.any_l ()
+    | & _10: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = Any.any_l ()
     | & _13: t_LifetimeToken = Any.any_l ()
     | & _15: t_LifetimeToken = Any.any_l () ])
     [ return (result: t_T) ->
@@ -331,83 +336,87 @@ module M_impl_SpinLockGuard_T__deref_mut (* SpinLockGuard<'a, T> *)
   
   type t_FullBorrow_Perm_PCell_T
   
-  type t_Guarded_FullBorrow_Perm_PCell_T_PCell_T = {
+  type t_WardGuard_PCell_T = { f0: t_PCell_T }
+  
+  type t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = {
     inner: t_FullBorrow_Perm_PCell_T;
-    _guard: t_PCell_T;
+    _guard: t_WardGuard_PCell_T;
     _initial: t_FullBorrow_Perm_PCell_T }
   
   type t_SpinLockGuard_T = {
     lock'0: t_SpinLock_T;
-    data_perm'0: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T;
+    data_perm'0: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T;
     inv'0: Map.map t_T bool }
   
   type t_Perm_PCell_T
   
   function ward_PCell_T (self: t_Perm_PCell_T) : t_PCell_T
   
-  predicate guards_ref_PCell_T [@inline:trivial] (self: t_PCell_T) (c: t_Perm_PCell_T) = ward_PCell_T c = self
+  predicate guards_ref_WardGuard_PCell_T [@inline:trivial] (self: t_WardGuard_PCell_T) (c: t_Perm_PCell_T) =
+    ward_PCell_T c = self.f0
   
-  meta "rewrite_def" predicate guards_ref_PCell_T
+  meta "rewrite_def" predicate guards_ref_WardGuard_PCell_T
   
   function cur_Perm_PCell_T (self: t_FullBorrow_Perm_PCell_T) : t_Perm_PCell_T
   
   function fin_FullBorrow_Perm_PCell_T (self: t_FullBorrow_Perm_PCell_T) : t_Perm_PCell_T
   
-  predicate guards_PCell_T [@inline:trivial] (self: t_PCell_T) (initial: t_FullBorrow_Perm_PCell_T) (current': t_FullBorrow_Perm_PCell_T) =
-    guards_ref_PCell_T self (cur_Perm_PCell_T current')
+  predicate guards_WardGuard_PCell_T [@inline:trivial] (self: t_WardGuard_PCell_T) (initial: t_FullBorrow_Perm_PCell_T) (current': t_FullBorrow_Perm_PCell_T) =
+    guards_ref_WardGuard_PCell_T self (cur_Perm_PCell_T current')
     /\ fin_FullBorrow_Perm_PCell_T initial = fin_FullBorrow_Perm_PCell_T current'
   
-  meta "rewrite_def" predicate guards_PCell_T
+  meta "rewrite_def" predicate guards_WardGuard_PCell_T
   
-  predicate invariant_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    guards_PCell_T self._guard self._initial self.inner
+  predicate invariant_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    guards_WardGuard_PCell_T self._guard self._initial self.inner
   
-  meta "rewrite_def" predicate invariant_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate invariant_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  predicate inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T (_1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T)
+  predicate inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T (_1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)
   
   axiom inv_axiom [@rewrite]:
-    forall _1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T [inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1]. inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
-      = invariant_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+    forall _1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1]. inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
+      = invariant_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
   
-  predicate invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T self
+  predicate invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self
   
-  meta "rewrite_def" predicate invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  predicate inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (_1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+  predicate inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (_1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
   
-  meta "rewrite_def" predicate inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  predicate invariant_refmut_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (self: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T self.current
-    /\ inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T self.final
+  predicate invariant_refmut_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (self: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self.current
+    /\ inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self.final
   
-  meta "rewrite_def" predicate invariant_refmut_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate invariant_refmut_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  predicate inv_refmut_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (_1: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    invariant_refmut_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+  predicate inv_refmut_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (_1: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    invariant_refmut_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
   
-  meta "rewrite_def" predicate inv_refmut_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate inv_refmut_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  predicate invariant_refmut_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (self: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T self.current /\ inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T self.final
+  predicate invariant_refmut_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (self: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self.current
+    /\ inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self.final
   
-  meta "rewrite_def" predicate invariant_refmut_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate invariant_refmut_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  predicate inv_refmut_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (_1: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    invariant_refmut_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+  predicate inv_refmut_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (_1: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    invariant_refmut_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
   
-  meta "rewrite_def" predicate inv_refmut_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate inv_refmut_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  let deref_mut_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T
-    (self: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_PCell_T)
-    (return (x: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_PCell_T)) =
-  {[@stop_split] [@expl:deref_mut 'self' type invariant] inv_refmut_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T self}
+  let deref_mut_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
+    (self: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)
+    (return (x: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)) =
+  {[@stop_split] [@expl:deref_mut 'self' type invariant] inv_refmut_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self}
     any
-    [ return (result: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) ->
-    {[@stop_split] [@expl:deref_mut_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T ensures] ([@stop_split] [@expl:deref_mut result type invariant] inv_refmut_Guarded_FullBorrow_Perm_PCell_T_PCell_T result)
+    [ return (result: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) ->
+    {[@stop_split] [@expl:deref_mut_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T ensures] ([@stop_split] [@expl:deref_mut result type invariant] inv_refmut_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T result)
       /\ ([@stop_split] [@expl:deref_mut ensures] result = self)}
       (! return {result}) ]
   
@@ -520,25 +529,25 @@ module M_impl_SpinLockGuard_T__deref_mut (* SpinLockGuard<'a, T> *)
   
   meta "rewrite_def" predicate resolve_refmut_T
   
-  predicate resolve_refmut_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (_1: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
+  predicate resolve_refmut_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (_1: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
     _1.final = _1.current
   
-  meta "rewrite_def" predicate resolve_refmut_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate resolve_refmut_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  function guard_FullBorrow_Perm_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) : t_PCell_T
+  function guard_FullBorrow_Perm_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) : t_WardGuard_PCell_T
    = self._guard
   
   meta "rewrite_def" function guard_FullBorrow_Perm_PCell_T
   
   predicate invariant_SpinLockGuard_T (self: t_SpinLockGuard_T) =
-    guard_FullBorrow_Perm_PCell_T self.data_perm'0 = self.lock'0.data
+    (guard_FullBorrow_Perm_PCell_T self.data_perm'0).f0 = self.lock'0.data
     /\ lft_Perm_PCell_T self.data_perm'0.inner = lft self.lock'0.lft_tok /\ self.inv'0 = self.lock'0.inv
   
   type tup4_PCell_T_AtomicBool_Lifetime_Mapping_T_bool = {
-    f0: t_PCell_T;
-    f1: t_AtomicBool;
-    f2: t_Lifetime;
-    f3: Map.map t_T bool }
+    f0'0: t_PCell_T;
+    f1'0: t_AtomicBool;
+    f2'0: t_Lifetime;
+    f3'0: Map.map t_T bool }
   
   function public_SpinLockInv_T (self: t_AtomicInvariantSC_SpinLockInv_T) : tup4_PCell_T_AtomicBool_Lifetime_Mapping_T_bool
   
@@ -574,7 +583,8 @@ module M_impl_SpinLockGuard_T__deref_mut (* SpinLockGuard<'a, T> *)
   function namespace_SpinLockInv_T (self: t_AtomicInvariantSC_SpinLockInv_T) : t_Namespace
   
   predicate invariant_SpinLock_T (self: t_SpinLock_T) =
-    public_SpinLockInv_T self.inner_inv = { f0 = self.data; f1 = self.flag; f2 = lft self.lft_tok; f3 = self.inv }
+    public_SpinLockInv_T self.inner_inv
+      = { f0'0 = self.data; f1'0 = self.flag; f2'0 = lft self.lft_tok; f3'0 = self.inv }
     /\ frac self.lft_tok = from_int 1
     /\ lft_Perm_PCell_T'0 self.end' = lft self.lft_tok
     /\ ward_PCell_T (fin_Ghost_EndBorrow_Perm_PCell_T self.end') = self.data
@@ -599,7 +609,7 @@ module M_impl_SpinLockGuard_T__deref_mut (* SpinLockGuard<'a, T> *)
   
   axiom inv_axiom'1 [@rewrite]: forall _1: t_SpinLockGuard_T [inv_SpinLockGuard_T _1]. inv_SpinLockGuard_T _1
       = (invariant_SpinLockGuard_T _1
-      /\ inv_ref_SpinLock_T _1.lock'0 /\ inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1.data_perm'0)
+      /\ inv_ref_SpinLock_T _1.lock'0 /\ inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1.data_perm'0)
   
   predicate invariant_refmut_SpinLockGuard_T [@inline:trivial] (self: MutBorrow.t t_SpinLockGuard_T) =
     inv_SpinLockGuard_T self.current /\ inv_SpinLockGuard_T self.final
@@ -629,15 +639,16 @@ module M_impl_SpinLockGuard_T__deref_mut (* SpinLockGuard<'a, T> *)
   {[@stop_split] [@expl:deref_mut 'self' type invariant] inv_refmut_SpinLockGuard_T self}
     (! bb0
     [ bb0 = s0
-      [ s0 = MutBorrow.borrow_final <t_Guarded_FullBorrow_Perm_PCell_T_PCell_T> {self.current.data_perm'0}
+      [ s0 = MutBorrow.borrow_final <t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T> {self.current.data_perm'0}
           {MutBorrow.inherit_id (MutBorrow.get_id self) 1}
-          (fun (_bor: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) ->
-            [ &_9 <- _bor ] -{inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T _bor.final}-
+          (fun (_bor: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) ->
+            [ &_9 <- _bor ] -{inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _bor.final}-
             [ &self <- { self with current = { self.current with data_perm'0 = _bor.final } } ] s1)
-        [ _ck -> (! {[@expl:type invariant] inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T self.current.data_perm'0}
+        [ _ck ->
+        (! {[@expl:type invariant] inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self.current.data_perm'0}
           any) ]
-      | s1 = deref_mut_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T {_9}
-          (fun (_x: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) -> [ &_8 <- _x ] s2)
+      | s1 = deref_mut_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T {_9}
+          (fun (_x: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) -> [ &_8 <- _x ] s2)
       | s2 = MutBorrow.borrow_final <t_FullBorrow_Perm_PCell_T> {_8.current.inner}
           {MutBorrow.inherit_id (MutBorrow.get_id _8) 0}
           (fun (_bor: MutBorrow.t t_FullBorrow_Perm_PCell_T) ->
@@ -678,8 +689,9 @@ module M_impl_SpinLockGuard_T__deref_mut (* SpinLockGuard<'a, T> *)
         [ _ck -> (! {[@expl:type invariant] inv_T _12.current} any) ]
       | s22 = s23 [ _ck -> (! {[@expl:type invariant] inv_refmut_T _12} any) ]
       | s23 = -{resolve_refmut_T _12}- s24
-      | s24 = s25 [ _ck -> (! {[@expl:type invariant] inv_refmut_Guarded_FullBorrow_Perm_PCell_T_PCell_T _8} any) ]
-      | s25 = -{resolve_refmut_Guarded_FullBorrow_Perm_PCell_T_PCell_T _8}- s26
+      | s24 = s25
+        [ _ck -> (! {[@expl:type invariant] inv_refmut_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _8} any) ]
+      | s25 = -{resolve_refmut_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _8}- s26
       | s26 = MutBorrow.borrow_final <t_T> {_2.current} {MutBorrow.get_id _2}
           (fun (_bor: MutBorrow.t t_T) ->
             [ &_ret <- _bor ] -{inv_T _bor.final}-
@@ -694,8 +706,8 @@ module M_impl_SpinLockGuard_T__deref_mut (* SpinLockGuard<'a, T> *)
     | & self: MutBorrow.t t_SpinLockGuard_T = self
     | & _2: MutBorrow.t t_T = Any.any_l ()
     | & __temp: MutBorrow.t t_FullBorrow_Perm_PCell_T = Any.any_l ()
-    | & _8: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_PCell_T = Any.any_l ()
-    | & _9: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_PCell_T = Any.any_l ()
+    | & _8: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = Any.any_l ()
+    | & _9: MutBorrow.t t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = Any.any_l ()
     | & p: MutBorrow.t t_FullBorrow_Perm_PCell_T = Any.any_l ()
     | & _12: MutBorrow.t t_T = Any.any_l ()
     | & _13: MutBorrow.t t_T = Any.any_l ()
@@ -751,14 +763,16 @@ module M_impl_SpinLockGuard_T__unlock (* SpinLockGuard<'a, T> *)
   
   type t_FullBorrow_Perm_PCell_T
   
-  type t_Guarded_FullBorrow_Perm_PCell_T_PCell_T = {
+  type t_WardGuard_PCell_T = { f0: t_PCell_T }
+  
+  type t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = {
     inner: t_FullBorrow_Perm_PCell_T;
-    _guard: t_PCell_T;
+    _guard: t_WardGuard_PCell_T;
     _initial: t_FullBorrow_Perm_PCell_T }
   
   type t_Tokens
   
-  type closure2 = { c0: t_SpinLock_T; c1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T; c2: t_Tokens }
+  type closure2 = { c0: t_SpinLock_T; c1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T; c2: t_Tokens }
   
   let deref_Ghost_AtomicInvariantSC_SpinLockInv_T (self: t_AtomicInvariantSC_SpinLockInv_T)
     (return (x: t_AtomicInvariantSC_SpinLockInv_T)) = any
@@ -772,20 +786,22 @@ module M_impl_SpinLockGuard_T__unlock (* SpinLockGuard<'a, T> *)
   
   type t_Lifetime
   
-  type t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T = None | Some t_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  type t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T =
+    | None
+    | Some t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
   type t_Perm_AtomicBool
   
   type t_SpinLockInv_T = {
     cell'0: t_PCell_T;
     lft'0: t_Lifetime;
-    data_perm'0: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T;
+    data_perm'0: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T;
     flag_perm'0: t_Perm_AtomicBool;
     inv'0: Map.map t_T bool }
   
   type closure0 = {
     c0'0: MutBorrow.t t_Committer_AtomicBool_bool_unit_SeqCst;
-    c1'0: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T }
+    c1'0: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T }
   
   predicate shot_store_AtomicBool (self: t_Committer_AtomicBool_bool_unit_SeqCst)
   
@@ -837,57 +853,59 @@ module M_impl_SpinLockGuard_T__unlock (* SpinLockGuard<'a, T> *)
   
   function ward_PCell_T (self: t_Perm_PCell_T) : t_PCell_T
   
-  predicate guards_ref_PCell_T [@inline:trivial] (self: t_PCell_T) (c: t_Perm_PCell_T) = ward_PCell_T c = self
+  predicate guards_ref_WardGuard_PCell_T [@inline:trivial] (self: t_WardGuard_PCell_T) (c: t_Perm_PCell_T) =
+    ward_PCell_T c = self.f0
   
-  meta "rewrite_def" predicate guards_ref_PCell_T
+  meta "rewrite_def" predicate guards_ref_WardGuard_PCell_T
   
   function cur_Perm_PCell_T (self: t_FullBorrow_Perm_PCell_T) : t_Perm_PCell_T
   
   function fin_FullBorrow_Perm_PCell_T (self: t_FullBorrow_Perm_PCell_T) : t_Perm_PCell_T
   
-  predicate guards_PCell_T [@inline:trivial] (self: t_PCell_T) (initial: t_FullBorrow_Perm_PCell_T) (current': t_FullBorrow_Perm_PCell_T) =
-    guards_ref_PCell_T self (cur_Perm_PCell_T current')
+  predicate guards_WardGuard_PCell_T [@inline:trivial] (self: t_WardGuard_PCell_T) (initial: t_FullBorrow_Perm_PCell_T) (current': t_FullBorrow_Perm_PCell_T) =
+    guards_ref_WardGuard_PCell_T self (cur_Perm_PCell_T current')
     /\ fin_FullBorrow_Perm_PCell_T initial = fin_FullBorrow_Perm_PCell_T current'
   
-  meta "rewrite_def" predicate guards_PCell_T
+  meta "rewrite_def" predicate guards_WardGuard_PCell_T
   
-  predicate invariant_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    guards_PCell_T self._guard self._initial self.inner
+  predicate invariant_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    guards_WardGuard_PCell_T self._guard self._initial self.inner
   
-  meta "rewrite_def" predicate invariant_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate invariant_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  predicate inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T (_1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T)
+  predicate inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T (_1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)
   
   axiom inv_axiom [@rewrite]:
-    forall _1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T [inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1]. inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
-      = invariant_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+    forall _1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1]. inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
+      = invariant_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
   
-  predicate invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T self
+  predicate invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self
   
-  meta "rewrite_def" predicate invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  predicate inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (_1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+  predicate inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (_1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
   
-  meta "rewrite_def" predicate inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  let into_inner_Guarded_FullBorrow_Perm_PCell_T_PCell_T (self: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T)
-    (return (x: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T)) =
-  {[@stop_split] [@expl:into_inner 'self' type invariant] inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T self}
+  let into_inner_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
+    (self: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)
+    (return (x: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)) =
+  {[@stop_split] [@expl:into_inner 'self' type invariant] inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self}
     any
-    [ return (result: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) ->
-    {[@stop_split] [@expl:into_inner_Guarded_FullBorrow_Perm_PCell_T_PCell_T ensures] ([@stop_split] [@expl:into_inner result type invariant] inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T result)
+    [ return (result: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) ->
+    {[@stop_split] [@expl:into_inner_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T ensures] ([@stop_split] [@expl:into_inner result type invariant] inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T result)
       /\ ([@stop_split] [@expl:into_inner ensures] result = self)}
       (! return {result}) ]
   
-  predicate inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T (_1: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T)
+  predicate inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T (_1: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)
   
   axiom inv_axiom'0 [@rewrite]:
-    forall _1: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T [inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1]. inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+    forall _1: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1]. inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
       = match _1 with
         | None -> true
-        | Some f0 -> inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T f0
+        | Some f0'0 -> inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T f0'0
         end
   
   predicate resolve_FullBorrow_Perm_PCell_T (self: t_FullBorrow_Perm_PCell_T) =
@@ -899,25 +917,25 @@ module M_impl_SpinLockGuard_T__unlock (* SpinLockGuard<'a, T> *)
     forall _1: t_FullBorrow_Perm_PCell_T [resolve_FullBorrow_Perm_PCell_T'0 _1]. resolve_FullBorrow_Perm_PCell_T'0 _1
       = resolve_FullBorrow_Perm_PCell_T _1
   
-  predicate resolve_Guarded_FullBorrow_Perm_PCell_T_PCell_T (_1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T)
+  predicate resolve_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T (_1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)
   
   axiom resolve_axiom'0 [@rewrite]:
-    forall _1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T [resolve_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1]. resolve_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+    forall _1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [resolve_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1]. resolve_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
       = resolve_FullBorrow_Perm_PCell_T'0 _1.inner
   
-  predicate resolve_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T (_1: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T)
+  predicate resolve_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T (_1: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)
   
   axiom resolve_axiom'1 [@rewrite]:
-    forall _1: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T [resolve_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1]. resolve_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+    forall _1: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [resolve_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1]. resolve_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
       = match _1 with
         | None -> true
-        | Some x0 -> resolve_Guarded_FullBorrow_Perm_PCell_T_PCell_T x0
+        | Some x0 -> resolve_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T x0
         end
   
   predicate inv_SpinLockInv_T (_1: t_SpinLockInv_T)
   
   axiom inv_axiom'1 [@rewrite]: forall _1: t_SpinLockInv_T [inv_SpinLockInv_T _1]. inv_SpinLockInv_T _1
-      = inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1.data_perm'0
+      = inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1.data_perm'0
   
   predicate invariant_refmut_SpinLockInv_T [@inline:trivial] (self: MutBorrow.t t_SpinLockInv_T) =
     inv_SpinLockInv_T self.current /\ inv_SpinLockInv_T self.final
@@ -934,7 +952,7 @@ module M_impl_SpinLockGuard_T__unlock (* SpinLockGuard<'a, T> *)
   meta "rewrite_def" predicate resolve_refmut_SpinLockInv_T
   
   predicate inv_closure0 [@inline:trivial] (_1: closure0) =
-    let {c0'0 = x0; c1'0 = x1} = _1 in inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T x1
+    let {c0'0 = x0; c1'0 = x1} = _1 in inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T x1
   
   meta "rewrite_def" predicate inv_closure0
   
@@ -961,14 +979,14 @@ module M_impl_SpinLockGuard_T__unlock (* SpinLockGuard<'a, T> *)
           | _ -> true
           end}-
         s6
-      | s6 = into_inner_Guarded_FullBorrow_Perm_PCell_T_PCell_T {self.c1'0}
-          (fun (_x: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) -> [ &_8 <- _x ] s7)
+      | s6 = into_inner_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T {self.c1'0}
+          (fun (_x: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) -> [ &_8 <- _x ] s7)
       | s7 = [ &_7 <- Some _8 ] s8
       | s8 = s9
         [ _ck ->
-        (! {[@expl:type invariant] inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T inner_inv'0.current.data_perm'0}
+        (! {[@expl:type invariant] inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T inner_inv'0.current.data_perm'0}
           any) ]
-      | s9 = -{resolve_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T inner_inv'0.current.data_perm'0}- s10
+      | s9 = -{resolve_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T inner_inv'0.current.data_perm'0}- s10
       | s10 = [ &inner_inv'0 <- { inner_inv'0 with current = { inner_inv'0.current with data_perm'0 = _7 } } ] s11
       | s11 = s12 [ _ck -> (! {[@expl:type invariant] inv_refmut_SpinLockInv_T inner_inv'0} any) ]
       | s12 = -{resolve_refmut_SpinLockInv_T inner_inv'0}- s13
@@ -980,27 +998,28 @@ module M_impl_SpinLockGuard_T__unlock (* SpinLockGuard<'a, T> *)
     | & _4: MutBorrow.t t_Committer_AtomicBool_bool_unit_SeqCst = Any.any_l ()
     | & _5: MutBorrow.t t_Perm_AtomicBool = Any.any_l ()
     | & _6: MutBorrow.t t_Perm_AtomicBool = Any.any_l ()
-    | & _7: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T = Any.any_l ()
-    | & _8: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T = Any.any_l () ] [ return (result: ()) -> return {result} ]
+    | & _7: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = Any.any_l ()
+    | & _8: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = Any.any_l () ]
+    [ return (result: ()) -> return {result} ]
   
   meta "rewrite_def" predicate closure0'pre
   
   meta "rewrite_def" predicate closure0'post'return
   
-  type t_FnGhostWrapper_closure0 = { f0: closure0 }
+  type t_FnGhostWrapper_closure0 = { f0'0: closure0 }
   
   predicate inv_FnGhostWrapper_closure0 (_1: t_FnGhostWrapper_closure0)
   
   axiom inv_axiom'2 [@rewrite]:
     forall _1: t_FnGhostWrapper_closure0 [inv_FnGhostWrapper_closure0 _1]. inv_FnGhostWrapper_closure0 _1
-      = inv_closure0 _1.f0
+      = inv_closure0 _1.f0'0
   
   let __new_closure0 (f: closure0) (return (x: t_FnGhostWrapper_closure0)) =
   {[@stop_split] [@expl:__new 'f' type invariant] inv_closure0 f}
     any
     [ return (result: t_FnGhostWrapper_closure0) ->
     {[@stop_split] [@expl:__new_closure0 ensures] ([@stop_split] [@expl:__new result type invariant] inv_FnGhostWrapper_closure0 result)
-      /\ ([@stop_split] [@expl:__new ensures] result.f0 = f)}
+      /\ ([@stop_split] [@expl:__new ensures] result.f0'0 = f)}
       (! return {result}) ]
   
   predicate contains_Namespace [@inline:trivial] (self: Set.set t_Namespace) (e: t_Namespace) = Set.mem e self
@@ -1014,23 +1033,23 @@ module M_impl_SpinLockGuard_T__unlock (* SpinLockGuard<'a, T> *)
   function namespace_SpinLockInv_T (self: t_AtomicInvariantSC_SpinLockInv_T) : t_Namespace
   
   type tup4_PCell_T_AtomicBool_Lifetime_Mapping_T_bool = {
-    f0'0: t_PCell_T;
-    f1'0: t_AtomicBool;
-    f2'0: t_Lifetime;
-    f3'0: Map.map t_T bool }
+    f0'1: t_PCell_T;
+    f1'1: t_AtomicBool;
+    f2'1: t_Lifetime;
+    f3'1: Map.map t_T bool }
   
   function public_SpinLockInv_T (self: t_SpinLockInv_T) : tup4_PCell_T_AtomicBool_Lifetime_Mapping_T_bool =
-    { f0'0 = self.cell'0; f1'0 = ward_AtomicBool'0 self.flag_perm'0; f2'0 = self.lft'0; f3'0 = self.inv'0 }
+    { f0'1 = self.cell'0; f1'1 = ward_AtomicBool'0 self.flag_perm'0; f2'1 = self.lft'0; f3'1 = self.inv'0 }
   
   function public_SpinLockInv_T'0 (self: t_AtomicInvariantSC_SpinLockInv_T) : tup4_PCell_T_AtomicBool_Lifetime_Mapping_T_bool
   
-  type tup2_bool_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T = {
-    f0'1: bool;
-    f1'1: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T }
+  type tup2_bool_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = {
+    f0'2: bool;
+    f1'2: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T }
   
   function lft_Perm_PCell_T (self: t_FullBorrow_Perm_PCell_T) : t_Lifetime
   
-  function guard_FullBorrow_Perm_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) : t_PCell_T
+  function guard_FullBorrow_Perm_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) : t_WardGuard_PCell_T
    = self._guard
   
   meta "rewrite_def" function guard_FullBorrow_Perm_PCell_T
@@ -1042,11 +1061,11 @@ module M_impl_SpinLockGuard_T__unlock (* SpinLockGuard<'a, T> *)
   meta "rewrite_def" function val_PCell_T
   
   predicate protocol_SpinLockInv_T (self: t_SpinLockInv_T) =
-    let {f0'0 = cell; f2'0 = lft; f3'0 = inv'1} = public_SpinLockInv_T self in match { f0'1 = val_AtomicBool self.flag_perm'0;
-                                                                                       f1'1 = self.data_perm'0 } with
-      | {f0'1 = True; f1'1 = None} -> true
-      | {f0'1 = False; f1'1 = Some bor} -> lft_Perm_PCell_T bor.inner = lft
-      /\ guard_FullBorrow_Perm_PCell_T bor = cell /\ (@) inv'1 (val_PCell_T (cur_Perm_PCell_T bor.inner))
+    let {f0'1 = cell; f2'1 = lft; f3'1 = inv'1} = public_SpinLockInv_T self in match { f0'2 = val_AtomicBool self.flag_perm'0;
+                                                                                       f1'2 = self.data_perm'0 } with
+      | {f0'2 = True; f1'2 = None} -> true
+      | {f0'2 = False; f1'2 = Some bor} -> lft_Perm_PCell_T bor.inner = lft
+      /\ (guard_FullBorrow_Perm_PCell_T bor).f0 = cell /\ (@) inv'1 (val_PCell_T (cur_Perm_PCell_T bor.inner))
       | _ -> false
       end
   
@@ -1056,7 +1075,7 @@ module M_impl_SpinLockGuard_T__unlock (* SpinLockGuard<'a, T> *)
   meta "rewrite_def" predicate precondition_closure0
   
   predicate precondition_FnGhostWrapper_closure0 (self: t_FnGhostWrapper_closure0) (args: MutBorrow.t t_SpinLockInv_T) =
-    precondition_closure0 self.f0 args
+    precondition_closure0 self.f0'0 args
   
   meta "rewrite_def" predicate precondition_FnGhostWrapper_closure0
   
@@ -1066,7 +1085,7 @@ module M_impl_SpinLockGuard_T__unlock (* SpinLockGuard<'a, T> *)
   meta "rewrite_def" predicate postcondition_once_closure0
   
   predicate postcondition_once_FnGhostWrapper_closure0 (self: t_FnGhostWrapper_closure0) (args: MutBorrow.t t_SpinLockInv_T) (result: ()) =
-    postcondition_once_closure0 self.f0 args result
+    postcondition_once_closure0 self.f0'0 args result
   
   meta "rewrite_def" predicate postcondition_once_FnGhostWrapper_closure0
   
@@ -1121,7 +1140,7 @@ module M_impl_SpinLockGuard_T__unlock (* SpinLockGuard<'a, T> *)
   
   predicate invariant_SpinLock_T (self: t_SpinLock_T) =
     public_SpinLockInv_T'0 self.inner_inv
-      = { f0'0 = self.data; f1'0 = self.flag; f2'0 = lft self.lft_tok; f3'0 = self.inv }
+      = { f0'1 = self.data; f1'1 = self.flag; f2'1 = lft self.lft_tok; f3'1 = self.inv }
     /\ frac self.lft_tok = from_int 1
     /\ lft_Perm_PCell_T'0 self.end' = lft self.lft_tok
     /\ ward_PCell_T (fin_Ghost_EndBorrow_Perm_PCell_T self.end') = self.data
@@ -1154,7 +1173,7 @@ module M_impl_SpinLockGuard_T__unlock (* SpinLockGuard<'a, T> *)
   
   predicate inv_closure2 [@inline:trivial] (_1: closure2) =
     let {c0 = x0; c1 = x1; c2 = x2} = _1 in inv_ref_SpinLock_T x0
-    /\ inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T x1
+    /\ inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T x1
   
   meta "rewrite_def" predicate inv_closure2
   
@@ -1189,23 +1208,23 @@ module M_impl_SpinLockGuard_T__unlock (* SpinLockGuard<'a, T> *)
   
   type t_SpinLockGuard_T = {
     lock'1: t_SpinLock_T;
-    data_perm'1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T;
+    data_perm'1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T;
     inv'1: Map.map t_T bool }
   
-  type t_FnGhostWrapper_closure2 = { f0'2: closure2 }
+  type t_FnGhostWrapper_closure2 = { f0'3: closure2 }
   
   predicate inv_FnGhostWrapper_closure2 (_1: t_FnGhostWrapper_closure2)
   
   axiom inv_axiom'4 [@rewrite]:
     forall _1: t_FnGhostWrapper_closure2 [inv_FnGhostWrapper_closure2 _1]. inv_FnGhostWrapper_closure2 _1
-      = inv_closure2 _1.f0'2
+      = inv_closure2 _1.f0'3
   
   let __new_closure2 (f: closure2) (return (x: t_FnGhostWrapper_closure2)) =
   {[@stop_split] [@expl:__new 'f' type invariant] inv_closure2 f}
     any
     [ return (result: t_FnGhostWrapper_closure2) ->
     {[@stop_split] [@expl:__new_closure2 ensures] ([@stop_split] [@expl:__new result type invariant] inv_FnGhostWrapper_closure2 result)
-      /\ ([@stop_split] [@expl:__new ensures] result.f0'2 = f)}
+      /\ ([@stop_split] [@expl:__new ensures] result.f0'3 = f)}
       (! return {result}) ]
   
   predicate invariant_Ghost_FnGhostWrapper_closure2 [@inline:trivial] (self: t_FnGhostWrapper_closure2) =
@@ -1240,7 +1259,7 @@ module M_impl_SpinLockGuard_T__unlock (* SpinLockGuard<'a, T> *)
   meta "rewrite_def" predicate precondition_closure2
   
   predicate precondition_FnGhostWrapper_closure2 (self: t_FnGhostWrapper_closure2) (args: MutBorrow.t t_Committer_AtomicBool_bool_unit_SeqCst) =
-    precondition_closure2 self.f0'2 args
+    precondition_closure2 self.f0'3 args
   
   meta "rewrite_def" predicate precondition_FnGhostWrapper_closure2
   
@@ -1250,7 +1269,7 @@ module M_impl_SpinLockGuard_T__unlock (* SpinLockGuard<'a, T> *)
   meta "rewrite_def" predicate postcondition_once_closure2
   
   predicate postcondition_once_FnGhostWrapper_closure2 (self: t_FnGhostWrapper_closure2) (args: MutBorrow.t t_Committer_AtomicBool_bool_unit_SeqCst) (result: ()) =
-    postcondition_once_closure2 self.f0'2 args result
+    postcondition_once_closure2 self.f0'3 args result
   
   meta "rewrite_def" predicate postcondition_once_FnGhostWrapper_closure2
   
@@ -1272,14 +1291,14 @@ module M_impl_SpinLockGuard_T__unlock (* SpinLockGuard<'a, T> *)
       (! return {result}) ]
   
   predicate invariant_SpinLockGuard_T (self: t_SpinLockGuard_T) =
-    guard_FullBorrow_Perm_PCell_T self.data_perm'1 = self.lock'1.data
+    (guard_FullBorrow_Perm_PCell_T self.data_perm'1).f0 = self.lock'1.data
     /\ lft_Perm_PCell_T self.data_perm'1.inner = lft self.lock'1.lft_tok /\ self.inv'1 = self.lock'1.inv
   
   predicate inv_SpinLockGuard_T (_1: t_SpinLockGuard_T)
   
   axiom inv_axiom'5 [@rewrite]: forall _1: t_SpinLockGuard_T [inv_SpinLockGuard_T _1]. inv_SpinLockGuard_T _1
       = (invariant_SpinLockGuard_T _1
-      /\ inv_ref_SpinLock_T _1.lock'1 /\ inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1.data_perm'1)
+      /\ inv_ref_SpinLock_T _1.lock'1 /\ inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1.data_perm'1)
   
   function view_SpinLockGuard_T (self: t_SpinLockGuard_T) : t_T = val_PCell_T (cur_Perm_PCell_T self.data_perm'1.inner)
   
@@ -1507,67 +1526,73 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
   
   type t_PCell_T
   
-  type t_Guarded_FullBorrow_Perm_PCell_T_PCell_T = {
+  type t_WardGuard_PCell_T = { f0: t_PCell_T }
+  
+  type t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = {
     inner: t_FullBorrow_Perm_PCell_T;
-    _guard: t_PCell_T;
+    _guard: t_WardGuard_PCell_T;
     _initial: t_FullBorrow_Perm_PCell_T }
   
-  type t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T = None | Some t_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  type t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T =
+    | None
+    | Some t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
   type t_Perm_PCell_T
   
   function ward_PCell_T (self: t_Perm_PCell_T) : t_PCell_T
   
-  predicate guards_ref_PCell_T [@inline:trivial] (self: t_PCell_T) (c: t_Perm_PCell_T) = ward_PCell_T c = self
+  predicate guards_ref_WardGuard_PCell_T [@inline:trivial] (self: t_WardGuard_PCell_T) (c: t_Perm_PCell_T) =
+    ward_PCell_T c = self.f0
   
-  meta "rewrite_def" predicate guards_ref_PCell_T
+  meta "rewrite_def" predicate guards_ref_WardGuard_PCell_T
   
   function cur_Perm_PCell_T (self: t_FullBorrow_Perm_PCell_T) : t_Perm_PCell_T
   
   function fin_FullBorrow_Perm_PCell_T (self: t_FullBorrow_Perm_PCell_T) : t_Perm_PCell_T
   
-  predicate guards_PCell_T [@inline:trivial] (self: t_PCell_T) (initial: t_FullBorrow_Perm_PCell_T) (current': t_FullBorrow_Perm_PCell_T) =
-    guards_ref_PCell_T self (cur_Perm_PCell_T current')
+  predicate guards_WardGuard_PCell_T [@inline:trivial] (self: t_WardGuard_PCell_T) (initial: t_FullBorrow_Perm_PCell_T) (current': t_FullBorrow_Perm_PCell_T) =
+    guards_ref_WardGuard_PCell_T self (cur_Perm_PCell_T current')
     /\ fin_FullBorrow_Perm_PCell_T initial = fin_FullBorrow_Perm_PCell_T current'
   
-  meta "rewrite_def" predicate guards_PCell_T
+  meta "rewrite_def" predicate guards_WardGuard_PCell_T
   
-  predicate invariant_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    guards_PCell_T self._guard self._initial self.inner
+  predicate invariant_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    guards_WardGuard_PCell_T self._guard self._initial self.inner
   
-  meta "rewrite_def" predicate invariant_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate invariant_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  predicate inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T (_1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T)
+  predicate inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T (_1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)
   
   axiom inv_axiom [@rewrite]:
-    forall _1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T [inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1]. inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
-      = invariant_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+    forall _1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1]. inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
+      = invariant_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
   
-  predicate inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T (_1: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T)
+  predicate inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T (_1: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)
   
   axiom inv_axiom'0 [@rewrite]:
-    forall _1: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T [inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1]. inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+    forall _1: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1]. inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
       = match _1 with
         | None -> true
-        | Some f0 -> inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T f0
+        | Some f0'0 -> inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T f0'0
         end
   
-  predicate invariant_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (self: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T self
+  predicate invariant_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (self: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self
   
-  meta "rewrite_def" predicate invariant_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate invariant_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  predicate inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (_1: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    invariant_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+  predicate inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (_1: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    invariant_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
   
-  meta "rewrite_def" predicate inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  let new_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T (x: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T)
-    (return (x'0: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T)) =
-  {[@stop_split] [@expl:new 'x' type invariant] inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T x}
+  let new_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
+    (x: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)
+    (return (x'0: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)) =
+  {[@stop_split] [@expl:new 'x' type invariant] inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T x}
     any
-    [ return (result: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) ->
-    {[@stop_split] [@expl:new_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T result)
+    [ return (result: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) ->
+    {[@stop_split] [@expl:new_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T result)
       /\ ([@stop_split] [@expl:new ensures] result = x)}
       (! return {result}) ]
   
@@ -1609,15 +1634,15 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
   type closure5 = {
     c0: t_SpinLock_T;
     c1: MutBorrow.t t_Tokens;
-    c2: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T }
+    c2: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T }
   
   type t_Lifetime
   
   type tup4_PCell_T_AtomicBool_Lifetime_Mapping_T_bool = {
-    f0: t_PCell_T;
-    f1: t_AtomicBool;
-    f2: t_Lifetime;
-    f3: Map.map t_T bool }
+    f0'0: t_PCell_T;
+    f1'0: t_AtomicBool;
+    f2'0: t_Lifetime;
+    f3'0: Map.map t_T bool }
   
   function public_SpinLockInv_T (self: t_AtomicInvariantSC_SpinLockInv_T) : tup4_PCell_T_AtomicBool_Lifetime_Mapping_T_bool
   
@@ -1655,7 +1680,8 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
   function namespace_SpinLockInv_T (self: t_AtomicInvariantSC_SpinLockInv_T) : t_Namespace
   
   predicate invariant_SpinLock_T (self: t_SpinLock_T) =
-    public_SpinLockInv_T self.inner_inv = { f0 = self.data; f1 = self.flag; f2 = lft self.lft_tok; f3 = self.inv }
+    public_SpinLockInv_T self.inner_inv
+      = { f0'0 = self.data; f1'0 = self.flag; f2'0 = lft self.lft_tok; f3'0 = self.inv }
     /\ frac self.lft_tok = from_int 1
     /\ lft_Perm_PCell_T self.end' = lft self.lft_tok
     /\ ward_PCell_T (fin_Ghost_EndBorrow_Perm_PCell_T self.end') = self.data
@@ -1686,20 +1712,20 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
   
   meta "rewrite_def" predicate inv_ref_SpinLock_T
   
-  predicate invariant_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (self: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T self.current
-    /\ inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T self.final
+  predicate invariant_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (self: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self.current
+    /\ inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self.final
   
-  meta "rewrite_def" predicate invariant_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate invariant_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  predicate inv_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (_1: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    invariant_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+  predicate inv_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (_1: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    invariant_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
   
-  meta "rewrite_def" predicate inv_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate inv_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
   predicate inv_closure5 [@inline:trivial] (_1: closure5) =
     let {c0 = x0; c1 = x1; c2 = x2} = _1 in inv_ref_SpinLock_T x0
-    /\ inv_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T x2
+    /\ inv_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T x2
   
   meta "rewrite_def" predicate inv_closure5
   
@@ -1717,8 +1743,8 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
   meta "rewrite_def" predicate resolve_refmut_closure5
   
   let elim_Ok (_x: t_Result_refmut_Committer_AtomicBool_bool_SeqCst_SeqCst_ref_Committer_AtomicBool_bool_SeqCst_unit)
-    (return (f0'0: MutBorrow.t t_Committer_AtomicBool_bool_SeqCst_SeqCst)) = any
-    [ _k (f0'0: MutBorrow.t t_Committer_AtomicBool_bool_SeqCst_SeqCst) -> {Ok f0'0 = _x} (! return {f0'0})
+    (return (f0'1: MutBorrow.t t_Committer_AtomicBool_bool_SeqCst_SeqCst)) = any
+    [ _k (f0'1: MutBorrow.t t_Committer_AtomicBool_bool_SeqCst_SeqCst) -> {Ok f0'1 = _x} (! return {f0'1})
     | _chk -> (! {[@expl:elim Ok] match _x with
         | Ok _ -> true
         | _ -> false
@@ -1744,13 +1770,13 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
   type t_SpinLockInv_T = {
     cell'0: t_PCell_T;
     lft'0: t_Lifetime;
-    data_perm'0: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T;
+    data_perm'0: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T;
     flag_perm'0: t_Perm_AtomicBool;
     inv'0: Map.map t_T bool }
   
   type closure0 = {
     c0'0: MutBorrow.t t_Committer_AtomicBool_bool_SeqCst_SeqCst;
-    c1'0: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T }
+    c1'0: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T }
   
   predicate shot_store_AtomicBool (self: t_Committer_AtomicBool_bool_SeqCst_SeqCst)
   
@@ -1801,30 +1827,31 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
   
   meta "rewrite_def" predicate resolve_refmut_Perm_AtomicBool
   
-  predicate invariant_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (self: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T self.current
-    /\ inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T self.final
+  predicate invariant_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (self: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self.current
+    /\ inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self.final
   
-  meta "rewrite_def" predicate invariant_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate invariant_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  predicate inv_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (_1: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    invariant_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+  predicate inv_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (_1: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    invariant_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
   
-  meta "rewrite_def" predicate inv_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate inv_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  let take_Guarded_FullBorrow_Perm_PCell_T_PCell_T (self: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T)
-    (return (x: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T)) =
-  {[@stop_split] [@expl:take 'self' type invariant] inv_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T self}
+  let take_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
+    (self: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)
+    (return (x: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)) =
+  {[@stop_split] [@expl:take 'self' type invariant] inv_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self}
     any
-    [ return (result: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) ->
-    {[@stop_split] [@expl:take_Guarded_FullBorrow_Perm_PCell_T_PCell_T ensures] ([@stop_split] [@expl:take result type invariant] inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T result)
+    [ return (result: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) ->
+    {[@stop_split] [@expl:take_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T ensures] ([@stop_split] [@expl:take result type invariant] inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T result)
       /\ ([@stop_split] [@expl:take ensures] result = self.current /\ self.final = None)}
       (! return {result}) ]
   
   predicate inv_SpinLockInv_T (_1: t_SpinLockInv_T)
   
   axiom inv_axiom'2 [@rewrite]: forall _1: t_SpinLockInv_T [inv_SpinLockInv_T _1]. inv_SpinLockInv_T _1
-      = inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1.data_perm'0
+      = inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1.data_perm'0
   
   predicate invariant_refmut_SpinLockInv_T [@inline:trivial] (self: MutBorrow.t t_SpinLockInv_T) =
     inv_SpinLockInv_T self.current /\ inv_SpinLockInv_T self.final
@@ -1840,13 +1867,13 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
   
   meta "rewrite_def" predicate resolve_refmut_SpinLockInv_T
   
-  let deref_mut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T
-    (self: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T)
-    (return (x: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T)) =
-  {[@stop_split] [@expl:deref_mut 'self' type invariant] inv_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T self}
+  let deref_mut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
+    (self: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)
+    (return (x: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)) =
+  {[@stop_split] [@expl:deref_mut 'self' type invariant] inv_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self}
     any
-    [ return (result: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) ->
-    {[@stop_split] [@expl:deref_mut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T ensures] ([@stop_split] [@expl:deref_mut result type invariant] inv_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T result)
+    [ return (result: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) ->
+    {[@stop_split] [@expl:deref_mut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T ensures] ([@stop_split] [@expl:deref_mut result type invariant] inv_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T result)
       /\ ([@stop_split] [@expl:deref_mut ensures] result = self)}
       (! return {result}) ]
   
@@ -1859,28 +1886,28 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
     forall _1: t_FullBorrow_Perm_PCell_T [resolve_FullBorrow_Perm_PCell_T'0 _1]. resolve_FullBorrow_Perm_PCell_T'0 _1
       = resolve_FullBorrow_Perm_PCell_T _1
   
-  predicate resolve_Guarded_FullBorrow_Perm_PCell_T_PCell_T (_1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T)
+  predicate resolve_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T (_1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)
   
   axiom resolve_axiom'0 [@rewrite]:
-    forall _1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T [resolve_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1]. resolve_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+    forall _1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [resolve_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1]. resolve_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
       = resolve_FullBorrow_Perm_PCell_T'0 _1.inner
   
-  predicate resolve_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T (_1: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T)
+  predicate resolve_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T (_1: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)
   
   axiom resolve_axiom'1 [@rewrite]:
-    forall _1: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T [resolve_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1]. resolve_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+    forall _1: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [resolve_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1]. resolve_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
       = match _1 with
         | None -> true
-        | Some x0 -> resolve_Guarded_FullBorrow_Perm_PCell_T_PCell_T x0
+        | Some x0 -> resolve_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T x0
         end
   
-  predicate resolve_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (_1: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
+  predicate resolve_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (_1: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
     _1.final = _1.current
   
-  meta "rewrite_def" predicate resolve_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate resolve_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
   predicate inv_closure0 [@inline:trivial] (_1: closure0) =
-    let {c0'0 = x0; c1'0 = x1} = _1 in inv_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T x1
+    let {c0'0 = x0; c1'0 = x1} = _1 in inv_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T x1
   
   meta "rewrite_def" predicate inv_closure0
   
@@ -1923,35 +1950,38 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
             [ &_9 <- _bor ] [ &_10 <- { _10 with current = _bor.final } ] s5)
       | s5 = shoot_store_AtomicBool {_8} {_9} (fun (_x: ()) -> [ &_7 <- _x ] s6)
       | s6 = -{resolve_refmut_Perm_AtomicBool _10}- s7
-      | s7 = MutBorrow.borrow_final <t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T> {inner_inv'0.current.data_perm'0}
-          {MutBorrow.inherit_id (MutBorrow.get_id inner_inv'0) 2}
-          (fun (_bor: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) ->
-            [ &_12 <- _bor ] -{inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _bor.final}-
+      | s7 = MutBorrow.borrow_final <t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T>
+          {inner_inv'0.current.data_perm'0} {MutBorrow.inherit_id (MutBorrow.get_id inner_inv'0) 2}
+          (fun (_bor: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) ->
+            [ &_12 <- _bor ] -{inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _bor.final}-
             [ &inner_inv'0 <- { inner_inv'0 with current = { inner_inv'0.current with data_perm'0 = _bor.final } } ] s8)
         [ _ck ->
-        (! {[@expl:type invariant] inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T inner_inv'0.current.data_perm'0}
+        (! {[@expl:type invariant] inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T inner_inv'0.current.data_perm'0}
           any) ]
-      | s8 = take_Guarded_FullBorrow_Perm_PCell_T_PCell_T {_12}
-          (fun (_x: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) -> [ &_11 <- _x ] s9)
+      | s8 = take_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T {_12}
+          (fun (_x: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) -> [ &_11 <- _x ] s9)
       | s9 = s10 [ _ck -> (! {[@expl:type invariant] inv_refmut_SpinLockInv_T inner_inv'0} any) ]
       | s10 = -{resolve_refmut_SpinLockInv_T inner_inv'0}- s11
-      | s11 = MutBorrow.borrow_mut <t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T> {self.current.c1'0.current}
-          (fun (_bor: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) ->
-            [ &_14 <- _bor ] -{inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _bor.final}-
+      | s11 = MutBorrow.borrow_mut <t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T>
+          {self.current.c1'0.current}
+          (fun (_bor: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) ->
+            [ &_14 <- _bor ] -{inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _bor.final}-
             [ &self <- { self with current = { self.current with c1'0 = { self.current.c1'0 with current = _bor.final } } } ]
             s12)
         [ _ck ->
-        (! {[@expl:type invariant] inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T self.current.c1'0.current}
+        (! {[@expl:type invariant] inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self.current.c1'0.current}
           any) ]
-      | s12 = deref_mut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T {_14}
-          (fun (_x: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) -> [ &_13 <- _x ] s13)
+      | s12 = deref_mut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T {_14}
+          (fun (_x: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) -> [ &_13 <- _x ] s13)
       | s13 = s14
-        [ _ck -> (! {[@expl:type invariant] inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _13.current} any) ]
-      | s14 = -{resolve_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _13.current}- s15
+        [ _ck -> (! {[@expl:type invariant] inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _13.current}
+          any) ]
+      | s14 = -{resolve_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _13.current}- s15
       | s15 = [ &_13 <- { _13 with current = _11 } ] s16
       | s16 = s17
-        [ _ck -> (! {[@expl:type invariant] inv_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _13} any) ]
-      | s17 = -{resolve_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _13}- s18
+        [ _ck -> (! {[@expl:type invariant] inv_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _13}
+          any) ]
+      | s17 = -{resolve_refmut_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _13}- s18
       | s18 = s19 [ _ck -> (! {[@expl:type invariant] inv_refmut_closure0 self} any) ]
       | s19 = -{resolve_refmut_closure0 self}- s20
       | s20 = return {_ret} ] ]
@@ -1964,10 +1994,10 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
     | & _8: MutBorrow.t t_Committer_AtomicBool_bool_SeqCst_SeqCst = Any.any_l ()
     | & _9: MutBorrow.t t_Perm_AtomicBool = Any.any_l ()
     | & _10: MutBorrow.t t_Perm_AtomicBool = Any.any_l ()
-    | & _11: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T = Any.any_l ()
-    | & _12: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T = Any.any_l ()
-    | & _13: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T = Any.any_l ()
-    | & _14: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T = Any.any_l () ]
+    | & _11: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = Any.any_l ()
+    | & _12: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = Any.any_l ()
+    | & _13: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = Any.any_l ()
+    | & _14: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = Any.any_l () ]
     [ return (result: ()) -> {[@stop_split] [@expl:closure hist_inv post] hist_inv_closure0 self.current self.final}
       return {result} ]
   
@@ -1975,20 +2005,20 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
   
   meta "rewrite_def" predicate closure0'post'return
   
-  type t_FnGhostWrapper_closure0 = { f0'0: closure0 }
+  type t_FnGhostWrapper_closure0 = { f0'1: closure0 }
   
   predicate inv_FnGhostWrapper_closure0 (_1: t_FnGhostWrapper_closure0)
   
   axiom inv_axiom'3 [@rewrite]:
     forall _1: t_FnGhostWrapper_closure0 [inv_FnGhostWrapper_closure0 _1]. inv_FnGhostWrapper_closure0 _1
-      = inv_closure0 _1.f0'0
+      = inv_closure0 _1.f0'1
   
   let __new_closure0 (f: closure0) (return (x: t_FnGhostWrapper_closure0)) =
   {[@stop_split] [@expl:__new 'f' type invariant] inv_closure0 f}
     any
     [ return (result: t_FnGhostWrapper_closure0) ->
     {[@stop_split] [@expl:__new_closure0 ensures] ([@stop_split] [@expl:__new result type invariant] inv_FnGhostWrapper_closure0 result)
-      /\ ([@stop_split] [@expl:__new ensures] result.f0'0 = f)}
+      /\ ([@stop_split] [@expl:__new ensures] result.f0'1 = f)}
       (! return {result}) ]
   
   predicate contains_Namespace [@inline:trivial] (self: Set.set t_Namespace) (e: t_Namespace) = Set.mem e self
@@ -2000,15 +2030,15 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
   predicate contains (self: t_Tokens) (namespace: t_Namespace) = contains_Namespace (view_Tokens self) namespace
   
   function public_SpinLockInv_T'0 (self: t_SpinLockInv_T) : tup4_PCell_T_AtomicBool_Lifetime_Mapping_T_bool =
-    { f0 = self.cell'0; f1 = ward_AtomicBool'0 self.flag_perm'0; f2 = self.lft'0; f3 = self.inv'0 }
+    { f0'0 = self.cell'0; f1'0 = ward_AtomicBool'0 self.flag_perm'0; f2'0 = self.lft'0; f3'0 = self.inv'0 }
   
-  type tup2_bool_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T = {
-    f0'1: bool;
-    f1'1: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T }
+  type tup2_bool_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = {
+    f0'2: bool;
+    f1'2: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T }
   
   function lft_Perm_PCell_T'0 (self: t_FullBorrow_Perm_PCell_T) : t_Lifetime
   
-  function guard_FullBorrow_Perm_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) : t_PCell_T
+  function guard_FullBorrow_Perm_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) : t_WardGuard_PCell_T
    = self._guard
   
   meta "rewrite_def" function guard_FullBorrow_Perm_PCell_T
@@ -2020,11 +2050,11 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
   meta "rewrite_def" function val_PCell_T
   
   predicate protocol_SpinLockInv_T (self: t_SpinLockInv_T) =
-    let {f0 = cell; f2 = lft'1; f3 = inv'1} = public_SpinLockInv_T'0 self in match { f0'1 = val_AtomicBool self.flag_perm'0;
-                                                                                     f1'1 = self.data_perm'0 } with
-      | {f0'1 = True; f1'1 = None} -> true
-      | {f0'1 = False; f1'1 = Some bor} -> lft_Perm_PCell_T'0 bor.inner = lft'1
-      /\ guard_FullBorrow_Perm_PCell_T bor = cell /\ (@) inv'1 (val_PCell_T (cur_Perm_PCell_T bor.inner))
+    let {f0'0 = cell; f2'0 = lft'1; f3'0 = inv'1} = public_SpinLockInv_T'0 self in match { f0'2 = val_AtomicBool self.flag_perm'0;
+                                                                                           f1'2 = self.data_perm'0 } with
+      | {f0'2 = True; f1'2 = None} -> true
+      | {f0'2 = False; f1'2 = Some bor} -> lft_Perm_PCell_T'0 bor.inner = lft'1
+      /\ (guard_FullBorrow_Perm_PCell_T bor).f0 = cell /\ (@) inv'1 (val_PCell_T (cur_Perm_PCell_T bor.inner))
       | _ -> false
       end
   
@@ -2035,17 +2065,17 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
   meta "rewrite_def" predicate precondition_closure0
   
   predicate precondition_FnGhostWrapper_closure0 (self: t_FnGhostWrapper_closure0) (args: MutBorrow.t t_SpinLockInv_T) =
-    precondition_closure0 self.f0'0 args
+    precondition_closure0 self.f0'1 args
   
   meta "rewrite_def" predicate precondition_FnGhostWrapper_closure0
   
-  predicate resolve_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (_1: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
+  predicate resolve_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (_1: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
     _1.final = _1.current
   
-  meta "rewrite_def" predicate resolve_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate resolve_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
   predicate resolve_closure0 [@inline:trivial] (_1: closure0) =
-    resolve_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1.c1'0
+    resolve_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1.c1'0
     /\ resolve_refmut_Committer_AtomicBool_bool_SeqCst_SeqCst _1.c0'0
   
   meta "rewrite_def" predicate resolve_closure0
@@ -2058,7 +2088,7 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
   meta "rewrite_def" predicate postcondition_once_closure0
   
   predicate postcondition_once_FnGhostWrapper_closure0 (self: t_FnGhostWrapper_closure0) (args: MutBorrow.t t_SpinLockInv_T) (result: ()) =
-    postcondition_once_closure0 self.f0'0 args result
+    postcondition_once_closure0 self.f0'1 args result
   
   meta "rewrite_def" predicate postcondition_once_FnGhostWrapper_closure0
   
@@ -2119,13 +2149,13 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
       | s6 = MutBorrow.borrow_final <t_Committer_AtomicBool_bool_SeqCst_SeqCst> {c'0.current} {MutBorrow.get_id c'0}
           (fun (_bor: MutBorrow.t t_Committer_AtomicBool_bool_SeqCst_SeqCst) ->
             [ &_14 <- _bor ] [ &c'0 <- { c'0 with current = _bor.final } ] s7)
-      | s7 = MutBorrow.borrow_mut <t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T> {self.current.c2.current}
-          (fun (_bor: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) ->
-            [ &_15 <- _bor ] -{inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _bor.final}-
+      | s7 = MutBorrow.borrow_mut <t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T> {self.current.c2.current}
+          (fun (_bor: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) ->
+            [ &_15 <- _bor ] -{inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _bor.final}-
             [ &self <- { self with current = { self.current with c2 = { self.current.c2 with current = _bor.final } } } ]
             s8)
         [ _ck ->
-        (! {[@expl:type invariant] inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T self.current.c2.current}
+        (! {[@expl:type invariant] inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self.current.c2.current}
           any) ]
       | s8 = [ &_13 <- { c0'0 = _14; c1'0 = _15 } ] s9
       | s9 = __new_closure0 {_13} (fun (_x: t_FnGhostWrapper_closure0) -> [ &_12 <- _x ] s10)
@@ -2147,7 +2177,7 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
     | & _12: t_FnGhostWrapper_closure0 = Any.any_l ()
     | & _13: closure0 = Any.any_l ()
     | & _14: MutBorrow.t t_Committer_AtomicBool_bool_SeqCst_SeqCst = Any.any_l ()
-    | & _15: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T = Any.any_l () ]
+    | & _15: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = Any.any_l () ]
     [ return (result: ()) -> {[@stop_split] [@expl:closure hist_inv post] hist_inv_closure5 self.current self.final}
       return {result} ]
   
@@ -2155,20 +2185,20 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
   
   meta "rewrite_def" predicate closure5'post'return
   
-  type t_FnGhostWrapper_closure5 = { f0'2: closure5 }
+  type t_FnGhostWrapper_closure5 = { f0'3: closure5 }
   
   predicate inv_FnGhostWrapper_closure5 (_1: t_FnGhostWrapper_closure5)
   
   axiom inv_axiom'4 [@rewrite]:
     forall _1: t_FnGhostWrapper_closure5 [inv_FnGhostWrapper_closure5 _1]. inv_FnGhostWrapper_closure5 _1
-      = inv_closure5 _1.f0'2
+      = inv_closure5 _1.f0'3
   
   let __new_closure5 (f: closure5) (return (x: t_FnGhostWrapper_closure5)) =
   {[@stop_split] [@expl:__new 'f' type invariant] inv_closure5 f}
     any
     [ return (result: t_FnGhostWrapper_closure5) ->
     {[@stop_split] [@expl:__new_closure5 ensures] ([@stop_split] [@expl:__new result type invariant] inv_FnGhostWrapper_closure5 result)
-      /\ ([@stop_split] [@expl:__new ensures] result.f0'2 = f)}
+      /\ ([@stop_split] [@expl:__new ensures] result.f0'3 = f)}
       (! return {result}) ]
   
   predicate invariant_Ghost_FnGhostWrapper_closure5 [@inline:trivial] (self: t_FnGhostWrapper_closure5) =
@@ -2210,7 +2240,7 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
   meta "rewrite_def" predicate precondition_closure5
   
   predicate precondition_FnGhostWrapper_closure5 (self: t_FnGhostWrapper_closure5) (args: t_Result_refmut_Committer_AtomicBool_bool_SeqCst_SeqCst_ref_Committer_AtomicBool_bool_SeqCst_unit) =
-    precondition_closure5 self.f0'2 args
+    precondition_closure5 self.f0'3 args
   
   meta "rewrite_def" predicate precondition_FnGhostWrapper_closure5
   
@@ -2219,7 +2249,8 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
   meta "rewrite_def" predicate resolve_refmut_Ghost_Tokens
   
   predicate resolve_closure5 [@inline:trivial] (_1: closure5) =
-    resolve_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1.c2 /\ resolve_refmut_Ghost_Tokens _1.c1
+    resolve_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1.c2
+    /\ resolve_refmut_Ghost_Tokens _1.c1
   
   meta "rewrite_def" predicate resolve_closure5
   
@@ -2231,7 +2262,7 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
   meta "rewrite_def" predicate postcondition_once_closure5
   
   predicate postcondition_once_FnGhostWrapper_closure5 (self: t_FnGhostWrapper_closure5) (args: t_Result_refmut_Committer_AtomicBool_bool_SeqCst_SeqCst_ref_Committer_AtomicBool_bool_SeqCst_unit) (result: ()) =
-    postcondition_once_closure5 self.f0'2 args result
+    postcondition_once_closure5 self.f0'3 args result
   
   meta "rewrite_def" predicate postcondition_once_FnGhostWrapper_closure5
   
@@ -2266,58 +2297,60 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
         /\ result = Err'0 (val_load_AtomicBool'0 c) /\ postcondition_once_FnGhostWrapper_closure5 f (Err c) ())}
       (! return {result}) ]
   
-  let into_inner_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T (self: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T)
-    (return (x: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T)) =
-  {[@stop_split] [@expl:into_inner 'self' type invariant] inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T self}
+  let into_inner_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
+    (self: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)
+    (return (x: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)) =
+  {[@stop_split] [@expl:into_inner 'self' type invariant] inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self}
     any
-    [ return (result: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) ->
-    {[@stop_split] [@expl:into_inner_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T ensures] ([@stop_split] [@expl:into_inner result type invariant] inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T result)
+    [ return (result: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) ->
+    {[@stop_split] [@expl:into_inner_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T ensures] ([@stop_split] [@expl:into_inner result type invariant] inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T result)
       /\ ([@stop_split] [@expl:into_inner ensures] result = self)}
       (! return {result}) ]
   
-  let unwrap_Guarded_FullBorrow_Perm_PCell_T_PCell_T (self: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T)
-    (return (x: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T)) =
-  {[@stop_split] [@expl:unwrap_Guarded_FullBorrow_Perm_PCell_T_PCell_T requires] ([@stop_split] [@expl:unwrap 'self' type invariant] inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T self)
+  let unwrap_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
+    (self: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)
+    (return (x: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)) =
+  {[@stop_split] [@expl:unwrap_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T requires] ([@stop_split] [@expl:unwrap 'self' type invariant] inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self)
     /\ ([@stop_split] [@expl:unwrap requires] self <> None)}
     any
-    [ return (result: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) ->
-    {[@stop_split] [@expl:unwrap_Guarded_FullBorrow_Perm_PCell_T_PCell_T ensures] ([@stop_split] [@expl:unwrap result type invariant] inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T result)
+    [ return (result: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) ->
+    {[@stop_split] [@expl:unwrap_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T ensures] ([@stop_split] [@expl:unwrap result type invariant] inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T result)
       /\ ([@stop_split] [@expl:unwrap ensures] Some result = self)}
       (! return {result}) ]
   
-  predicate invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T self
+  predicate invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self
   
-  meta "rewrite_def" predicate invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  predicate inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (_1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+  predicate inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (_1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    invariant_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
   
-  meta "rewrite_def" predicate inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  let new_Guarded_FullBorrow_Perm_PCell_T_PCell_T (x: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T)
-    (return (x'0: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T)) =
-  {[@stop_split] [@expl:new 'x' type invariant] inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T x}
+  let new_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T (x: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)
+    (return (x'0: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)) =
+  {[@stop_split] [@expl:new 'x' type invariant] inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T x}
     any
-    [ return (result: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) ->
-    {[@stop_split] [@expl:new_Guarded_FullBorrow_Perm_PCell_T_PCell_T ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T result)
+    [ return (result: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) ->
+    {[@stop_split] [@expl:new_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T ensures] ([@stop_split] [@expl:new result type invariant] inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T result)
       /\ ([@stop_split] [@expl:new ensures] result = x)}
       (! return {result}) ]
   
   type t_SpinLockGuard_T = {
     lock'1: t_SpinLock_T;
-    data_perm'1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T;
+    data_perm'1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T;
     inv'1: Map.map t_T bool }
   
   predicate invariant_SpinLockGuard_T (self: t_SpinLockGuard_T) =
-    guard_FullBorrow_Perm_PCell_T self.data_perm'1 = self.lock'1.data
+    (guard_FullBorrow_Perm_PCell_T self.data_perm'1).f0 = self.lock'1.data
     /\ lft_Perm_PCell_T'0 self.data_perm'1.inner = lft self.lock'1.lft_tok /\ self.inv'1 = self.lock'1.inv
   
   predicate inv_SpinLockGuard_T (_1: t_SpinLockGuard_T)
   
   axiom inv_axiom'5 [@rewrite]: forall _1: t_SpinLockGuard_T [inv_SpinLockGuard_T _1]. inv_SpinLockGuard_T _1
       = (invariant_SpinLockGuard_T _1
-      /\ inv_ref_SpinLock_T _1.lock'1 /\ inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1.data_perm'1)
+      /\ inv_ref_SpinLock_T _1.lock'1 /\ inv_Ghost_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1.data_perm'1)
   
   function view_SpinLockGuard_T (self: t_SpinLockGuard_T) : t_T = val_PCell_T (cur_Perm_PCell_T self.data_perm'1.inner)
   
@@ -2331,23 +2364,25 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
     (! bb0
     [ bb0 = s0
       [ s0 = [ &_10 <- None ] s1
-      | s1 = new_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T {_10}
-          (fun (_x: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) -> [ &data_perm <- _x ] s2)
+      | s1 = new_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T {_10}
+          (fun (_x: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) -> [ &data_perm <- _x ] s2)
       | s2 = bb2 ]
     | bb2 = bb2
       [ bb2 =
-        {[@expl:inferred invariant: type invariant] inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T data_perm}
+        {[@expl:inferred invariant: type invariant] inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T data_perm}
         {[@expl:loop invariant] contains tokens (Namespace_SPIN_LOCK 0)}
         (! s0)
         [ s0 = [ &_18 <- SeqCst ] s1
         | s1 = [ &_19 <- SeqCst ] s2
         | s2 = MutBorrow.borrow_mut <t_Tokens> {tokens}
             (fun (_bor: MutBorrow.t t_Tokens) -> [ &_24 <- _bor ] [ &tokens <- _bor.final ] s3)
-        | s3 = MutBorrow.borrow_mut <t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T> {data_perm}
-            (fun (_bor: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) ->
-              [ &_25 <- _bor ] -{inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _bor.final}-
+        | s3 = MutBorrow.borrow_mut <t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T> {data_perm}
+            (fun (_bor: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) ->
+              [ &_25 <- _bor ] -{inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _bor.final}-
               [ &data_perm <- _bor.final ] s4)
-          [ _ck -> (! {[@expl:type invariant] inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T data_perm} any) ]
+          [ _ck ->
+          (! {[@expl:type invariant] inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T data_perm}
+            any) ]
         | s4 = [ &_22 <- { c0 = self; c1 = _24; c2 = _25 } ] s5
         | s5 = __new_closure5 {_22} (fun (_x: t_FnGhostWrapper_closure5) -> [ &_21 <- _x ] s6)
         | s6 = new_FnGhostWrapper_closure5 {_21} (fun (_x: t_FnGhostWrapper_closure5) -> [ &_20 <- _x ] s7)
@@ -2355,20 +2390,20 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
             (fun (_x: t_Result_bool_bool) -> [ &_16 <- _x ] s8)
         | s8 = any [ br0 (x0: bool) -> {_16 = Ok'0 x0} (! bb9) | br1 (x0: bool) -> {_16 = Err'0 x0} (! bb2) ] ] ]
     | bb9 = s0
-      [ s0 = into_inner_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T {data_perm}
-          (fun (_x: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T) -> [ &_31 <- _x ] s1)
-      | s1 = unwrap_Guarded_FullBorrow_Perm_PCell_T_PCell_T {_31}
-          (fun (_x: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) -> [ &_30 <- _x ] s2)
-      | s2 = new_Guarded_FullBorrow_Perm_PCell_T_PCell_T {_30}
-          (fun (_x: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) -> [ &_29 <- _x ] s3)
+      [ s0 = into_inner_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T {data_perm}
+          (fun (_x: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) -> [ &_31 <- _x ] s1)
+      | s1 = unwrap_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T {_31}
+          (fun (_x: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) -> [ &_30 <- _x ] s2)
+      | s2 = new_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T {_30}
+          (fun (_x: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) -> [ &_29 <- _x ] s3)
       | s3 = [ &_33 <- self.inv ] s4
       | s4 = [ &_ret <- { lock'1 = self; data_perm'1 = _29; inv'1 = _33 } ] s5
       | s5 = return {_ret} ] ]
     [ & _ret: t_SpinLockGuard_T = Any.any_l ()
     | & self: t_SpinLock_T = self
     | & tokens: t_Tokens = tokens
-    | & data_perm: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T = Any.any_l ()
-    | & _10: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T = Any.any_l ()
+    | & data_perm: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = Any.any_l ()
+    | & _10: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = Any.any_l ()
     | & _16: t_Result_bool_bool = Any.any_l ()
     | & _18: t_Ordering = Any.any_l ()
     | & _19: t_Ordering = Any.any_l ()
@@ -2376,10 +2411,10 @@ module M_impl_SpinLock_T__lock (* SpinLock<T> *)
     | & _21: t_FnGhostWrapper_closure5 = Any.any_l ()
     | & _22: closure5 = Any.any_l ()
     | & _24: MutBorrow.t t_Tokens = Any.any_l ()
-    | & _25: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T = Any.any_l ()
-    | & _29: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T = Any.any_l ()
-    | & _30: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T = Any.any_l ()
-    | & _31: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T = Any.any_l ()
+    | & _25: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = Any.any_l ()
+    | & _29: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = Any.any_l ()
+    | & _30: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = Any.any_l ()
+    | & _31: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = Any.any_l ()
     | & _33: Map.map t_T bool = Any.any_l () ])
     [ return (result: t_SpinLockGuard_T) ->
     {[@stop_split] [@expl:lock_T ensures] ([@stop_split] [@expl:lock result type invariant] inv_SpinLockGuard_T result)
@@ -2583,49 +2618,54 @@ module M_impl_SpinLock_T__new (* SpinLock<T> *)
       /\ ([@stop_split] [@expl:new ensures #1] ward_AtomicBool result.f1'2 = result.f0'2)}
       (! return {result}) ]
   
-  type t_Guarded_FullBorrow_Perm_PCell_T_PCell_T = {
+  type t_WardGuard_PCell_T = { f0'3: t_PCell_T }
+  
+  type t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = {
     inner: t_FullBorrow_Perm_PCell_T;
-    _guard: t_PCell_T;
+    _guard: t_WardGuard_PCell_T;
     _initial: t_FullBorrow_Perm_PCell_T }
   
-  predicate guards_ref_PCell_T [@inline:trivial] (self: t_PCell_T) (c: t_Perm_PCell_T) = ward_PCell_T c = self
+  predicate guards_ref_WardGuard_PCell_T [@inline:trivial] (self: t_WardGuard_PCell_T) (c: t_Perm_PCell_T) =
+    ward_PCell_T c = self.f0'3
   
-  meta "rewrite_def" predicate guards_ref_PCell_T
+  meta "rewrite_def" predicate guards_ref_WardGuard_PCell_T
   
-  predicate guards_PCell_T [@inline:trivial] (self: t_PCell_T) (initial: t_FullBorrow_Perm_PCell_T) (current': t_FullBorrow_Perm_PCell_T) =
-    guards_ref_PCell_T self (cur_Perm_PCell_T current')
+  predicate guards_WardGuard_PCell_T [@inline:trivial] (self: t_WardGuard_PCell_T) (initial: t_FullBorrow_Perm_PCell_T) (current': t_FullBorrow_Perm_PCell_T) =
+    guards_ref_WardGuard_PCell_T self (cur_Perm_PCell_T current')
     /\ fin_FullBorrow_Perm_PCell_T initial = fin_FullBorrow_Perm_PCell_T current'
   
-  meta "rewrite_def" predicate guards_PCell_T
+  meta "rewrite_def" predicate guards_WardGuard_PCell_T
   
-  predicate invariant_Guarded_FullBorrow_Perm_PCell_T_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) =
-    guards_PCell_T self._guard self._initial self.inner
+  predicate invariant_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
+    guards_WardGuard_PCell_T self._guard self._initial self.inner
   
-  meta "rewrite_def" predicate invariant_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  meta "rewrite_def" predicate invariant_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
-  predicate inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T (_1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T)
+  predicate inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T (_1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)
   
   axiom inv_axiom [@rewrite]:
-    forall _1: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T [inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1]. inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
-      = invariant_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+    forall _1: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1]. inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
+      = invariant_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
   
-  function guard_FullBorrow_Perm_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) : t_PCell_T
+  function guard_FullBorrow_Perm_PCell_T [@inline:trivial] (self: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) : t_WardGuard_PCell_T
    = self._guard
   
   meta "rewrite_def" function guard_FullBorrow_Perm_PCell_T
   
-  let add_guard_Perm_PCell_T (self: t_FullBorrow_Perm_PCell_T) (guard: t_PCell_T)
-    (return (x: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T)) =
-  {[@stop_split] [@expl:add_guard requires] guards_ref_PCell_T guard (cur_Perm_PCell_T self)}
+  let add_guard_Perm_PCell_T (self: t_FullBorrow_Perm_PCell_T) (guard: t_WardGuard_PCell_T)
+    (return (x: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)) =
+  {[@stop_split] [@expl:add_guard requires] guards_ref_WardGuard_PCell_T guard (cur_Perm_PCell_T self)}
     any
-    [ return (result: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) ->
-    {[@stop_split] [@expl:add_guard_Perm_PCell_T ensures] ([@stop_split] [@expl:add_guard result type invariant] inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T result)
+    [ return (result: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) ->
+    {[@stop_split] [@expl:add_guard_Perm_PCell_T ensures] ([@stop_split] [@expl:add_guard result type invariant] inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T result)
       /\ ([@stop_split] [@expl:add_guard ensures #0] result.inner = self)
       /\ ([@stop_split] [@expl:add_guard ensures #1] guard_FullBorrow_Perm_PCell_T result = guard)
-      /\ ([@stop_split] [@expl:add_guard ensures #2] guards_ref_PCell_T guard (fin_FullBorrow_Perm_PCell_T self))}
+      /\ ([@stop_split] [@expl:add_guard ensures #2] guards_ref_WardGuard_PCell_T guard (fin_FullBorrow_Perm_PCell_T self))}
       (! return {result}) ]
   
-  type t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T = None | Some t_Guarded_FullBorrow_Perm_PCell_T_PCell_T
+  type t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T =
+    | None
+    | Some t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T
   
   let into_inner_Perm_AtomicBool (self: t_Perm_AtomicBool) (return (x: t_Perm_AtomicBool)) = any
     [ return (result: t_Perm_AtomicBool) -> {[@stop_split] [@expl:into_inner ensures] result = self}
@@ -2634,23 +2674,23 @@ module M_impl_SpinLock_T__new (* SpinLock<T> *)
   type t_SpinLockInv_T = {
     cell'0: t_PCell_T;
     lft'0: t_Lifetime;
-    data_perm'0: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T;
+    data_perm'0: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T;
     flag_perm'0: t_Perm_AtomicBool;
     inv'0: Map.map t_T bool }
   
-  predicate inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T (_1: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T)
+  predicate inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T (_1: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T)
   
   axiom inv_axiom'0 [@rewrite]:
-    forall _1: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T [inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1]. inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1
+    forall _1: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1]. inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1
       = match _1 with
         | None -> true
-        | Some f0'3 -> inv_Guarded_FullBorrow_Perm_PCell_T_PCell_T f0'3
+        | Some f0'4 -> inv_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T f0'4
         end
   
   predicate inv_SpinLockInv_T (_1: t_SpinLockInv_T)
   
   axiom inv_axiom'1 [@rewrite]: forall _1: t_SpinLockInv_T [inv_SpinLockInv_T _1]. inv_SpinLockInv_T _1
-      = inv_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T _1.data_perm'0
+      = inv_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T _1.data_perm'0
   
   predicate invariant_Ghost_SpinLockInv_T [@inline:trivial] (self: t_SpinLockInv_T) = inv_SpinLockInv_T self
   
@@ -2671,24 +2711,24 @@ module M_impl_SpinLock_T__new (* SpinLock<T> *)
   type t_AtomicInvariantSC_SpinLockInv_T
   
   type tup4_PCell_T_AtomicBool_Lifetime_Mapping_T_bool = {
-    f0'3: t_PCell_T;
-    f1'3: t_AtomicBool;
-    f2'3: t_Lifetime;
-    f3'3: Map.map t_T bool }
+    f0'4: t_PCell_T;
+    f1'4: t_AtomicBool;
+    f2'4: t_Lifetime;
+    f3'4: Map.map t_T bool }
   
   function public_SpinLockInv_T (self: t_SpinLockInv_T) : tup4_PCell_T_AtomicBool_Lifetime_Mapping_T_bool =
-    { f0'3 = self.cell'0; f1'3 = ward_AtomicBool self.flag_perm'0; f2'3 = self.lft'0; f3'3 = self.inv'0 }
+    { f0'4 = self.cell'0; f1'4 = ward_AtomicBool self.flag_perm'0; f2'4 = self.lft'0; f3'4 = self.inv'0 }
   
-  type tup2_bool_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T = {
-    f0'4: bool;
-    f1'4: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T }
+  type tup2_bool_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = {
+    f0'5: bool;
+    f1'5: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T }
   
   predicate protocol_SpinLockInv_T (self: t_SpinLockInv_T) =
-    let {f0'3 = cell; f2'3 = lft'1; f3'3 = inv} = public_SpinLockInv_T self in match { f0'4 = val_AtomicBool self.flag_perm'0;
-                                                                                       f1'4 = self.data_perm'0 } with
-      | {f0'4 = True; f1'4 = None} -> true
-      | {f0'4 = False; f1'4 = Some bor} -> lft_Perm_PCell_T bor.inner = lft'1
-      /\ guard_FullBorrow_Perm_PCell_T bor = cell /\ (@) inv (val_PCell_T (cur_Perm_PCell_T bor.inner))
+    let {f0'4 = cell; f2'4 = lft'1; f3'4 = inv} = public_SpinLockInv_T self in match { f0'5 = val_AtomicBool self.flag_perm'0;
+                                                                                       f1'5 = self.data_perm'0 } with
+      | {f0'5 = True; f1'5 = None} -> true
+      | {f0'5 = False; f1'5 = Some bor} -> lft_Perm_PCell_T bor.inner = lft'1
+      /\ (guard_FullBorrow_Perm_PCell_T bor).f0'3 = cell /\ (@) inv (val_PCell_T (cur_Perm_PCell_T bor.inner))
       | _ -> false
       end
   
@@ -2727,7 +2767,7 @@ module M_impl_SpinLock_T__new (* SpinLock<T> *)
   
   predicate invariant_SpinLock_T (self: t_SpinLock_T) =
     public_SpinLockInv_T'0 self.inner_inv
-      = { f0'3 = self.data; f1'3 = self.flag; f2'3 = lft self.lft_tok; f3'3 = self.inv }
+      = { f0'4 = self.data; f1'4 = self.flag; f2'4 = lft self.lft_tok; f3'4 = self.inv }
     /\ frac self.lft_tok = from_int 1
     /\ lft_Perm_PCell_T'0 self.end' = lft self.lft_tok
     /\ ward_PCell_T (fin_Ghost_EndBorrow_Perm_PCell_T self.end') = self.data
@@ -2774,9 +2814,9 @@ module M_impl_SpinLock_T__new (* SpinLock<T> *)
       | s20 = [ &_39 <- data'1 ] s21
       | s21 = [ &_42 <- lft lft_tok'0 ] s22
       | s22 = into_inner_FullBorrow_Perm_PCell_T {bor'0} (fun (_x: t_FullBorrow_Perm_PCell_T) -> [ &_47 <- _x ] s23)
-      | s23 = [ &_49 <- data'1 ] s24
+      | s23 = [ &_49 <- { f0'3 = data'1 } ] s24
       | s24 = add_guard_Perm_PCell_T {_47} {_49}
-          (fun (_x: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T) -> [ &_46 <- _x ] s25)
+          (fun (_x: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) -> [ &_46 <- _x ] s25)
       | s25 = [ &_45 <- Some _46 ] s26
       | s26 = into_inner_Perm_AtomicBool {flag_perm} (fun (_x: t_Perm_AtomicBool) -> [ &_52 <- _x ] s27)
       | s27 = [ &_38 <- { cell'0 = _39; lft'0 = _42; data_perm'0 = _45; flag_perm'0 = _52; inv'0 = inv'1 } ] s28
@@ -2824,10 +2864,10 @@ module M_impl_SpinLock_T__new (* SpinLock<T> *)
     | & _38: t_SpinLockInv_T = Any.any_l ()
     | & _39: t_PCell_T = Any.any_l ()
     | & _42: t_Lifetime = Any.any_l ()
-    | & _45: t_Option_Guarded_FullBorrow_Perm_PCell_T_PCell_T = Any.any_l ()
-    | & _46: t_Guarded_FullBorrow_Perm_PCell_T_PCell_T = Any.any_l ()
+    | & _45: t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = Any.any_l ()
+    | & _46: t_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T = Any.any_l ()
     | & _47: t_FullBorrow_Perm_PCell_T = Any.any_l ()
-    | & _49: t_PCell_T = Any.any_l ()
+    | & _49: t_WardGuard_PCell_T = Any.any_l ()
     | & _52: t_Perm_AtomicBool = Any.any_l ()
     | & _55: t_Namespace = Any.any_l () ])
     [ return (result: t_SpinLock_T) ->

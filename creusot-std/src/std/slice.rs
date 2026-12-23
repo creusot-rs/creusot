@@ -1,7 +1,10 @@
 #[cfg(creusot)]
 use crate::resolve::structural_resolve;
 use crate::{
-    ghost::perm::Perm, invariant::*, logic::ops::IndexLogic, prelude::*,
+    ghost::perm::{Perm, WardGuard},
+    invariant::*,
+    logic::ops::IndexLogic,
+    prelude::*,
     std::iter::ExactSizeIteratorSpec,
 };
 #[cfg(creusot)]
@@ -90,7 +93,7 @@ pub trait SliceExt<T> {
     #[check(terminates)]
     fn as_mut_ptr_perm<'a>(
         &'a mut self,
-    ) -> (*mut T, Ghost<Guarded<&'a mut Perm<*const [T]>, *const [T]>>);
+    ) -> (*mut T, Ghost<Guarded<&'a mut Perm<*const [T]>, WardGuard<*const [T]>>>);
 }
 
 impl<T> SliceExt<T> for [T] {
@@ -123,13 +126,13 @@ impl<T> SliceExt<T> for [T] {
 
     /// Convert `&mut [T]` to `*mut T` and a mutable ownership token.
     #[check(terminates)]
-    #[ensures(result.1.guard().thin() == result.0 as *const T)]
+    #[ensures(result.1.guard().0.thin() == result.0 as *const T)]
     #[ensures(*self == *result.1.inner.val_unsized())]
     #[ensures(^self == *(^result.1.inner).val_unsized())]
     #[erasure(Self::as_mut_ptr)]
     fn as_mut_ptr_perm<'a>(
         &'a mut self,
-    ) -> (*mut T, Ghost<Guarded<&'a mut Perm<*const [T]>, *const [T]>>) {
+    ) -> (*mut T, Ghost<Guarded<&'a mut Perm<*const [T]>, WardGuard<*const [T]>>>) {
         let (ptr, own) = Perm::from_mut(self);
         (ptr as *mut T, own)
     }
