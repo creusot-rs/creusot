@@ -195,7 +195,8 @@ fn produces_elim_mapping<I: Iterator, F: FnMut(&I::Item) -> bool>(
 /// Proves `produces` from explicit witnesses.
 #[logic(prophetic)]
 #[requires(this.invariant() ==> this.func.hist_inv(succ.func) && produces_inner(this, visited, succ, s, f))]
-#[ensures(this.produces(visited, succ))]
+#[ensures(this.invariant() ==> this.func.hist_inv(succ.func) &&
+    exists<s: Seq<I::Item>, f: Mapping<Int, Int>> produces_inner(this, visited, succ, s, f))]
 fn produces_intro<I: Iterator, F: FnMut(&I::Item) -> bool>(
     this: Filter<I, F>,
     visited: Seq<I::Item>,

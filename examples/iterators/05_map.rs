@@ -43,19 +43,7 @@ impl<I: Iterator, B, F: FnMut(I::Item) -> B> Iterator for Map<I, F> {
 
     #[logic(open, prophetic, inline)]
     fn produces(self, visited: Seq<Self::Item>, succ: Self) -> bool {
-        pearlite! {
-            self.func.hist_inv(succ.func)
-            && exists<fs: Seq<&mut F>> fs.len() == visited.len()
-            && exists<s: Seq<I::Item>>
-                #[trigger(self.iter.produces(s, succ.iter))]
-                s.len() == visited.len() && self.iter.produces(s, succ.iter)
-            && (forall<i> 1 <= i && i < fs.len() ==>  ^fs[i - 1] == *fs[i])
-            && if visited.is_empty() { self.func == succ.func }
-               else { *fs[0] == self.func &&  ^fs[visited.len() - 1] == succ.func }
-            && forall<i> 0 <= i && i < visited.len() ==>
-                 self.func.hist_inv(*fs[i])
-                 && (*fs[i]).postcondition_mut((s[i],), ^fs[i], visited[i])
-        }
+        self.produces_def(visited, succ)
     }
 
     #[ensures(match result {
@@ -95,6 +83,24 @@ impl<I: ExactSizeIterator, B, F: FnMut(I::Item) -> B> ExactSizeIterator for Map<
 }
 
 impl<I: Iterator, B, F: FnMut(I::Item) -> B> Map<I, F> {
+    /// The definition of `produces`.
+    #[logic(open, prophetic, inline)]
+    pub fn produces_def(self, visited: Seq<B>, succ: Self) -> bool {
+        pearlite! {
+            self.func.hist_inv(succ.func)
+            && exists<fs: Seq<&mut F>> fs.len() == visited.len()
+            && exists<s: Seq<I::Item>>
+                #[trigger(self.iter.produces(s, succ.iter))]
+                s.len() == visited.len() && self.iter.produces(s, succ.iter)
+            && (forall<i> 1 <= i && i < fs.len() ==>  ^fs[i - 1] == *fs[i])
+            && if visited.is_empty() { self.func == succ.func }
+               else { *fs[0] == self.func &&  ^fs[visited.len() - 1] == succ.func }
+            && forall<i> 0 <= i && i < visited.len() ==>
+                 self.func.hist_inv(*fs[i])
+                 && (*fs[i]).postcondition_mut((s[i],), ^fs[i], visited[i])
+        }
+    }
+
     #[logic(open, prophetic)]
     pub fn next_precondition(iter: I, func: F) -> bool {
         pearlite! {
@@ -151,7 +157,7 @@ impl<I: Iterator, B, F: FnMut(I::Item) -> B> Map<I, F> {
 
     /// Get the witnesses for the existentials in `produces`
     #[logic(prophetic)]
-    #[requires(self.produces(visited, succ))]
+    #[requires(self.produces_def(visited, succ))]
     #[ensures(result.0.len() == visited.len() && result.1.len() == visited.len()
         && self.iter.produces(result.1, succ.iter)
         && (forall<i> 1 <= i && i < result.0.len() ==>  ^result.0[i - 1] == *result.0[i])
