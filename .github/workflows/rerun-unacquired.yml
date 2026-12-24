@@ -1,0 +1,71 @@
+name: Rerun jobs that never got a runner
+
+# macOS arm64 hosted runners are sometimes unavailable: GitHub then cancels the
+# job with "The job was not acquired by Runner of type hosted even after
+# multiple attempts". Rerun the cancelled jobs of such runs.
+
+on:
+  workflow_run:
+    workflows: [Rust, Nightly]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  rerun:
+    if: github.event.workflow_run.conclusion == 'cancelled' && github.event.workflow_run.run_attempt < 4
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rerun if a job was never acquired by a runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          EVENT: ${{ github.event.workflow_run.event }}
+        run: |
+          set -euo pipefail
+          # Note: A run with a real failure makes the whole workflow conclusion 'failure'
+          # so this whole job would be skipped by the condition above, avoiding rerunning failed jobs.
+          check_runs=$(gh api --paginate \
+            "repos/$GH_REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" \
+            --jq '.jobs[] | select(.conclusion == "cancelled") | .check_run_url')
+          messages=""
+          for url in $check_runs; do
+            messages+=$(gh api "$url/annotations" --jq '.[].message')$'\n'
+          done
+          # Superseded by a newer push (concurrency group) or cancelled by a user: do not rerun.
+          if grep -qE 'higher priority waiting request|canceled by' <<<"$messages"; then
+            echo "Run was superseded or cancelled manually; nothing to do."
+          elif [ "$(gh api -X GET "repos/$GH_REPO/actions/workflows/$WORKFLOW_ID/runs" \
+                      -f branch="$BRANCH" -f event="$EVENT" -F per_page=1 \
+                      --jq '.workflow_runs[0].id')" != "$RUN_ID" ]; then
+            echo "A newer run exists for $BRANCH; nothing to do."
+          elif grep -q 'was not acquired by Runner' <<<"$messages"; then
+            echo "Run $RUN_ID attempt $ATTEMPT has jobs that were never picked up; rerunning failed jobs."
+            gh run rerun "$RUN_ID" --failed
+          else
+            echo "Cancellation was not caused by runner unavailability; nothing to do."
+          fi
+
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete earlier runs of this workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api --paginate -X GET \
+            "repos/$GH_REPO/actions/workflows/rerun-unacquired.yml/runs" \
+            -f status=completed --jq '.workflow_runs[].id' |
+          while read -r id; do
+            [ "$id" = "$GITHUB_RUN_ID" ] && continue
+            # Another cleanup may have deleted it already
+            gh api -X DELETE "repos/$GH_REPO/actions/runs/$id" || true
+          done
