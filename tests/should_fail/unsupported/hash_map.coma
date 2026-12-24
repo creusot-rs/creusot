@@ -69,12 +69,44 @@ module M_impl_Foo__add (* Foo *)
 end
 module M_impl_Foo__new (* Foo *)
   use creusot.prelude.Any
+  use map.Const
+  use map.Map
+  use creusot.int.UInt8
+  use int.Int
 
   type t_HashMap_u64_u8_RandomState_Global
 
-  type t_Foo = { f0: t_HashMap_u64_u8_RandomState_Global }
-
   predicate inv_HashMap_u64_u8_RandomState_Global (_1: t_HashMap_u64_u8_RandomState_Global)
+
+  type t_FMap_Int_u8
+
+  function view_HashMap_u64_u8_RandomState_Global (self: t_HashMap_u64_u8_RandomState_Global) : t_FMap_Int_u8
+
+  predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
+
+  meta "rewrite_def" predicate ge_log_Int
+
+  function len_Int (self: t_FMap_Int_u8) : int
+
+  axiom len_Int_spec: forall self: t_FMap_Int_u8 [len_Int self]. ge_log_Int (len_Int self) 0
+
+  type t_Option_u8 = None | Some UInt8.t
+
+  function to_mapping_Int (self: t_FMap_Int_u8) : Map.map int t_Option_u8
+
+  constant empty_Int : t_FMap_Int_u8
+
+  axiom empty_Int_spec: len_Int empty_Int = 0
+
+  axiom empty_Int_spec'0: to_mapping_Int empty_Int = Const.const (None)
+
+  let new_u64 (return (x: t_HashMap_u64_u8_RandomState_Global)) = any
+    [ return (result: t_HashMap_u64_u8_RandomState_Global) ->
+    {[@stop_split] [@expl:new_u64 ensures] ([@stop_split] [@expl:new result type invariant] inv_HashMap_u64_u8_RandomState_Global result)
+      /\ ([@stop_split] [@expl:new ensures] view_HashMap_u64_u8_RandomState_Global result = empty_Int)}
+      (! return {result}) ]
+
+  type t_Foo = { f0: t_HashMap_u64_u8_RandomState_Global }
 
   predicate inv_Foo (_1: t_Foo)
 
@@ -85,7 +117,10 @@ module M_impl_Foo__new (* Foo *)
   meta "select_lsinst" "all"
 
   let new (return (x: t_Foo)) = (! bb0
-    [ bb0 = {[@expl:new requires false] false} any ]
+    [ bb0 = s0
+      [ s0 = new_u64 (fun (_x: t_HashMap_u64_u8_RandomState_Global) -> [ &_1 <- _x ] s1)
+      | s1 = [ &_ret <- { f0 = _1 } ] s2
+      | s2 = return {_ret} ] ]
     [ & _ret: t_Foo = Any.any_l () | & _1: t_HashMap_u64_u8_RandomState_Global = Any.any_l () ])
     [ return (result: t_Foo) -> {[@stop_split] [@expl:new result type invariant] inv_Foo result} (! return {result}) ]
 end
