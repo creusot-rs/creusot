@@ -8,8 +8,10 @@ use std::alloc::Allocator;
 use std::collections::hash_map::*;
 #[cfg(creusot)]
 use std::{
+    borrow::Borrow,
     default::Default,
     hash::{BuildHasher, Hash},
+    ops::Index,
 };
 
 #[cfg(feature = "nightly")]
@@ -31,6 +33,34 @@ extern_spec! {
         #[ensures(forall<k: K::DeepModelTy> (*self)@.contains(&k) == result@.contains(&k))]
         #[ensures(forall<k: K::DeepModelTy> (*self)@.contains(&k) ==> (*self)@[k] == *result@[k] && (^self)@[k] == ^result@[k])]
         fn iter_mut(&mut self) -> IterMut<'_, K, V>;
+    }
+
+    impl<K: DeepModel, V> HashMap<K, V> {
+        #[check(terminates)]
+        #[ensures(result@ == FMap::empty())]
+        fn new() -> HashMap<K, V>;
+    }
+
+    impl<K: Eq + Hash + DeepModel, V, S: BuildHasher, A: Allocator> HashMap<K, V, S, A> {
+        #[ensures(result == self@.contains(&k.deep_model()))]
+        fn contains_key<Q: ?Sized + Eq + Hash + DeepModel<DeepModelTy = K::DeepModelTy>>(&self, k: &Q) -> bool
+        where
+            K: Borrow<Q>;
+
+        #[ensures((^self)@ == (*self)@.add(k.deep_model(), v))]
+        #[ensures(result == (*self)@.lookup(k.deep_model()))]
+        fn insert(&mut self, k: K, v: V) -> Option<V>;
+    }
+
+    impl<'a, K, Q: ?Sized, V, S, A: Allocator> Index<&'a Q> for HashMap<K, V, S, A>
+    where
+        K: Eq + Hash + Borrow<Q> + DeepModel,
+        Q: Eq + Hash + DeepModel<DeepModelTy = K::DeepModelTy>,
+        S: BuildHasher,
+    {
+        #[requires(self@.contains(&key.deep_model()))]
+        #[ensures(*result == self@[key.deep_model()])]
+        fn index<'b>(&'b self, key: &'a Q) -> &'b V;
     }
 
     impl<K: DeepModel, V, S, A: Allocator> IntoIterator for HashMap<K, V, S, A> {

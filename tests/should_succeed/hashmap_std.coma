@@ -1,0 +1,318 @@
+module M_borrowed_key
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+  use creusot.prelude.Char
+  use seq.Seq
+  use map.Map
+
+  type t_HashMap_String_u32_RandomState_Global
+
+  predicate inv_HashMap_String_u32_RandomState_Global (_1: t_HashMap_String_u32_RandomState_Global)
+
+  predicate invariant_ref_HashMap_String_u32_RandomState_Global [@inline:trivial] (self: t_HashMap_String_u32_RandomState_Global) =
+    inv_HashMap_String_u32_RandomState_Global self
+
+  meta "rewrite_def" predicate invariant_ref_HashMap_String_u32_RandomState_Global
+
+  predicate inv_ref_HashMap_String_u32_RandomState_Global [@inline:trivial] (_1: t_HashMap_String_u32_RandomState_Global) =
+    invariant_ref_HashMap_String_u32_RandomState_Global _1
+
+  meta "rewrite_def" predicate inv_ref_HashMap_String_u32_RandomState_Global
+
+  type t_FMap_Seq_char_u32
+
+  type t_Option_u32 = None | Some UInt32.t
+
+  function to_mapping_Seq_char (self: t_FMap_Seq_char_u32) : Map.map (Seq.seq Char.t) t_Option_u32
+
+  function lookup_Seq_char [@inline:trivial] (self: t_FMap_Seq_char_u32) (k: Seq.seq Char.t) : t_Option_u32 =
+    (@) (to_mapping_Seq_char self) k
+
+  meta "rewrite_def" function lookup_Seq_char
+
+  predicate contains_Seq_char [@inline:trivial] (self: t_FMap_Seq_char_u32) (k: Seq.seq Char.t) =
+    lookup_Seq_char self k <> None
+
+  meta "rewrite_def" predicate contains_Seq_char
+
+  function view_HashMap_String_u32_RandomState_Global (self: t_HashMap_String_u32_RandomState_Global) : t_FMap_Seq_char_u32
+
+  function view_str (self: string) : Seq.seq Char.t
+
+  function deep_model_str [@inline:trivial] (self: string) : Seq.seq Char.t = view_str self
+
+  meta "rewrite_def" function deep_model_str
+
+  function deep_model_ref_str [@inline:trivial] (self: string) : Seq.seq Char.t = deep_model_str self
+
+  meta "rewrite_def" function deep_model_ref_str
+
+  let contains_key_String (self: t_HashMap_String_u32_RandomState_Global) (k: string) (return (x: bool)) =
+  {[@stop_split] [@expl:contains_key 'self' type invariant] inv_ref_HashMap_String_u32_RandomState_Global self}
+    any
+    [ return (result: bool) -> {[@stop_split] [@expl:contains_key ensures] result
+      = contains_Seq_char (view_HashMap_String_u32_RandomState_Global self) (deep_model_ref_str k)}
+      (! return {result}) ]
+
+  constant any_u32 : UInt32.t
+
+  function unwrap_Option_u32 (self: t_Option_u32) : UInt32.t = match self with
+      | Some x -> x
+      | None -> any_u32
+      end
+
+  function index_FMap_Seq_char_u32 [@inline:trivial] (self: t_FMap_Seq_char_u32) (key: Seq.seq Char.t) : UInt32.t =
+    unwrap_Option_u32 (lookup_Seq_char self key)
+
+  meta "rewrite_def" function index_FMap_Seq_char_u32
+
+  let index_HashMap_String_u32_RandomState_Global (self: t_HashMap_String_u32_RandomState_Global) (key: string)
+    (return (x: UInt32.t)) =
+  {[@stop_split] [@expl:index_HashMap_String_u32_RandomState_Global requires] ([@stop_split] [@expl:index 'self' type invariant] inv_ref_HashMap_String_u32_RandomState_Global self)
+    /\ ([@stop_split] [@expl:index requires] contains_Seq_char (view_HashMap_String_u32_RandomState_Global self) (deep_model_ref_str key))}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:index ensures] result
+      = index_FMap_Seq_char_u32 (view_HashMap_String_u32_RandomState_Global self) (deep_model_ref_str key)}
+      (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let borrowed_key (map: t_HashMap_String_u32_RandomState_Global) (key: string) (return (x: t_Option_u32)) =
+  {[@stop_split] [@expl:borrowed_key 'map' type invariant] inv_ref_HashMap_String_u32_RandomState_Global map}
+    (! bb0
+    [ bb0 = s0
+      [ s0 = contains_key_String {map} {key} (fun (_x: bool) -> [ &_6 <- _x ] s1)
+      | s1 = any [ br0 -> {_6 = false} (! bb4) | br1 -> {_6} (! bb2) ] ]
+    | bb2 = s0
+      [ s0 = index_HashMap_String_u32_RandomState_Global {map} {key} (fun (_x: UInt32.t) -> [ &_10 <- _x ] s1)
+      | s1 = [ &_ret <- Some _10 ] s2
+      | s2 = return {_ret} ]
+    | bb4 = s0 [ s0 = [ &_ret <- None ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: t_Option_u32 = Any.any_l ()
+    | & map: t_HashMap_String_u32_RandomState_Global = map
+    | & key: string = key
+    | & _6: bool = Any.any_l ()
+    | & _10: UInt32.t = Any.any_l () ])
+    [ return (result: t_Option_u32) -> {[@stop_split] [@expl:borrowed_key ensures] result
+      = lookup_Seq_char (view_HashMap_String_u32_RandomState_Global map) (view_str key)}
+      (! return {result}) ]
+end
+module M_new_insert_index
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+  use creusot.prelude.MutBorrow
+  use map.Const
+  use map.Map
+  use int.Int
+
+  type t_HashMap_u32_u32_RandomState_Global
+
+  predicate inv_HashMap_u32_u32_RandomState_Global (_1: t_HashMap_u32_u32_RandomState_Global)
+
+  type t_FMap_Int_u32
+
+  function view_HashMap_u32_u32_RandomState_Global (self: t_HashMap_u32_u32_RandomState_Global) : t_FMap_Int_u32
+
+  predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
+
+  meta "rewrite_def" predicate ge_log_Int
+
+  function len_Int (self: t_FMap_Int_u32) : int
+
+  axiom len_Int_spec: forall self: t_FMap_Int_u32 [len_Int self]. ge_log_Int (len_Int self) 0
+
+  type t_Option_u32 = None | Some UInt32.t
+
+  function to_mapping_Int (self: t_FMap_Int_u32) : Map.map int t_Option_u32
+
+  constant empty_Int : t_FMap_Int_u32
+
+  axiom empty_Int_spec: len_Int empty_Int = 0
+
+  axiom empty_Int_spec'0: to_mapping_Int empty_Int = Const.const (None)
+
+  let new_u32 (return (x: t_HashMap_u32_u32_RandomState_Global)) = any
+    [ return (result: t_HashMap_u32_u32_RandomState_Global) ->
+    {[@stop_split] [@expl:new_u32 ensures] ([@stop_split] [@expl:new result type invariant] inv_HashMap_u32_u32_RandomState_Global result)
+      /\ ([@stop_split] [@expl:new ensures] view_HashMap_u32_u32_RandomState_Global result = empty_Int)}
+      (! return {result}) ]
+
+  function lookup_Int [@inline:trivial] (self: t_FMap_Int_u32) (k: int) : t_Option_u32 = (@) (to_mapping_Int self) k
+
+  meta "rewrite_def" function lookup_Int
+
+  predicate ext_eq_Int (self: t_FMap_Int_u32) (other: t_FMap_Int_u32) =
+    forall k: int. lookup_Int self k = lookup_Int other k
+
+  axiom ext_eq_Int_spec: forall self: t_FMap_Int_u32, other: t_FMap_Int_u32 [self = other]. ext_eq_Int self other
+      = (self = other)
+
+  predicate is_empty_Int (self: t_FMap_Int_u32) = ext_eq_Int self empty_Int
+
+  axiom is_empty_Int_spec: forall self: t_FMap_Int_u32 [is_empty_Int self]. is_empty_Int self = (len_Int self = 0)
+
+  predicate invariant_ref_HashMap_u32_u32_RandomState_Global [@inline:trivial] (self: t_HashMap_u32_u32_RandomState_Global) =
+    inv_HashMap_u32_u32_RandomState_Global self
+
+  meta "rewrite_def" predicate invariant_ref_HashMap_u32_u32_RandomState_Global
+
+  predicate inv_ref_HashMap_u32_u32_RandomState_Global [@inline:trivial] (_1: t_HashMap_u32_u32_RandomState_Global) =
+    invariant_ref_HashMap_u32_u32_RandomState_Global _1
+
+  meta "rewrite_def" predicate inv_ref_HashMap_u32_u32_RandomState_Global
+
+  predicate contains_Int [@inline:trivial] (self: t_FMap_Int_u32) (k: int) = lookup_Int self k <> None
+
+  meta "rewrite_def" predicate contains_Int
+
+  function deep_model_u32 [@inline:trivial] (self: UInt32.t) : int = UInt32.t'int self
+
+  meta "rewrite_def" function deep_model_u32
+
+  function deep_model_ref_u32 [@inline:trivial] (self: UInt32.t) : int = deep_model_u32 self
+
+  meta "rewrite_def" function deep_model_ref_u32
+
+  let contains_key_u32 (self: t_HashMap_u32_u32_RandomState_Global) (k: UInt32.t) (return (x: bool)) =
+  {[@stop_split] [@expl:contains_key 'self' type invariant] inv_ref_HashMap_u32_u32_RandomState_Global self}
+    any
+    [ return (result: bool) -> {[@stop_split] [@expl:contains_key ensures] result
+      = contains_Int (view_HashMap_u32_u32_RandomState_Global self) (deep_model_ref_u32 k)}
+      (! return {result}) ]
+
+  predicate invariant_refmut_HashMap_u32_u32_RandomState_Global [@inline:trivial] (self: MutBorrow.t t_HashMap_u32_u32_RandomState_Global) =
+    inv_HashMap_u32_u32_RandomState_Global self.current /\ inv_HashMap_u32_u32_RandomState_Global self.final
+
+  meta "rewrite_def" predicate invariant_refmut_HashMap_u32_u32_RandomState_Global
+
+  predicate inv_refmut_HashMap_u32_u32_RandomState_Global [@inline:trivial] (_1: MutBorrow.t t_HashMap_u32_u32_RandomState_Global) =
+    invariant_refmut_HashMap_u32_u32_RandomState_Global _1
+
+  meta "rewrite_def" predicate inv_refmut_HashMap_u32_u32_RandomState_Global
+
+  function add_Int (self: t_FMap_Int_u32) (k: int) (v: UInt32.t) : t_FMap_Int_u32
+
+  axiom add_Int_spec:
+    forall self: t_FMap_Int_u32, k: int, v: UInt32.t [add_Int self k v]. to_mapping_Int (add_Int self k v)
+      = Map.set (to_mapping_Int self) k (Some v)
+
+  axiom add_Int_spec'0: forall self: t_FMap_Int_u32, k: int, v: UInt32.t [add_Int self k v]. len_Int (add_Int self k v)
+      = (if contains_Int self k then len_Int self else len_Int self + 1)
+
+  let insert_u32 (self: MutBorrow.t t_HashMap_u32_u32_RandomState_Global) (k: UInt32.t) (v: UInt32.t)
+    (return (x: t_Option_u32)) =
+  {[@stop_split] [@expl:insert 'self' type invariant] inv_refmut_HashMap_u32_u32_RandomState_Global self}
+    any
+    [ return (result: t_Option_u32) ->
+    {[@stop_split] [@expl:insert_u32 ensures] ([@stop_split] [@expl:insert ensures #0] view_HashMap_u32_u32_RandomState_Global self.final
+        = add_Int (view_HashMap_u32_u32_RandomState_Global self.current) (deep_model_u32 k) v)
+      /\ ([@stop_split] [@expl:insert ensures #1] result
+      = lookup_Int (view_HashMap_u32_u32_RandomState_Global self.current) (deep_model_u32 k))}
+      (! return {result}) ]
+
+  constant any_u32 : UInt32.t
+
+  function unwrap_Option_u32 (self: t_Option_u32) : UInt32.t = match self with
+      | Some x -> x
+      | None -> any_u32
+      end
+
+  function index_FMap_Int_u32 [@inline:trivial] (self: t_FMap_Int_u32) (key: int) : UInt32.t =
+    unwrap_Option_u32 (lookup_Int self key)
+
+  meta "rewrite_def" function index_FMap_Int_u32
+
+  let index_HashMap_u32_u32_RandomState_Global (self: t_HashMap_u32_u32_RandomState_Global) (key: UInt32.t)
+    (return (x: UInt32.t)) =
+  {[@stop_split] [@expl:index_HashMap_u32_u32_RandomState_Global requires] ([@stop_split] [@expl:index 'self' type invariant] inv_ref_HashMap_u32_u32_RandomState_Global self)
+    /\ ([@stop_split] [@expl:index requires] contains_Int (view_HashMap_u32_u32_RandomState_Global self) (deep_model_ref_u32 key))}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:index ensures] result
+      = index_FMap_Int_u32 (view_HashMap_u32_u32_RandomState_Global self) (deep_model_ref_u32 key)}
+      (! return {result}) ]
+
+  predicate resolve_HashMap_u32_u32_RandomState_Global (_1: t_HashMap_u32_u32_RandomState_Global)
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let new_insert_index (return (x: ())) = (! bb0
+    [ bb0 = s0
+      [ s0 = new_u32 (fun (_x: t_HashMap_u32_u32_RandomState_Global) -> [ &map <- _x ] s1)
+      | s1 = {[@expl:assertion] is_empty_Int (view_HashMap_u32_u32_RandomState_Global map)} s2
+      | s2 = bb0'0
+        [ bb0'0 = s0'0 [ s0'0 = [ &_ret'0 <- 1: UInt32.t ] s1'0 | s1'0 = _const_ret {_ret'0} ] ]
+        [ & _ret'0: UInt32.t = Any.any_l () ] [ _const_ret (_const: UInt32.t) -> [ &_61 <- _const ] s3 ]
+      | s3 = [ &_8 <- _61 ] s4
+      | s4 = contains_key_u32 {map} {_8} (fun (_x: bool) -> [ &absent <- _x ] s5)
+      | s5 = {[@expl:assertion] not absent} s6
+      | s6 = MutBorrow.borrow_mut <t_HashMap_u32_u32_RandomState_Global> {map}
+          (fun (_bor: MutBorrow.t t_HashMap_u32_u32_RandomState_Global) ->
+            [ &_14 <- _bor ] -{inv_HashMap_u32_u32_RandomState_Global _bor.final}-
+            [ &map <- _bor.final ] s7)
+        [ _ck -> (! {[@expl:type invariant] inv_HashMap_u32_u32_RandomState_Global map} any) ]
+      | s7 = insert_u32 {_14} {1: UInt32.t} {10: UInt32.t} (fun (_x: t_Option_u32) -> [ &previous <- _x ] s8)
+      | s8 = {[@expl:assertion] previous = None} s9
+      | s9 = bb0'0
+        [ bb0'0 = s0'0 [ s0'0 = [ &_ret'0 <- 1: UInt32.t ] s1'0 | s1'0 = _const_ret {_ret'0} ] ]
+        [ & _ret'0: UInt32.t = Any.any_l () ] [ _const_ret (_const: UInt32.t) -> [ &_60 <- _const ] s10 ]
+      | s10 = [ &_21 <- _60 ] s11
+      | s11 = contains_key_u32 {map} {_21} (fun (_x: bool) -> [ &present <- _x ] s12)
+      | s12 = {[@expl:assertion] present} s13
+      | s13 = bb0'0
+        [ bb0'0 = s0'0 [ s0'0 = [ &_ret'0 <- 1: UInt32.t ] s1'0 | s1'0 = _const_ret {_ret'0} ] ]
+        [ & _ret'0: UInt32.t = Any.any_l () ] [ _const_ret (_const: UInt32.t) -> [ &_59 <- _const ] s14 ]
+      | s14 = [ &_30 <- _59 ] s15
+      | s15 = index_HashMap_u32_u32_RandomState_Global {map} {_30} (fun (_x: UInt32.t) -> [ &_27 <- _x ] s16)
+      | s16 = [ &value <- _27 ] s17
+      | s17 = {[@expl:assertion] value = (10: UInt32.t)} s18
+      | s18 = MutBorrow.borrow_mut <t_HashMap_u32_u32_RandomState_Global> {map}
+          (fun (_bor: MutBorrow.t t_HashMap_u32_u32_RandomState_Global) ->
+            [ &_36 <- _bor ] -{inv_HashMap_u32_u32_RandomState_Global _bor.final}-
+            [ &map <- _bor.final ] s19)
+        [ _ck -> (! {[@expl:type invariant] inv_HashMap_u32_u32_RandomState_Global map} any) ]
+      | s19 = insert_u32 {_36} {1: UInt32.t} {20: UInt32.t} (fun (_x: t_Option_u32) -> [ &previous'0 <- _x ] s20)
+      | s20 = {[@expl:assertion] previous'0 = Some (10: UInt32.t)} s21
+      | s21 = bb0'0
+        [ bb0'0 = s0'0 [ s0'0 = [ &_ret'0 <- 1: UInt32.t ] s1'0 | s1'0 = _const_ret {_ret'0} ] ]
+        [ & _ret'0: UInt32.t = Any.any_l () ] [ _const_ret (_const: UInt32.t) -> [ &_58 <- _const ] s22 ]
+      | s22 = [ &_44 <- _58 ] s23
+      | s23 = index_HashMap_u32_u32_RandomState_Global {map} {_44} (fun (_x: UInt32.t) -> [ &_41 <- _x ] s24)
+      | s24 = [ &value'0 <- _41 ] s25
+      | s25 = {[@expl:assertion] value'0 = (20: UInt32.t)} s26
+      | s26 = s27 [ _ck -> (! {[@expl:type invariant] inv_HashMap_u32_u32_RandomState_Global map} any) ]
+      | s27 = -{resolve_HashMap_u32_u32_RandomState_Global map}- s28
+      | s28 = bb0'0
+        [ bb0'0 = s0'0 [ s0'0 = [ &_ret'0 <- 2: UInt32.t ] s1'0 | s1'0 = _const_ret {_ret'0} ] ]
+        [ & _ret'0: UInt32.t = Any.any_l () ] [ _const_ret (_const: UInt32.t) -> [ &_57 <- _const ] s29 ]
+      | s29 = [ &_52 <- _57 ] s30
+      | s30 = contains_key_u32 {map} {_52} (fun (_x: bool) -> [ &other <- _x ] s31)
+      | s31 = {[@expl:assertion] not other} s32
+      | s32 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l ()
+    | & map: t_HashMap_u32_u32_RandomState_Global = Any.any_l ()
+    | & absent: bool = Any.any_l ()
+    | & _8: UInt32.t = Any.any_l ()
+    | & previous: t_Option_u32 = Any.any_l ()
+    | & _14: MutBorrow.t t_HashMap_u32_u32_RandomState_Global = Any.any_l ()
+    | & present: bool = Any.any_l ()
+    | & _21: UInt32.t = Any.any_l ()
+    | & value: UInt32.t = Any.any_l ()
+    | & _27: UInt32.t = Any.any_l ()
+    | & _30: UInt32.t = Any.any_l ()
+    | & previous'0: t_Option_u32 = Any.any_l ()
+    | & _36: MutBorrow.t t_HashMap_u32_u32_RandomState_Global = Any.any_l ()
+    | & value'0: UInt32.t = Any.any_l ()
+    | & _41: UInt32.t = Any.any_l ()
+    | & _44: UInt32.t = Any.any_l ()
+    | & other: bool = Any.any_l ()
+    | & _52: UInt32.t = Any.any_l ()
+    | & _57: UInt32.t = Any.any_l ()
+    | & _58: UInt32.t = Any.any_l ()
+    | & _59: UInt32.t = Any.any_l ()
+    | & _60: UInt32.t = Any.any_l ()
+    | & _61: UInt32.t = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+end
