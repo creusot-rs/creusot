@@ -8,6 +8,7 @@
 
   # Librairies
   fetchFromGitHub,
+  fetchurl,
   lib,
   stdenv,
 
@@ -37,6 +38,34 @@ let
       sed -i '77,105d' src/CMakeLists.txt
     '';
   });
+
+  symfpu = pkgs.symfpu.overrideAttrs {
+    version = "1.2.0";
+    src = fetchFromGitHub {
+      owner = "martin-cs";
+      repo = "symfpu";
+      tag = "symfpu-1.2.0-dual-license";
+      hash = "sha256-ho0tLWFlPozq5hD+qX6AQiCPxUuRPwnXe9dEfzXwSY0=";
+    };
+    patches = [
+      (fetchurl {
+        url = "https://raw.githubusercontent.com/cvc5/cvc5/refs/tags/cvc5-1.5.0/cmake/deps-utils/symfpu-0001-fix-conversions-for-experimental-formats.patch";
+        hash = "sha256-5zDbTY9bMD2/N45v5WC4qSlcRPLb8XgbkyCHtQdPCp8=";
+      })
+      (fetchurl {
+        url = "https://raw.githubusercontent.com/cvc5/cvc5/refs/tags/cvc5-1.5.0/cmake/deps-utils/symfpu-0002-fix-unpacked-exponent-width-for-small-formats.patch";
+        hash = "sha256-Z1tRzSrGEpdVUWAztptOpAMGkJxXKoN/OwJzWpdJH5s=";
+      })
+      (fetchurl {
+        url = "https://raw.githubusercontent.com/cvc5/cvc5/refs/tags/cvc5-1.5.0/cmake/deps-utils/symfpu-0003-define-cvc5-patch-level.patch";
+        hash = "sha256-h1qsz1lPaxAZnX/2z59M20F4AC8ysKaU57r9z6TR7E0=";
+      })
+      (fetchurl {
+        url = "https://raw.githubusercontent.com/cvc5/cvc5/refs/tags/cvc5-1.5.0/cmake/deps-utils/symfpu-0004-fix-convert-float-to-sbv-precondition.patch";
+        hash = "sha256-VmkfaT7++8Slb+kQqpgXPMbO9uBUENKVlj9Lf4OAES4=";
+      })
+    ];
+  };
 
   toolchain = pkgs.writeText "cvc5-toolchain.cmake" ''
     set(CMAKE_C_COMPILER ${stdenv.cc}/bin/${stdenv.cc.targetPrefix}cc)
@@ -75,7 +104,7 @@ stdenv.mkDerivation (
     ];
 
     cmakeFlags = [
-      "-DCMAKE_BUILD_TYPE=Production"
+      "-DCMAKE_BUILD_TYPE=Unrestricted"
       "-DCMAKE_TOOLCHAIN_FILE=${toolchain}"
       "-DENABLE_GPL=1"
 
