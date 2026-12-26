@@ -11,15 +11,17 @@ use crate::{
     },
     util::Orphan,
 };
+use rustc_hir::def_id::DefId;
 use rustc_middle::{
     mir::{
         self, AssertKind, Location, Operand, Rvalue, SourceInfo, StatementKind, SwitchTargets,
         TerminatorKind::*,
     },
-    ty::{GenericArgKind, Ty, TyKind},
+    ty::{GenericArgKind, GenericArgs, Ty, TyKind},
 };
-use rustc_span::sym;
+use rustc_span::{Span, Spanned, sym};
 use std::collections::{HashMap, HashSet};
+use why3::Ident;
 
 // Translate the terminator of a basic block.
 // There isn't much that's special about this. The only subtlety is in how
@@ -28,6 +30,37 @@ use std::collections::{HashMap, HashSet};
 // patterns in match expressions.
 
 impl<'tcx> BodyTranslator<'_, 'tcx> {
+    /// The call `f(x, y)` of a function pointer is translated to `Fn::call(&f, (x, y))`,
+    /// whose contract is the precondition and the postcondition of `f`.
+    /// This returns `Fn::call` and its type arguments.
+    fn fn_ptr_callee(&self, func_ty: Ty<'tcx>) -> (DefId, GenericArgs<'tcx>) {
+        let tcx = self.tcx();
+        let call = tcx.associated_item_def_ids(tcx.lang_items().fn_trait().unwrap())[0];
+        let sig = tcx.normalize_erasing_late_bound_regions(self.typing_env(), func_ty.fn_sig(tcx));
+        let args_ty = Ty::new_tup(tcx, sig.inputs());
+        (call, tcx.mk_args(&[func_ty.into(), args_ty.into()]))
+    }
+
+    /// The arguments `&f` and `(x, y)` that go with [`Self::fn_ptr_callee`].
+    fn fn_ptr_args(
+        &mut self,
+        func: &Operand<'tcx>,
+        args: &[Spanned<Operand<'tcx>>],
+        args_ty: Ty<'tcx>,
+        span: Span,
+    ) -> Box<[fmir::Operand<'tcx>]> {
+        let args = args.iter().map(|arg| self.translate_operand(&arg.node, arg.span)).collect();
+        let local = Ident::fresh_local("_args");
+        self.vars.insert(local, LocalDecl { span, ty: args_ty, kind: LocalKind::Temp });
+        let args_place = Place { local, projection: Box::new([]) };
+        self.emit_statement(Statement {
+            kind: fmir::StatementKind::Assignment(args_place.clone(), RValue::Tuple(args)),
+            span,
+        });
+        let func = fmir::Operand::ShrBorrow(Box::new(self.translate_operand(func, span)));
+        Box::new([func, fmir::Operand::Place(args_place)])
+    }
+
     pub fn translate_terminator(&mut self, terminator: &mir::Terminator<'tcx>, loc: Location) {
         let span = terminator.source_info.span.source_callsite();
         self.resolve_at(loc, span);
@@ -54,11 +87,16 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
             Unreachable => Terminator::Abort("expl:unreachable".to_owned(), span),
             &Call { ref func, ref args, destination, target, fn_span, .. } => {
                 let mut target = target.ok_or((String::new(), span));
-                let &TyKind::FnDef(fun_def_id, subst) = func.ty(self.body, self.tcx()).kind()
-                else {
-                    self.fatal_error(fn_span, "unsupported function call type").emit_fatal()
+                let func_ty = func.ty(self.body, self.tcx());
+                let (fun_def_id, subst) = match func_ty.kind() {
+                    &TyKind::FnDef(fun_def_id, subst) => (fun_def_id, subst.skip_binder()),
+                    TyKind::FnPtr(..)
+                        if func_ty.fn_sig(self.tcx()).skip_binder().is_fn_trait_compatible() =>
+                    {
+                        self.fn_ptr_callee(func_ty)
+                    }
+                    _ => self.fatal_error(fn_span, "unsupported function call type").emit_fatal(),
                 };
-                let subst = subst.skip_binder();
                 if Intrinsic::SnapshotFromFn.is(self.ctx, fun_def_id) {
                     let GenericArgKind::Type(ty) = subst.get(1).unwrap().kind() else {
                         unreachable!()
@@ -67,10 +105,11 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
                     let snapshot = self.snapshots.remove(def_id).unwrap();
                     self.emit_snapshot_assign(destination, snapshot, span);
                 } else {
-                    let func_args: Box<[_]> = args
-                        .iter()
-                        .map(|arg| self.translate_operand(&arg.node, arg.span))
-                        .collect();
+                    let func_args = if func_ty.is_fn_ptr() {
+                        self.fn_ptr_args(func, args, subst.type_at(1), span)
+                    } else {
+                        args.iter().map(|arg| self.translate_operand(&arg.node, arg.span)).collect()
+                    };
 
                     if self.tcx().is_diagnostic_item(sym::box_new, fun_def_id) {
                         let [arg] = *func_args.into_array().unwrap();

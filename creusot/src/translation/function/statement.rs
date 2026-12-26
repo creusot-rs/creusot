@@ -200,6 +200,16 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
                 _,
             ) => RValue::Operand(self.translate_operand(op, span)),
             Rvalue::Cast(
+                CastKind::PointerCoercion(
+                    PointerCoercion::ReifyFnPointer(_) | PointerCoercion::ClosureFnPointer(_),
+                    _,
+                ),
+                op,
+                ty,
+            ) if ty.fn_sig(self.tcx()).skip_binder().is_fn_trait_compatible() => {
+                RValue::Cast(self.translate_operand(op, span), op.ty(self.body, self.tcx()), *ty)
+            }
+            Rvalue::Cast(
                 CastKind::PointerCoercion(..)
                 | CastKind::PointerExposeProvenance
                 | CastKind::PointerWithExposedProvenance

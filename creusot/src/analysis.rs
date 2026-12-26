@@ -749,11 +749,13 @@ impl<'a, 'tcx> Analysis<'a, 'tcx> {
             }
             Call { ref func, destination, target, fn_span, .. } => {
                 // If this is a snapshot, check that it doesn't use uninitialized or borrowed variables
-                let &TyKind::FnDef(_fun_def_id, subst) = func.ty(self.body(), self.tcx()).kind()
-                else {
-                    self.fatal_error(fn_span, "unsupported function call type").emit_fatal()
+                let subst = match func.ty(self.body(), self.tcx()).kind() {
+                    TyKind::FnDef(_fun_def_id, subst) => Some(subst.no_bound_vars().unwrap()),
+                    TyKind::FnPtr(..) => None,
+                    _ => self.fatal_error(fn_span, "unsupported function call type").emit_fatal(),
                 };
-                if let Some(ty) = subst.no_bound_vars().unwrap().get(1)
+                if let Some(subst) = subst
+                    && let Some(ty) = subst.get(1)
                     && let ty::GenericArgKind::Type(ty) = ty.kind()
                     && let &ty::TyKind::Closure(def_id, _) = ty.kind()
                     && is_snapshot_closure(self.tcx(), def_id)
