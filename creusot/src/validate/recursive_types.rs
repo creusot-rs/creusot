@@ -185,6 +185,8 @@ fn forbid_recursion<'tcx>(
         // recursion through arrays and slices is not yet supported
         Array(_, _) => Err(Other("array".into())),
         Slice(_) => Err(Other("slice".into())),
+        // `struct A(fn(A))` would allow a function whose contract negates its own contract.
+        FnPtr(..) => Err(Other("function pointer".into())),
         Alias(_, alias) => {
             let (AliasTyKind::Projection { def_id }
             | AliasTyKind::Inherent { def_id }
@@ -522,6 +524,15 @@ fn walk_type<'tcx, E>(
             // the subsequent dependency via the instantiation of the surrounding type with a trait impl.
             path.push((ty, None));
             alias.args.types().try_for_each(|arg| walk_type(ctx, typing_env, arg, path, f))?;
+            path.pop();
+        }
+        &FnPtr(sig, _) => {
+            // Both the arguments and the result occur in the contract of the function.
+            path.push((ty, None));
+            ctx.instantiate_bound_regions_with_erased(sig)
+                .inputs_and_output
+                .iter()
+                .try_for_each(|arg| walk_type(ctx, typing_env, arg, path, f))?;
             path.pop();
         }
         &Dynamic(_predicates, _) => {

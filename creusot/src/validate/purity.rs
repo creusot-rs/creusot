@@ -407,6 +407,12 @@ impl<'a, 'tcx> Visitor<'a, 'tcx> for PurityVisitor<'a, 'tcx> {
                 } else if self.context.is_logic() {
                     // TODO Add a "code" back in
                     self.ctx.dcx().span_fatal(expr.span, "non function call in logical context")
+                } else if !self.context.can_call(Purity::Program { purity: ProgramPurity::Impure })
+                {
+                    // Nothing is known about the termination of a function behind a pointer.
+                    let msg =
+                        format!("called a function pointer in {} context", self.context.as_str());
+                    self.ctx.dcx().span_err(self.thir[fun].span, msg);
                 }
             }
             ExprKind::Closure(ClosureExpr { closure_id, .. }) => {

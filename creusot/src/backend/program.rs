@@ -30,7 +30,7 @@ use crate::{
             Block, Body, BorrowKind, Branches, LocalDecls, LocalKind, Operand, Place, RValue,
             Statement, StatementKind, Terminator,
         },
-        pearlite::Term,
+        pearlite::{QuantKind, Term, Trigger},
         specification::PreSignature,
     },
 };
@@ -790,6 +790,27 @@ impl<'tcx> RValue<'tcx> {
                 let cast = lower.names.dyn_cast(source, target);
                 Exp::var(cast).app([e.into_why(lower, istmts, span)])
             }
+            RValue::Cast(e, source, target) if let TyKind::FnPtr(..) = target.kind() => {
+                let source_ident = Ident::fresh_local("_fn");
+                let ptr_ident = Ident::fresh_local("_ptr");
+                let source_exp = HashMap::from([(source_ident, e.into_why(lower, istmts, span))]);
+                istmts.push(IntermediateStmt::call(
+                    ptr_ident,
+                    lower.ty(ty),
+                    Name::Global(lower.names.in_pre(PreMod::Opaque, "fresh_ptr")),
+                    [],
+                ));
+                for spec in fn_ptr_cast_specs(
+                    lower,
+                    Term::var(source_ident, source),
+                    Term::var(ptr_ident, target),
+                ) {
+                    let mut spec = lower_pure(lower.ctx, lower.names, &spec.span(span));
+                    spec.subst(&source_exp);
+                    istmts.push(IntermediateStmt::Assume(spec));
+                }
+                Exp::var(ptr_ident)
+            }
             RValue::Cast(e, source, target) => {
                 let arg = e.into_why(lower, istmts, span);
                 match source.kind() {
@@ -1438,6 +1459,46 @@ fn func_call_to_why3<'tcx>(
     };
 
     (lower.names.item(id, subst), args)
+}
+
+/// When a function item or a closure `source` is cast to a function pointer `ptr`,
+/// `ptr` has the same precondition and the same postcondition as `source`.
+fn fn_ptr_cast_specs<'tcx>(
+    lower: &LoweringState<'_, 'tcx, impl Namer<'tcx>>,
+    source: Term<'tcx>,
+    ptr: Term<'tcx>,
+) -> [Term<'tcx>; 2] {
+    let ctx = lower.ctx;
+    let typing_env = lower.names.typing_env();
+    let sig = ctx.normalize_erasing_late_bound_regions(typing_env, ptr.ty.fn_sig(ctx.tcx));
+    let args_ident = Ident::fresh_local("args").into();
+    let args = Term::var(args_ident, Ty::new_tup(ctx.tcx, sig.inputs()));
+    let result_ident = Ident::fresh_local("result").into();
+    let result = Term::var(result_ident, sig.output());
+
+    let precondition = |f: &Term<'tcx>| {
+        let subst = ctx.mk_args(&[args.ty.into(), f.ty.into()]);
+        let id = Intrinsic::Precondition.get(ctx);
+        Term::call(ctx.tcx, typing_env, id, subst, [f.clone(), args.clone()])
+    };
+    let postcondition = |f: &Term<'tcx>| {
+        let subst = ctx.mk_args(&[args.ty.into(), f.ty.into()]);
+        let id = Intrinsic::Postcondition.get(ctx);
+        Term::call(ctx.tcx, typing_env, id, subst, [f.clone(), args.clone(), result.clone()])
+    };
+
+    let pre = precondition(&ptr);
+    let post = postcondition(&ptr);
+    [
+        pre.clone()
+            .eq(ctx.tcx, precondition(&source))
+            .forall_trig((args_ident, args.ty), [Trigger([pre].into())]),
+        post.clone().eq(ctx.tcx, postcondition(&source)).quant(
+            QuantKind::Forall,
+            [(args_ident, args.ty), (result_ident, result.ty)].into(),
+            [Trigger([post].into())],
+        ),
+    ]
 }
 
 /// Pointer-to-pointer casts

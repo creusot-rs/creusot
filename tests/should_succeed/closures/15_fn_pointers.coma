@@ -1,0 +1,908 @@
+module M_apply
+  use creusot.prelude.Opaque
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+
+  predicate precondition_FnPtr (self: Opaque.ptr) (args: UInt32.t)
+
+  predicate postcondition_FnPtr (self: Opaque.ptr) (args: UInt32.t) (result: UInt32.t)
+
+  let call_FnPtr (self: Opaque.ptr) (args: UInt32.t) (return (x: UInt32.t)) =
+  {[@stop_split] [@expl:call requires] precondition_FnPtr self args}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:call ensures] postcondition_FnPtr self args result}
+      (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let apply (f: Opaque.ptr) (x: UInt32.t) (return (x'0: UInt32.t)) =
+  {[@stop_split] [@expl:apply requires] precondition_FnPtr f x}
+    (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_args <- x ] s1
+      | s1 = call_FnPtr {f} {_args} (fun (_x: UInt32.t) -> [ &_ret <- _x ] s2)
+      | s2 = return {_ret} ] ]
+    [ & _ret: UInt32.t = Any.any_l () | & f: Opaque.ptr = f | & x: UInt32.t = x | & _args: UInt32.t = Any.any_l () ])
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:apply ensures] postcondition_FnPtr f x result}
+      (! return {result}) ]
+end
+module M_as_generic_arg
+  use creusot.prelude.Opaque
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+  use int.Int
+
+  let incr (x: UInt32.t) (return (x'0: UInt32.t)) = {[@stop_split] [@expl:incr requires] UInt32.t'int x < 1000}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:incr ensures] UInt32.t'int result = UInt32.t'int x + 1}
+      (! return {result}) ]
+
+  predicate precondition_FnPtr (self: Opaque.ptr) (args: UInt32.t)
+
+  predicate precondition_incr (self: ()) (args: UInt32.t) = let x = args in UInt32.t'int x < 1000
+
+  meta "rewrite_def" predicate precondition_incr
+
+  predicate postcondition_FnPtr (self: Opaque.ptr) (args: UInt32.t) (result: UInt32.t)
+
+  predicate postcondition_incr (self: ()) (args: UInt32.t) (result: UInt32.t) =
+    let x = args in UInt32.t'int result = UInt32.t'int x + 1
+
+  meta "rewrite_def" predicate postcondition_incr
+
+  let call_generic_FnPtr (f: Opaque.ptr) (x: UInt32.t) (return (x'0: UInt32.t)) =
+  {[@stop_split] [@expl:call_generic requires] precondition_FnPtr f x}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:call_generic ensures] postcondition_FnPtr f x result}
+      (! return {result}) ]
+
+  predicate postcondition_once_FnPtr (self: Opaque.ptr) (args: UInt32.t) (result: UInt32.t) =
+    postcondition_FnPtr self args result
+
+  meta "rewrite_def" predicate postcondition_once_FnPtr
+
+  let call_once_FnPtr (f: Opaque.ptr) (x: UInt32.t) (return (x'0: UInt32.t)) =
+  {[@stop_split] [@expl:call_once requires] precondition_FnPtr f x}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:call_once ensures] postcondition_once_FnPtr f x result}
+      (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let as_generic_arg (return (x: ())) = (! bb0
+    [ bb0 = s0
+      [ s0 = Opaque.fresh_ptr
+          (fun (_ptr: Opaque.ptr) ->
+            -{forall args: UInt32.t [precondition_FnPtr _ptr args]. precondition_FnPtr _ptr args
+              = precondition_incr () args}-
+            -{forall args: UInt32.t, result: UInt32.t [postcondition_FnPtr _ptr args result]. postcondition_FnPtr _ptr args result
+              = postcondition_incr () args result}-
+            [ &f <- _ptr ] s1)
+      | s1 = call_generic_FnPtr {f} {1: UInt32.t} (fun (_x: UInt32.t) -> [ &y <- _x ] s2)
+      | s2 = call_once_FnPtr {f} {y} (fun (_x: UInt32.t) -> [ &z <- _x ] s3)
+      | s3 = {[@expl:assertion] UInt32.t'int z = 3} s4
+      | s4 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l ()
+    | & f: Opaque.ptr = Any.any_l ()
+    | & y: UInt32.t = Any.any_l ()
+    | & z: UInt32.t = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+end
+module M_call_field
+  use creusot.prelude.Opaque
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+
+  type t_Handler = { callback: Opaque.ptr }
+
+  predicate precondition_FnPtr (self: Opaque.ptr) (args: UInt32.t)
+
+  predicate postcondition_FnPtr (self: Opaque.ptr) (args: UInt32.t) (result: UInt32.t)
+
+  let call_FnPtr (self: Opaque.ptr) (args: UInt32.t) (return (x: UInt32.t)) =
+  {[@stop_split] [@expl:call requires] precondition_FnPtr self args}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:call ensures] postcondition_FnPtr self args result}
+      (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let call_field (h: t_Handler) (x: UInt32.t) (return (x'0: UInt32.t)) =
+  {[@stop_split] [@expl:call_field requires] precondition_FnPtr h.callback x}
+    (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_args <- x ] s1
+      | s1 = call_FnPtr {h.callback} {_args} (fun (_x: UInt32.t) -> [ &_ret <- _x ] s2)
+      | s2 = return {_ret} ] ]
+    [ & _ret: UInt32.t = Any.any_l () | & h: t_Handler = h | & x: UInt32.t = x | & _args: UInt32.t = Any.any_l () ])
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:call_field ensures] postcondition_FnPtr h.callback x result}
+      (! return {result}) ]
+end
+module M_call_generic
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+
+  type t_F
+
+  predicate inv_F (_1: t_F)
+
+  predicate resolve_F (_1: t_F)
+
+  predicate invariant_ref_F [@inline:trivial] (self: t_F) = inv_F self
+
+  meta "rewrite_def" predicate invariant_ref_F
+
+  predicate inv_ref_F [@inline:trivial] (_1: t_F) = invariant_ref_F _1
+
+  meta "rewrite_def" predicate inv_ref_F
+
+  predicate precondition_F (self: t_F) (args: UInt32.t)
+
+  predicate postcondition_once_F (self: t_F) (args: UInt32.t) (result: UInt32.t)
+
+  predicate postcondition_mut_F (self: t_F) (args: UInt32.t) (result_state: t_F) (result: UInt32.t)
+
+  function fn_mut_once_F (self: t_F) (args: UInt32.t) (res: UInt32.t) : ()
+
+  axiom fn_mut_once_F_spec:
+    forall self: t_F, args: UInt32.t, res: UInt32.t [postcondition_once_F self args res]. postcondition_once_F self args res
+      = (exists res_state: t_F. postcondition_mut_F self args res_state res /\ resolve_F res_state)
+
+  predicate hist_inv_F (self: t_F) (result_state: t_F)
+
+  function hist_inv_trans_F (self: t_F) (b: t_F) (c: t_F) : ()
+
+  axiom hist_inv_trans_F_spec:
+    forall self: t_F, b: t_F, c: t_F [hist_inv_F self b, hist_inv_F b c | hist_inv_F self b, hist_inv_F self c | hist_inv_F b c, hist_inv_F self c]. hist_inv_F self b
+      -> hist_inv_F b c -> hist_inv_F self c
+
+  function hist_inv_refl_F (self: t_F) : ()
+
+  axiom hist_inv_refl_F_spec: forall self: t_F [hist_inv_F self self]. hist_inv_F self self
+
+  function postcondition_mut_hist_inv_F (self: t_F) (args: UInt32.t) (res_state: t_F) (res: UInt32.t) : ()
+
+  axiom postcondition_mut_hist_inv_F_spec:
+    forall self: t_F, args: UInt32.t, res_state: t_F, res: UInt32.t [postcondition_mut_F self args res_state res | hist_inv_F self res_state]. postcondition_mut_F self args res_state res
+      -> hist_inv_F self res_state
+
+  function fn_hist_inv_F (self: t_F) (res_state: t_F) : ()
+
+  axiom fn_hist_inv_F_spec: forall self: t_F, res_state: t_F [hist_inv_F self res_state]. hist_inv_F self res_state
+      = (self = res_state)
+
+  predicate postcondition_F (self: t_F) (args: UInt32.t) (result: UInt32.t)
+
+  function fn_once_F (self: t_F) (args: UInt32.t) (res: UInt32.t) : ()
+
+  axiom fn_once_F_spec:
+    forall self: t_F, args: UInt32.t, res: UInt32.t [postcondition_once_F self args res]. postcondition_once_F self args res
+      = (postcondition_F self args res /\ resolve_F self)
+
+  function fn_mut_F (self: t_F) (args: UInt32.t) (res_state: t_F) (res: UInt32.t) : ()
+
+  axiom fn_mut_F_spec:
+    forall self: t_F, args: UInt32.t, res_state: t_F, res: UInt32.t [postcondition_mut_F self args res_state res]. postcondition_mut_F self args res_state res
+      = (postcondition_F self args res /\ self = res_state)
+
+  let call_F (self: t_F) (args: UInt32.t) (return (x: UInt32.t)) =
+  {[@stop_split] [@expl:call_F requires] ([@stop_split] [@expl:call 'self' type invariant] inv_ref_F self)
+    /\ ([@stop_split] [@expl:call requires] precondition_F self args)}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:call ensures] postcondition_F self args result}
+      (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let call_generic_F (f: t_F) (x: UInt32.t) (return (x'0: UInt32.t)) =
+  {[@stop_split] [@expl:call_generic_F requires] ([@stop_split] [@expl:call_generic 'f' type invariant] inv_F f)
+    /\ ([@stop_split] [@expl:call_generic requires] precondition_F f x)}
+    (! bb0
+    [ bb0 = s0
+      [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_F f} any) ]
+      | s1 = -{resolve_F f}- s2
+      | s2 = [ &_10 <- x ] s3
+      | s3 = call_F {f} {_10} (fun (_x: UInt32.t) -> [ &_ret <- _x ] s4)
+      | s4 = return {_ret} ] ]
+    [ & _ret: UInt32.t = Any.any_l () | & f: t_F = f | & x: UInt32.t = x | & _10: UInt32.t = Any.any_l () ])
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:call_generic ensures] postcondition_F f x result}
+      (! return {result}) ]
+end
+module M_call_once
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+
+  type t_F
+
+  predicate inv_F (_1: t_F)
+
+  predicate precondition_F (self: t_F) (args: UInt32.t)
+
+  predicate postcondition_once_F (self: t_F) (args: UInt32.t) (result: UInt32.t)
+
+  let call_once_F (self: t_F) (args: UInt32.t) (return (x: UInt32.t)) =
+  {[@stop_split] [@expl:call_once_F requires] ([@stop_split] [@expl:call_once 'self' type invariant] inv_F self)
+    /\ ([@stop_split] [@expl:call_once requires] precondition_F self args)}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:call_once ensures] postcondition_once_F self args result}
+      (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let call_once_F'0 (f: t_F) (x: UInt32.t) (return (x'0: UInt32.t)) =
+  {[@stop_split] [@expl:call_once_F requires] ([@stop_split] [@expl:call_once 'f' type invariant] inv_F f)
+    /\ ([@stop_split] [@expl:call_once requires] precondition_F f x)}
+    (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_10 <- x ] s1
+      | s1 = call_once_F {f} {_10} (fun (_x: UInt32.t) -> [ &_ret <- _x ] s2)
+      | s2 = return {_ret} ] ]
+    [ & _ret: UInt32.t = Any.any_l () | & f: t_F = f | & x: UInt32.t = x | & _10: UInt32.t = Any.any_l () ])
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:call_once ensures] postcondition_once_F f x result}
+      (! return {result}) ]
+end
+module M_closure_to_pointer
+  use creusot.prelude.Opaque
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+  use int.Int
+
+  let closure0 (self: ()) (x: UInt32.t) (return (x'0: UInt32.t)) =
+  {[@stop_split] [@expl:closure requires] UInt32.t'int x < 10}
+    (! bb0
+    [ bb0 = s0
+      [ s0 = UInt32.add {x} {x} (fun (_x: UInt32.t) -> [ &res'0 <- _x ] s1)
+      | s1 = [ &res <- res'0 ] s2
+      | s2 = [ &_ret <- res ] s3
+      | s3 = return {_ret} ] ]
+    [ & _ret: UInt32.t = Any.any_l ()
+    | & x: UInt32.t = x
+    | & res: UInt32.t = Any.any_l ()
+    | & res'0: UInt32.t = Any.any_l () ])
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:closure ensures] UInt32.t'int result = 2 * UInt32.t'int x}
+      (! return {result}) ]
+
+  predicate precondition_FnPtr (self: Opaque.ptr) (args: UInt32.t)
+
+  predicate precondition_closure0 (self: ()) (args: UInt32.t) = let x = args in UInt32.t'int x < 10
+
+  meta "rewrite_def" predicate precondition_closure0
+
+  predicate postcondition_FnPtr (self: Opaque.ptr) (args: UInt32.t) (result: UInt32.t)
+
+  predicate postcondition_closure0 (self: ()) (args: UInt32.t) (result: UInt32.t) =
+    let x = args in UInt32.t'int result = 2 * UInt32.t'int x
+
+  meta "rewrite_def" predicate postcondition_closure0
+
+  let call_FnPtr (self: Opaque.ptr) (args: UInt32.t) (return (x: UInt32.t)) =
+  {[@stop_split] [@expl:call requires] precondition_FnPtr self args}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:call ensures] postcondition_FnPtr self args result}
+      (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let closure_to_pointer (return (x: ())) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_2 <- () ] s1
+      | s1 = Opaque.fresh_ptr
+          (fun (_ptr: Opaque.ptr) ->
+            -{forall args: UInt32.t [precondition_FnPtr _ptr args]. precondition_FnPtr _ptr args
+              = precondition_closure0 _2 args}-
+            -{forall args: UInt32.t, result: UInt32.t [postcondition_FnPtr _ptr args result]. postcondition_FnPtr _ptr args result
+              = postcondition_closure0 _2 args result}-
+            [ &f <- _ptr ] s2)
+      | s2 = [ &_args <- 4: UInt32.t ] s3
+      | s3 = call_FnPtr {f} {_args} (fun (_x: UInt32.t) -> [ &y <- _x ] s4)
+      | s4 = {[@expl:assertion] UInt32.t'int y = 8} s5
+      | s5 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l ()
+    | & f: Opaque.ptr = Any.any_l ()
+    | & _2: () = Any.any_l ()
+    | & y: UInt32.t = Any.any_l ()
+    | & _args: UInt32.t = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+end
+module M_generic
+  use creusot.prelude.Opaque
+  use creusot.prelude.Any
+
+  type t_T
+
+  predicate inv_T (_1: t_T)
+
+  let id_T (x: t_T) (return (x'0: t_T)) = {[@stop_split] [@expl:id 'x' type invariant] inv_T x}
+    any
+    [ return (result: t_T) ->
+    {[@stop_split] [@expl:id_T ensures] ([@stop_split] [@expl:id result type invariant] inv_T result)
+      /\ ([@stop_split] [@expl:id ensures] result = x)}
+      (! return {result}) ]
+
+  predicate precondition_FnPtr (self: Opaque.ptr) (args: t_T)
+
+  predicate precondition_id (self: ()) (args: t_T) = let x = args in inv_T x
+
+  meta "rewrite_def" predicate precondition_id
+
+  predicate postcondition_FnPtr (self: Opaque.ptr) (args: t_T) (result: t_T)
+
+  predicate postcondition_id (self: ()) (args: t_T) (result: t_T) = let x = args in inv_T result /\ result = x
+
+  meta "rewrite_def" predicate postcondition_id
+
+  predicate inv_tup1_T [@inline:trivial] (_1: t_T) = inv_T _1
+
+  meta "rewrite_def" predicate inv_tup1_T
+
+  let call_FnPtr (self: Opaque.ptr) (args: t_T) (return (x: t_T)) =
+  {[@stop_split] [@expl:call_FnPtr requires] ([@stop_split] [@expl:call 'args' type invariant] inv_tup1_T args)
+    /\ ([@stop_split] [@expl:call requires] precondition_FnPtr self args)}
+    any
+    [ return (result: t_T) ->
+    {[@stop_split] [@expl:call_FnPtr ensures] ([@stop_split] [@expl:call result type invariant] inv_T result)
+      /\ ([@stop_split] [@expl:call ensures] postcondition_FnPtr self args result)}
+      (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let generic_T (x: t_T) (return (x'0: t_T)) = {[@stop_split] [@expl:generic 'x' type invariant] inv_T x}
+    (! bb0
+    [ bb0 = s0
+      [ s0 = Opaque.fresh_ptr
+          (fun (_ptr: Opaque.ptr) ->
+            -{forall args: t_T [precondition_FnPtr _ptr args]. precondition_FnPtr _ptr args = precondition_id () args}-
+            -{forall args: t_T, result: t_T [postcondition_FnPtr _ptr args result]. postcondition_FnPtr _ptr args result
+              = postcondition_id () args result}-
+            [ &f <- _ptr ] s1)
+      | s1 = [ &_args <- x ] s2
+      | s2 = call_FnPtr {f} {_args} (fun (_x: t_T) -> [ &_ret <- _x ] s3)
+      | s3 = return {_ret} ] ]
+    [ & _ret: t_T = Any.any_l () | & x: t_T = x | & f: Opaque.ptr = Any.any_l () | & _args: t_T = Any.any_l () ])
+    [ return (result: t_T) -> {[@stop_split] [@expl:generic result type invariant] inv_T result} (! return {result}) ]
+end
+module M_higher_ranked
+  use creusot.prelude.Opaque
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+
+  let id_ref (x: UInt32.t) (return (x'0: UInt32.t)) = any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:id_ref ensures] result = x} (! return {result}) ]
+
+  predicate precondition_FnPtr (self: Opaque.ptr) (args: UInt32.t)
+
+  predicate precondition_id_ref (self: ()) (args: UInt32.t) = let x = args in true
+
+  meta "rewrite_def" predicate precondition_id_ref
+
+  predicate postcondition_FnPtr (self: Opaque.ptr) (args: UInt32.t) (result: UInt32.t)
+
+  predicate postcondition_id_ref (self: ()) (args: UInt32.t) (result: UInt32.t) = let x = args in result = x
+
+  meta "rewrite_def" predicate postcondition_id_ref
+
+  let call_FnPtr (self: Opaque.ptr) (args: UInt32.t) (return (x: UInt32.t)) =
+  {[@stop_split] [@expl:call requires] precondition_FnPtr self args}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:call ensures] postcondition_FnPtr self args result}
+      (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let higher_ranked (return (x: ())) = (! bb0
+    [ bb0 = s0
+      [ s0 = Opaque.fresh_ptr
+          (fun (_ptr: Opaque.ptr) ->
+            -{forall args: UInt32.t [precondition_FnPtr _ptr args]. precondition_FnPtr _ptr args
+              = precondition_id_ref () args}-
+            -{forall args: UInt32.t, result: UInt32.t [postcondition_FnPtr _ptr args result]. postcondition_FnPtr _ptr args result
+              = postcondition_id_ref () args result}-
+            [ &f <- _ptr ] s1)
+      | s1 = [ &x <- 3: UInt32.t ] s2
+      | s2 = [ &_7 <- x ] s3
+      | s3 = [ &_args <- _7 ] s4
+      | s4 = call_FnPtr {f} {_args} (fun (_x: UInt32.t) -> [ &_4 <- _x ] s5)
+      | s5 = [ &y <- _4 ] s6
+      | s6 = {[@expl:assertion] y = (3: UInt32.t)} s7
+      | s7 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l ()
+    | & f: Opaque.ptr = Any.any_l ()
+    | & x: UInt32.t = Any.any_l ()
+    | & y: UInt32.t = Any.any_l ()
+    | & _4: UInt32.t = Any.any_l ()
+    | & _7: UInt32.t = Any.any_l ()
+    | & _args: UInt32.t = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+end
+module M_id
+  use creusot.prelude.Any
+
+  type t_T
+
+  predicate inv_T (_1: t_T)
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let id_T (x: t_T) (return (x'0: t_T)) = {[@stop_split] [@expl:id 'x' type invariant] inv_T x}
+    (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- x ] s1 | s1 = return {_ret} ] ] [ & _ret: t_T = Any.any_l () | & x: t_T = x ])
+    [ return (result: t_T) ->
+    {[@stop_split] [@expl:id_T ensures] ([@stop_split] [@expl:id result type invariant] inv_T result)
+      /\ ([@stop_split] [@expl:id ensures] result = x)}
+      (! return {result}) ]
+end
+module M_id_ref
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let id_ref (x: UInt32.t) (return (x'0: UInt32.t)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- x ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: UInt32.t = Any.any_l () | & x: UInt32.t = x ])
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:id_ref ensures] result = x} (! return {result}) ]
+end
+module M_incr
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+  use int.Int
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let incr (x: UInt32.t) (return (x'0: UInt32.t)) = {[@stop_split] [@expl:incr requires] UInt32.t'int x < 1000}
+    (! bb0
+    [ bb0 = s0 [ s0 = UInt32.add {x} {1: UInt32.t} (fun (_x: UInt32.t) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
+    [ & _ret: UInt32.t = Any.any_l () | & x: UInt32.t = x ])
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:incr ensures] UInt32.t'int result = UInt32.t'int x + 1}
+      (! return {result}) ]
+end
+module M_incr_twice
+  use creusot.prelude.Opaque
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+  use int.Int
+
+  let incr (x: UInt32.t) (return (x'0: UInt32.t)) = {[@stop_split] [@expl:incr requires] UInt32.t'int x < 1000}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:incr ensures] UInt32.t'int result = UInt32.t'int x + 1}
+      (! return {result}) ]
+
+  predicate precondition_FnPtr (self: Opaque.ptr) (args: UInt32.t)
+
+  predicate precondition_incr (self: ()) (args: UInt32.t) = let x = args in UInt32.t'int x < 1000
+
+  meta "rewrite_def" predicate precondition_incr
+
+  predicate postcondition_FnPtr (self: Opaque.ptr) (args: UInt32.t) (result: UInt32.t)
+
+  predicate postcondition_incr (self: ()) (args: UInt32.t) (result: UInt32.t) =
+    let x = args in UInt32.t'int result = UInt32.t'int x + 1
+
+  meta "rewrite_def" predicate postcondition_incr
+
+  let call_FnPtr (self: Opaque.ptr) (args: UInt32.t) (return (x: UInt32.t)) =
+  {[@stop_split] [@expl:call requires] precondition_FnPtr self args}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:call ensures] postcondition_FnPtr self args result}
+      (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let incr_twice (x: UInt32.t) (return (x'0: UInt32.t)) = {[@stop_split] [@expl:incr_twice requires] UInt32.t'int x
+    < 1000}
+    (! bb0
+    [ bb0 = s0
+      [ s0 = Opaque.fresh_ptr
+          (fun (_ptr: Opaque.ptr) ->
+            -{forall args: UInt32.t [precondition_FnPtr _ptr args]. precondition_FnPtr _ptr args
+              = precondition_incr () args}-
+            -{forall args: UInt32.t, result: UInt32.t [postcondition_FnPtr _ptr args result]. postcondition_FnPtr _ptr args result
+              = postcondition_incr () args result}-
+            [ &f <- _ptr ] s1)
+      | s1 = [ &_args <- x ] s2
+      | s2 = call_FnPtr {f} {_args} (fun (_x: UInt32.t) -> [ &y <- _x ] s3)
+      | s3 = UInt32.add {y} {1: UInt32.t} (fun (_x: UInt32.t) -> [ &_ret <- _x ] s4)
+      | s4 = return {_ret} ] ]
+    [ & _ret: UInt32.t = Any.any_l ()
+    | & x: UInt32.t = x
+    | & f: Opaque.ptr = Any.any_l ()
+    | & y: UInt32.t = Any.any_l ()
+    | & _args: UInt32.t = Any.any_l () ])
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:incr_twice ensures] UInt32.t'int result = UInt32.t'int x + 2}
+      (! return {result}) ]
+end
+module M_mutable_borrow
+  use creusot.prelude.Opaque
+  use creusot.int.UInt32
+  use creusot.prelude.MutBorrow
+  use creusot.prelude.Any
+
+  let set (x: MutBorrow.t UInt32.t) (v: UInt32.t) (return (x'0: ())) = any
+    [ return (result: ()) -> {[@stop_split] [@expl:set ensures] x.final = v} (! return {result}) ]
+
+  type tup2_refmut_u32_u32 = { f0: MutBorrow.t UInt32.t; f1: UInt32.t }
+
+  predicate precondition_FnPtr (self: Opaque.ptr) (args: tup2_refmut_u32_u32)
+
+  predicate precondition_set (self: ()) (args: tup2_refmut_u32_u32) = let {f0 = x; f1 = v} = args in true
+
+  meta "rewrite_def" predicate precondition_set
+
+  predicate postcondition_FnPtr (self: Opaque.ptr) (args: tup2_refmut_u32_u32) (result: ())
+
+  predicate postcondition_set (self: ()) (args: tup2_refmut_u32_u32) (result: ()) =
+    let {f0 = x; f1 = v} = args in x.final = v
+
+  meta "rewrite_def" predicate postcondition_set
+
+  let call_FnPtr (self: Opaque.ptr) (args: tup2_refmut_u32_u32) (return (x: ())) =
+  {[@stop_split] [@expl:call requires] precondition_FnPtr self args}
+    any
+    [ return (result: ()) -> {[@stop_split] [@expl:call ensures] postcondition_FnPtr self args result}
+      (! return {result}) ]
+
+  predicate resolve_refmut_u32 [@inline:trivial] (_1: MutBorrow.t UInt32.t) = _1.final = _1.current
+
+  meta "rewrite_def" predicate resolve_refmut_u32
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let mutable_borrow (return (x: ())) = (! bb0
+    [ bb0 = s0
+      [ s0 = Opaque.fresh_ptr
+          (fun (_ptr: Opaque.ptr) ->
+            -{forall args: tup2_refmut_u32_u32 [precondition_FnPtr _ptr args]. precondition_FnPtr _ptr args
+              = precondition_set () args}-
+            -{forall args: tup2_refmut_u32_u32, result: () [postcondition_FnPtr _ptr args result]. postcondition_FnPtr _ptr args result
+              = postcondition_set () args result}-
+            [ &f <- _ptr ] s1)
+      | s1 = [ &x <- 0: UInt32.t ] s2
+      | s2 = MutBorrow.borrow_mut <UInt32.t> {x}
+          (fun (_bor: MutBorrow.t UInt32.t) -> [ &_6 <- _bor ] [ &x <- _bor.final ] s3)
+      | s3 = MutBorrow.borrow_final <UInt32.t> {_6.current} {MutBorrow.get_id _6}
+          (fun (_bor: MutBorrow.t UInt32.t) -> [ &_5 <- _bor ] [ &_6 <- { _6 with current = _bor.final } ] s4)
+      | s4 = [ &_args <- { f0 = _5; f1 = 5: UInt32.t } ] s5
+      | s5 = call_FnPtr {f} {_args} (fun (_x: ()) -> [ &_3 <- _x ] s6)
+      | s6 = -{resolve_refmut_u32 _6}- s7
+      | s7 = {[@expl:assertion] x = (5: UInt32.t)} s8
+      | s8 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l ()
+    | & f: Opaque.ptr = Any.any_l ()
+    | & x: UInt32.t = Any.any_l ()
+    | & _3: () = Any.any_l ()
+    | & _5: MutBorrow.t UInt32.t = Any.any_l ()
+    | & _6: MutBorrow.t UInt32.t = Any.any_l ()
+    | & _args: tup2_refmut_u32_u32 = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+end
+module M_no_args
+  use creusot.prelude.Opaque
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+
+  let seven (return (x: UInt32.t)) = any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:seven ensures] result = (7: UInt32.t)} (! return {result}) ]
+
+  predicate precondition_FnPtr (self: Opaque.ptr) (args: ())
+
+  predicate precondition_seven (self: ()) (args: ()) = let () = args in true
+
+  meta "rewrite_def" predicate precondition_seven
+
+  predicate postcondition_FnPtr (self: Opaque.ptr) (args: ()) (result: UInt32.t)
+
+  predicate postcondition_seven (self: ()) (args: ()) (result: UInt32.t) = let () = args in result = (7: UInt32.t)
+
+  meta "rewrite_def" predicate postcondition_seven
+
+  let call_FnPtr (self: Opaque.ptr) (args: ()) (return (x: UInt32.t)) =
+  {[@stop_split] [@expl:call requires] precondition_FnPtr self args}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:call ensures] postcondition_FnPtr self args result}
+      (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let no_args (return (x: UInt32.t)) = (! bb0
+    [ bb0 = s0
+      [ s0 = Opaque.fresh_ptr
+          (fun (_ptr: Opaque.ptr) ->
+            -{forall args: () [precondition_FnPtr _ptr args]. precondition_FnPtr _ptr args
+              = precondition_seven () args}-
+            -{forall args: (), result: UInt32.t [postcondition_FnPtr _ptr args result]. postcondition_FnPtr _ptr args result
+              = postcondition_seven () args result}-
+            [ &f <- _ptr ] s1)
+      | s1 = [ &_args <- () ] s2
+      | s2 = call_FnPtr {f} {_args} (fun (_x: UInt32.t) -> [ &y <- _x ] s3)
+      | s3 = {[@expl:assertion] y = (7: UInt32.t)} s4
+      | s4 = [ &_ret <- y ] s5
+      | s5 = return {_ret} ] ]
+    [ & _ret: UInt32.t = Any.any_l ()
+    | & f: Opaque.ptr = Any.any_l ()
+    | & y: UInt32.t = Any.any_l ()
+    | & _args: () = Any.any_l () ]) [ return (result: UInt32.t) -> (! return {result}) ]
+end
+module M_no_args__seven
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let seven (return (x: UInt32.t)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- 7: UInt32.t ] s1 | s1 = return {_ret} ] ] [ & _ret: UInt32.t = Any.any_l () ])
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:seven ensures] result = (7: UInt32.t)} (! return {result}) ]
+end
+module M_pass_pointer
+  use creusot.prelude.Opaque
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+  use int.Int
+
+  let incr (x: UInt32.t) (return (x'0: UInt32.t)) = {[@stop_split] [@expl:incr requires] UInt32.t'int x < 1000}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:incr ensures] UInt32.t'int result = UInt32.t'int x + 1}
+      (! return {result}) ]
+
+  predicate precondition_FnPtr (self: Opaque.ptr) (args: UInt32.t)
+
+  predicate precondition_incr (self: ()) (args: UInt32.t) = let x = args in UInt32.t'int x < 1000
+
+  meta "rewrite_def" predicate precondition_incr
+
+  predicate postcondition_FnPtr (self: Opaque.ptr) (args: UInt32.t) (result: UInt32.t)
+
+  predicate postcondition_incr (self: ()) (args: UInt32.t) (result: UInt32.t) =
+    let x = args in UInt32.t'int result = UInt32.t'int x + 1
+
+  meta "rewrite_def" predicate postcondition_incr
+
+  let apply (f: Opaque.ptr) (x: UInt32.t) (return (x'0: UInt32.t)) =
+  {[@stop_split] [@expl:apply requires] precondition_FnPtr f x}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:apply ensures] postcondition_FnPtr f x result}
+      (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let pass_pointer (return (x: ())) = (! bb0
+    [ bb0 = s0
+      [ s0 = Opaque.fresh_ptr
+          (fun (_ptr: Opaque.ptr) ->
+            -{forall args: UInt32.t [precondition_FnPtr _ptr args]. precondition_FnPtr _ptr args
+              = precondition_incr () args}-
+            -{forall args: UInt32.t, result: UInt32.t [postcondition_FnPtr _ptr args result]. postcondition_FnPtr _ptr args result
+              = postcondition_incr () args result}-
+            [ &_2 <- _ptr ] s1)
+      | s1 = apply {_2} {3: UInt32.t} (fun (_x: UInt32.t) -> [ &y <- _x ] s2)
+      | s2 = {[@expl:assertion] UInt32.t'int y = 4} s3
+      | s3 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l () | & y: UInt32.t = Any.any_l () | & _2: Opaque.ptr = Any.any_l () ])
+    [ return (result: ()) -> (! return {result}) ]
+end
+module M_select
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let select (b: bool) (x: UInt32.t) (y: UInt32.t) (return (x'0: UInt32.t)) = (! bb0
+    [ bb0 = any [ br0 -> {b = false} (! bb2) | br1 -> {b} (! bb1) ]
+    | bb1 = s0 [ s0 = [ &_ret <- x ] s1 | s1 = return {_ret} ]
+    | bb2 = s0 [ s0 = [ &_ret <- y ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: UInt32.t = Any.any_l () | & b: bool = b | & x: UInt32.t = x | & y: UInt32.t = y ])
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:select ensures] result = (if b then x else y)}
+      (! return {result}) ]
+end
+module M_set
+  use creusot.prelude.Any
+  use creusot.prelude.MutBorrow
+  use creusot.int.UInt32
+
+  predicate resolve_refmut_u32 [@inline:trivial] (_1: MutBorrow.t UInt32.t) = _1.final = _1.current
+
+  meta "rewrite_def" predicate resolve_refmut_u32
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let set (x: MutBorrow.t UInt32.t) (v: UInt32.t) (return (x'0: ())) = (! bb0
+    [ bb0 = s0 [ s0 = [ &x <- { x with current = v } ] s1 | s1 = -{resolve_refmut_u32 x}- s2 | s2 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l () | & x: MutBorrow.t UInt32.t = x | & v: UInt32.t = v ])
+    [ return (result: ()) -> {[@stop_split] [@expl:set ensures] x.final = v} (! return {result}) ]
+end
+module M_several_args
+  use creusot.prelude.Opaque
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+
+  let select (b: bool) (x: UInt32.t) (y: UInt32.t) (return (x'0: UInt32.t)) = any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:select ensures] result = (if b then x else y)}
+      (! return {result}) ]
+
+  type tup3_bool_u32_u32 = { f0: bool; f1: UInt32.t; f2: UInt32.t }
+
+  predicate precondition_FnPtr (self: Opaque.ptr) (args: tup3_bool_u32_u32)
+
+  predicate precondition_select (self: ()) (args: tup3_bool_u32_u32) = let {f0 = b; f1 = x; f2 = y} = args in true
+
+  meta "rewrite_def" predicate precondition_select
+
+  predicate postcondition_FnPtr (self: Opaque.ptr) (args: tup3_bool_u32_u32) (result: UInt32.t)
+
+  predicate postcondition_select (self: ()) (args: tup3_bool_u32_u32) (result: UInt32.t) =
+    let {f0 = b; f1 = x; f2 = y} = args in result = (if b then x else y)
+
+  meta "rewrite_def" predicate postcondition_select
+
+  let call_FnPtr (self: Opaque.ptr) (args: tup3_bool_u32_u32) (return (x: UInt32.t)) =
+  {[@stop_split] [@expl:call requires] precondition_FnPtr self args}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:call ensures] postcondition_FnPtr self args result}
+      (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let several_args (return (x: ())) = (! bb0
+    [ bb0 = s0
+      [ s0 = Opaque.fresh_ptr
+          (fun (_ptr: Opaque.ptr) ->
+            -{forall args: tup3_bool_u32_u32 [precondition_FnPtr _ptr args]. precondition_FnPtr _ptr args
+              = precondition_select () args}-
+            -{forall args: tup3_bool_u32_u32, result: UInt32.t [postcondition_FnPtr _ptr args result]. postcondition_FnPtr _ptr args result
+              = postcondition_select () args result}-
+            [ &f <- _ptr ] s1)
+      | s1 = [ &_args <- { f0 = false; f1 = 1: UInt32.t; f2 = 2: UInt32.t } ] s2
+      | s2 = call_FnPtr {f} {_args} (fun (_x: UInt32.t) -> [ &y <- _x ] s3)
+      | s3 = {[@expl:assertion] y = (2: UInt32.t)} s4
+      | s4 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l ()
+    | & f: Opaque.ptr = Any.any_l ()
+    | & y: UInt32.t = Any.any_l ()
+    | & _args: tup3_bool_u32_u32 = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+end
+module M_use_const
+  use creusot.int.UInt32
+  use creusot.prelude.Opaque
+  use creusot.prelude.Any
+  use int.Int
+
+  let incr (x: UInt32.t) (return (x'0: UInt32.t)) = {[@stop_split] [@expl:incr requires] UInt32.t'int x < 1000}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:incr ensures] UInt32.t'int result = UInt32.t'int x + 1}
+      (! return {result}) ]
+
+  predicate precondition_FnPtr (self: Opaque.ptr) (args: UInt32.t)
+
+  predicate precondition_incr (self: ()) (args: UInt32.t) = let x = args in UInt32.t'int x < 1000
+
+  meta "rewrite_def" predicate precondition_incr
+
+  predicate postcondition_FnPtr (self: Opaque.ptr) (args: UInt32.t) (result: UInt32.t)
+
+  predicate postcondition_incr (self: ()) (args: UInt32.t) (result: UInt32.t) =
+    let x = args in UInt32.t'int result = UInt32.t'int x + 1
+
+  meta "rewrite_def" predicate postcondition_incr
+
+  constant const_INCR : Opaque.ptr
+
+  let set_INCR (return) = bb0
+    [ bb0 = s0
+      [ s0 = Opaque.fresh_ptr
+          (fun (_ptr: Opaque.ptr) ->
+            -{forall args: UInt32.t [precondition_FnPtr _ptr args]. precondition_FnPtr _ptr args
+              = precondition_incr () args}-
+            -{forall args: UInt32.t, result: UInt32.t [postcondition_FnPtr _ptr args result]. postcondition_FnPtr _ptr args result
+              = postcondition_incr () args result}-
+            [ &_ret <- _ptr ] s1)
+      | s1 = return {_ret} ] ] [ & _ret: Opaque.ptr = Any.any_l () ]
+    [ return (_const: Opaque.ptr) -> -{const_INCR = _const}- return ]
+
+  let call_FnPtr (self: Opaque.ptr) (args: UInt32.t) (return (x: UInt32.t)) =
+  {[@stop_split] [@expl:call requires] precondition_FnPtr self args}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:call ensures] postcondition_FnPtr self args result}
+      (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let use_const (return (x: UInt32.t)) = (! set_INCR
+      (bb0
+      [ bb0 = s0
+        [ s0 = [ &_args <- 1: UInt32.t ] s1
+        | s1 = call_FnPtr {const_INCR} {_args} (fun (_x: UInt32.t) -> [ &_ret <- _x ] s2)
+        | s2 = return {_ret} ] ] [ & _ret: UInt32.t = Any.any_l () | & _args: UInt32.t = Any.any_l () ]))
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:use_const ensures] UInt32.t'int result = 2}
+      (! return {result}) ]
+end
+module M_use_field
+  use creusot.prelude.Opaque
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+  use int.Int
+
+  let incr (x: UInt32.t) (return (x'0: UInt32.t)) = {[@stop_split] [@expl:incr requires] UInt32.t'int x < 1000}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:incr ensures] UInt32.t'int result = UInt32.t'int x + 1}
+      (! return {result}) ]
+
+  predicate precondition_FnPtr (self: Opaque.ptr) (args: UInt32.t)
+
+  predicate precondition_incr (self: ()) (args: UInt32.t) = let x = args in UInt32.t'int x < 1000
+
+  meta "rewrite_def" predicate precondition_incr
+
+  predicate postcondition_FnPtr (self: Opaque.ptr) (args: UInt32.t) (result: UInt32.t)
+
+  predicate postcondition_incr (self: ()) (args: UInt32.t) (result: UInt32.t) =
+    let x = args in UInt32.t'int result = UInt32.t'int x + 1
+
+  meta "rewrite_def" predicate postcondition_incr
+
+  type t_Handler = { callback: Opaque.ptr }
+
+  let call_field (h: t_Handler) (x: UInt32.t) (return (x'0: UInt32.t)) =
+  {[@stop_split] [@expl:call_field requires] precondition_FnPtr h.callback x}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:call_field ensures] postcondition_FnPtr h.callback x result}
+      (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let use_field (return (x: ())) = (! bb0
+    [ bb0 = s0
+      [ s0 = Opaque.fresh_ptr
+          (fun (_ptr: Opaque.ptr) ->
+            -{forall args: UInt32.t [precondition_FnPtr _ptr args]. precondition_FnPtr _ptr args
+              = precondition_incr () args}-
+            -{forall args: UInt32.t, result: UInt32.t [postcondition_FnPtr _ptr args result]. postcondition_FnPtr _ptr args result
+              = postcondition_incr () args result}-
+            [ &_2 <- _ptr ] s1)
+      | s1 = [ &h <- { callback = _2 } ] s2
+      | s2 = [ &_5 <- h ] s3
+      | s3 = call_field {_5} {1: UInt32.t} (fun (_x: UInt32.t) -> [ &y <- _x ] s4)
+      | s4 = {[@expl:assertion] UInt32.t'int y = 2} s5
+      | s5 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l ()
+    | & h: t_Handler = Any.any_l ()
+    | & _2: Opaque.ptr = Any.any_l ()
+    | & y: UInt32.t = Any.any_l ()
+    | & _5: t_Handler = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+end

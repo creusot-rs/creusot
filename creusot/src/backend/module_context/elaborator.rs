@@ -800,7 +800,7 @@ impl<'a, 'ctx, 'tcx> Expander<'a, 'ctx, 'tcx> {
                 || ty.is_box()
                 || ty.is_ref()
                 || matches!(ty.kind(), TyKind::Adt(def, _) if Intrinsic::FnGhostWrapper.is(self.ctx, def.did()))
-                || matches!(ty.kind(), TyKind::FnDef(_, _))
+                || matches!(ty.kind(), TyKind::FnDef(_, _) | TyKind::FnPtr(..))
             {
                 // For buitin implementations of FnOnce/FnMut/Fn, we do not exand laws.
                 return;
@@ -901,7 +901,7 @@ fn postcondition_once_term<'tcx>(
             let post_args = [self_.coerce(bsubst.type_at(0)), args, res];
             Some(Term::call(ctx.tcx, typing_env, post_fn, subst_postcond, post_args))
         }
-        TyKind::FnDef(..) => {
+        TyKind::FnDef(..) | TyKind::FnPtr(..) => {
             let post_args = [self_, args, res];
             let post_fn = Intrinsic::Postcondition.get(ctx);
             Some(Term::call(ctx.tcx, typing_env, post_fn, subst, post_args))
@@ -988,6 +988,14 @@ fn postcondition_mut_term<'tcx>(
             let post_args = [self_, args, res];
             let post_fn = Intrinsic::Postcondition.get(ctx);
             Some(Term::call(ctx.tcx, typing_env, post_fn, subst, post_args))
+        }
+        TyKind::FnPtr(..) => {
+            let post_args = [self_.clone(), args, res];
+            let post_fn = Intrinsic::Postcondition.get(ctx);
+            Some(
+                Term::call(ctx.tcx, typing_env, post_fn, subst, post_args)
+                    .conj(self_.eq(ctx.tcx, result_state)),
+            )
         }
         _ => None,
     }
@@ -1196,7 +1204,7 @@ fn fn_mut_hist_inv_term<'tcx>(
     let future = Term::var(future.0, future.2);
     match self_.ty.kind() {
         TyKind::Closure(did, _) => Some(closure_hist_inv(ctx, did.expect_local(), self_, future)),
-        TyKind::Ref(_, _, Mutability::Not) => Some(self_.eq(ctx.tcx, future)),
+        TyKind::Ref(_, _, Mutability::Not) | TyKind::FnPtr(..) => Some(self_.eq(ctx.tcx, future)),
         TyKind::Ref(_, cl, Mutability::Mut) => {
             let hist_inv = Intrinsic::HistInv.get(ctx);
             let mut subst_hist_inv = subst.as_slice().to_vec();
