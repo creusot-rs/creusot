@@ -1,9 +1,8 @@
 module M_arc
   use creusot.int.Int32
   use creusot.prelude.Any
-  use creusot.prelude.Opaque
-  use creusot.int.UInt64
   use creusot.prelude.Ptr
+  use creusot.prelude.Opaque
 
   type t_Arc_i32_Global
 
@@ -41,15 +40,6 @@ module M_arc
 
   predicate resolve_Arc_i32_Global (_1: t_Arc_i32_Global)
 
-  type t_PtrDeepModel__private
-
-  type t_PtrDeepModel = { addr: UInt64.t; t_PtrDeepModel__private: t_PtrDeepModel__private }
-
-  function deep_model_ptr_i32 (self: Opaque.ptr) : t_PtrDeepModel
-
-  axiom deep_model_ptr_i32_spec: forall self: Opaque.ptr [deep_model_ptr_i32 self]. (deep_model_ptr_i32 self).addr
-      = Ptr.addr_logic_u64 self
-
   function as_ptr_Arc_i32_Global (self: t_Arc_i32_Global) : Opaque.ptr
 
   let ptr_eq_i32 (this: t_Arc_i32_Global) (other: t_Arc_i32_Global) (return (x: bool)) =
@@ -57,7 +47,7 @@ module M_arc
     /\ ([@stop_split] [@expl:ptr_eq 'other' type invariant] inv_ref_Arc_i32_Global other)}
     any
     [ return (result: bool) -> {[@stop_split] [@expl:ptr_eq_i32 ensures] ([@stop_split] [@expl:ptr_eq ensures #0] result
-        = (deep_model_ptr_i32 (as_ptr_Arc_i32_Global this) = deep_model_ptr_i32 (as_ptr_Arc_i32_Global other)))
+        = (Ptr.addr_logic_u64 (as_ptr_Arc_i32_Global this) = Ptr.addr_logic_u64 (as_ptr_Arc_i32_Global other)))
       /\ ([@stop_split] [@expl:ptr_eq ensures #1] result -> this = other)}
       (! return {result}) ]
 
@@ -100,6 +90,135 @@ module M_arc
     | & b2: bool = Any.any_l ()
     | & _27: t_Arc_i32_Global = Any.any_l ()
     | & _29: t_Arc_i32_Global = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+end
+module M_arc_list
+  use creusot.prelude.Any
+
+  type t_Arc_ArcList_Global
+
+  type t_Option_Arc_ArcList_Global = None | Some t_Arc_ArcList_Global
+
+  type t_ArcList = { f0: t_Option_Arc_ArcList_Global }
+
+  predicate inv_Arc_ArcList_Global (_1: t_Arc_ArcList_Global)
+
+  predicate inv_Option_Arc_ArcList_Global (_1: t_Option_Arc_ArcList_Global)
+
+  axiom inv_axiom [@rewrite]:
+    forall _1: t_Option_Arc_ArcList_Global [inv_Option_Arc_ArcList_Global _1]. inv_Option_Arc_ArcList_Global _1
+      = match _1 with
+        | None -> true
+        | Some f0'0 -> inv_Arc_ArcList_Global f0'0
+        end
+
+  predicate inv_ArcList (_1: t_ArcList)
+
+  axiom inv_axiom'0 [@rewrite]: forall _1: t_ArcList [inv_ArcList _1]. inv_ArcList _1
+      = inv_Option_Arc_ArcList_Global _1.f0
+
+  function deref_Arc_ArcList_Global (self: t_Arc_ArcList_Global) : t_ArcList
+
+  let new_ArcList (data: t_ArcList) (return (x: t_Arc_ArcList_Global)) =
+  {[@stop_split] [@expl:new 'data' type invariant] inv_ArcList data}
+    any
+    [ return (result: t_Arc_ArcList_Global) ->
+    {[@stop_split] [@expl:new_ArcList ensures] ([@stop_split] [@expl:new result type invariant] inv_Arc_ArcList_Global result)
+      /\ ([@stop_split] [@expl:new ensures] deref_Arc_ArcList_Global result = data)}
+      (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let arc_list (l: t_ArcList) (return (x: t_ArcList)) =
+  {[@stop_split] [@expl:arc_list 'l' type invariant] inv_ArcList l}
+    (! bb0
+    [ bb0 = s0
+      [ s0 = new_ArcList {l} (fun (_x: t_Arc_ArcList_Global) -> [ &_3 <- _x ] s1)
+      | s1 = [ &_2 <- Some _3 ] s2
+      | s2 = [ &_ret <- { f0 = _2 } ] s3
+      | s3 = return {_ret} ] ]
+    [ & _ret: t_ArcList = Any.any_l ()
+    | & l: t_ArcList = l
+    | & _2: t_Option_Arc_ArcList_Global = Any.any_l ()
+    | & _3: t_Arc_ArcList_Global = Any.any_l () ])
+    [ return (result: t_ArcList) -> {[@stop_split] [@expl:arc_list result type invariant] inv_ArcList result}
+      (! return {result}) ]
+end
+module M_arc_ptr_eq
+  use creusot.prelude.Opaque
+  use creusot.prelude.Any
+  use creusot.prelude.Ptr
+  use creusot.int.UInt64
+
+  type t_Arc_i32_Global
+
+  predicate inv_Arc_i32_Global (_1: t_Arc_i32_Global)
+
+  predicate invariant_ref_Arc_i32_Global [@inline:trivial] (self: t_Arc_i32_Global) = inv_Arc_i32_Global self
+
+  meta "rewrite_def" predicate invariant_ref_Arc_i32_Global
+
+  predicate inv_ref_Arc_i32_Global [@inline:trivial] (_1: t_Arc_i32_Global) = invariant_ref_Arc_i32_Global _1
+
+  meta "rewrite_def" predicate inv_ref_Arc_i32_Global
+
+  function as_ptr_Arc_i32_Global (self: t_Arc_i32_Global) : Opaque.ptr
+
+  let ptr_eq_i32 (this: t_Arc_i32_Global) (other: t_Arc_i32_Global) (return (x: bool)) =
+  {[@stop_split] [@expl:ptr_eq_i32 requires] ([@stop_split] [@expl:ptr_eq 'this' type invariant] inv_ref_Arc_i32_Global this)
+    /\ ([@stop_split] [@expl:ptr_eq 'other' type invariant] inv_ref_Arc_i32_Global other)}
+    any
+    [ return (result: bool) -> {[@stop_split] [@expl:ptr_eq_i32 ensures] ([@stop_split] [@expl:ptr_eq ensures #0] result
+        = (Ptr.addr_logic_u64 (as_ptr_Arc_i32_Global this) = Ptr.addr_logic_u64 (as_ptr_Arc_i32_Global other)))
+      /\ ([@stop_split] [@expl:ptr_eq ensures #1] result -> this = other)}
+      (! return {result}) ]
+
+  let new_bool (x: bool) (return (x'0: bool)) = any
+    [ return (result: bool) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
+
+  predicate is_null_ptr_i32 (self: Opaque.ptr) = Ptr.addr_logic_u64 self = (0: UInt64.t)
+
+  let as_ptr_i32 (this: t_Arc_i32_Global) (return (x: Opaque.ptr)) =
+  {[@stop_split] [@expl:as_ptr 'this' type invariant] inv_ref_Arc_i32_Global this}
+    any
+    [ return (result: Opaque.ptr) ->
+    {[@stop_split] [@expl:as_ptr_i32 ensures] ([@stop_split] [@expl:as_ptr ensures #0] result
+        = as_ptr_Arc_i32_Global this)
+      /\ ([@stop_split] [@expl:as_ptr ensures #1] not is_null_ptr_i32 result)}
+      (! return {result}) ]
+
+  type tup2_ptr_i32_ptr_i32 = { f0: Opaque.ptr; f1: Opaque.ptr }
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let arc_ptr_eq (a: t_Arc_i32_Global) (b: t_Arc_i32_Global) (return (x: ())) =
+  {[@stop_split] [@expl:arc_ptr_eq requires] ([@stop_split] [@expl:arc_ptr_eq 'a' type invariant] inv_ref_Arc_i32_Global a)
+    /\ ([@stop_split] [@expl:arc_ptr_eq 'b' type invariant] inv_ref_Arc_i32_Global b)}
+    (! bb0
+    [ bb0 = s0
+      [ s0 = ptr_eq_i32 {a} {b} (fun (_x: bool) -> [ &_4 <- _x ] s1)
+      | s1 = new_bool {_4} (fun (_x: bool) -> [ &eq <- _x ] s2)
+      | s2 = as_ptr_i32 {a} (fun (_x: Opaque.ptr) -> [ &_10 <- _x ] s3)
+      | s3 = as_ptr_i32 {b} (fun (_x: Opaque.ptr) -> [ &_12 <- _x ] s4)
+      | s4 = [ &_9 <- { f0 = _10; f1 = _12 } ] s5
+      | s5 = [ &pa <- _9.f0 ] s6
+      | s6 = [ &pb <- _9.f1 ] s7
+      | s7 = {[@expl:assertion] as_ptr_Arc_i32_Global a = pa} s8
+      | s8 = {[@expl:assertion] eq = (Ptr.addr_logic_u64 pa = Ptr.addr_logic_u64 pb)} s9
+      | s9 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l ()
+    | & a: t_Arc_i32_Global = a
+    | & b: t_Arc_i32_Global = b
+    | & eq: bool = Any.any_l ()
+    | & _4: bool = Any.any_l ()
+    | & pa: Opaque.ptr = Any.any_l ()
+    | & pb: Opaque.ptr = Any.any_l ()
+    | & _9: tup2_ptr_i32_ptr_i32 = Any.any_l ()
+    | & _10: Opaque.ptr = Any.any_l ()
+    | & _12: Opaque.ptr = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_rc
   use creusot.int.Int32
@@ -193,4 +312,131 @@ module M_rc
     | & b2: bool = Any.any_l ()
     | & _27: t_Rc_i32_Global = Any.any_l ()
     | & _29: t_Rc_i32_Global = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+end
+module M_rc_list
+  use creusot.prelude.Any
+
+  type t_Rc_RcList_Global
+
+  type t_Option_Rc_RcList_Global = None | Some t_Rc_RcList_Global
+
+  type t_RcList = { f0: t_Option_Rc_RcList_Global }
+
+  predicate inv_Rc_RcList_Global (_1: t_Rc_RcList_Global)
+
+  predicate inv_Option_Rc_RcList_Global (_1: t_Option_Rc_RcList_Global)
+
+  axiom inv_axiom [@rewrite]:
+    forall _1: t_Option_Rc_RcList_Global [inv_Option_Rc_RcList_Global _1]. inv_Option_Rc_RcList_Global _1
+      = match _1 with
+        | None -> true
+        | Some f0'0 -> inv_Rc_RcList_Global f0'0
+        end
+
+  predicate inv_RcList (_1: t_RcList)
+
+  axiom inv_axiom'0 [@rewrite]: forall _1: t_RcList [inv_RcList _1]. inv_RcList _1 = inv_Option_Rc_RcList_Global _1.f0
+
+  function deref_Rc_RcList_Global (self: t_Rc_RcList_Global) : t_RcList
+
+  let new_RcList (value: t_RcList) (return (x: t_Rc_RcList_Global)) =
+  {[@stop_split] [@expl:new 'value' type invariant] inv_RcList value}
+    any
+    [ return (result: t_Rc_RcList_Global) ->
+    {[@stop_split] [@expl:new_RcList ensures] ([@stop_split] [@expl:new result type invariant] inv_Rc_RcList_Global result)
+      /\ ([@stop_split] [@expl:new ensures] deref_Rc_RcList_Global result = value)}
+      (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let rc_list (l: t_RcList) (return (x: t_RcList)) = {[@stop_split] [@expl:rc_list 'l' type invariant] inv_RcList l}
+    (! bb0
+    [ bb0 = s0
+      [ s0 = new_RcList {l} (fun (_x: t_Rc_RcList_Global) -> [ &_3 <- _x ] s1)
+      | s1 = [ &_2 <- Some _3 ] s2
+      | s2 = [ &_ret <- { f0 = _2 } ] s3
+      | s3 = return {_ret} ] ]
+    [ & _ret: t_RcList = Any.any_l ()
+    | & l: t_RcList = l
+    | & _2: t_Option_Rc_RcList_Global = Any.any_l ()
+    | & _3: t_Rc_RcList_Global = Any.any_l () ])
+    [ return (result: t_RcList) -> {[@stop_split] [@expl:rc_list result type invariant] inv_RcList result}
+      (! return {result}) ]
+end
+module M_rc_ptr_eq
+  use creusot.prelude.Opaque
+  use creusot.prelude.Any
+  use creusot.prelude.Ptr
+  use creusot.int.UInt64
+
+  type t_Rc_i32_Global
+
+  predicate inv_Rc_i32_Global (_1: t_Rc_i32_Global)
+
+  predicate invariant_ref_Rc_i32_Global [@inline:trivial] (self: t_Rc_i32_Global) = inv_Rc_i32_Global self
+
+  meta "rewrite_def" predicate invariant_ref_Rc_i32_Global
+
+  predicate inv_ref_Rc_i32_Global [@inline:trivial] (_1: t_Rc_i32_Global) = invariant_ref_Rc_i32_Global _1
+
+  meta "rewrite_def" predicate inv_ref_Rc_i32_Global
+
+  function as_ptr_Rc_i32_Global (self: t_Rc_i32_Global) : Opaque.ptr
+
+  let ptr_eq_i32 (this: t_Rc_i32_Global) (other: t_Rc_i32_Global) (return (x: bool)) =
+  {[@stop_split] [@expl:ptr_eq_i32 requires] ([@stop_split] [@expl:ptr_eq 'this' type invariant] inv_ref_Rc_i32_Global this)
+    /\ ([@stop_split] [@expl:ptr_eq 'other' type invariant] inv_ref_Rc_i32_Global other)}
+    any
+    [ return (result: bool) -> {[@stop_split] [@expl:ptr_eq_i32 ensures] ([@stop_split] [@expl:ptr_eq ensures #0] result
+        = (Ptr.addr_logic_u64 (as_ptr_Rc_i32_Global this) = Ptr.addr_logic_u64 (as_ptr_Rc_i32_Global other)))
+      /\ ([@stop_split] [@expl:ptr_eq ensures #1] result -> this = other)}
+      (! return {result}) ]
+
+  let new_bool (x: bool) (return (x'0: bool)) = any
+    [ return (result: bool) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
+
+  predicate is_null_ptr_i32 (self: Opaque.ptr) = Ptr.addr_logic_u64 self = (0: UInt64.t)
+
+  let as_ptr_i32 (this: t_Rc_i32_Global) (return (x: Opaque.ptr)) =
+  {[@stop_split] [@expl:as_ptr 'this' type invariant] inv_ref_Rc_i32_Global this}
+    any
+    [ return (result: Opaque.ptr) ->
+    {[@stop_split] [@expl:as_ptr_i32 ensures] ([@stop_split] [@expl:as_ptr ensures #0] result
+        = as_ptr_Rc_i32_Global this)
+      /\ ([@stop_split] [@expl:as_ptr ensures #1] not is_null_ptr_i32 result)}
+      (! return {result}) ]
+
+  type tup2_ptr_i32_ptr_i32 = { f0: Opaque.ptr; f1: Opaque.ptr }
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let rc_ptr_eq (a: t_Rc_i32_Global) (b: t_Rc_i32_Global) (return (x: ())) =
+  {[@stop_split] [@expl:rc_ptr_eq requires] ([@stop_split] [@expl:rc_ptr_eq 'a' type invariant] inv_ref_Rc_i32_Global a)
+    /\ ([@stop_split] [@expl:rc_ptr_eq 'b' type invariant] inv_ref_Rc_i32_Global b)}
+    (! bb0
+    [ bb0 = s0
+      [ s0 = ptr_eq_i32 {a} {b} (fun (_x: bool) -> [ &_4 <- _x ] s1)
+      | s1 = new_bool {_4} (fun (_x: bool) -> [ &eq <- _x ] s2)
+      | s2 = as_ptr_i32 {a} (fun (_x: Opaque.ptr) -> [ &_10 <- _x ] s3)
+      | s3 = as_ptr_i32 {b} (fun (_x: Opaque.ptr) -> [ &_12 <- _x ] s4)
+      | s4 = [ &_9 <- { f0 = _10; f1 = _12 } ] s5
+      | s5 = [ &pa <- _9.f0 ] s6
+      | s6 = [ &pb <- _9.f1 ] s7
+      | s7 = {[@expl:assertion] as_ptr_Rc_i32_Global a = pa} s8
+      | s8 = {[@expl:assertion] eq = (Ptr.addr_logic_u64 pa = Ptr.addr_logic_u64 pb)} s9
+      | s9 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l ()
+    | & a: t_Rc_i32_Global = a
+    | & b: t_Rc_i32_Global = b
+    | & eq: bool = Any.any_l ()
+    | & _4: bool = Any.any_l ()
+    | & pa: Opaque.ptr = Any.any_l ()
+    | & pb: Opaque.ptr = Any.any_l ()
+    | & _9: tup2_ptr_i32_ptr_i32 = Any.any_l ()
+    | & _10: Opaque.ptr = Any.any_l ()
+    | & _12: Opaque.ptr = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
