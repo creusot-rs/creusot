@@ -2,11 +2,11 @@ use super::{
     deep_model::is_deep_model_ty,
     visibility::{self, VisibilityExt},
 };
+use crate::common::derive::add_ord_logic_bounds;
 use proc_macro2::{Ident, TokenStream};
 use quote::{format_ident, quote};
 use syn::{
-    Attribute, Data, DeriveInput, Fields, GenericParam, Generics, Visibility, parse_macro_input,
-    parse_quote,
+    Attribute, Data, DeriveInput, Fields, Generics, Visibility, parse_macro_input, parse_quote,
 };
 
 pub fn derive_partial_ord_logic(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
@@ -31,7 +31,11 @@ fn derive_partial_ord_logic_parsed(
     data: Data,
     deep_model: bool,
 ) -> proc_macro::TokenStream {
-    let generics = add_trait_bounds(generics, deep_model);
+    let generics = add_ord_logic_bounds(
+        generics,
+        deep_model,
+        parse_quote!(::creusot_std::logic::ord::PartialOrdLogic),
+    );
     let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
 
     let lt_log = match partial_cmp_logic(&name, &data) {
@@ -61,29 +65,6 @@ fn derive_partial_ord_logic_parsed(
     };
 
     proc_macro::TokenStream::from(expanded)
-}
-
-fn add_trait_bounds(mut generics: Generics, deep_model: bool) -> Generics {
-    let mut where_clause = generics.where_clause.take().unwrap_or_else(|| parse_quote!(where));
-
-    for param in &mut generics.params {
-        if let GenericParam::Type(type_param) = param {
-            if deep_model {
-                type_param.bounds.push(parse_quote!(::creusot_std::model::DeepModel));
-
-                let ident = &type_param.ident;
-                where_clause.predicates.push(parse_quote!(
-                    <#ident as ::creusot_std::model::DeepModel>::DeepModelTy:
-                        ::creusot_std::logic::ord::PartialOrdLogic
-                ));
-            } else {
-                type_param.bounds.push(parse_quote!(::creusot_std::logic::ord::PartialOrdLogic));
-            }
-        }
-    }
-
-    generics.where_clause = Some(where_clause);
-    generics
 }
 
 fn partial_cmp_logic(base_ident: &Ident, data: &Data) -> syn::Result<TokenStream> {
