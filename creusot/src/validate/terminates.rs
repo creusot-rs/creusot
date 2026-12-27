@@ -160,7 +160,9 @@ pub(crate) fn validate_terminates(ctx: &TranslationCtx) -> RecursiveCalls {
         // find a root as a local function
         let Some(root_idx) = cycle.iter().position(|n| {
             let id = call_graph.node_weight(*n).unwrap().def_id();
-            id.is_local() && ctx.def_kind(id).is_fn_like()
+            id.is_local()
+                && (ctx.def_kind(id).is_fn_like()
+                    || matches!(ctx.def_kind(id), DefKind::AssocConst { .. }))
         }) else {
             continue;
         };
@@ -566,13 +568,13 @@ impl CallGraph {
             }
         }
 
-        // Add an edge from every trait impl to its methods.
+        // Add an edge from every trait impl to its methods and its constants.
         for (&trait_id, impls) in tcx.all_local_trait_impls(()) {
             let trait_def = tcx.trait_def(trait_id);
             for &impl_id in impls {
                 let ancestors = trait_def.ancestors(tcx, impl_id.to_def_id()).unwrap();
                 for &item in tcx.associated_item_def_ids(trait_id) {
-                    if let DefKind::AssocFn = tcx.def_kind(item) {
+                    if let DefKind::AssocFn | DefKind::AssocConst { .. } = tcx.def_kind(item) {
                         let leaf_def = ancestors.leaf_def(tcx, item).unwrap();
                         let impl_node =
                             build_call_graph.insert_node(GraphNode::impl_(impl_id.to_def_id()));

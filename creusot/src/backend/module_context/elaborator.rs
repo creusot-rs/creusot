@@ -687,6 +687,35 @@ impl<'a, 'ctx, 'tcx> Expander<'a, 'ctx, 'tcx> {
         vec![Decl::LogicDecl(LogicDecl { kind: Some(DeclKind::Function), sig })]
     }
 
+    /// The cast of a function item to a function pointer in Pearlite: a constant with the same
+    /// precondition and the same postcondition as the function.
+    fn expand_fn_ptr_cast(&mut self, source: Ty<'tcx>, target: Ty<'tcx>) -> Vec<Decl> {
+        let span = self.root_span;
+        let dep = Dependency::FnPtrCast(source, target);
+        let ctx = self.ctx;
+        let names = self.namer(dep);
+        let sig = Signature {
+            name: names.dependency(dep).ident(),
+            attrs: vec![],
+            retty: Some(translate_ty(ctx, &names, span, target)),
+            args: [].into(),
+        };
+        let arg = Box::new(Term { ty: source, span, kind: TermKind::Lit(Literal::ZST) });
+        let ptr = Term { ty: target, span, kind: TermKind::Cast { arg } };
+        let axioms = program::fn_ptr_cast_specs(ctx, names.typing_env(), source, ptr);
+        let mut decls = vec![Decl::LogicDecl(LogicDecl { kind: Some(DeclKind::Constant), sig })];
+        decls.extend(["fn_ptr_precondition", "fn_ptr_postcondition"].into_iter().zip(axioms).map(
+            |(name, axiom)| {
+                Decl::Axiom(Axiom {
+                    name: Ident::fresh(ctx.crate_name(), name),
+                    rewrite: false,
+                    axiom: lower_pure(ctx, &names, &axiom),
+                })
+            },
+        ));
+        decls
+    }
+
     /// # Parameters
     ///
     /// `span`: span of the item being expanded
@@ -745,6 +774,7 @@ impl<'a, 'ctx, 'tcx> Expander<'a, 'ctx, 'tcx> {
                 vec![eliminator(ctx, &self.namer(dep), def_id, subst)]
             }
             Dependency::DynCast(source, target) => self.expand_dyn_cast(source, target),
+            Dependency::FnPtrCast(source, target) => self.expand_fn_ptr_cast(source, target),
             Dependency::PrivateResolve(def_id, subst) | Dependency::PrivateTyInv(def_id, subst) => {
                 let namer = self.namer(dep);
                 let sig = Signature {

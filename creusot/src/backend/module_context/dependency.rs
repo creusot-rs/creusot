@@ -24,6 +24,8 @@ pub(crate) enum Dependency<'tcx> {
     TupleField(&'tcx List<Ty<'tcx>>, FieldIdx),
     Eliminator(DefId, GenericArgs<'tcx>),
     DynCast(Ty<'tcx>, Ty<'tcx>),
+    /// Cast from a function item to a function pointer in Pearlite.
+    FnPtrCast(Ty<'tcx>, Ty<'tcx>),
     PrivateFields(DefId, GenericArgs<'tcx>),
     PrivateResolve(DefId, GenericArgs<'tcx>),
     PrivateTyInv(DefId, GenericArgs<'tcx>),
@@ -111,6 +113,9 @@ impl<'tcx> Dependency<'tcx> {
             Dependency::Eliminator(did, _) => &ascii_item_name("elim_", ctx.tcx, did),
             Dependency::DynCast(source, target) => {
                 &type_string(ctx.tcx, type_string(ctx.tcx, String::new(), target) + "_of", source)
+            }
+            Dependency::FnPtrCast(source, _) => {
+                &type_string(ctx.tcx, "fn_ptr_of".to_string(), source)
             }
             Dependency::PrivateResolve(..) => "resolve__private",
             Dependency::PrivateTyInv(..) => "inv__private",

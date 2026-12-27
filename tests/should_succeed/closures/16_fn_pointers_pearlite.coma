@@ -1,0 +1,229 @@
+module M_generic
+  use creusot.prelude.Opaque
+
+  type t_T
+
+  predicate postcondition_FnPtr (self: Opaque.ptr) (args: t_T) (result: t_T)
+
+  predicate precondition_FnPtr (self: Opaque.ptr) (args: t_T)
+
+  predicate inv_T (_1: t_T)
+
+  let id_T (x: t_T) (return (x'0: t_T)) = {[@stop_split] [@expl:id 'x' type invariant] inv_T x}
+    any
+    [ return (result: t_T) ->
+    {[@stop_split] [@expl:id_T ensures] ([@stop_split] [@expl:id result type invariant] inv_T result)
+      /\ ([@stop_split] [@expl:id ensures] result = x)}
+      (! return {result}) ]
+
+  predicate precondition_id (self: ()) (args: t_T) = let x = args in inv_T x
+
+  meta "rewrite_def" predicate precondition_id
+
+  predicate postcondition_id (self: ()) (args: t_T) (result: t_T) = let x = args in inv_T result /\ result = x
+
+  meta "rewrite_def" predicate postcondition_id
+
+  constant fn_ptr_of_id : Opaque.ptr
+
+  axiom fn_ptr_precondition:
+    forall args: t_T [precondition_FnPtr fn_ptr_of_id args]. precondition_FnPtr fn_ptr_of_id args
+      = precondition_id () args
+
+  axiom fn_ptr_postcondition:
+    forall args: t_T, result: t_T [postcondition_FnPtr fn_ptr_of_id args result]. postcondition_FnPtr fn_ptr_of_id args result
+      = postcondition_id () args result
+
+  constant id_pointer_T: Opaque.ptr = fn_ptr_of_id
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  constant x : t_T
+
+  constant y : t_T
+
+  function generic_T (x: t_T) (y: t_T) : ()
+
+  goal vc_generic_T: postcondition_FnPtr id_pointer_T x y -> ([@stop_split] [@expl:generic ensures] x = y)
+end
+module M_id
+  use creusot.prelude.Any
+
+  type t_T
+
+  predicate inv_T (_1: t_T)
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let id_T (x: t_T) (return (x'0: t_T)) = {[@stop_split] [@expl:id 'x' type invariant] inv_T x}
+    (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- x ] s1 | s1 = return {_ret} ] ] [ & _ret: t_T = Any.any_l () | & x: t_T = x ])
+    [ return (result: t_T) ->
+    {[@stop_split] [@expl:id_T ensures] ([@stop_split] [@expl:id result type invariant] inv_T result)
+      /\ ([@stop_split] [@expl:id ensures] result = x)}
+      (! return {result}) ]
+end
+module M_implicit_cast
+  use creusot.int.UInt32
+  use creusot.prelude.Opaque
+  use int.Int
+
+  predicate precondition_FnPtr (self: Opaque.ptr) (args: UInt32.t)
+
+  predicate accepts (f: Opaque.ptr) (x: UInt32.t) = precondition_FnPtr f x
+
+  let incr (x: UInt32.t) (return (x'0: UInt32.t)) = {[@stop_split] [@expl:incr requires] UInt32.t'int x < 1000}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:incr ensures] UInt32.t'int result = UInt32.t'int x + 1}
+      (! return {result}) ]
+
+  predicate precondition_incr (self: ()) (args: UInt32.t) = let x = args in UInt32.t'int x < 1000
+
+  meta "rewrite_def" predicate precondition_incr
+
+  predicate postcondition_FnPtr (self: Opaque.ptr) (args: UInt32.t) (result: UInt32.t)
+
+  predicate postcondition_incr (self: ()) (args: UInt32.t) (result: UInt32.t) =
+    let x = args in UInt32.t'int result = UInt32.t'int x + 1
+
+  meta "rewrite_def" predicate postcondition_incr
+
+  constant fn_ptr_of_incr : Opaque.ptr
+
+  axiom fn_ptr_precondition:
+    forall args: UInt32.t [precondition_FnPtr fn_ptr_of_incr args]. precondition_FnPtr fn_ptr_of_incr args
+      = precondition_incr () args
+
+  axiom fn_ptr_postcondition:
+    forall args: UInt32.t, result: UInt32.t [postcondition_FnPtr fn_ptr_of_incr args result]. postcondition_FnPtr fn_ptr_of_incr args result
+      = postcondition_incr () args result
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  function implicit_cast : ()
+
+  goal vc_implicit_cast: [@stop_split] [@expl:implicit_cast ensures] accepts fn_ptr_of_incr (3: UInt32.t)
+end
+module M_in_assertion
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+  use creusot.prelude.Opaque
+  use int.Int
+
+  predicate precondition_FnPtr (self: Opaque.ptr) (args: UInt32.t)
+
+  let incr (x: UInt32.t) (return (x'0: UInt32.t)) = {[@stop_split] [@expl:incr requires] UInt32.t'int x < 1000}
+    any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:incr ensures] UInt32.t'int result = UInt32.t'int x + 1}
+      (! return {result}) ]
+
+  predicate precondition_incr (self: ()) (args: UInt32.t) = let x = args in UInt32.t'int x < 1000
+
+  meta "rewrite_def" predicate precondition_incr
+
+  predicate postcondition_FnPtr (self: Opaque.ptr) (args: UInt32.t) (result: UInt32.t)
+
+  predicate postcondition_incr (self: ()) (args: UInt32.t) (result: UInt32.t) =
+    let x = args in UInt32.t'int result = UInt32.t'int x + 1
+
+  meta "rewrite_def" predicate postcondition_incr
+
+  constant fn_ptr_of_incr : Opaque.ptr
+
+  axiom fn_ptr_precondition:
+    forall args: UInt32.t [precondition_FnPtr fn_ptr_of_incr args]. precondition_FnPtr fn_ptr_of_incr args
+      = precondition_incr () args
+
+  axiom fn_ptr_postcondition:
+    forall args: UInt32.t, result: UInt32.t [postcondition_FnPtr fn_ptr_of_incr args result]. postcondition_FnPtr fn_ptr_of_incr args result
+      = postcondition_incr () args result
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let in_assertion (return (x: ())) = (! bb0
+    [ bb0 = s0
+      [ s0 = {[@expl:assertion] precondition_FnPtr fn_ptr_of_incr (3: UInt32.t)} s1
+      | s1 = {[@expl:assertion] not precondition_FnPtr fn_ptr_of_incr (1000: UInt32.t)} s2
+      | s2 = {[@expl:assertion] forall r: UInt32.t. postcondition_FnPtr fn_ptr_of_incr (3: UInt32.t) r
+          -> UInt32.t'int r = 4}
+        s3
+      | s3 = return {_ret} ] ] [ & _ret: () = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+end
+module M_incr
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+  use int.Int
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let incr (x: UInt32.t) (return (x'0: UInt32.t)) = {[@stop_split] [@expl:incr requires] UInt32.t'int x < 1000}
+    (! bb0
+    [ bb0 = s0 [ s0 = UInt32.add {x} {1: UInt32.t} (fun (_x: UInt32.t) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
+    [ & _ret: UInt32.t = Any.any_l () | & x: UInt32.t = x ])
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:incr ensures] UInt32.t'int result = UInt32.t'int x + 1}
+      (! return {result}) ]
+end
+module M_trait_method
+  use creusot.prelude.Opaque
+
+  type t_T
+
+  predicate inv_T (_1: t_T)
+
+  predicate ok_T (self: t_T)
+
+  predicate precondition_FnPtr (self: Opaque.ptr) (args: t_T)
+
+  predicate precondition_method (self: ()) (args: t_T)
+
+  axiom precondition_fndef: forall args: t_T [precondition_method () args]. (let self = args in inv_T self /\ ok_T self)
+      -> precondition_method () args
+
+  predicate postcondition_method (self: ()) (args: t_T) (result: ())
+
+  axiom postcondition_fndef:
+    forall args: t_T, result: () [postcondition_method () args result]. postcondition_method () args result
+      -> (let self = args in true)
+
+  predicate postcondition_once_method (self: ()) (args: t_T) (result: ()) = postcondition_method self args result
+
+  meta "rewrite_def" predicate postcondition_once_method
+
+  let method_T (self: t_T) (return (x: ())) = {[@stop_split] [@expl:method requires] precondition_method () self}
+    any
+    [ return (result: ()) -> {[@stop_split] [@expl:method ensures] postcondition_once_method () self result}
+      (! return {result}) ]
+
+  predicate postcondition_FnPtr (self: Opaque.ptr) (args: t_T) (result: ())
+
+  constant fn_ptr_of_method : Opaque.ptr
+
+  axiom fn_ptr_precondition:
+    forall args: t_T [precondition_FnPtr fn_ptr_of_method args]. precondition_FnPtr fn_ptr_of_method args
+      = precondition_method () args
+
+  axiom fn_ptr_postcondition:
+    forall args: t_T, result: () [postcondition_FnPtr fn_ptr_of_method args result]. postcondition_FnPtr fn_ptr_of_method args result
+      = postcondition_method () args result
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  constant x : t_T
+
+  function trait_method_T (x: t_T) : ()
+
+  goal vc_trait_method_T: inv_T x /\ ok_T x
+    -> ([@stop_split] [@expl:trait_method ensures] precondition_FnPtr fn_ptr_of_method x)
+end

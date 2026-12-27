@@ -2,7 +2,7 @@ use crate::{
     backend::{
         Why3Generator,
         module_context::{Namer, PreMod},
-        program::{PtrCastKind, ptr_cast_kind},
+        program::{PtrCastKind, is_fn_ptr_cast, ptr_cast_kind},
         projections::{borrow_generated_id, projections_term},
         signature::lower_contract,
         term::{
@@ -166,6 +166,13 @@ impl<'tcx, N: Namer<'tcx>> VCGenCtx<'_, 'tcx, N> {
                                 ty::Unnormalized::new(argty.discriminant_ty(self.ctx.tcx)),
                             );
                             k(cast_int(self.names, discr_ty, t.ty, discr))
+                        })
+                    }
+                    TyKind::FnDef(..)
+                        if is_fn_ptr_cast(self.ctx, self.names.typing_env(), argty, t.ty) =>
+                    {
+                        self.build_wp(arg, &|_| {
+                            k(Exp::var(self.names.fn_ptr_cast(argty, t.ty)))
                         })
                     }
                     _ => unsupported_cast(self.ctx, t.span, argty, t.ty),
