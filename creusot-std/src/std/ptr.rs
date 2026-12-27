@@ -19,6 +19,7 @@ use core::ptr::Pointee;
 ///
 /// [`std::ptr::metadata`] in logic.
 #[logic(opaque)]
+#[intrinsic("metadata_logic")]
 pub fn metadata_logic<T: ?Sized>(_: *const T) -> <T as Pointee>::Metadata {
     dead
 }

@@ -832,6 +832,32 @@ impl<'tcx> RValue<'tcx> {
                         }
                         _ => unsupported_cast(lower.ctx, span, source, target),
                     },
+                    // Unsizing `*const [T; N]` to `*const [T]`: this adds the length to the pointer,
+                    // so the result differs from the argument.
+                    TyKind::RawPtr(ty1, _)
+                        if let &TyKind::Array(elt1, len) = ty1.kind()
+                            && let TyKind::RawPtr(ty2, _) = target.kind()
+                            && let &TyKind::Slice(elt2) = ty2.kind() =>
+                    {
+                        assert_eq!(
+                            lower.ctx.erase_and_anonymize_regions(elt1),
+                            lower.ctx.erase_and_anonymize_regions(elt2),
+                        );
+                        let res = Ident::fresh_local("_ptr");
+                        istmts.push(IntermediateStmt::Any(res, lower.ty(ty)));
+                        let thin = Exp::qvar(lower.names.in_pre(PreMod::Opaque, "thin"))
+                            .app([Exp::var(res)]);
+                        istmts.push(IntermediateStmt::Assume(thin.eq(arg)));
+                        let metadata = Exp::Var(lower.names.item(
+                            Intrinsic::MetadataLogic.get(lower.ctx),
+                            lower.ctx.mk_args(&[(*ty2).into()]),
+                        ))
+                        .app([Exp::var(res)]);
+                        let len = Term::const_(len, lower.ctx.types.usize, span);
+                        let len = lower_pure(lower.ctx, lower.names, &len);
+                        istmts.push(IntermediateStmt::Assume(metadata.eq(len)));
+                        Exp::var(res)
+                    }
                     // Pointer-to-pointer casts
                     TyKind::RawPtr(ty1, _) if let TyKind::RawPtr(ty2, _) = target.kind() => {
                         match ptr_cast_kind(lower.ctx.tcx, lower.names.typing_env(), ty1, ty2) {

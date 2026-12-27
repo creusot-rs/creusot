@@ -182,7 +182,7 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
                         format!("unsupported cast from {} to {}", op.ty(self.body, self.tcx()), ty),
                     )
                 };
-                if t.is_slice() {
+                if t.is_slice() && !ty.is_raw_ptr() {
                     // treat &[T; N] to &[T] casts as normal assignments
                     RValue::Operand(self.translate_operand(op, span))
                 } else {
