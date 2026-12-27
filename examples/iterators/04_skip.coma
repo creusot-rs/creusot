@@ -86,6 +86,10 @@ module M_common__trait_ExactSizeIterator__is_empty
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] postcondition_once_len () self result}
       (! return {result}) ]
 
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
@@ -95,7 +99,7 @@ module M_common__trait_ExactSizeIterator__is_empty
     (! bb0
     [ bb0 = s0
       [ s0 = len_Self {self} (fun (_x: UInt64.t) -> [ &_4 <- _x ] s1)
-      | s1 = [ &_ret <- _4 = (0: UInt64.t) ] s2
+      | s1 = [ &_ret <- deep_model_usize _4 = deep_model_usize (0: UInt64.t) ] s2
       | s2 = return {_ret} ] ] [ & _ret: bool = Any.any_l () | & self: t_Self = self | & _4: UInt64.t = Any.any_l () ])
     [ return (result: bool) ->
     {[@stop_split] [@expl:is_empty ensures] exists l: UInt64.t. postcondition_size_hint () self { f0 = l; f1 = Some l }
@@ -496,6 +500,10 @@ module M_impl_Iterator_for_Skip_I__next (* <Skip<I> as common::Iterator> *)
     [ return (result: t_Option_Item) -> {[@stop_split] [@expl:next ensures] postcondition_once_next () self result}
       (! return {result}) ]
 
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   predicate resolve_Item (_1: t_Item)
 
   predicate inv_Skip_I (_1: t_Skip_I)
@@ -593,7 +601,7 @@ module M_impl_Iterator_for_Skip_I__next (* <Skip<I> as common::Iterator> *)
               [ &self <- { self with current = { self.current with iter = _bor.final } } ] s1)
           [ _ck -> (! {[@expl:type invariant] inv_I self.current.iter} any) ]
         | s1 = next_I {_24} (fun (_x: t_Option_Item) -> [ &r <- _x ] s2)
-        | s2 = [ &_26 <- n'0 = (0: UInt64.t) ] s3
+        | s2 = [ &_26 <- deep_model_usize n'0 = deep_model_usize (0: UInt64.t) ] s3
         | s3 = any [ br0 -> {_26 = false} (! bb8) | br1 -> {_26} (! bb7) ] ]
         [ bb8 = any [ br0 -> {r = None} (! bb9) | br1 (x0: t_Item) -> {r = Some x0} (! bb11) ]
         | bb11 = s0

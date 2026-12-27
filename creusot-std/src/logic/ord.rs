@@ -50,6 +50,7 @@ pub use crate::base_macros::OrdLogic;
 pub trait PartialOrdLogic {
     /// The logical `<` operation.
     #[logic]
+    #[intrinsic("lt_log")]
     fn lt_log(self, other: Self) -> bool;
 
     /// The logical `>` operation.
@@ -60,6 +61,7 @@ pub trait PartialOrdLogic {
 
     /// The logical `<=` operation.
     #[logic(open, inline)]
+    #[intrinsic("le_log")]
     fn le_log(self, other: Self) -> bool {
         pearlite! { self < other || self == other }
     }

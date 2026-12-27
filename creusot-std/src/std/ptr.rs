@@ -1,8 +1,6 @@
 mod nonnull;
 
 pub use self::nonnull::NonNullExt;
-#[cfg(creusot)]
-use crate::std::mem::{align_of_logic, size_of_logic, size_of_val_logic};
 use crate::{
     ghost::{
         NotObjective, Perm,
@@ -11,13 +9,16 @@ use crate::{
     invariant::Guarded,
     prelude::*,
 };
+#[cfg(creusot)]
+use crate::{
+    logic::ord::partial_ord_laws_impl,
+    std::mem::{align_of_logic, size_of_logic, size_of_val_logic},
+};
 use core::marker::PhantomData;
 #[cfg(creusot)]
-use core::ptr::Pointee;
+use core::ptr::{Pointee, metadata};
 
 /// Metadata of a pointer in logic.
-///
-/// [`std::ptr::metadata`] in logic.
 #[logic(opaque)]
 #[intrinsic("metadata_logic")]
 pub fn metadata_logic<T: ?Sized>(_: *const T) -> <T as Pointee>::Metadata {
@@ -99,39 +100,84 @@ fn is_aligned_logic_slice<T>(ptr: *const [T]) -> bool {
     ptr.is_aligned_to_logic(align_of_logic::<T>())
 }
 
-/// We conservatively model raw pointers as having an address *plus some hidden
-/// metadata*.
+/// The part of a raw pointer that is compared at runtime: its address and its
+/// metadata.
 ///
-/// This is to account for provenance
-/// (<https://doc.rust-lang.org/std/ptr/index.html#[check(ghost)]sing-strict-provenance>) and
-/// wide pointers. See e.g.
+/// Raw pointers with the same deep model can still be different in logic,
+/// because they may have different
+/// [provenances](https://doc.rust-lang.org/std/ptr/index.html#provenance), which
+/// are not compared at runtime. In particular, after a successful test `p == q`,
+/// a permission for `q` cannot be used to access memory through `p`.
+///
+/// The metadata matters for wide pointers. See e.g.
 /// <https://doc.rust-lang.org/std/primitive.pointer.html#method.is_null>: "unsized
 /// types have many possible null pointers, as only the raw data pointer is
 /// considered, not their length, vtable, etc. Therefore, two pointers that are
 /// null may still not compare equal to each other."
-#[allow(dead_code)]
-pub struct PtrDeepModel {
+pub struct PtrDeepModel<T: ?Sized> {
+    #[cfg(creusot)]
     pub addr: usize,
-    runtime_metadata: usize,
+    #[cfg(creusot)]
+    pub metadata: <T as Pointee>::Metadata,
+    // `Pointee` is unstable
+    #[cfg(not(creusot))]
+    _phantom: PhantomData<T>,
 }
 
+/// Pointers are ordered by address, and then by metadata.
+///
+/// This is only available when the metadata is ordered: for thin pointers (`()`), and for
+/// pointers to slices, `str`, and structs ending with one of these (`usize`).
+#[cfg(creusot)]
+impl<T: ?Sized> PartialOrdLogic for PtrDeepModel<T>
+where
+    <T as Pointee>::Metadata: PartialOrdLogic,
+{
+    #[logic(open)]
+    fn lt_log(self, other: Self) -> bool {
+        self.addr < other.addr || self.addr == other.addr && self.metadata < other.metadata
+    }
+
+    #[logic(open)]
+    fn le_log(self, other: Self) -> bool {
+        self.addr < other.addr || self.addr == other.addr && self.metadata <= other.metadata
+    }
+
+    partial_ord_laws_impl! {}
+}
+
+#[cfg(creusot)]
+impl<T: ?Sized> OrdLogic for PtrDeepModel<T>
+where
+    <T as Pointee>::Metadata: OrdLogic,
+{
+    #[logic(law)]
+    #[ensures(self < other || self == other || other < self)]
+    fn lt_log_total(self, other: Self) {
+        let _ = <T as Pointee>::Metadata::lt_log_total;
+    }
+}
+
+/// Dummy impls that don't use the unstable trait `Pointee`
+#[cfg(not(creusot))]
+impl<T: ?Sized> PartialOrdLogic for PtrDeepModel<T> {}
+
+#[cfg(not(creusot))]
+impl<T: ?Sized> OrdLogic for PtrDeepModel<T> {}
+
 impl<T: ?Sized> DeepModel for *mut T {
-    type DeepModelTy = PtrDeepModel;
-    #[trusted]
-    #[logic(opaque)]
-    #[ensures(result.addr == self.addr_logic())]
+    type DeepModelTy = PtrDeepModel<T>;
+    #[logic(open, inline)]
     fn deep_model(self) -> Self::DeepModelTy {
-        dead
+        (self as *const T).deep_model()
     }
 }
 
 impl<T: ?Sized> DeepModel for *const T {
-    type DeepModelTy = PtrDeepModel;
-    #[trusted]
-    #[logic(opaque)]
-    #[ensures(result.addr == self.addr_logic())]
+    type DeepModelTy = PtrDeepModel<T>;
+    #[logic(open)]
     fn deep_model(self) -> Self::DeepModelTy {
-        dead
+        PtrDeepModel { addr: self.addr_logic(), metadata: metadata(self) }
     }
 }
 
@@ -304,7 +350,7 @@ impl<T> SizedPointerExt<T> for *mut T {
 
 /// Extension methods for `*const [T]`
 ///
-/// `thin` and `len_logic` are wrappers around `_ as *const T` and `metadata_logic`
+/// `thin` and `len_logic` are wrappers around `_ as *const T` and `metadata`
 /// that also pull in the `slice_ptr_ext` axiom when used.
 pub trait SlicePointerExt<T>: PointerExt<[T]> {
     /// Remove metadata.
@@ -331,13 +377,13 @@ impl<T> SlicePointerExt<T> for *const [T] {
     /// Get the length metadata of the pointer.
     #[logic(open, inline)]
     fn len_logic(self) -> usize {
-        pearlite! { metadata_logic(self) }
+        pearlite! { metadata(self) }
     }
 
     /// Extensionality of slice pointers.
     #[trusted]
     #[logic(law)]
-    #[ensures(self.thin() == other.thin() && self.len_logic() == other.len_logic() ==> self == other)]
+    #[ensures(self.thin() == other.thin() && self.len() == other.len() ==> self == other)]
     fn slice_ptr_ext(self, other: Self) {}
 }
 
@@ -351,12 +397,12 @@ impl<T> SlicePointerExt<T> for *mut [T] {
     /// Get the length metadata of the pointer.
     #[logic(open, inline)]
     fn len_logic(self) -> usize {
-        pearlite! { metadata_logic(self as *const [T]) }
+        pearlite! { metadata(self as *const [T]) }
     }
 
     /// Extensionality of slice pointers.
     #[logic(law)]
-    #[ensures(self.thin() == other.thin() && self.len_logic() == other.len_logic() ==> self == other)]
+    #[ensures(self.thin() == other.thin() && self.len() == other.len() ==> self == other)]
     fn slice_ptr_ext(self, other: Self) {
         (self as *const [T]).slice_ptr_ext(other as *const [T])
     }
@@ -456,12 +502,12 @@ extern_spec! {
     }
 
     impl<T> *const [T] {
-        #[ensures(result == metadata_logic(self))]
+        #[logic_alias(self.len_logic())]
         fn len(self) -> usize;
     }
 
     impl<T> *mut [T] {
-        #[ensures(result == metadata_logic(self))]
+        #[logic_alias(self.len_logic())]
         fn len(self) -> usize;
     }
 
@@ -480,13 +526,13 @@ extern_spec! {
             fn addr_eq<T: ?Sized, U: ?Sized>(p: *const T, q: *const U) -> bool;
 
             #[check(ghost)]
-            #[ensures(result == metadata_logic(ptr))]
+            #[logic_alias(metadata_logic(ptr))]
             fn metadata<T: ?Sized>(ptr: *const T) -> <T as Pointee>::Metadata;
 
-            #[ensures(result as *const T == data && result.len_logic() == len)]
+            #[ensures(result as *const T == data && result.len() == len)]
             fn slice_from_raw_parts<T>(data: *const T, len: usize) -> *const [T];
 
-            #[ensures(result as *mut T == data && result.len_logic() == len)]
+            #[ensures(result as *mut T == data && result.len() == len)]
             fn slice_from_raw_parts_mut<T>(data: *mut T, len: usize) -> *mut [T];
         }
     }
@@ -530,7 +576,7 @@ impl<T: ?Sized> Invariant for Perm<*const T> {
     fn invariant(self) -> bool {
         pearlite! {
             !self.ward().is_null_logic()
-                && metadata_matches(*self.val_unsized(), metadata_logic(*self.ward()))
+                && metadata_matches(*self.val_unsized(), metadata(*self.ward()))
                 && inv(self.val_unsized())
         }
     }

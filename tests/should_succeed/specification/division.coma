@@ -2,6 +2,10 @@ module M_divide
   use creusot.int.UInt32
   use creusot.prelude.Any
 
+  function deep_model_u32 [@inline:trivial] (self: UInt32.t) : int = UInt32.t'int self
+
+  meta "rewrite_def" function deep_model_u32
+
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
@@ -11,7 +15,7 @@ module M_divide
     (! bb0
     [ bb0 = s0
       [ s0 = [ &_6 <- x ] s1
-      | s1 = [ &_7 <- _6 = (0: UInt32.t) ] s2
+      | s1 = [ &_7 <- deep_model_u32 _6 = deep_model_u32 (0: UInt32.t) ] s2
       | s2 = {[@expl:division by zero] not _7} s3
       | s3 = UInt32.div {y} {_6} (fun (_x: UInt32.t) -> [ &_ret <- _x ] s4)
       | s4 = return {_ret} ] ]

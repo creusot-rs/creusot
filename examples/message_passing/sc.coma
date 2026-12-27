@@ -979,6 +979,10 @@ module M_message_passing
     [ return (result: MutBorrow.t t_Perm_PCell_i32) -> {[@stop_split] [@expl:unwrap ensures] Some'3 result = self}
       (! return {result}) ]
 
+  function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
+
+  meta "rewrite_def" function deep_model_i32
+
   predicate inv_closure1 [@inline:trivial] (_1: closure1) =
     let {c0'3 = x0; c1'3 = x1; c2'3 = x2; c3'3 = x3} = _1 in inv_ref_AtomicBool x1
 
@@ -1034,7 +1038,7 @@ module M_message_passing
       | s11 = borrow_mut_i32 {self.c3'3} {data_perm'0} (fun (_x: MutBorrow.t Int32.t) -> [ &_40 <- _x ] s12)
       | s12 = -{resolve_refmut_i32 _40}- s13
       | s13 = [ &res <- _40.current ] s14
-      | s14 = [ &_44 <- res = (42: Int32.t) ] s15
+      | s14 = [ &_44 <- deep_model_i32 res = deep_model_i32 (42: Int32.t) ] s15
       | s15 = any [ br0 -> {_44 = false} (! bb18) | br1 -> {_44} (! bb17) ] ]
     | bb17 = return {_ret}
     | bb18 = {[@expl:panic requires false] false} any ]

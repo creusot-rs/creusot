@@ -56,6 +56,10 @@ module M_empty
   let ffs'0 (val': UInt64BW.t) (return (x: UInt32BW.t)) = any
     [ return (result: UInt32BW.t) -> {[@stop_split] [@expl:ffs ensures] result = ffs val'} (! return {result}) ]
 
+  function deep_model_u32 [@inline:trivial] (self: UInt32BW.t) : int = UInt32BW.t'int self
+
+  meta "rewrite_def" function deep_model_u32
+
   function shl_usize [@inline:trivial] (self: UInt64BW.t) (rhs: UInt32BW.t) : UInt64BW.t =
     UInt64BW.shl self (UInt64BW.of_BV256 (UInt32BW.to_BV256 rhs))
 
@@ -69,7 +73,7 @@ module M_empty
       (bb0
       [ bb0 = s0
         [ s0 = ffs'0 {val'} (fun (_x: UInt32BW.t) -> [ &rq_ffs <- _x ] s1)
-        | s1 = [ &_8 <- rq_ffs = (0: UInt32BW.t) ] s2
+        | s1 = [ &_8 <- deep_model_u32 rq_ffs = deep_model_u32 (0: UInt32BW.t) ] s2
         | s2 = any [ br0 -> {_8 = false} (! bb3) | br1 -> {_8} (! bb2) ] ]
       | bb2 = s0 [ s0 = [ &_ret <- 0: UInt64BW.t ] s1 | s1 = return {_ret} ]
       | bb3 = s0
@@ -195,8 +199,8 @@ module M_merge_bvs
       (! return {result}) ]
 end
 module M_set_bit
-  use creusot.int.UInt8BW
   use creusot.int.UInt64BW
+  use creusot.int.UInt8BW
   use creusot.prelude.Any
   use int.Int
 
@@ -254,8 +258,8 @@ module M_set_bit
       (! return {result}) ]
 end
 module M_unset_bit
-  use creusot.int.UInt8BW
   use creusot.int.UInt64BW
+  use creusot.int.UInt8BW
   use creusot.prelude.Any
   use int.Int
 

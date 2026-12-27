@@ -3279,6 +3279,10 @@ module M_impl_TicketLock_T__lock (* TicketLock<T> *)
     [ return (result: UInt32.t) -> {[@stop_split] [@expl:val_load ensures] result = val_load_AtomicU32'0 self}
       (! return {result}) ]
 
+  function deep_model_u32 [@inline:trivial] (self: UInt32.t) : int = UInt32.t'int self
+
+  meta "rewrite_def" function deep_model_u32
+
   predicate invariant_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (self: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
     inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self.current
     /\ inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self.final
@@ -3620,7 +3624,7 @@ module M_impl_TicketLock_T__lock (* TicketLock<T> *)
       | s7 = -{resolve_refmut_SyncView _10}- s8
       | s8 = -{resolve_refmut_SyncView _9}- s9
       | s9 = val_load_AtomicU32'1 {self.current.c0'2} (fun (_x: UInt32.t) -> [ &_14 <- _x ] s10)
-      | s10 = [ &_13 <- _14 <> self.current.c1'2 ] s11
+      | s10 = [ &_13 <- deep_model_u32 _14 <> deep_model_u32 self.current.c1'2 ] s11
       | s11 = any [ br0 -> {_13 = false} (! bb6) | br1 -> {_13} (! bb5) ] ]
     | bb5 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_refmut_TicketLockInv_T inner_inv'0} any) ]
@@ -4194,7 +4198,7 @@ module M_impl_TicketLock_T__lock (* TicketLock<T> *)
             | s7 = new_FnGhostWrapper_closure11 {_52} (fun (_x: t_FnGhostWrapper_closure11) -> [ &_51 <- _x ] s8)
             | s8 = load_FnGhostWrapper_closure11 {self.now_serving} {_50} {_51}
                 (fun (_x: UInt32.t) -> [ &_48 <- _x ] s9)
-            | s9 = [ &_47 <- _48 <> ticket ] s10
+            | s9 = [ &_47 <- deep_model_u32 _48 <> deep_model_u32 ticket ] s10
             | s10 = any [ br0 -> {_47 = false} (! bb17) | br1 -> {_47} (! bb11) ] ] ]
         | bb17 = s0
           [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_Ghost_Option_Fragment_FMap_Int_Excl_unit ticket_own} any) ]

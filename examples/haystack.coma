@@ -210,6 +210,10 @@ module M_search
     {[@stop_split] [@expl:index ensures] has_value_usize index (view_Vec_u8_Global self) result}
       (! return {result}) ]
 
+  function deep_model_u8 [@inline:trivial] (self: UInt8.t) : int = UInt8.t'int self
+
+  meta "rewrite_def" function deep_model_u8
+
   predicate resolve_RangeInclusive_usize (_1: t_RangeInclusive_usize)
 
   meta "compute_max_steps" 1000000
@@ -285,7 +289,7 @@ module M_search
               | s4 = index_Vec_u8_Global'0 {needle} {j} (fun (_x: UInt8.t) -> [ &_96 <- _x ] s5)
               | s5 = UInt64.add {i} {j} (fun (_x: UInt64.t) -> [ &_102 <- _x ] s6)
               | s6 = index_Vec_u8_Global'0 {haystack} {_102} (fun (_x: UInt8.t) -> [ &_100 <- _x ] s7)
-              | s7 = [ &_94 <- _96 <> _100 ] s8
+              | s7 = [ &_94 <- deep_model_u8 _96 <> deep_model_u8 _100 ] s8
               | s8 = any [ br0 -> {_94 = false} (! bb19) | br1 -> {_94} (! bb7) ] ] ] ] ] ]
     | bb23 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_RangeInclusive_usize iter} any) ]

@@ -55,6 +55,10 @@ module M_binary_search
       = Seq.length (view_Vec_T_Global self)}
       (! return {result}) ]
 
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   predicate resolve_T (_1: t_T)
 
   type t_Result_usize_usize = Ok UInt64.t | Err UInt64.t
@@ -209,7 +213,7 @@ module M_binary_search
     (! bb0
     [ bb0 = s0
       [ s0 = len_T {arr} (fun (_x: UInt64.t) -> [ &_18 <- _x ] s1)
-      | s1 = [ &_17 <- _18 = (0: UInt64.t) ] s2
+      | s1 = [ &_17 <- deep_model_usize _18 = deep_model_usize (0: UInt64.t) ] s2
       | s2 = any [ br0 -> {_17 = false} (! bb3) | br1 -> {_17} (! bb2) ] ]
     | bb2 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_T elem} any) ]
@@ -227,10 +231,10 @@ module M_binary_search
             /\ UInt64.t'int i < Seq.length (view_Vec_T_Global arr)
           -> lt_log_DeepModelTy (deep_model_T elem) (Seq.get (deep_model_ref_Vec_T_Global arr) (UInt64.t'int i))}
         (! s0)
-        [ s0 = [ &_40 <- UInt64.gt size (1: UInt64.t) ] s1
+        [ s0 = [ &_40 <- Int.(<) (deep_model_usize (1: UInt64.t)) (deep_model_usize size) ] s1
         | s1 = any [ br0 -> {_40 = false} (! bb14) | br1 -> {_40} (! bb7) ] ]
         [ bb7 = s0
-          [ s0 = [ &_44 <- (2: UInt64.t) = (0: UInt64.t) ] s1
+          [ s0 = [ &_44 <- deep_model_usize (2: UInt64.t) = deep_model_usize (0: UInt64.t) ] s1
           | s1 = {[@expl:division by zero] not _44} s2
           | s2 = UInt64.div {size} {2: UInt64.t} (fun (_x: UInt64.t) -> [ &half <- _x ] s3)
           | s3 = UInt64.add {base} {half} (fun (_x: UInt64.t) -> [ &mid <- _x ] s4)

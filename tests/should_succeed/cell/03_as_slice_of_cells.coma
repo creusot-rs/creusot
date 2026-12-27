@@ -39,6 +39,10 @@ module M_splits_up
       /\ ([@stop_split] [@expl:as_slice_of_cells ensures #1] Seq.length (Slice64.view result) = Seq.length _pred)}
       (! return {result}) ]
 
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   let get_u32 (self: t_PredCell_u32) (return (x: UInt32.t)) = any
     [ return (result: UInt32.t) -> {[@stop_split] [@expl:get ensures] (@) (view_PredCell_u32 self) result}
       (! return {result}) ]
@@ -62,13 +66,13 @@ module M_splits_up
       | s1 = as_slice_of_cells_u32 {cell} {snapshot} (fun (_x: Slice64.slice t_PredCell_u32) -> [ &slice <- _x ] s2)
       | s2 = [ &_12 <- 0: UInt64.t ] s3
       | s3 = [ &_13 <- Slice64.length slice ] s4
-      | s4 = [ &_14 <- UInt64.lt _12 _13 ] s5
+      | s4 = [ &_14 <- Int.(<) (deep_model_usize _12) (deep_model_usize _13) ] s5
       | s5 = {[@expl:index in bounds] _14} s6
       | s6 = Slice64.get <t_PredCell_u32> {slice} {_12} (fun (r: t_PredCell_u32) -> [ &_11 <- r ] s7)
       | s7 = get_u32 {_11} (fun (_x: UInt32.t) -> [ &_10 <- _x ] s8)
       | s8 = [ &_17 <- 1: UInt64.t ] s9
       | s9 = [ &_18 <- Slice64.length slice ] s10
-      | s10 = [ &_19 <- UInt64.lt _17 _18 ] s11
+      | s10 = [ &_19 <- Int.(<) (deep_model_usize _17) (deep_model_usize _18) ] s11
       | s11 = {[@expl:index in bounds] _19} s12
       | s12 = Slice64.get <t_PredCell_u32> {slice} {_17} (fun (r: t_PredCell_u32) -> [ &_16 <- r ] s13)
       | s13 = get_u32 {_16} (fun (_x: UInt32.t) -> [ &_15 <- _x ] s14)

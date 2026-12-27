@@ -2,6 +2,10 @@ module M_promoted_int
   use creusot.int.Int32
   use creusot.prelude.Any
 
+  function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
+
+  meta "rewrite_def" function deep_model_i32
+
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
@@ -17,7 +21,7 @@ module M_promoted_int
         [ & _ret'0: Int32.t = Any.any_l () | & _1: Int32.t = Any.any_l () | & _2: Int32.t = Any.any_l () ]
         [ _const_ret (_const: Int32.t) -> [ &_8 <- _const ] s1 ]
       | s1 = [ &ix <- _8 ] s2
-      | s2 = [ &_4 <- ix <> (16: Int32.t) ] s3
+      | s2 = [ &_4 <- deep_model_i32 ix <> deep_model_i32 (16: Int32.t) ] s3
       | s3 = any [ br0 -> {_4 = false} (! bb2) | br1 -> {_4} (! bb1) ] ]
     | bb1 = {[@expl:panic_default_msg requires false] false} any
     | bb2 = return {_ret} ]

@@ -200,6 +200,10 @@ module M_fulcrum
       = abs_diff (UInt32.t'int self) (UInt32.t'int other)}
       (! return {result}) ]
 
+  function deep_model_u32 [@inline:trivial] (self: UInt32.t) : int = UInt32.t'int self
+
+  meta "rewrite_def" function deep_model_u32
+
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
@@ -285,13 +289,13 @@ module M_fulcrum
           | s3 = [ &i <- __creusot_proc_iter_elem'0 ] s4
           | s4 = UInt32.sub {total} {sum} (fun (_x: UInt32.t) -> [ &_112 <- _x ] s5)
           | s5 = abs_diff'0 {sum} {_112} (fun (_x: UInt32.t) -> [ &dist <- _x ] s6)
-          | s6 = [ &_116 <- UInt32.lt dist min_dist ] s7
+          | s6 = [ &_116 <- Int.(<) (deep_model_u32 dist) (deep_model_u32 min_dist) ] s7
           | s7 = any [ br0 -> {_116 = false} (! bb27) | br1 -> {_116} (! bb25) ] ]
         | bb25 = s0 [ s0 = [ &min_i <- i ] s1 | s1 = [ &min_dist <- dist ] s2 | s2 = bb27 ]
         | bb27 = s0
           [ s0 = [ &_122 <- i ] s1
           | s1 = [ &_123 <- Slice64.length s ] s2
-          | s2 = [ &_124 <- UInt64.lt _122 _123 ] s3
+          | s2 = [ &_124 <- Int.(<) (deep_model_usize _122) (deep_model_usize _123) ] s3
           | s3 = {[@expl:index in bounds] _124} s4
           | s4 = Slice64.get <UInt32.t> {s} {_122} (fun (r: UInt32.t) -> [ &_121 <- r ] s5)
           | s5 = UInt32.add {sum} {_121} (fun (_x: UInt32.t) -> [ &sum <- _x ] s6)
@@ -769,6 +773,10 @@ module M_left_pad
       = Seq.length (view_Vec_T_Global self)}
       (! return {result}) ]
 
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   function index_Vec_T_Global [@inline:trivial] (self: t_Vec_T_Global) (ix: int) : t_T =
     Seq.get (view_Vec_T_Global self) ix
 
@@ -837,7 +845,7 @@ module M_left_pad
         {[@expl:loop invariant #5] forall i: int. 0 <= i /\ i < c -> index_Vec_T_Global str.current i = pad}
         (! s0)
         [ s0 = len_T {str.current} (fun (_x: UInt64.t) -> [ &_46 <- _x ] s1)
-        | s1 = [ &_45 <- UInt64.lt _46 len ] s2
+        | s1 = [ &_45 <- Int.(<) (deep_model_usize _46) (deep_model_usize len) ] s2
         | s2 = any [ br0 -> {_45 = false} (! bb9) | br1 -> {_45} (! bb6) ] ]
         [ bb6 = s0
           [ s0 = MutBorrow.borrow_mut <t_Vec_T_Global> {str.current}
@@ -938,6 +946,10 @@ module M_right_pad
       = Seq.length (view_Vec_T_Global self)}
       (! return {result}) ]
 
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   function index_Vec_T_Global [@inline:trivial] (self: t_Vec_T_Global) (ix: int) : t_T =
     Seq.get (view_Vec_T_Global self) ix
 
@@ -997,7 +1009,7 @@ module M_right_pad
             /\ i < Seq.length (view_Vec_T_Global str.current) -> index_Vec_T_Global str.current i = pad}
         (! s0)
         [ s0 = len_T {str.current} (fun (_x: UInt64.t) -> [ &_46 <- _x ] s1)
-        | s1 = [ &_45 <- UInt64.lt _46 len ] s2
+        | s1 = [ &_45 <- Int.(<) (deep_model_usize _46) (deep_model_usize len) ] s2
         | s2 = any [ br0 -> {_45 = false} (! bb7) | br1 -> {_45} (! bb5) ] ]
         [ bb5 = s0
           [ s0 = MutBorrow.borrow_mut <t_Vec_T_Global> {str.current}
@@ -1485,7 +1497,7 @@ module M_unique
           | s3 = [ &i <- __creusot_proc_iter_elem ] s4
           | s4 = [ &_54 <- i ] s5
           | s5 = [ &_55 <- Slice64.length str ] s6
-          | s6 = [ &_56 <- UInt64.lt _54 _55 ] s7
+          | s6 = [ &_56 <- Int.(<) (deep_model_usize _54) (deep_model_usize _55) ] s7
           | s7 = {[@expl:index in bounds] _56} s8
           | s8 = Slice64.get <t_T> {str} {_54} (fun (r: t_T) -> [ &elem <- r ] s9)
           | s9 = MutBorrow.borrow_mut <t_Vec_T_Global> {unique}

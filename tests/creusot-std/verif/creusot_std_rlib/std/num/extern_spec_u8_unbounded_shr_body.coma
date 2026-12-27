@@ -1,8 +1,13 @@
-use creusot.int.UInt32
 use creusot.int.UInt8
+use creusot.int.UInt32
 use creusot.prelude.Any
+use int.Int
 
 constant const_BITS: UInt32.t = 8: UInt32.t
+
+function deep_model_u32 [@inline:trivial] (self: UInt32.t) : int = UInt32.t'int self
+
+meta "rewrite_def" function deep_model_u32
 
 function shr_u8 [@inline:trivial] (self: UInt8.t) (rhs: UInt32.t) : UInt8.t =
   UInt8.shr self (UInt8.of_int (UInt32.t'int rhs))
@@ -21,7 +26,8 @@ meta "select_lsinst" "all"
 
 let extern_spec_u8_unbounded_shr_body (self_: UInt8.t) (rhs: UInt32.t) (return (x: UInt8.t)) = (! bb0
   [ bb0 = s0
-    [ s0 = [ &_6 <- UInt32.lt rhs const_BITS ] s1 | s1 = any [ br0 -> {_6 = false} (! bb3) | br1 -> {_6} (! bb1) ] ]
+    [ s0 = [ &_6 <- Int.(<) (deep_model_u32 rhs) (deep_model_u32 const_BITS) ] s1
+    | s1 = any [ br0 -> {_6 = false} (! bb3) | br1 -> {_6} (! bb1) ] ]
   | bb1 = s0 [ s0 = unchecked_shr {self_} {rhs} (fun (_x: UInt8.t) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ]
   | bb3 = s0 [ s0 = [ &_ret <- 0: UInt8.t ] s1 | s1 = return {_ret} ] ]
   [ & _ret: UInt8.t = Any.any_l () | & self_: UInt8.t = self_ | & rhs: UInt32.t = rhs | & _6: bool = Any.any_l () ])

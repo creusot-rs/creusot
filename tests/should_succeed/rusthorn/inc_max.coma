@@ -20,6 +20,10 @@ module M_inc_max
 
   meta "rewrite_def" predicate resolve_refmut_u32
 
+  function deep_model_u32 [@inline:trivial] (self: UInt32.t) : int = UInt32.t'int self
+
+  meta "rewrite_def" function deep_model_u32
+
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
@@ -41,7 +45,7 @@ module M_inc_max
       | s6 = -{resolve_refmut_u32 _8}- s7
       | s7 = UInt32.add {mc.current} {1: UInt32.t} (fun (_x: UInt32.t) -> [ &mc <- { mc with current = _x } ] s8)
       | s8 = -{resolve_refmut_u32 mc}- s9
-      | s9 = [ &_12 <- a <> b ] s10
+      | s9 = [ &_12 <- deep_model_u32 a <> deep_model_u32 b ] s10
       | s10 = any [ br0 -> {_12 = false} (! bb3) | br1 -> {_12} (! bb2) ] ]
     | bb2 = return {_ret}
     | bb3 = {[@expl:panic requires false] false} any ]
@@ -56,9 +60,14 @@ module M_inc_max
     | & _12: bool = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_take_max
-  use creusot.int.UInt32
   use creusot.prelude.MutBorrow
+  use creusot.int.UInt32
   use creusot.prelude.Any
+  use int.Int
+
+  function deep_model_u32 [@inline:trivial] (self: UInt32.t) : int = UInt32.t'int self
+
+  meta "rewrite_def" function deep_model_u32
 
   predicate resolve_refmut_u32 [@inline:trivial] (_1: MutBorrow.t UInt32.t) = _1.final = _1.current
 
@@ -74,7 +83,7 @@ module M_take_max
 
   let take_max (ma: MutBorrow.t UInt32.t) (mb: MutBorrow.t UInt32.t) (return (x: MutBorrow.t UInt32.t)) = (! bb0
     [ bb0 = s0
-      [ s0 = [ &_8 <- UInt32.ge ma.current mb.current ] s1
+      [ s0 = [ &_8 <- Int.(<=) (deep_model_u32 mb.current) (deep_model_u32 ma.current) ] s1
       | s1 = any [ br0 -> {_8 = false} (! bb2) | br1 -> {_8} (! bb1) ] ]
     | bb1 = s0
       [ s0 = -{resolve_refmut_u32 mb}- s1

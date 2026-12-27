@@ -191,6 +191,10 @@ module M_impl_MyHashMap_K_V_0__add (* MyHashMap<K, V> *)
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:hash ensures] postcondition_once_hash () self result}
       (! return {result}) ]
 
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   predicate invariant_refmut_Vec_List_tup2_K_V_Global [@inline:trivial] (self: MutBorrow.t t_Vec_List_tup2_K_V_Global) =
     inv_Vec_List_tup2_K_V_Global self.current /\ inv_Vec_List_tup2_K_V_Global self.final
 
@@ -422,7 +426,7 @@ module M_impl_MyHashMap_K_V_0__add (* MyHashMap<K, V> *)
       | s2 = hash_K {key} (fun (_x: UInt64.t) -> [ &_15 <- _x ] s3)
       | s3 = [ &_14 <- _15 ] s4
       | s4 = [ &_17 <- length ] s5
-      | s5 = [ &_18 <- _17 = (0: UInt64.t) ] s6
+      | s5 = [ &_18 <- deep_model_usize _17 = deep_model_usize (0: UInt64.t) ] s6
       | s6 = {[@expl:remainder by zero] not _18} s7
       | s7 = UInt64.rem {_14} {_17} (fun (_x: UInt64.t) -> [ &index <- _x ] s8)
       | s8 = MutBorrow.borrow_final <t_Vec_List_tup2_K_V_Global> {self.current.buckets}
@@ -703,6 +707,10 @@ module M_impl_MyHashMap_K_V_0__get (* MyHashMap<K, V> *)
       = Seq.length (view_Vec_List_tup2_K_V_Global self)}
       (! return {result}) ]
 
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   predicate in_bounds_usize [@inline:trivial] (self: UInt64.t) (seq: Seq.seq t_List_tup2_K_V) =
     UInt64.t'int self < Seq.length seq
 
@@ -835,7 +843,7 @@ module M_impl_MyHashMap_K_V_0__get (* MyHashMap<K, V> *)
       [ s0 = hash_K {key} (fun (_x: UInt64.t) -> [ &_9 <- _x ] s1)
       | s1 = [ &_8 <- _9 ] s2
       | s2 = len_List_tup2_K_V {self.buckets} (fun (_x: UInt64.t) -> [ &_11 <- _x ] s3)
-      | s3 = [ &_13 <- _11 = (0: UInt64.t) ] s4
+      | s3 = [ &_13 <- deep_model_usize _11 = deep_model_usize (0: UInt64.t) ] s4
       | s4 = {[@expl:remainder by zero] not _13} s5
       | s5 = UInt64.rem {_8} {_11} (fun (_x: UInt64.t) -> [ &index <- _x ] s6)
       | s6 = index_Vec_List_tup2_K_V_Global {self.buckets} {index} (fun (_x: t_List_tup2_K_V) -> [ &_15 <- _x ] s7)
@@ -1198,6 +1206,10 @@ module M_impl_MyHashMap_K_V_0__resize (* MyHashMap<K, V> *)
       /\ ([@stop_split] [@expl:new ensures] forall i: t_DeepModelTy. (@) (view_MyHashMap_K_V result) i = None)}
       (! return {result}) ]
 
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   predicate invariant_refmut_MyHashMap_K_V [@inline:trivial] (self: MutBorrow.t t_MyHashMap_K_V) =
     inv_MyHashMap_K_V self.current /\ inv_MyHashMap_K_V self.final
 
@@ -1379,7 +1391,7 @@ module M_impl_MyHashMap_K_V_0__resize (* MyHashMap<K, V> *)
         {[@expl:loop invariant #5] UInt64.t'int i <= Seq.length (view_Vec_List_tup2_K_V_Global self.current.buckets)}
         (! s0)
         [ s0 = len_List_tup2_K_V {self.current.buckets} (fun (_x: UInt64.t) -> [ &_39 <- _x ] s1)
-        | s1 = [ &_37 <- UInt64.lt i _39 ] s2
+        | s1 = [ &_37 <- Int.(<) (deep_model_usize i) (deep_model_usize _39) ] s2
         | s2 = any [ br0 -> {_37 = false} (! bb22) | br1 -> {_37} (! bb7) ] ]
         [ bb7 = s0
           [ s0 = MutBorrow.borrow_mut <t_Vec_List_tup2_K_V_Global> {self.current.buckets}

@@ -3,6 +3,7 @@ module M_adds_two
   use creusot.prelude.Any
   use int.ComputerDivision
   use map.Map
+  use int.Int
 
   type t_PredCell_u32
 
@@ -11,6 +12,10 @@ module M_adds_two
   let get_u32 (self: t_PredCell_u32) (return (x: UInt32.t)) = any
     [ return (result: UInt32.t) -> {[@stop_split] [@expl:get ensures] (@) (view_PredCell_u32 self) result}
       (! return {result}) ]
+
+  function deep_model_u32 [@inline:trivial] (self: UInt32.t) : int = UInt32.t'int self
+
+  meta "rewrite_def" function deep_model_u32
 
   let set_u32 (self: t_PredCell_u32) (v: UInt32.t) (return (x: ())) =
   {[@stop_split] [@expl:set requires] (@) (view_PredCell_u32 self) v}
@@ -25,7 +30,7 @@ module M_adds_two
     (! bb0
     [ bb0 = s0
       [ s0 = get_u32 {c} (fun (_x: UInt32.t) -> [ &v <- _x ] s1)
-      | s1 = [ &_6 <- UInt32.lt v (100000: UInt32.t) ] s2
+      | s1 = [ &_6 <- Int.(<) (deep_model_u32 v) (deep_model_u32 (100000: UInt32.t)) ] s2
       | s2 = any [ br0 -> {_6 = false} (! bb4) | br1 -> {_6} (! bb2) ] ]
     | bb2 = s0
       [ s0 = UInt32.add {v} {2: UInt32.t} (fun (_x: UInt32.t) -> [ &_10 <- _x ] s1)

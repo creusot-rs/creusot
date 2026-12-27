@@ -3,6 +3,10 @@ use creusot.prelude.Any
 use int.ComputerDivision
 use int.Int
 
+function deep_model_u8 [@inline:trivial] (self: UInt8.t) : int = UInt8.t'int self
+
+meta "rewrite_def" function deep_model_u8
+
 constant const_MIN: UInt8.t = 0: UInt8.t
 
 meta "compute_max_steps" 1000000
@@ -17,7 +21,7 @@ let extern_spec_Div_u8_u8_div_body (self_: UInt8.t) (rhs: UInt8.t) (return (x: U
   (! bb0
   [ bb0 = s0
     [ s0 = [ &_12 <- rhs ] s1
-    | s1 = [ &_13 <- _12 = (0: UInt8.t) ] s2
+    | s1 = [ &_13 <- deep_model_u8 _12 = deep_model_u8 (0: UInt8.t) ] s2
     | s2 = {[@expl:division by zero] not _13} s3
     | s3 = UInt8.div {self_} {_12} (fun (_x: UInt8.t) -> [ &_ret <- _x ] s4)
     | s4 = return {_ret} ] ]

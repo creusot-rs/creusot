@@ -5,6 +5,10 @@ use creusot.prelude.MutBorrow
 use int.ComputerDivision
 use int.Int
 
+function deep_model_i8 [@inline:trivial] (self: Int8.t) : int = Int8.to_int self
+
+meta "rewrite_def" function deep_model_i8
+
 predicate resolve_refmut_i8 [@inline:trivial] (_1: MutBorrow.t Int8.t) = _1.final = _1.current
 
 meta "rewrite_def" predicate resolve_refmut_i8
@@ -23,10 +27,10 @@ let extern_spec_RemAssign_i8_i8_rem_assign_body (self_: MutBorrow.t Int8.t) (rhs
   (! bb0
   [ bb0 = s0
     [ s0 = [ &_11 <- rhs ] s1
-    | s1 = [ &_12 <- _11 = (0: Int8.t) ] s2
+    | s1 = [ &_12 <- deep_model_i8 _11 = deep_model_i8 (0: Int8.t) ] s2
     | s2 = {[@expl:remainder by zero] not _12} s3
-    | s3 = [ &_13 <- _11 = (-1: Int8.t) ] s4
-    | s4 = [ &_14 <- self_.current = (-128: Int8.t) ] s5
+    | s3 = [ &_13 <- deep_model_i8 _11 = deep_model_i8 (-1: Int8.t) ] s4
+    | s4 = [ &_14 <- deep_model_i8 self_.current = deep_model_i8 (-128: Int8.t) ] s5
     | s5 = [ &_15 <- Bool.bw_and _13 _14 ] s6
     | s6 = {[@expl:Rem overflow] not _15} s7
     | s7 = Int8.rem {self_.current} {_11} (fun (_x: Int8.t) -> [ &self_ <- { self_ with current = _x } ] s8)

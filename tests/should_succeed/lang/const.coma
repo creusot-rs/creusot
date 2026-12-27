@@ -468,10 +468,15 @@ module M_is_zst
     [ bb0 = s0 [ s0 = size_of_T'0 (fun (_x: UInt64.t) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
     [ & _ret: UInt64.t = Any.any_l () ] [ return (_const: UInt64.t) -> -{const_SIZE = _const}- return ]
 
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   constant const_IS_ZST : bool
 
   let set_IS_ZST (return) = bb0
-    [ bb0 = s0 [ s0 = [ &_ret <- const_SIZE = (0: UInt64.t) ] s1 | s1 = return {_ret} ] ]
+    [ bb0 = s0
+      [ s0 = [ &_ret <- deep_model_usize const_SIZE = deep_model_usize (0: UInt64.t) ] s1 | s1 = return {_ret} ] ]
     [ & _ret: bool = Any.any_l () ] [ return (_const: bool) -> -{const_IS_ZST = _const}- return ]
 
   meta "compute_max_steps" 1000000
@@ -509,10 +514,15 @@ module M_is_zst_z
     [ bb0 = s0 [ s0 = size_of_Z'0 (fun (_x: UInt64.t) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
     [ & _ret: UInt64.t = Any.any_l () ] [ return (_const: UInt64.t) -> -{const_SIZE = _const}- return ]
 
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   constant const_IS_ZST : bool
 
   let set_IS_ZST (return) = bb0
-    [ bb0 = s0 [ s0 = [ &_ret <- const_SIZE = (0: UInt64.t) ] s1 | s1 = return {_ret} ] ]
+    [ bb0 = s0
+      [ s0 = [ &_ret <- deep_model_usize const_SIZE = deep_model_usize (0: UInt64.t) ] s1 | s1 = return {_ret} ] ]
     [ & _ret: bool = Any.any_l () ] [ return (_const: bool) -> -{const_IS_ZST = _const}- return ]
 
   let is_zst_Z (return (x: bool)) = any
@@ -755,9 +765,9 @@ module M_trait_Parent__child
   use creusot.prelude.Any
   use int.Int
 
-  constant const_M : UInt64.t
-
   constant const_N : UInt64.t
+
+  constant const_M : UInt64.t
 
   constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
 
@@ -796,6 +806,7 @@ module M_zero
   use creusot.slice.Slice64
   use creusot.prelude.Any
   use seq.Seq
+  use int.Int
 
   type t_Peano = Z | S t_Peano
 
@@ -834,6 +845,10 @@ module M_zero
     | & _4: t_Peano = Any.any_l ()
     | & _6: t_Peano = Any.any_l () ] [ return (_const: Slice64.array t_Peano) -> -{const_PEANOS = _const}- return ]
 
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
@@ -843,7 +858,7 @@ module M_zero
       [ bb0 = s0
         [ s0 = [ &_2 <- const_PEANOS ] s1
         | s1 = [ &_3 <- 0: UInt64.t ] s2
-        | s2 = [ &_4 <- UInt64.lt _3 (2: UInt64.t) ] s3
+        | s2 = [ &_4 <- Int.(<) (deep_model_usize _3) (deep_model_usize (2: UInt64.t)) ] s3
         | s3 = {[@expl:index in bounds] _4} s4
         | s4 = Slice64.get <t_Peano> {_2} {_3} (fun (r: t_Peano) -> [ &_ret <- r ] s5)
         | s5 = return {_ret} ] ]

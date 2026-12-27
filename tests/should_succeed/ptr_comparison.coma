@@ -1,0 +1,802 @@
+module M_eq
+  use creusot.prelude.Any
+  use creusot.prelude.Opaque
+  use creusot.int.UInt64
+  use creusot.prelude.Ptr
+
+  type t_Metadata
+
+  type t_PtrDeepModel_T = { addr: UInt64.t; metadata: t_Metadata }
+
+  function metadata_T (_1: Opaque.ptr) : t_Metadata
+
+  function deep_model_ptr_T (self: Opaque.ptr) : t_PtrDeepModel_T = { addr = Ptr.addr_logic_u64 self;
+                                                                      metadata = metadata_T self }
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let eq_T (p: Opaque.ptr) (q: Opaque.ptr) (return (x: bool)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- deep_model_ptr_T p = deep_model_ptr_T q ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l () | & p: Opaque.ptr = p | & q: Opaque.ptr = q ])
+    [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result = (deep_model_ptr_T p = deep_model_ptr_T q)}
+      (! return {result}) ]
+end
+module M_ge
+  use creusot.prelude.Any
+  use creusot.prelude.Opaque
+  use creusot.int.UInt64
+  use creusot.prelude.Ptr
+
+  type t_PtrDeepModel_T = { addr: UInt64.t; metadata: () }
+
+  function metadata_T (_1: Opaque.ptr) : ()
+
+  function deep_model_ptr_T (self: Opaque.ptr) : t_PtrDeepModel_T = { addr = Ptr.addr_logic_u64 self;
+                                                                      metadata = metadata_T self }
+
+  function deep_model_ptr_T'0 [@inline:trivial] (self: Opaque.ptr) : t_PtrDeepModel_T = deep_model_ptr_T self
+
+  meta "rewrite_def" function deep_model_ptr_T'0
+
+  predicate lt_log_unit [@inline:trivial] (self: ()) (_2: ()) = false
+
+  meta "rewrite_def" predicate lt_log_unit
+
+  predicate le_log_unit [@inline:trivial] (self: ()) (_2: ()) = true
+
+  meta "rewrite_def" predicate le_log_unit
+
+  predicate lt_log_PtrDeepModel_T (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) =
+    UInt64.lt self.addr other.addr \/ self.addr = other.addr /\ lt_log_unit self.metadata other.metadata
+
+  predicate le_log_PtrDeepModel_T (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) =
+    UInt64.lt self.addr other.addr \/ self.addr = other.addr /\ le_log_unit self.metadata other.metadata
+
+  function le_lt_log_PtrDeepModel_T (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) : ()
+
+  axiom le_lt_log_PtrDeepModel_T_spec:
+    forall self: t_PtrDeepModel_T, other: t_PtrDeepModel_T. le_log_PtrDeepModel_T self other
+      = (lt_log_PtrDeepModel_T self other \/ self = other)
+
+  function transitive_PtrDeepModel_T (x: t_PtrDeepModel_T) (y: t_PtrDeepModel_T) (z: t_PtrDeepModel_T) : ()
+
+  axiom transitive_PtrDeepModel_T_spec:
+    forall x: t_PtrDeepModel_T, y: t_PtrDeepModel_T, z: t_PtrDeepModel_T. lt_log_PtrDeepModel_T x y
+      -> lt_log_PtrDeepModel_T y z -> lt_log_PtrDeepModel_T x z
+
+  function irreflexive_PtrDeepModel_T (self: t_PtrDeepModel_T) : ()
+
+  axiom irreflexive_PtrDeepModel_T_spec: forall self: t_PtrDeepModel_T. not lt_log_PtrDeepModel_T self self
+
+  predicate ge_log_PtrDeepModel_T [@inline:trivial] (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) =
+    le_log_PtrDeepModel_T other self
+
+  meta "rewrite_def" predicate ge_log_PtrDeepModel_T
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let ge_T (p: Opaque.ptr) (q: Opaque.ptr) (return (x: bool)) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_ret <- le_log_PtrDeepModel_T (deep_model_ptr_T'0 q) (deep_model_ptr_T'0 p) ] s1
+      | s1 = return {_ret} ] ] [ & _ret: bool = Any.any_l () | & p: Opaque.ptr = p | & q: Opaque.ptr = q ])
+    [ return (result: bool) -> {[@stop_split] [@expl:ge ensures] result
+      = ge_log_PtrDeepModel_T (deep_model_ptr_T'0 p) (deep_model_ptr_T'0 q)}
+      (! return {result}) ]
+end
+module M_gt
+  use creusot.prelude.Any
+  use creusot.prelude.Opaque
+  use creusot.int.UInt64
+  use creusot.prelude.Ptr
+
+  type t_PtrDeepModel_T = { addr: UInt64.t; metadata: () }
+
+  function metadata_T (_1: Opaque.ptr) : ()
+
+  function deep_model_ptr_T (self: Opaque.ptr) : t_PtrDeepModel_T = { addr = Ptr.addr_logic_u64 self;
+                                                                      metadata = metadata_T self }
+
+  function deep_model_ptr_T'0 [@inline:trivial] (self: Opaque.ptr) : t_PtrDeepModel_T = deep_model_ptr_T self
+
+  meta "rewrite_def" function deep_model_ptr_T'0
+
+  predicate le_log_unit [@inline:trivial] (self: ()) (_2: ()) = true
+
+  meta "rewrite_def" predicate le_log_unit
+
+  predicate lt_log_unit [@inline:trivial] (self: ()) (_2: ()) = false
+
+  meta "rewrite_def" predicate lt_log_unit
+
+  predicate le_log_PtrDeepModel_T (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) =
+    UInt64.lt self.addr other.addr \/ self.addr = other.addr /\ le_log_unit self.metadata other.metadata
+
+  predicate lt_log_PtrDeepModel_T (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) =
+    UInt64.lt self.addr other.addr \/ self.addr = other.addr /\ lt_log_unit self.metadata other.metadata
+
+  function le_lt_log_PtrDeepModel_T (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) : ()
+
+  axiom le_lt_log_PtrDeepModel_T_spec:
+    forall self: t_PtrDeepModel_T, other: t_PtrDeepModel_T. le_log_PtrDeepModel_T self other
+      = (lt_log_PtrDeepModel_T self other \/ self = other)
+
+  function transitive_PtrDeepModel_T (x: t_PtrDeepModel_T) (y: t_PtrDeepModel_T) (z: t_PtrDeepModel_T) : ()
+
+  axiom transitive_PtrDeepModel_T_spec:
+    forall x: t_PtrDeepModel_T, y: t_PtrDeepModel_T, z: t_PtrDeepModel_T. lt_log_PtrDeepModel_T x y
+      -> lt_log_PtrDeepModel_T y z -> lt_log_PtrDeepModel_T x z
+
+  function irreflexive_PtrDeepModel_T (self: t_PtrDeepModel_T) : ()
+
+  axiom irreflexive_PtrDeepModel_T_spec: forall self: t_PtrDeepModel_T. not lt_log_PtrDeepModel_T self self
+
+  predicate gt_log_PtrDeepModel_T [@inline:trivial] (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) =
+    lt_log_PtrDeepModel_T other self
+
+  meta "rewrite_def" predicate gt_log_PtrDeepModel_T
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let gt_T (p: Opaque.ptr) (q: Opaque.ptr) (return (x: bool)) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_ret <- lt_log_PtrDeepModel_T (deep_model_ptr_T'0 q) (deep_model_ptr_T'0 p) ] s1
+      | s1 = return {_ret} ] ] [ & _ret: bool = Any.any_l () | & p: Opaque.ptr = p | & q: Opaque.ptr = q ])
+    [ return (result: bool) -> {[@stop_split] [@expl:gt ensures] result
+      = gt_log_PtrDeepModel_T (deep_model_ptr_T'0 p) (deep_model_ptr_T'0 q)}
+      (! return {result}) ]
+end
+module M_le
+  use creusot.prelude.Any
+  use creusot.prelude.Opaque
+  use creusot.int.UInt64
+  use creusot.prelude.Ptr
+
+  type t_PtrDeepModel_T = { addr: UInt64.t; metadata: () }
+
+  function metadata_T (_1: Opaque.ptr) : ()
+
+  function deep_model_ptr_T (self: Opaque.ptr) : t_PtrDeepModel_T = { addr = Ptr.addr_logic_u64 self;
+                                                                      metadata = metadata_T self }
+
+  predicate lt_log_unit [@inline:trivial] (self: ()) (_2: ()) = false
+
+  meta "rewrite_def" predicate lt_log_unit
+
+  predicate le_log_unit [@inline:trivial] (self: ()) (_2: ()) = true
+
+  meta "rewrite_def" predicate le_log_unit
+
+  predicate lt_log_PtrDeepModel_T (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) =
+    UInt64.lt self.addr other.addr \/ self.addr = other.addr /\ lt_log_unit self.metadata other.metadata
+
+  predicate le_log_PtrDeepModel_T (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) =
+    UInt64.lt self.addr other.addr \/ self.addr = other.addr /\ le_log_unit self.metadata other.metadata
+
+  function le_lt_log_PtrDeepModel_T (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) : ()
+
+  axiom le_lt_log_PtrDeepModel_T_spec:
+    forall self: t_PtrDeepModel_T, other: t_PtrDeepModel_T. le_log_PtrDeepModel_T self other
+      = (lt_log_PtrDeepModel_T self other \/ self = other)
+
+  function transitive_PtrDeepModel_T (x: t_PtrDeepModel_T) (y: t_PtrDeepModel_T) (z: t_PtrDeepModel_T) : ()
+
+  axiom transitive_PtrDeepModel_T_spec:
+    forall x: t_PtrDeepModel_T, y: t_PtrDeepModel_T, z: t_PtrDeepModel_T. lt_log_PtrDeepModel_T x y
+      -> lt_log_PtrDeepModel_T y z -> lt_log_PtrDeepModel_T x z
+
+  function irreflexive_PtrDeepModel_T (self: t_PtrDeepModel_T) : ()
+
+  axiom irreflexive_PtrDeepModel_T_spec: forall self: t_PtrDeepModel_T. not lt_log_PtrDeepModel_T self self
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let le_T (p: Opaque.ptr) (q: Opaque.ptr) (return (x: bool)) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_ret <- le_log_PtrDeepModel_T (deep_model_ptr_T p) (deep_model_ptr_T q) ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l () | & p: Opaque.ptr = p | & q: Opaque.ptr = q ])
+    [ return (result: bool) -> {[@stop_split] [@expl:le ensures] result
+      = le_log_PtrDeepModel_T (deep_model_ptr_T p) (deep_model_ptr_T q)}
+      (! return {result}) ]
+end
+module M_lt
+  use creusot.prelude.Any
+  use creusot.prelude.Opaque
+  use creusot.int.UInt64
+  use creusot.prelude.Ptr
+
+  type t_PtrDeepModel_T = { addr: UInt64.t; metadata: () }
+
+  function metadata_T (_1: Opaque.ptr) : ()
+
+  function deep_model_ptr_T (self: Opaque.ptr) : t_PtrDeepModel_T = { addr = Ptr.addr_logic_u64 self;
+                                                                      metadata = metadata_T self }
+
+  predicate le_log_unit [@inline:trivial] (self: ()) (_2: ()) = true
+
+  meta "rewrite_def" predicate le_log_unit
+
+  predicate lt_log_unit [@inline:trivial] (self: ()) (_2: ()) = false
+
+  meta "rewrite_def" predicate lt_log_unit
+
+  predicate le_log_PtrDeepModel_T (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) =
+    UInt64.lt self.addr other.addr \/ self.addr = other.addr /\ le_log_unit self.metadata other.metadata
+
+  predicate lt_log_PtrDeepModel_T (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) =
+    UInt64.lt self.addr other.addr \/ self.addr = other.addr /\ lt_log_unit self.metadata other.metadata
+
+  function le_lt_log_PtrDeepModel_T (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) : ()
+
+  axiom le_lt_log_PtrDeepModel_T_spec:
+    forall self: t_PtrDeepModel_T, other: t_PtrDeepModel_T. le_log_PtrDeepModel_T self other
+      = (lt_log_PtrDeepModel_T self other \/ self = other)
+
+  function transitive_PtrDeepModel_T (x: t_PtrDeepModel_T) (y: t_PtrDeepModel_T) (z: t_PtrDeepModel_T) : ()
+
+  axiom transitive_PtrDeepModel_T_spec:
+    forall x: t_PtrDeepModel_T, y: t_PtrDeepModel_T, z: t_PtrDeepModel_T. lt_log_PtrDeepModel_T x y
+      -> lt_log_PtrDeepModel_T y z -> lt_log_PtrDeepModel_T x z
+
+  function irreflexive_PtrDeepModel_T (self: t_PtrDeepModel_T) : ()
+
+  axiom irreflexive_PtrDeepModel_T_spec: forall self: t_PtrDeepModel_T. not lt_log_PtrDeepModel_T self self
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let lt_T (p: Opaque.ptr) (q: Opaque.ptr) (return (x: bool)) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_ret <- lt_log_PtrDeepModel_T (deep_model_ptr_T p) (deep_model_ptr_T q) ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l () | & p: Opaque.ptr = p | & q: Opaque.ptr = q ])
+    [ return (result: bool) -> {[@stop_split] [@expl:lt ensures] result
+      = lt_log_PtrDeepModel_T (deep_model_ptr_T p) (deep_model_ptr_T q)}
+      (! return {result}) ]
+end
+module M_ne
+  use creusot.prelude.Any
+  use creusot.prelude.Opaque
+  use creusot.int.UInt64
+  use creusot.prelude.Ptr
+
+  type t_Metadata
+
+  type t_PtrDeepModel_T = { addr: UInt64.t; metadata: t_Metadata }
+
+  function metadata_T (_1: Opaque.ptr) : t_Metadata
+
+  function deep_model_ptr_T (self: Opaque.ptr) : t_PtrDeepModel_T = { addr = Ptr.addr_logic_u64 self;
+                                                                      metadata = metadata_T self }
+
+  function deep_model_ptr_T'0 [@inline:trivial] (self: Opaque.ptr) : t_PtrDeepModel_T = deep_model_ptr_T self
+
+  meta "rewrite_def" function deep_model_ptr_T'0
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let ne_T (p: Opaque.ptr) (q: Opaque.ptr) (return (x: bool)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- deep_model_ptr_T'0 p <> deep_model_ptr_T'0 q ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l () | & p: Opaque.ptr = p | & q: Opaque.ptr = q ])
+    [ return (result: bool) -> {[@stop_split] [@expl:ne ensures] result
+      = (deep_model_ptr_T'0 p <> deep_model_ptr_T'0 q)}
+      (! return {result}) ]
+end
+module M_ref_eq
+  use creusot.prelude.Opaque
+  use creusot.prelude.Any
+  use creusot.int.UInt64
+  use creusot.prelude.Ptr
+
+  type t_Metadata
+
+  type t_PtrDeepModel_T = { addr: UInt64.t; metadata: t_Metadata }
+
+  function metadata_T (_1: Opaque.ptr) : t_Metadata
+
+  function deep_model_ptr_T (self: Opaque.ptr) : t_PtrDeepModel_T = { addr = Ptr.addr_logic_u64 self;
+                                                                      metadata = metadata_T self }
+
+  function deep_model_ref_ptr_T [@inline:trivial] (self: Opaque.ptr) : t_PtrDeepModel_T = deep_model_ptr_T self
+
+  meta "rewrite_def" function deep_model_ref_ptr_T
+
+  function deep_model_ref_ref_ptr_T [@inline:trivial] (self: Opaque.ptr) : t_PtrDeepModel_T = deep_model_ref_ptr_T self
+
+  meta "rewrite_def" function deep_model_ref_ref_ptr_T
+
+  let eq_ref_ptr_T (self: Opaque.ptr) (other: Opaque.ptr) (return (x: bool)) = any
+    [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result
+      = (deep_model_ref_ref_ptr_T self = deep_model_ref_ref_ptr_T other)}
+      (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let ref_eq_T (p: Opaque.ptr) (q: Opaque.ptr) (return (x: bool)) = (! bb0
+    [ bb0 = s0 [ s0 = eq_ref_ptr_T {p} {q} (fun (_x: bool) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l () | & p: Opaque.ptr = p | & q: Opaque.ptr = q ])
+    [ return (result: bool) -> {[@stop_split] [@expl:ref_eq ensures] result = (deep_model_ptr_T p = deep_model_ptr_T q)}
+      (! return {result}) ]
+end
+module M_slice
+  use creusot.prelude.Any
+  use creusot.prelude.Opaque
+  use creusot.prelude.Ptr
+  use creusot.int.UInt64
+
+  type t_PtrDeepModel_slice_T = { addr: UInt64.t; metadata: UInt64.t }
+
+  function metadata_slice_T (_1: Opaque.ptr) : UInt64.t
+
+  function deep_model_ptr_slice_T (self: Opaque.ptr) : t_PtrDeepModel_slice_T = { addr = Ptr.addr_logic_u64 self;
+                                                                                  metadata = metadata_slice_T self }
+
+  predicate le_log_PtrDeepModel_slice_T (self: t_PtrDeepModel_slice_T) (other: t_PtrDeepModel_slice_T) =
+    UInt64.lt self.addr other.addr \/ self.addr = other.addr /\ UInt64.le self.metadata other.metadata
+
+  predicate lt_log_PtrDeepModel_slice_T (self: t_PtrDeepModel_slice_T) (other: t_PtrDeepModel_slice_T) =
+    UInt64.lt self.addr other.addr \/ self.addr = other.addr /\ UInt64.lt self.metadata other.metadata
+
+  function le_lt_log_PtrDeepModel_slice_T (self: t_PtrDeepModel_slice_T) (other: t_PtrDeepModel_slice_T) : ()
+
+  axiom le_lt_log_PtrDeepModel_slice_T_spec:
+    forall self: t_PtrDeepModel_slice_T, other: t_PtrDeepModel_slice_T. le_log_PtrDeepModel_slice_T self other
+      = (lt_log_PtrDeepModel_slice_T self other \/ self = other)
+
+  function transitive_PtrDeepModel_slice_T (x: t_PtrDeepModel_slice_T) (y: t_PtrDeepModel_slice_T) (z: t_PtrDeepModel_slice_T) : ()
+
+  axiom transitive_PtrDeepModel_slice_T_spec:
+    forall x: t_PtrDeepModel_slice_T, y: t_PtrDeepModel_slice_T, z: t_PtrDeepModel_slice_T. lt_log_PtrDeepModel_slice_T x y
+      -> lt_log_PtrDeepModel_slice_T y z -> lt_log_PtrDeepModel_slice_T x z
+
+  function irreflexive_PtrDeepModel_slice_T (self: t_PtrDeepModel_slice_T) : ()
+
+  axiom irreflexive_PtrDeepModel_slice_T_spec:
+    forall self: t_PtrDeepModel_slice_T. not lt_log_PtrDeepModel_slice_T self self
+
+  type tup3_bool_bool_bool = { f0: bool; f1: bool; f2: bool }
+
+  function thin_ptr_slice_T [@inline:trivial] (self: Opaque.ptr) : Opaque.ptr = Opaque.thin self
+
+  meta "rewrite_def" function thin_ptr_slice_T
+
+  function len_ptr_slice_T [@inline:trivial] (self: Opaque.ptr) : UInt64.t = metadata_slice_T self
+
+  meta "rewrite_def" function len_ptr_slice_T
+
+  function slice_ptr_ext_ptr_slice_T (self: Opaque.ptr) (other: Opaque.ptr) : ()
+
+  axiom slice_ptr_ext_ptr_slice_T_spec: forall self: Opaque.ptr, other: Opaque.ptr. thin_ptr_slice_T self
+          = thin_ptr_slice_T other
+        /\ len_ptr_slice_T self = len_ptr_slice_T other -> self = other
+
+  predicate gt_log_usize [@inline:trivial] (self: UInt64.t) (other: UInt64.t) = UInt64.lt other self
+
+  meta "rewrite_def" predicate gt_log_usize
+
+  predicate ge_log_usize [@inline:trivial] (self: UInt64.t) (other: UInt64.t) = UInt64.le other self
+
+  meta "rewrite_def" predicate ge_log_usize
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let slice_T (p: Opaque.ptr) (q: Opaque.ptr) (return (x: tup3_bool_bool_bool)) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_12 <- deep_model_ptr_slice_T p = deep_model_ptr_slice_T q ] s1
+      | s1 = [ &_15 <- lt_log_PtrDeepModel_slice_T (deep_model_ptr_slice_T p) (deep_model_ptr_slice_T q) ] s2
+      | s2 = [ &_18 <- le_log_PtrDeepModel_slice_T (deep_model_ptr_slice_T q) (deep_model_ptr_slice_T p) ] s3
+      | s3 = [ &_ret <- { f0 = _12; f1 = _15; f2 = _18 } ] s4
+      | s4 = return {_ret} ] ]
+    [ & _ret: tup3_bool_bool_bool = Any.any_l ()
+    | & p: Opaque.ptr = p
+    | & q: Opaque.ptr = q
+    | & _12: bool = Any.any_l ()
+    | & _15: bool = Any.any_l ()
+    | & _18: bool = Any.any_l () ])
+    [ return (result: tup3_bool_bool_bool) ->
+    {[@stop_split] [@expl:slice_T ensures] ([@stop_split] [@expl:slice ensures #0] result.f0
+        = (Ptr.addr_logic_u64 p = Ptr.addr_logic_u64 q /\ len_ptr_slice_T p = len_ptr_slice_T q))
+      /\ ([@stop_split] [@expl:slice ensures #1] result.f1
+        = (UInt64.lt (Ptr.addr_logic_u64 p) (Ptr.addr_logic_u64 q)
+        \/ Ptr.addr_logic_u64 p = Ptr.addr_logic_u64 q /\ UInt64.lt (len_ptr_slice_T p) (len_ptr_slice_T q)))
+      /\ ([@stop_split] [@expl:slice ensures #2] result.f2
+      = (gt_log_usize (Ptr.addr_logic_u64 p) (Ptr.addr_logic_u64 q)
+      \/ Ptr.addr_logic_u64 p = Ptr.addr_logic_u64 q /\ ge_log_usize (len_ptr_slice_T p) (len_ptr_slice_T q)))}
+      (! return {result}) ]
+end
+module M_slice_lt
+  use creusot.prelude.Any
+  use creusot.prelude.Opaque
+  use creusot.int.UInt64
+  use creusot.prelude.Ptr
+
+  type t_PtrDeepModel_slice_T = { addr: UInt64.t; metadata: UInt64.t }
+
+  function metadata_slice_T (_1: Opaque.ptr) : UInt64.t
+
+  function deep_model_ptr_slice_T (self: Opaque.ptr) : t_PtrDeepModel_slice_T = { addr = Ptr.addr_logic_u64 self;
+                                                                                  metadata = metadata_slice_T self }
+
+  predicate le_log_PtrDeepModel_slice_T (self: t_PtrDeepModel_slice_T) (other: t_PtrDeepModel_slice_T) =
+    UInt64.lt self.addr other.addr \/ self.addr = other.addr /\ UInt64.le self.metadata other.metadata
+
+  predicate lt_log_PtrDeepModel_slice_T (self: t_PtrDeepModel_slice_T) (other: t_PtrDeepModel_slice_T) =
+    UInt64.lt self.addr other.addr \/ self.addr = other.addr /\ UInt64.lt self.metadata other.metadata
+
+  function le_lt_log_PtrDeepModel_slice_T (self: t_PtrDeepModel_slice_T) (other: t_PtrDeepModel_slice_T) : ()
+
+  axiom le_lt_log_PtrDeepModel_slice_T_spec:
+    forall self: t_PtrDeepModel_slice_T, other: t_PtrDeepModel_slice_T. le_log_PtrDeepModel_slice_T self other
+      = (lt_log_PtrDeepModel_slice_T self other \/ self = other)
+
+  function transitive_PtrDeepModel_slice_T (x: t_PtrDeepModel_slice_T) (y: t_PtrDeepModel_slice_T) (z: t_PtrDeepModel_slice_T) : ()
+
+  axiom transitive_PtrDeepModel_slice_T_spec:
+    forall x: t_PtrDeepModel_slice_T, y: t_PtrDeepModel_slice_T, z: t_PtrDeepModel_slice_T. lt_log_PtrDeepModel_slice_T x y
+      -> lt_log_PtrDeepModel_slice_T y z -> lt_log_PtrDeepModel_slice_T x z
+
+  function irreflexive_PtrDeepModel_slice_T (self: t_PtrDeepModel_slice_T) : ()
+
+  axiom irreflexive_PtrDeepModel_slice_T_spec:
+    forall self: t_PtrDeepModel_slice_T. not lt_log_PtrDeepModel_slice_T self self
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let slice_lt_T (p: Opaque.ptr) (q: Opaque.ptr) (return (x: bool)) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_ret <- lt_log_PtrDeepModel_slice_T (deep_model_ptr_slice_T p) (deep_model_ptr_slice_T q) ] s1
+      | s1 = return {_ret} ] ] [ & _ret: bool = Any.any_l () | & p: Opaque.ptr = p | & q: Opaque.ptr = q ])
+    [ return (result: bool) -> {[@stop_split] [@expl:slice_lt ensures] result
+      = lt_log_PtrDeepModel_slice_T (deep_model_ptr_slice_T p) (deep_model_ptr_slice_T q)}
+      (! return {result}) ]
+end
+module M_str_eq
+  use creusot.prelude.Any
+  use creusot.prelude.Opaque
+  use creusot.prelude.Ptr
+  use creusot.int.UInt64
+
+  type t_PtrDeepModel_str = { addr: UInt64.t; metadata: UInt64.t }
+
+  function metadata_str (_1: Opaque.ptr) : UInt64.t
+
+  function deep_model_ptr_str (self: Opaque.ptr) : t_PtrDeepModel_str = { addr = Ptr.addr_logic_u64 self;
+                                                                          metadata = metadata_str self }
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let str_eq (p: Opaque.ptr) (q: Opaque.ptr) (return (x: bool)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- deep_model_ptr_str p = deep_model_ptr_str q ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: bool = Any.any_l () | & p: Opaque.ptr = p | & q: Opaque.ptr = q ])
+    [ return (result: bool) -> {[@stop_split] [@expl:str_eq ensures] result
+      = (Ptr.addr_logic_u64 p = Ptr.addr_logic_u64 q /\ metadata_str p = metadata_str q)}
+      (! return {result}) ]
+end
+module M_tail_lt
+  use creusot.prelude.Any
+  use creusot.prelude.Opaque
+  use creusot.int.UInt64
+  use creusot.prelude.Ptr
+
+  type t_PtrDeepModel_Tail_T = { addr: UInt64.t; metadata: UInt64.t }
+
+  function metadata_Tail_T (_1: Opaque.ptr) : UInt64.t
+
+  function deep_model_ptr_Tail_T (self: Opaque.ptr) : t_PtrDeepModel_Tail_T = { addr = Ptr.addr_logic_u64 self;
+                                                                                metadata = metadata_Tail_T self }
+
+  predicate le_log_PtrDeepModel_Tail_T (self: t_PtrDeepModel_Tail_T) (other: t_PtrDeepModel_Tail_T) =
+    UInt64.lt self.addr other.addr \/ self.addr = other.addr /\ UInt64.le self.metadata other.metadata
+
+  predicate lt_log_PtrDeepModel_Tail_T (self: t_PtrDeepModel_Tail_T) (other: t_PtrDeepModel_Tail_T) =
+    UInt64.lt self.addr other.addr \/ self.addr = other.addr /\ UInt64.lt self.metadata other.metadata
+
+  function le_lt_log_PtrDeepModel_Tail_T (self: t_PtrDeepModel_Tail_T) (other: t_PtrDeepModel_Tail_T) : ()
+
+  axiom le_lt_log_PtrDeepModel_Tail_T_spec:
+    forall self: t_PtrDeepModel_Tail_T, other: t_PtrDeepModel_Tail_T. le_log_PtrDeepModel_Tail_T self other
+      = (lt_log_PtrDeepModel_Tail_T self other \/ self = other)
+
+  function transitive_PtrDeepModel_Tail_T (x: t_PtrDeepModel_Tail_T) (y: t_PtrDeepModel_Tail_T) (z: t_PtrDeepModel_Tail_T) : ()
+
+  axiom transitive_PtrDeepModel_Tail_T_spec:
+    forall x: t_PtrDeepModel_Tail_T, y: t_PtrDeepModel_Tail_T, z: t_PtrDeepModel_Tail_T. lt_log_PtrDeepModel_Tail_T x y
+      -> lt_log_PtrDeepModel_Tail_T y z -> lt_log_PtrDeepModel_Tail_T x z
+
+  function irreflexive_PtrDeepModel_Tail_T (self: t_PtrDeepModel_Tail_T) : ()
+
+  axiom irreflexive_PtrDeepModel_Tail_T_spec:
+    forall self: t_PtrDeepModel_Tail_T. not lt_log_PtrDeepModel_Tail_T self self
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let tail_lt_T (p: Opaque.ptr) (q: Opaque.ptr) (return (x: bool)) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_ret <- lt_log_PtrDeepModel_Tail_T (deep_model_ptr_Tail_T p) (deep_model_ptr_Tail_T q) ] s1
+      | s1 = return {_ret} ] ] [ & _ret: bool = Any.any_l () | & p: Opaque.ptr = p | & q: Opaque.ptr = q ])
+    [ return (result: bool) -> {[@stop_split] [@expl:tail_lt ensures] result
+      = (UInt64.lt (Ptr.addr_logic_u64 p) (Ptr.addr_logic_u64 q)
+      \/ Ptr.addr_logic_u64 p = Ptr.addr_logic_u64 q /\ UInt64.lt (metadata_Tail_T p) (metadata_Tail_T q))}
+      (! return {result}) ]
+end
+module M_thin
+  use creusot.prelude.Any
+  use creusot.prelude.Opaque
+  use creusot.prelude.Ptr
+  use creusot.int.UInt64
+
+  type t_PtrDeepModel_T = { addr: UInt64.t; metadata: () }
+
+  function metadata_T (_1: Opaque.ptr) : ()
+
+  function deep_model_ptr_T (self: Opaque.ptr) : t_PtrDeepModel_T = { addr = Ptr.addr_logic_u64 self;
+                                                                      metadata = metadata_T self }
+
+  predicate le_log_unit [@inline:trivial] (self: ()) (_2: ()) = true
+
+  meta "rewrite_def" predicate le_log_unit
+
+  predicate lt_log_unit [@inline:trivial] (self: ()) (_2: ()) = false
+
+  meta "rewrite_def" predicate lt_log_unit
+
+  predicate le_log_PtrDeepModel_T (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) =
+    UInt64.lt self.addr other.addr \/ self.addr = other.addr /\ le_log_unit self.metadata other.metadata
+
+  predicate lt_log_PtrDeepModel_T (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) =
+    UInt64.lt self.addr other.addr \/ self.addr = other.addr /\ lt_log_unit self.metadata other.metadata
+
+  function le_lt_log_PtrDeepModel_T (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) : ()
+
+  axiom le_lt_log_PtrDeepModel_T_spec:
+    forall self: t_PtrDeepModel_T, other: t_PtrDeepModel_T. le_log_PtrDeepModel_T self other
+      = (lt_log_PtrDeepModel_T self other \/ self = other)
+
+  function transitive_PtrDeepModel_T (x: t_PtrDeepModel_T) (y: t_PtrDeepModel_T) (z: t_PtrDeepModel_T) : ()
+
+  axiom transitive_PtrDeepModel_T_spec:
+    forall x: t_PtrDeepModel_T, y: t_PtrDeepModel_T, z: t_PtrDeepModel_T. lt_log_PtrDeepModel_T x y
+      -> lt_log_PtrDeepModel_T y z -> lt_log_PtrDeepModel_T x z
+
+  function irreflexive_PtrDeepModel_T (self: t_PtrDeepModel_T) : ()
+
+  axiom irreflexive_PtrDeepModel_T_spec: forall self: t_PtrDeepModel_T. not lt_log_PtrDeepModel_T self self
+
+  type tup3_bool_bool_bool = { f0: bool; f1: bool; f2: bool }
+
+  predicate ge_log_usize [@inline:trivial] (self: UInt64.t) (other: UInt64.t) = UInt64.le other self
+
+  meta "rewrite_def" predicate ge_log_usize
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let thin_T (p: Opaque.ptr) (q: Opaque.ptr) (return (x: tup3_bool_bool_bool)) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_12 <- deep_model_ptr_T p = deep_model_ptr_T q ] s1
+      | s1 = [ &_15 <- lt_log_PtrDeepModel_T (deep_model_ptr_T p) (deep_model_ptr_T q) ] s2
+      | s2 = [ &_18 <- le_log_PtrDeepModel_T (deep_model_ptr_T q) (deep_model_ptr_T p) ] s3
+      | s3 = [ &_ret <- { f0 = _12; f1 = _15; f2 = _18 } ] s4
+      | s4 = return {_ret} ] ]
+    [ & _ret: tup3_bool_bool_bool = Any.any_l ()
+    | & p: Opaque.ptr = p
+    | & q: Opaque.ptr = q
+    | & _12: bool = Any.any_l ()
+    | & _15: bool = Any.any_l ()
+    | & _18: bool = Any.any_l () ])
+    [ return (result: tup3_bool_bool_bool) ->
+    {[@stop_split] [@expl:thin_T ensures] ([@stop_split] [@expl:thin ensures #0] result.f0
+        = (Ptr.addr_logic_u64 p = Ptr.addr_logic_u64 q))
+      /\ ([@stop_split] [@expl:thin ensures #1] result.f1 = UInt64.lt (Ptr.addr_logic_u64 p) (Ptr.addr_logic_u64 q))
+      /\ ([@stop_split] [@expl:thin ensures #2] result.f2 = ge_log_usize (Ptr.addr_logic_u64 p) (Ptr.addr_logic_u64 q))}
+      (! return {result}) ]
+end
+module M_total
+  use creusot.prelude.Any
+  use creusot.prelude.Opaque
+  use creusot.int.UInt64
+  use creusot.prelude.Ptr
+
+  type t_PtrDeepModel_T = { addr: UInt64.t; metadata: () }
+
+  function metadata_T (_1: Opaque.ptr) : ()
+
+  function deep_model_ptr_T (self: Opaque.ptr) : t_PtrDeepModel_T = { addr = Ptr.addr_logic_u64 self;
+                                                                      metadata = metadata_T self }
+
+  predicate le_log_unit [@inline:trivial] (self: ()) (_2: ()) = true
+
+  meta "rewrite_def" predicate le_log_unit
+
+  predicate lt_log_unit [@inline:trivial] (self: ()) (_2: ()) = false
+
+  meta "rewrite_def" predicate lt_log_unit
+
+  predicate le_log_PtrDeepModel_T (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) =
+    UInt64.lt self.addr other.addr \/ self.addr = other.addr /\ le_log_unit self.metadata other.metadata
+
+  predicate lt_log_PtrDeepModel_T (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) =
+    UInt64.lt self.addr other.addr \/ self.addr = other.addr /\ lt_log_unit self.metadata other.metadata
+
+  function le_lt_log_PtrDeepModel_T (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) : ()
+
+  axiom le_lt_log_PtrDeepModel_T_spec:
+    forall self: t_PtrDeepModel_T, other: t_PtrDeepModel_T. le_log_PtrDeepModel_T self other
+      = (lt_log_PtrDeepModel_T self other \/ self = other)
+
+  function transitive_PtrDeepModel_T (x: t_PtrDeepModel_T) (y: t_PtrDeepModel_T) (z: t_PtrDeepModel_T) : ()
+
+  axiom transitive_PtrDeepModel_T_spec:
+    forall x: t_PtrDeepModel_T, y: t_PtrDeepModel_T, z: t_PtrDeepModel_T. lt_log_PtrDeepModel_T x y
+      -> lt_log_PtrDeepModel_T y z -> lt_log_PtrDeepModel_T x z
+
+  function irreflexive_PtrDeepModel_T (self: t_PtrDeepModel_T) : ()
+
+  axiom irreflexive_PtrDeepModel_T_spec: forall self: t_PtrDeepModel_T. not lt_log_PtrDeepModel_T self self
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let total_T (p: Opaque.ptr) (q: Opaque.ptr) (return (x: ())) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_4 <- lt_log_PtrDeepModel_T (deep_model_ptr_T p) (deep_model_ptr_T q) ] s1
+      | s1 = any [ br0 -> {_4 = false} (! bb2) | br1 -> {_4} (! bb7) ] ]
+    | bb2 = s0
+      [ s0 = [ &_7 <- deep_model_ptr_T p = deep_model_ptr_T q ] s1
+      | s1 = any [ br0 -> {_7 = false} (! bb4) | br1 -> {_7} (! bb7) ] ]
+    | bb4 = s0
+      [ s0 = [ &_10 <- lt_log_PtrDeepModel_T (deep_model_ptr_T q) (deep_model_ptr_T p) ] s1
+      | s1 = any [ br0 -> {_10 = false} (! bb6) | br1 -> {_10} (! bb7) ] ]
+    | bb7 = return {_ret}
+    | bb6 = {[@expl:panic requires false] false} any ]
+    [ & _ret: () = Any.any_l ()
+    | & p: Opaque.ptr = p
+    | & q: Opaque.ptr = q
+    | & _4: bool = Any.any_l ()
+    | & _7: bool = Any.any_l ()
+    | & _10: bool = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+end
+module M_unsize
+  use creusot.prelude.Opaque
+  use creusot.int.UInt64
+  use creusot.prelude.Any
+  use creusot.prelude.Ptr
+
+  function metadata_slice_u8 (_1: Opaque.ptr) : UInt64.t
+
+  function thin_ptr_slice_u8 [@inline:trivial] (self: Opaque.ptr) : Opaque.ptr = Opaque.thin self
+
+  meta "rewrite_def" function thin_ptr_slice_u8
+
+  function len_ptr_slice_u8 [@inline:trivial] (self: Opaque.ptr) : UInt64.t = metadata_slice_u8 self
+
+  meta "rewrite_def" function len_ptr_slice_u8
+
+  function slice_ptr_ext_ptr_slice_u8 (self: Opaque.ptr) (other: Opaque.ptr) : ()
+
+  axiom slice_ptr_ext_ptr_slice_u8_spec: forall self: Opaque.ptr, other: Opaque.ptr. thin_ptr_slice_u8 self
+          = thin_ptr_slice_u8 other
+        /\ len_ptr_slice_u8 self = len_ptr_slice_u8 other -> self = other
+
+  type t_PtrDeepModel_slice_u8 = { addr: UInt64.t; metadata: UInt64.t }
+
+  function deep_model_ptr_slice_u8 (self: Opaque.ptr) : t_PtrDeepModel_slice_u8 = { addr = Ptr.addr_logic_u64 self;
+                                                                                    metadata = metadata_slice_u8 self }
+
+  predicate le_log_PtrDeepModel_slice_u8 (self: t_PtrDeepModel_slice_u8) (other: t_PtrDeepModel_slice_u8) =
+    UInt64.lt self.addr other.addr \/ self.addr = other.addr /\ UInt64.le self.metadata other.metadata
+
+  predicate lt_log_PtrDeepModel_slice_u8 (self: t_PtrDeepModel_slice_u8) (other: t_PtrDeepModel_slice_u8) =
+    UInt64.lt self.addr other.addr \/ self.addr = other.addr /\ UInt64.lt self.metadata other.metadata
+
+  function le_lt_log_PtrDeepModel_slice_u8 (self: t_PtrDeepModel_slice_u8) (other: t_PtrDeepModel_slice_u8) : ()
+
+  axiom le_lt_log_PtrDeepModel_slice_u8_spec:
+    forall self: t_PtrDeepModel_slice_u8, other: t_PtrDeepModel_slice_u8. le_log_PtrDeepModel_slice_u8 self other
+      = (lt_log_PtrDeepModel_slice_u8 self other \/ self = other)
+
+  function transitive_PtrDeepModel_slice_u8 (x: t_PtrDeepModel_slice_u8) (y: t_PtrDeepModel_slice_u8) (z: t_PtrDeepModel_slice_u8) : ()
+
+  axiom transitive_PtrDeepModel_slice_u8_spec:
+    forall x: t_PtrDeepModel_slice_u8, y: t_PtrDeepModel_slice_u8, z: t_PtrDeepModel_slice_u8. lt_log_PtrDeepModel_slice_u8 x y
+      -> lt_log_PtrDeepModel_slice_u8 y z -> lt_log_PtrDeepModel_slice_u8 x z
+
+  function irreflexive_PtrDeepModel_slice_u8 (self: t_PtrDeepModel_slice_u8) : ()
+
+  axiom irreflexive_PtrDeepModel_slice_u8_spec:
+    forall self: t_PtrDeepModel_slice_u8. not lt_log_PtrDeepModel_slice_u8 self self
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let unsize (p: Opaque.ptr) (return (x: ())) = (! bb0
+    [ bb0 = s0
+      [ s0 = any
+        [ any_ (_ptr: Opaque.ptr) -> (! -{Opaque.thin _ptr = p}-
+          -{metadata_slice_u8 _ptr = (4: UInt64.t)}-
+          [ &q <- _ptr ] s1) ]
+      | s1 = [ &_5 <- p ] s2
+      | s2 = any
+        [ any_ (_ptr: Opaque.ptr) -> (! -{Opaque.thin _ptr = _5}-
+          -{metadata_slice_u8 _ptr = (2: UInt64.t)}-
+          [ &r <- _ptr ] s3) ]
+      | s3 = {[@expl:assertion] len_ptr_slice_u8 q = (4: UInt64.t) /\ len_ptr_slice_u8 r = (2: UInt64.t)} s4
+      | s4 = {[@expl:assertion] thin_ptr_slice_u8 q = p} s5
+      | s5 = [ &_16 <- deep_model_ptr_slice_u8 q <> deep_model_ptr_slice_u8 r ] s6
+      | s6 = any [ br0 -> {_16 = false} (! bb2) | br1 -> {_16} (! bb1) ] ]
+    | bb1 = s0
+      [ s0 = [ &_21 <- lt_log_PtrDeepModel_slice_u8 (deep_model_ptr_slice_u8 r) (deep_model_ptr_slice_u8 q) ] s1
+      | s1 = any [ br0 -> {_21 = false} (! bb4) | br1 -> {_21} (! bb3) ] ]
+    | bb3 = return {_ret}
+    | bb4 = {[@expl:panic requires false] false} any
+    | bb2 = {[@expl:panic requires false] false} any ]
+    [ & _ret: () = Any.any_l ()
+    | & p: Opaque.ptr = p
+    | & q: Opaque.ptr = Any.any_l ()
+    | & r: Opaque.ptr = Any.any_l ()
+    | & _5: Opaque.ptr = Any.any_l ()
+    | & _16: bool = Any.any_l ()
+    | & _21: bool = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+end
+module M_unsize_mut
+  use creusot.prelude.Opaque
+  use creusot.prelude.Any
+  use creusot.int.UInt64
+
+  function metadata_slice_T (_1: Opaque.ptr) : UInt64.t
+
+  constant const_N : UInt64.t
+
+  function thin_ptr_slice_T [@inline:trivial] (self: Opaque.ptr) : Opaque.ptr = Opaque.thin self
+
+  meta "rewrite_def" function thin_ptr_slice_T
+
+  function len_ptr_slice_T [@inline:trivial] (self: Opaque.ptr) : UInt64.t = metadata_slice_T self
+
+  meta "rewrite_def" function len_ptr_slice_T
+
+  function slice_ptr_ext_ptr_slice_T (self: Opaque.ptr) (other: Opaque.ptr) : ()
+
+  axiom slice_ptr_ext_ptr_slice_T_spec: forall self: Opaque.ptr, other: Opaque.ptr. thin_ptr_slice_T self
+          = thin_ptr_slice_T other
+        /\ len_ptr_slice_T self = len_ptr_slice_T other -> self = other
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let unsize_mut_T (p: Opaque.ptr) (return (x: Opaque.ptr)) = (! bb0
+    [ bb0 = s0
+      [ s0 = any
+        [ any_ (_ptr: Opaque.ptr) -> (! -{Opaque.thin _ptr = p}-
+          -{metadata_slice_T _ptr = const_N}-
+          [ &_ret <- _ptr ] s1) ]
+      | s1 = return {_ret} ] ] [ & _ret: Opaque.ptr = Any.any_l () | & p: Opaque.ptr = p ])
+    [ return (result: Opaque.ptr) ->
+    {[@stop_split] [@expl:unsize_mut_T ensures] ([@stop_split] [@expl:unsize_mut ensures #0] len_ptr_slice_T result
+        = const_N)
+      /\ ([@stop_split] [@expl:unsize_mut ensures #1] thin_ptr_slice_T result = p)}
+      (! return {result}) ]
+end

@@ -1,7 +1,12 @@
 module M_inc_max_3
-  use creusot.int.UInt32
   use creusot.prelude.MutBorrow
+  use creusot.int.UInt32
   use creusot.prelude.Any
+  use int.Int
+
+  function deep_model_u32 [@inline:trivial] (self: UInt32.t) : int = UInt32.t'int self
+
+  meta "rewrite_def" function deep_model_u32
 
   let swap (mma: MutBorrow.t (MutBorrow.t UInt32.t)) (mmb: MutBorrow.t (MutBorrow.t UInt32.t)) (return (x: ())) = any
     [ return (result: ()) -> {[@stop_split] [@expl:swap ensures] mma.final = mmb.current /\ mmb.final = mma.current}
@@ -24,7 +29,7 @@ module M_inc_max_3
     /\ UInt32.le mb.current (1000000: UInt32.t) /\ UInt32.le mc.current (1000000: UInt32.t)}
     (! bb0
     [ bb0 = s0
-      [ s0 = [ &_13 <- UInt32.lt ma.current mb.current ] s1
+      [ s0 = [ &_13 <- Int.(<) (deep_model_u32 ma.current) (deep_model_u32 mb.current) ] s1
       | s1 = any [ br0 -> {_13 = false} (! bb4) | br1 -> {_13} (! bb1) ] ]
     | bb1 = s0
       [ s0 = MutBorrow.borrow_mut <MutBorrow.t UInt32.t> {ma}
@@ -42,7 +47,7 @@ module M_inc_max_3
       | s6 = -{resolve_refmut_refmut_u32 _18}- s7
       | s7 = bb4 ]
     | bb4 = s0
-      [ s0 = [ &_22 <- UInt32.lt mb.current mc.current ] s1
+      [ s0 = [ &_22 <- Int.(<) (deep_model_u32 mb.current) (deep_model_u32 mc.current) ] s1
       | s1 = any [ br0 -> {_22 = false} (! bb7) | br1 -> {_22} (! bb5) ] ]
     | bb5 = s0
       [ s0 = MutBorrow.borrow_mut <MutBorrow.t UInt32.t> {mb}
@@ -62,7 +67,7 @@ module M_inc_max_3
       | s8 = bb8 ]
     | bb7 = s0 [ s0 = -{resolve_refmut_u32 mc}- s1 | s1 = bb8 ]
     | bb8 = s0
-      [ s0 = [ &_31 <- UInt32.lt ma.current mb.current ] s1
+      [ s0 = [ &_31 <- Int.(<) (deep_model_u32 ma.current) (deep_model_u32 mb.current) ] s1
       | s1 = any [ br0 -> {_31 = false} (! bb12) | br1 -> {_31} (! bb9) ] ]
     | bb9 = s0
       [ s0 = MutBorrow.borrow_mut <MutBorrow.t UInt32.t> {ma}
@@ -128,6 +133,10 @@ module M_test_inc_max_3
 
   meta "rewrite_def" predicate resolve_refmut_u32
 
+  function deep_model_u32 [@inline:trivial] (self: UInt32.t) : int = UInt32.t'int self
+
+  meta "rewrite_def" function deep_model_u32
+
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
@@ -153,10 +162,14 @@ module M_test_inc_max_3
       | s7 = -{resolve_refmut_u32 _14}- s8
       | s8 = -{resolve_refmut_u32 _12}- s9
       | s9 = -{resolve_refmut_u32 _10}- s10
-      | s10 = [ &_16 <- a <> b ] s11
+      | s10 = [ &_16 <- deep_model_u32 a <> deep_model_u32 b ] s11
       | s11 = any [ br0 -> {_16 = false} (! bb8) | br1 -> {_16} (! bb2) ] ]
-    | bb2 = s0 [ s0 = [ &_19 <- b <> c ] s1 | s1 = any [ br0 -> {_19 = false} (! bb8) | br1 -> {_19} (! bb3) ] ]
-    | bb3 = s0 [ s0 = [ &_22 <- c <> a ] s1 | s1 = any [ br0 -> {_22 = false} (! bb8) | br1 -> {_22} (! bb4) ] ]
+    | bb2 = s0
+      [ s0 = [ &_19 <- deep_model_u32 b <> deep_model_u32 c ] s1
+      | s1 = any [ br0 -> {_19 = false} (! bb8) | br1 -> {_19} (! bb3) ] ]
+    | bb3 = s0
+      [ s0 = [ &_22 <- deep_model_u32 c <> deep_model_u32 a ] s1
+      | s1 = any [ br0 -> {_22 = false} (! bb8) | br1 -> {_22} (! bb4) ] ]
     | bb4 = return {_ret}
     | bb8 = {[@expl:panic requires false] false} any ]
     [ & _ret: () = Any.any_l ()

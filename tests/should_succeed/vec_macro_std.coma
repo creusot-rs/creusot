@@ -657,6 +657,10 @@ module M_in_loop
 
   meta "rewrite_def" predicate well_founded_relation_Int
 
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   type t_MaybeUninit_array_usize_2
 
   type t_Option_array_usize_2 = None | Some (Slice64.array UInt64.t)
@@ -739,7 +743,8 @@ module M_in_loop
         bb1invariant
       | bb1invariant = {[@expl:loop invariant] UInt64.t'int i <= UInt64.t'int n}
         (! [ &variant_old_bb1 <- UInt64.t'int n - UInt64.t'int i ] s0)
-        [ s0 = [ &_14 <- UInt64.lt i n ] s1 | s1 = any [ br0 -> {_14 = false} (! bb10) | br1 -> {_14} (! bb3) ] ]
+        [ s0 = [ &_14 <- Int.(<) (deep_model_usize i) (deep_model_usize n) ] s1
+        | s1 = any [ br0 -> {_14 = false} (! bb10) | br1 -> {_14} (! bb3) ] ]
         [ bb3 = s0
           [ s0 = new_uninit_array_usize_2 (fun (_x: t_MaybeUninit_array_usize_2) -> [ &_19 <- _x ] s1)
           | s1 = any

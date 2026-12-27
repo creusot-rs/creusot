@@ -509,6 +509,10 @@ module M_index_mut_array
   use seq.Seq
   use int.Int
 
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   type t_T
 
   predicate inv_T (_1: t_T)
@@ -577,7 +581,7 @@ module M_index_mut_array
     (! bb0
     [ bb0 = s0
       [ s0 = [ &_6 <- 12: UInt64.t ] s1
-      | s1 = [ &_7 <- UInt64.lt _6 (31: UInt64.t) ] s2
+      | s1 = [ &_7 <- Int.(<) (deep_model_usize _6) (deep_model_usize (31: UInt64.t)) ] s2
       | s2 = {[@expl:index in bounds] _7} s3
       | s3 = Slice64.get <t_T> {v.current} {_6}
           (fun (r: t_T) ->
@@ -622,6 +626,10 @@ module M_index_mut_slice
   use creusot.prelude.Any
   use seq.Seq
   use int.Int
+
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
 
   type t_T
 
@@ -692,7 +700,7 @@ module M_index_mut_slice
       | s1 = Opaque.fresh_ptr
           (fun (_ptr: Opaque.ptr) -> -{Slice64.slice_ptr_len _ptr = Slice64.length v.current}- [ &_9 <- _ptr ] s2)
       | s2 = [ &_10 <- Slice64.slice_ptr_len _9 ] s3
-      | s3 = [ &_11 <- UInt64.lt _8 _10 ] s4
+      | s3 = [ &_11 <- Int.(<) (deep_model_usize _8) (deep_model_usize _10) ] s4
       | s4 = {[@expl:index in bounds] _11} s5
       | s5 = Slice64.get <t_T> {v.current} {_8}
           (fun (r: t_T) ->
@@ -1585,6 +1593,10 @@ module M_shallow_borrow_no_gen
         end}
       any) ]
 
+  function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
+
+  meta "rewrite_def" function deep_model_i32
+
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
@@ -1600,7 +1612,7 @@ module M_shallow_borrow_no_gen
       [ s0 = elim_Some {x.current} (fun (r0: Int32.t) -> [ &inner <- r0 ] s1)
       | s1 = [ &inner'0 <- inner ] s2
       | s2 = -{resolve_refmut_Option_i32 x}- s3
-      | s3 = [ &_8 <- inner'0 = (2: Int32.t) ] s4
+      | s3 = [ &_8 <- deep_model_i32 inner'0 = deep_model_i32 (2: Int32.t) ] s4
       | s4 = any [ br0 -> {_8 = false} (! bb6) | br1 -> {_8} (! bb4) ] ]
     | bb4 = s0 [ s0 = {[@expl:assertion] _r = x} s1 | s1 = return {_ret} ]
     | bb6 = return {_ret} ]

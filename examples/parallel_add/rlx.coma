@@ -1685,6 +1685,10 @@ module M_parallel_add
           end)}
       (! return {result}) ]
 
+  function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
+
+  meta "rewrite_def" function deep_model_i32
+
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
@@ -1848,7 +1852,7 @@ module M_parallel_add
         | s85 = new_Perm_AtomicI32 {inv'0.perm} (fun (_x: t_Perm_AtomicI32) -> [ &perm'1 <- _x ] s86)
         | s86 = into_inner {atomic} {perm'1} (fun (_x: tup2_i32_Ghost_SyncView) -> [ &_94 <- _x ] s87)
         | s87 = [ &n <- _94.f0'9 ] s88
-        | s88 = [ &_98 <- n = (4: Int32.t) ] s89
+        | s88 = [ &_98 <- deep_model_i32 n = deep_model_i32 (4: Int32.t) ] s89
         | s89 = any [ br0 -> {_98 = false} (! bb50) | br1 -> {_98} (! bb49) ] ]
       | bb49 = return {_ret}
       | bb50 = {[@expl:panic requires false] false} any ]

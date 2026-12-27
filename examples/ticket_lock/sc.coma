@@ -2624,6 +2624,10 @@ module M_impl_TicketLock_T__lock (* TicketLock<T> *)
     [ return (result: UInt32.t) -> {[@stop_split] [@expl:val_load ensures] result = val_load_AtomicU32'0 self}
       (! return {result}) ]
 
+  function deep_model_u32 [@inline:trivial] (self: UInt32.t) : int = UInt32.t'int self
+
+  meta "rewrite_def" function deep_model_u32
+
   predicate invariant_refmut_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T [@inline:trivial] (self: MutBorrow.t t_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T) =
     inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self.current
     /\ inv_Ghost_Option_Guarded_FullBorrow_Perm_PCell_T_WardGuard_PCell_T self.final
@@ -2899,7 +2903,7 @@ module M_impl_TicketLock_T__lock (* TicketLock<T> *)
       [ s0 = [ &_6 <- inner_inv'0.current.now_serving_perm'0 ] s1
       | s1 = shoot_load_AtomicU32'0 {self.current.c0'2} {_6} (fun (_x: ()) -> [ &_3 <- _x ] s2)
       | s2 = val_load_AtomicU32'1 {self.current.c0'2} (fun (_x: UInt32.t) -> [ &_9 <- _x ] s3)
-      | s3 = [ &_8 <- _9 <> self.current.c1'2 ] s4
+      | s3 = [ &_8 <- deep_model_u32 _9 <> deep_model_u32 self.current.c1'2 ] s4
       | s4 = any [ br0 -> {_8 = false} (! bb4) | br1 -> {_8} (! bb3) ] ]
     | bb3 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_refmut_TicketLockInv_T inner_inv'0} any) ]
@@ -3388,7 +3392,7 @@ module M_impl_TicketLock_T__lock (* TicketLock<T> *)
         | s5 = __new_closure9 {_41} (fun (_x: t_FnGhostWrapper_closure9) -> [ &_40 <- _x ] s6)
         | s6 = new_FnGhostWrapper_closure9 {_40} (fun (_x: t_FnGhostWrapper_closure9) -> [ &_39 <- _x ] s7)
         | s7 = load_FnGhostWrapper_closure9 {self.now_serving} {_38} {_39} (fun (_x: UInt32.t) -> [ &_36 <- _x ] s8)
-        | s8 = [ &_35 <- _36 <> ticket ] s9
+        | s8 = [ &_35 <- deep_model_u32 _36 <> deep_model_u32 ticket ] s9
         | s9 = any [ br0 -> {_35 = false} (! bb12) | br1 -> {_35} (! bb6) ] ] ]
     | bb12 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_Ghost_Option_Fragment_FMap_Int_Excl_unit ticket_own} any) ]

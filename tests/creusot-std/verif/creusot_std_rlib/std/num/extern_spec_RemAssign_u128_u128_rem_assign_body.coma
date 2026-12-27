@@ -4,6 +4,10 @@ use creusot.prelude.MutBorrow
 use int.ComputerDivision
 use int.Int
 
+function deep_model_u128 [@inline:trivial] (self: UInt128.t) : int = UInt128.t'int self
+
+meta "rewrite_def" function deep_model_u128
+
 predicate resolve_refmut_u128 [@inline:trivial] (_1: MutBorrow.t UInt128.t) = _1.final = _1.current
 
 meta "rewrite_def" predicate resolve_refmut_u128
@@ -22,7 +26,7 @@ let extern_spec_RemAssign_u128_u128_rem_assign_body (self_: MutBorrow.t UInt128.
   (! bb0
   [ bb0 = s0
     [ s0 = [ &_11 <- rhs ] s1
-    | s1 = [ &_12 <- _11 = (0: UInt128.t) ] s2
+    | s1 = [ &_12 <- deep_model_u128 _11 = deep_model_u128 (0: UInt128.t) ] s2
     | s2 = {[@expl:remainder by zero] not _12} s3
     | s3 = UInt128.rem {self_.current} {_11} (fun (_x: UInt128.t) -> [ &self_ <- { self_ with current = _x } ] s4)
     | s4 = -{resolve_refmut_u128 self_}- s5

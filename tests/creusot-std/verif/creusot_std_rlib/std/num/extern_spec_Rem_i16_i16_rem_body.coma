@@ -4,6 +4,10 @@ use creusot.prelude.Any
 use int.ComputerDivision
 use int.Int
 
+function deep_model_i16 [@inline:trivial] (self: Int16.t) : int = Int16.to_int self
+
+meta "rewrite_def" function deep_model_i16
+
 constant const_MIN: Int16.t = -32768: Int16.t
 
 meta "compute_max_steps" 1000000
@@ -20,10 +24,10 @@ let extern_spec_Rem_i16_i16_rem_body (self_: Int16.t) (rhs: Int16.t) (return (x:
   [ bb0 = s0
     [ s0 = [ &_11 <- self_ ] s1
     | s1 = [ &_12 <- rhs ] s2
-    | s2 = [ &_13 <- _12 = (0: Int16.t) ] s3
+    | s2 = [ &_13 <- deep_model_i16 _12 = deep_model_i16 (0: Int16.t) ] s3
     | s3 = {[@expl:remainder by zero] not _13} s4
-    | s4 = [ &_14 <- _12 = (-1: Int16.t) ] s5
-    | s5 = [ &_15 <- _11 = (-32768: Int16.t) ] s6
+    | s4 = [ &_14 <- deep_model_i16 _12 = deep_model_i16 (-1: Int16.t) ] s5
+    | s5 = [ &_15 <- deep_model_i16 _11 = deep_model_i16 (-32768: Int16.t) ] s6
     | s6 = [ &_16 <- Bool.bw_and _14 _15 ] s7
     | s7 = {[@expl:Rem overflow] not _16} s8
     | s8 = Int16.rem {_11} {_12} (fun (_x: Int16.t) -> [ &_ret <- _x ] s9)

@@ -16,6 +16,10 @@ module M_f
 
   meta "rewrite_def" predicate resolve_refmut_i32
 
+  function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
+
+  meta "rewrite_def" function deep_model_i32
+
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
@@ -37,7 +41,7 @@ module M_f
       | s8 = -{resolve_refmut_i32 _5}- s9
       | s9 = Int32.add {x.current} {5: Int32.t} (fun (_x: Int32.t) -> [ &x <- { x with current = _x } ] s10)
       | s10 = -{resolve_refmut_i32 x}- s11
-      | s11 = [ &_9 <- a = (15: Int32.t) ] s12
+      | s11 = [ &_9 <- deep_model_i32 a = deep_model_i32 (15: Int32.t) ] s12
       | s12 = any [ br0 -> {_9 = false} (! bb3) | br1 -> {_9} (! bb2) ] ]
     | bb2 = return {_ret}
     | bb3 = {[@expl:panic requires false] false} any ]

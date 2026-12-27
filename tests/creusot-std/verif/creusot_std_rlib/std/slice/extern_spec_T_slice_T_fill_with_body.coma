@@ -48,6 +48,10 @@ let len_T (self: Slice64.slice t_T) (return (x: UInt64.t)) =
     = UInt64.t'int result}
     (! return {result}) ]
 
+function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+meta "rewrite_def" function deep_model_usize
+
 type t_F
 
 predicate postcondition_once_F (self: t_F) (args: ()) (result: t_T)
@@ -183,7 +187,7 @@ let extern_spec_T__slice_T_fill_with_body_T (self_: MutBorrow.t (Slice64.slice t
         -> postcondition_mut_F (Seq.get _hist j) () (Seq.get _hist (j + 1)) (Seq.get (Slice64.view self_.current) j)}
       (! s0)
       [ s0 = len_T {self_.current} (fun (_x: UInt64.t) -> [ &_49 <- _x ] s1)
-      | s1 = [ &_47 <- UInt64.lt i _49 ] s2
+      | s1 = [ &_47 <- Int.(<) (deep_model_usize i) (deep_model_usize _49) ] s2
       | s2 = any [ br0 -> {_47 = false} (! bb15) | br1 -> {_47} (! bb7) ] ]
       [ bb7 = s0
         [ s0 = [ &_e <- index_Seq_T (Slice64.view self_.current) { end' = UInt64.t'int i } ] s1
@@ -200,7 +204,7 @@ let extern_spec_T__slice_T_fill_with_body_T (self_: MutBorrow.t (Slice64.slice t
               -{Slice64.slice_ptr_len _ptr = Slice64.length self_.current}-
               [ &_63 <- _ptr ] s6)
         | s6 = [ &_64 <- Slice64.slice_ptr_len _63 ] s7
-        | s7 = [ &_65 <- UInt64.lt _62 _64 ] s8
+        | s7 = [ &_65 <- Int.(<) (deep_model_usize _62) (deep_model_usize _64) ] s8
         | s8 = {[@expl:index in bounds] _65} s9
         | s9 = s10 [ _ck -> (! {[@expl:type invariant] inv_T (index_slice_T self_.current _62)} any) ]
         | s10 = -{resolve_T (index_slice_T self_.current _62)}- s11

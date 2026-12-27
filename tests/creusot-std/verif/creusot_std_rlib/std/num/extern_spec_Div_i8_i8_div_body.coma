@@ -4,6 +4,10 @@ use creusot.prelude.Any
 use int.ComputerDivision
 use int.Int
 
+function deep_model_i8 [@inline:trivial] (self: Int8.t) : int = Int8.to_int self
+
+meta "rewrite_def" function deep_model_i8
+
 constant const_MIN: Int8.t = -128: Int8.t
 
 meta "compute_max_steps" 1000000
@@ -19,10 +23,10 @@ let extern_spec_Div_i8_i8_div_body (self_: Int8.t) (rhs: Int8.t) (return (x: Int
   [ bb0 = s0
     [ s0 = [ &_11 <- self_ ] s1
     | s1 = [ &_12 <- rhs ] s2
-    | s2 = [ &_13 <- _12 = (0: Int8.t) ] s3
+    | s2 = [ &_13 <- deep_model_i8 _12 = deep_model_i8 (0: Int8.t) ] s3
     | s3 = {[@expl:division by zero] not _13} s4
-    | s4 = [ &_14 <- _12 = (-1: Int8.t) ] s5
-    | s5 = [ &_15 <- _11 = (-128: Int8.t) ] s6
+    | s4 = [ &_14 <- deep_model_i8 _12 = deep_model_i8 (-1: Int8.t) ] s5
+    | s5 = [ &_15 <- deep_model_i8 _11 = deep_model_i8 (-128: Int8.t) ] s6
     | s6 = [ &_16 <- Bool.bw_and _14 _15 ] s7
     | s7 = {[@expl:Div overflow] not _16} s8
     | s8 = Int8.div {_11} {_12} (fun (_x: Int8.t) -> [ &_ret <- _x ] s9)

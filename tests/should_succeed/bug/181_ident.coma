@@ -3,6 +3,10 @@ module M_max_usize
   use creusot.prelude.Any
   use int.Int
 
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   function max_int (a: int) (b: int) : int = if a < b then b else a
 
   meta "compute_max_steps" 1000000
@@ -10,7 +14,9 @@ module M_max_usize
   meta "select_lsinst" "all"
 
   let max_usize (a: UInt64.t) (b: UInt64.t) (return (x: UInt64.t)) = (! bb0
-    [ bb0 = s0 [ s0 = [ &_6 <- UInt64.lt a b ] s1 | s1 = any [ br0 -> {_6 = false} (! bb2) | br1 -> {_6} (! bb1) ] ]
+    [ bb0 = s0
+      [ s0 = [ &_6 <- Int.(<) (deep_model_usize a) (deep_model_usize b) ] s1
+      | s1 = any [ br0 -> {_6 = false} (! bb2) | br1 -> {_6} (! bb1) ] ]
     | bb1 = s0 [ s0 = [ &_ret <- b ] s1 | s1 = return {_ret} ]
     | bb2 = s0 [ s0 = [ &_ret <- a ] s1 | s1 = return {_ret} ] ]
     [ & _ret: UInt64.t = Any.any_l () | & a: UInt64.t = a | & b: UInt64.t = b | & _6: bool = Any.any_l () ])

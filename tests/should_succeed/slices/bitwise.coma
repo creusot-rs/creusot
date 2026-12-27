@@ -11,6 +11,10 @@ module M_all_ldz
       = UInt64BW.t'int result}
       (! return {result}) ]
 
+  function deep_model_usize [@inline:trivial] (self: UInt64BW.t) : int = UInt64BW.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   constant const_BITS: UInt32BW.t = 64: UInt32BW.t
 
   function shr_u64 [@inline:trivial] (self: UInt64BW.t) (rhs: UInt32BW.t) : UInt64BW.t =
@@ -36,6 +40,10 @@ module M_all_ldz
     [ return (result: UInt32BW.t) -> {[@stop_split] [@expl:leading_zeros ensures] result = leading_zeros_u64 self}
       (! return {result}) ]
 
+  function deep_model_u32 [@inline:trivial] (self: UInt32BW.t) : int = UInt32BW.t'int self
+
+  meta "rewrite_def" function deep_model_u32
+
   predicate inv_Seq_u64 [@inline:trivial] (_1: Seq.seq UInt64BW.t) = true
 
   meta "rewrite_def" predicate inv_Seq_u64
@@ -60,15 +68,15 @@ module M_all_ldz
           -> UInt32BW.lt (leading_zeros_u64 (Seq.get (Slice64BW.view values) j)) max}
         (! s0)
         [ s0 = len_u64 {values} (fun (_x: UInt64BW.t) -> [ &_16 <- _x ] s1)
-        | s1 = [ &_14 <- UInt64BW.lt i _16 ] s2
+        | s1 = [ &_14 <- Int.(<) (deep_model_usize i) (deep_model_usize _16) ] s2
         | s2 = any [ br0 -> {_14 = false} (! bb9) | br1 -> {_14} (! bb4) ] ]
         [ bb4 = s0
           [ s0 = [ &_23 <- i ] s1
-          | s1 = [ &_24 <- UInt64BW.lt _23 (25: UInt64BW.t) ] s2
+          | s1 = [ &_24 <- Int.(<) (deep_model_usize _23) (deep_model_usize (25: UInt64BW.t)) ] s2
           | s2 = {[@expl:index in bounds] _24} s3
           | s3 = Slice64BW.get <UInt64BW.t> {values} {_23} (fun (r: UInt64BW.t) -> [ &_22 <- r ] s4)
           | s4 = leading_zeros {_22} (fun (_x: UInt32BW.t) -> [ &_21 <- _x ] s5)
-          | s5 = [ &_20 <- UInt32BW.ge _21 max ] s6
+          | s5 = [ &_20 <- Int.(<=) (deep_model_u32 max) (deep_model_u32 _21) ] s6
           | s6 = any [ br0 -> {_20 = false} (! bb8) | br1 -> {_20} (! bb7) ] ]
         | bb8 = s0 [ s0 = UInt64BW.add {i} {1: UInt64BW.t} (fun (_x: UInt64BW.t) -> [ &i <- _x ] s1) | s1 = bb1 ] ] ]
     | bb7 = s0 [ s0 = [ &_ret <- false ] s1 | s1 = return {_ret} ]
@@ -102,6 +110,10 @@ module M_boolvec_to_bitvec
       = UInt64BW.t'int result}
       (! return {result}) ]
 
+  function deep_model_usize [@inline:trivial] (self: UInt64BW.t) : int = UInt64BW.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   predicate resolve_refmut_u64 [@inline:trivial] (_1: MutBorrow.t UInt64BW.t) = _1.final = _1.current
 
   meta "rewrite_def" predicate resolve_refmut_u64
@@ -121,12 +133,12 @@ module M_boolvec_to_bitvec
           = Seq.get (Slice64BW.view boolvec) (UInt64BW.t'int j)}
         (! s0)
         [ s0 = len_bool {boolvec} (fun (_x: UInt64BW.t) -> [ &_17 <- _x ] s1)
-        | s1 = [ &_15 <- UInt64BW.lt i _17 ] s2
+        | s1 = [ &_15 <- Int.(<) (deep_model_usize i) (deep_model_usize _17) ] s2
         | s2 = any [ br0 -> {_15 = false} (! bb9) | br1 -> {_15} (! bb4) ] ]
         [ bb4 = s0
           [ s0 = [ &_21 <- i ] s1
           | s1 = [ &_22 <- Slice64BW.length boolvec ] s2
-          | s2 = [ &_23 <- UInt64BW.lt _21 _22 ] s3
+          | s2 = [ &_23 <- Int.(<) (deep_model_usize _21) (deep_model_usize _22) ] s3
           | s3 = {[@expl:index in bounds] _23} s4
           | s4 = Slice64BW.get <bool> {boolvec} {_21} (fun (r: bool) -> [ &_20 <- r ] s5)
           | s5 = any [ br0 -> {_20 = false} (! bb7) | br1 -> {_20} (! bb6) ] ]

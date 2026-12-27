@@ -240,6 +240,10 @@ module M_closure_fn
     {[@stop_split] [@expl:call_with_one ensures] postcondition_closure0 f (1: Int32.t) result}
       (! return {result}) ]
 
+  function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
+
+  meta "rewrite_def" function deep_model_i32
+
   predicate postcondition_mut_closure0 (self: ()) (args: Int32.t) (result_state: ()) (result: Int32.t) =
     let x = args in closure0'post'return self x result /\ self = result_state
 
@@ -276,7 +280,7 @@ module M_closure_fn
     [ bb0 = s0
       [ s0 = [ &f <- () ] s1
       | s1 = call_with_one_closure0 {f} (fun (_x: Int32.t) -> [ &_4 <- _x ] s2)
-      | s2 = [ &_3 <- _4 = (2: Int32.t) ] s3
+      | s2 = [ &_3 <- deep_model_i32 _4 = deep_model_i32 (2: Int32.t) ] s3
       | s3 = any [ br0 -> {_3 = false} (! bb3) | br1 -> {_3} (! bb2) ] ]
     | bb2 = s0
       [ s0 = MutBorrow.borrow_mut <()> {f} (fun (_bor: MutBorrow.t ()) -> [ &_11 <- _bor ] [ &f <- _bor.final ] s1)
@@ -284,11 +288,11 @@ module M_closure_fn
           (fun (_bor: MutBorrow.t ()) -> [ &_10 <- _bor ] [ &_11 <- { _11 with current = _bor.final } ] s2)
       | s2 = call_with_one_mut_closure0 {_10} (fun (_x: Int32.t) -> [ &_9 <- _x ] s3)
       | s3 = -{resolve_refmut_closure0 _11}- s4
-      | s4 = [ &_8 <- _9 = (2: Int32.t) ] s5
+      | s4 = [ &_8 <- deep_model_i32 _9 = deep_model_i32 (2: Int32.t) ] s5
       | s5 = any [ br0 -> {_8 = false} (! bb6) | br1 -> {_8} (! bb5) ] ]
     | bb5 = s0
       [ s0 = call_with_one_once_closure0 {f} (fun (_x: Int32.t) -> [ &_15 <- _x ] s1)
-      | s1 = [ &_14 <- _15 = (2: Int32.t) ] s2
+      | s1 = [ &_14 <- deep_model_i32 _15 = deep_model_i32 (2: Int32.t) ] s2
       | s2 = any [ br0 -> {_14 = false} (! bb9) | br1 -> {_14} (! bb8) ] ]
     | bb8 = return {_ret}
     | bb9 = {[@expl:panic requires false] false} any
@@ -352,6 +356,10 @@ module M_closure_fn_mut
     {[@stop_split] [@expl:call_with_one_mut ensures] postcondition_mut_closure0 f.current (1: Int32.t) f.final result}
       (! return {result}) ]
 
+  function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
+
+  meta "rewrite_def" function deep_model_i32
+
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
 
   meta "rewrite_def" predicate resolve_refmut_i32
@@ -390,14 +398,15 @@ module M_closure_fn_mut
           (fun (_bor: MutBorrow.t closure0) -> [ &_7 <- _bor ] [ &_8 <- { _8 with current = _bor.final } ] s5)
       | s5 = call_with_one_mut_closure0 {_7} (fun (_x: Int32.t) -> [ &_6 <- _x ] s6)
       | s6 = -{resolve_refmut_closure0 _8}- s7
-      | s7 = [ &_5 <- _6 = (1: Int32.t) ] s8
+      | s7 = [ &_5 <- deep_model_i32 _6 = deep_model_i32 (1: Int32.t) ] s8
       | s8 = any [ br0 -> {_5 = false} (! bb3) | br1 -> {_5} (! bb2) ] ]
     | bb2 = s0
       [ s0 = call_with_one_once_closure0 {f} (fun (_x: Int32.t) -> [ &_12 <- _x ] s1)
-      | s1 = [ &_11 <- _12 = (2: Int32.t) ] s2
+      | s1 = [ &_11 <- deep_model_i32 _12 = deep_model_i32 (2: Int32.t) ] s2
       | s2 = any [ br0 -> {_11 = false} (! bb6) | br1 -> {_11} (! bb5) ] ]
     | bb5 = s0
-      [ s0 = [ &_16 <- y = (2: Int32.t) ] s1 | s1 = any [ br0 -> {_16 = false} (! bb8) | br1 -> {_16} (! bb7) ] ]
+      [ s0 = [ &_16 <- deep_model_i32 y = deep_model_i32 (2: Int32.t) ] s1
+      | s1 = any [ br0 -> {_16 = false} (! bb8) | br1 -> {_16} (! bb7) ] ]
     | bb7 = return {_ret}
     | bb8 = {[@expl:panic requires false] false} any
     | bb6 = {[@expl:panic requires false] false} any
@@ -453,6 +462,10 @@ module M_closure_fn_once
     {[@stop_split] [@expl:call_with_one_once ensures] postcondition_once_closure0 f (1: Int32.t) result}
       (! return {result}) ]
 
+  function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
+
+  meta "rewrite_def" function deep_model_i32
+
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
@@ -463,10 +476,11 @@ module M_closure_fn_once
       | s1 = [ &z <- 0: Int32.t ] s2
       | s2 = [ &f <- { c0 = y; c1 = z } ] s3
       | s3 = call_with_one_once_closure0 {f} (fun (_x: Int32.t) -> [ &_6 <- _x ] s4)
-      | s4 = [ &_5 <- _6 = (3: Int32.t) ] s5
+      | s4 = [ &_5 <- deep_model_i32 _6 = deep_model_i32 (3: Int32.t) ] s5
       | s5 = any [ br0 -> {_5 = false} (! bb4) | br1 -> {_5} (! bb3) ] ]
     | bb3 = s0
-      [ s0 = [ &_10 <- z = (0: Int32.t) ] s1 | s1 = any [ br0 -> {_10 = false} (! bb6) | br1 -> {_10} (! bb8) ] ]
+      [ s0 = [ &_10 <- deep_model_i32 z = deep_model_i32 (0: Int32.t) ] s1
+      | s1 = any [ br0 -> {_10 = false} (! bb6) | br1 -> {_10} (! bb8) ] ]
     | bb8 = return {_ret}
     | bb6 = {[@expl:panic requires false] false} any
     | bb4 = {[@expl:panic requires false] false} any ]

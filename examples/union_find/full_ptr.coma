@@ -161,6 +161,10 @@ module M_example
     any
     [ return (result: Int32.t) -> {[@stop_split] [@expl:get ensures] result = payload_i32 uf elem} (! return {result}) ]
 
+  function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
+
+  meta "rewrite_def" function deep_model_i32
+
   predicate domain_unchanged_i32 (self: MutBorrow.t t_UnionFind_i32) = domain_i32 self.current = domain_i32 self.final
 
   predicate payloads_unchanged_i32 (self: MutBorrow.t t_UnionFind_i32) =
@@ -250,17 +254,17 @@ module M_example
       | s9 = make_i32 {_9} {3: Int32.t} (fun (_x: t_Element) -> [ &z <- _x ] s10)
       | s10 = borrow_UnionFind_i32 {uf} (fun (_x: t_UnionFind_i32) -> [ &_15 <- _x ] s11)
       | s11 = get_i32 {_15} {x} (fun (_x: Int32.t) -> [ &_14 <- _x ] s12)
-      | s12 = [ &_12 <- _14 = (1: Int32.t) ] s13
+      | s12 = [ &_12 <- deep_model_i32 _14 = deep_model_i32 (1: Int32.t) ] s13
       | s13 = any [ br0 -> {_12 = false} (! bb11) | br1 -> {_12} (! bb10) ] ]
     | bb10 = s0
       [ s0 = borrow_UnionFind_i32 {uf} (fun (_x: t_UnionFind_i32) -> [ &_23 <- _x ] s1)
       | s1 = get_i32 {_23} {y} (fun (_x: Int32.t) -> [ &_22 <- _x ] s2)
-      | s2 = [ &_20 <- _22 = (2: Int32.t) ] s3
+      | s2 = [ &_20 <- deep_model_i32 _22 = deep_model_i32 (2: Int32.t) ] s3
       | s3 = any [ br0 -> {_20 = false} (! bb15) | br1 -> {_20} (! bb14) ] ]
     | bb14 = s0
       [ s0 = borrow_UnionFind_i32 {uf} (fun (_x: t_UnionFind_i32) -> [ &_31 <- _x ] s1)
       | s1 = get_i32 {_31} {z} (fun (_x: Int32.t) -> [ &_30 <- _x ] s2)
-      | s2 = [ &_28 <- _30 = (3: Int32.t) ] s3
+      | s2 = [ &_28 <- deep_model_i32 _30 = deep_model_i32 (3: Int32.t) ] s3
       | s3 = any [ br0 -> {_28 = false} (! bb19) | br1 -> {_28} (! bb18) ] ]
     | bb18 = s0
       [ s0 = MutBorrow.borrow_mut <t_UnionFind_i32> {uf}
@@ -293,14 +297,14 @@ module M_example
       | s7 = get_i32 {_59} {xr} (fun (_x: Int32.t) -> [ &_58 <- _x ] s8)
       | s8 = borrow_UnionFind_i32 {uf} (fun (_x: t_UnionFind_i32) -> [ &_64 <- _x ] s9)
       | s9 = get_i32 {_64} {yr} (fun (_x: Int32.t) -> [ &_63 <- _x ] s10)
-      | s10 = [ &_56 <- _58 = _63 ] s11
+      | s10 = [ &_56 <- deep_model_i32 _58 = deep_model_i32 _63 ] s11
       | s11 = any [ br0 -> {_56 = false} (! bb35) | br1 -> {_56} (! bb34) ] ]
     | bb34 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_Ghost_UnionFind_i32 uf} any) ]
       | s1 = -{resolve_Ghost_UnionFind_i32'0 uf}- s2
       | s2 = borrow_UnionFind_i32 {uf} (fun (_x: t_UnionFind_i32) -> [ &_72 <- _x ] s3)
       | s3 = get_i32 {_72} {z} (fun (_x: Int32.t) -> [ &_71 <- _x ] s4)
-      | s4 = [ &_69 <- _71 = (3: Int32.t) ] s5
+      | s4 = [ &_69 <- deep_model_i32 _71 = deep_model_i32 (3: Int32.t) ] s5
       | s5 = any [ br0 -> {_69 = false} (! bb39) | br1 -> {_69} (! bb38) ] ]
     | bb38 = return {_ret}
     | bb39 = {[@expl:panic requires false] false} any

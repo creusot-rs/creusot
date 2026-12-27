@@ -1,6 +1,7 @@
 module M_test
   use creusot.int.UInt32
   use creusot.prelude.Any
+  use int.Int
 
   type t_Option_u32 = Some UInt32.t | None
 
@@ -12,6 +13,10 @@ module M_test
         end}
       any) ]
 
+  function deep_model_u32 [@inline:trivial] (self: UInt32.t) : int = UInt32.t'int self
+
+  meta "rewrite_def" function deep_model_u32
+
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
@@ -21,7 +26,7 @@ module M_test
     | bb3 = s0 [ s0 = [ &_ret <- false ] s1 | s1 = return {_ret} ]
     | bb4 = s0
       [ s0 = elim_Some {o} (fun (r0: UInt32.t) -> [ &x <- r0 ] s1)
-      | s1 = [ &_ret <- UInt32.gt x (0: UInt32.t) ] s2
+      | s1 = [ &_ret <- Int.(<) (deep_model_u32 (0: UInt32.t)) (deep_model_u32 x) ] s2
       | s2 = return {_ret} ] ] [ & _ret: bool = Any.any_l () | & o: t_Option_u32 = o | & x: UInt32.t = Any.any_l () ])
     [ return (result: bool) -> (! return {result}) ]
 end

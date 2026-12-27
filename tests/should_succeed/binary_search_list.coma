@@ -28,6 +28,10 @@ module M_binary_search
       /\ ([@stop_split] [@expl:len ensures #1] UInt64.t'int result = len_u32 self)}
       (! return {result}) ]
 
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   type t_Result_usize_usize = Ok UInt64.t | Err UInt64.t
 
   type t_Option_u32 = None | Some UInt32.t
@@ -47,6 +51,10 @@ module M_binary_search
     any
     [ return (result: UInt32.t) -> {[@stop_split] [@expl:index ensures] Some result = get_u32 self (UInt64.t'int ix)}
       (! return {result}) ]
+
+  function deep_model_u32 [@inline:trivial] (self: UInt32.t) : int = UInt32.t'int self
+
+  meta "rewrite_def" function deep_model_u32
 
   type tup2_Option_u32_Option_u32 = { f0: t_Option_u32; f1: t_Option_u32 }
 
@@ -68,7 +76,7 @@ module M_binary_search
     (! bb0
     [ bb0 = s0
       [ s0 = len_u32'0 {arr} (fun (_x: UInt64.t) -> [ &_18 <- _x ] s1)
-      | s1 = [ &_17 <- _18 = (0: UInt64.t) ] s2
+      | s1 = [ &_17 <- deep_model_usize _18 = deep_model_usize (0: UInt64.t) ] s2
       | s2 = any [ br0 -> {_17 = false} (! bb3) | br1 -> {_17} (! bb2) ] ]
     | bb2 = s0 [ s0 = [ &_ret <- Err (0: UInt64.t) ] s1 | s1 = return {_ret} ]
     | bb3 = s0
@@ -80,15 +88,15 @@ module M_binary_search
         {[@expl:loop invariant #2] forall i: UInt64.t. UInt64.t'int base + UInt64.t'int size < UInt64.t'int i
             /\ UInt64.t'int i < len_u32 arr -> UInt32.lt elem (get_default_u32 arr (UInt64.t'int i) (0: UInt32.t))}
         (! s0)
-        [ s0 = [ &_40 <- UInt64.gt size (1: UInt64.t) ] s1
+        [ s0 = [ &_40 <- Int.(<) (deep_model_usize (1: UInt64.t)) (deep_model_usize size) ] s1
         | s1 = any [ br0 -> {_40 = false} (! bb13) | br1 -> {_40} (! bb7) ] ]
         [ bb7 = s0
-          [ s0 = [ &_44 <- (2: UInt64.t) = (0: UInt64.t) ] s1
+          [ s0 = [ &_44 <- deep_model_usize (2: UInt64.t) = deep_model_usize (0: UInt64.t) ] s1
           | s1 = {[@expl:division by zero] not _44} s2
           | s2 = UInt64.div {size} {2: UInt64.t} (fun (_x: UInt64.t) -> [ &half <- _x ] s3)
           | s3 = UInt64.add {base} {half} (fun (_x: UInt64.t) -> [ &mid <- _x ] s4)
           | s4 = index_u32 {arr} {mid} (fun (_x: UInt32.t) -> [ &_51 <- _x ] s5)
-          | s5 = [ &_49 <- UInt32.gt _51 elem ] s6
+          | s5 = [ &_49 <- Int.(<) (deep_model_u32 elem) (deep_model_u32 _51) ] s6
           | s6 = any [ br0 -> {_49 = false} (! bb11) | br1 -> {_49} (! bb10) ] ]
         | bb10 = s0 [ s0 = [ &_48 <- base ] s1 | s1 = bb12 ]
         | bb11 = s0 [ s0 = [ &_48 <- mid ] s1 | s1 = bb12 ]
@@ -99,11 +107,12 @@ module M_binary_search
     | bb13 = s0
       [ s0 = index_u32 {arr} {base} (fun (_x: UInt32.t) -> [ &_58 <- _x ] s1)
       | s1 = [ &cmp <- _58 ] s2
-      | s2 = [ &_61 <- cmp = elem ] s3
+      | s2 = [ &_61 <- deep_model_u32 cmp = deep_model_u32 elem ] s3
       | s3 = any [ br0 -> {_61 = false} (! bb16) | br1 -> {_61} (! bb15) ] ]
     | bb15 = s0 [ s0 = [ &_ret <- Ok base ] s1 | s1 = return {_ret} ]
     | bb16 = s0
-      [ s0 = [ &_65 <- UInt32.lt cmp elem ] s1 | s1 = any [ br0 -> {_65 = false} (! bb18) | br1 -> {_65} (! bb17) ] ]
+      [ s0 = [ &_65 <- Int.(<) (deep_model_u32 cmp) (deep_model_u32 elem) ] s1
+      | s1 = any [ br0 -> {_65 = false} (! bb18) | br1 -> {_65} (! bb17) ] ]
     | bb17 = s0
       [ s0 = UInt64.add {base} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &_68 <- _x ] s1)
       | s1 = [ &_ret <- Err _68 ] s2
@@ -198,6 +207,10 @@ module M_impl_List_T__index (* List<T> *)
         end}
       any) ]
 
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   predicate invariant_ref_T [@inline:trivial] (self: t_T) = inv_T self
 
   meta "rewrite_def" predicate invariant_ref_T
@@ -224,7 +237,7 @@ module M_impl_List_T__index (* List<T> *)
         [ bb4 = s0
           [ s0 = elim_Cons {l} (fun (r0: t_T) (r1: t_List_T) -> [ &t <- r0 ] s1)
           | s1 = elim_Cons {l} (fun (r0: t_T) (r1: t_List_T) -> [ &ls <- r1 ] s2)
-          | s2 = [ &_25 <- UInt64.gt ix (0: UInt64.t) ] s3
+          | s2 = [ &_25 <- Int.(<) (deep_model_usize (0: UInt64.t)) (deep_model_usize ix) ] s3
           | s3 = any [ br0 -> {_25 = false} (! bb6) | br1 -> {_25} (! bb5) ] ]
         | bb5 = s0
           [ s0 = [ &_28 <- ls ] s1

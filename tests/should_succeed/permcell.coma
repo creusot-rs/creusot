@@ -35,6 +35,10 @@ module M_foo
     [ return (result: Int32.t) -> {[@stop_split] [@expl:borrow ensures] result = val_unsized_PCell_i32 perm}
       (! return {result}) ]
 
+  function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
+
+  meta "rewrite_def" function deep_model_i32
+
   let deref_mut_Ghost_Perm_PCell_i32 (self: MutBorrow.t t_Perm_PCell_i32) (return (x: MutBorrow.t t_Perm_PCell_i32)) =
   any
     [ return (result: MutBorrow.t t_Perm_PCell_i32) -> {[@stop_split] [@expl:deref_mut ensures] result = self}
@@ -97,7 +101,7 @@ module M_foo
       | s4 = [ &_12 <- _13 ] s5
       | s5 = new_ref_Perm_PCell_i32 {_12} (fun (_x: t_Perm_PCell_i32) -> [ &_10 <- _x ] s6)
       | s6 = borrow_i32 {p} {_10} (fun (_x: Int32.t) -> [ &_8 <- _x ] s7)
-      | s7 = [ &_6 <- _8 = (1: Int32.t) ] s8
+      | s7 = [ &_6 <- deep_model_i32 _8 = deep_model_i32 (1: Int32.t) ] s8
       | s8 = any [ br0 -> {_6 = false} (! bb6) | br1 -> {_6} (! bb5) ] ]
     | bb5 = s0
       [ s0 = MutBorrow.borrow_mut <t_Perm_PCell_i32> {own}
@@ -127,7 +131,7 @@ module M_foo
       | s15 = [ &_33 <- _34 ] s16
       | s16 = new_ref_Perm_PCell_i32 {_33} (fun (_x: t_Perm_PCell_i32) -> [ &_31 <- _x ] s17)
       | s17 = borrow_i32 {p} {_31} (fun (_x: Int32.t) -> [ &_29 <- _x ] s18)
-      | s18 = [ &_27 <- _29 = (2: Int32.t) ] s19
+      | s18 = [ &_27 <- deep_model_i32 _29 = deep_model_i32 (2: Int32.t) ] s19
       | s19 = any [ br0 -> {_27 = false} (! bb14) | br1 -> {_27} (! bb13) ] ]
     | bb13 = s0
       [ s0 = MutBorrow.borrow_mut <t_Perm_PCell_i32> {own}
@@ -151,7 +155,7 @@ module M_foo
       | s9 = new_refmut_Perm_PCell_i32 {_42} (fun (_x: MutBorrow.t t_Perm_PCell_i32) -> [ &_41 <- _x ] s10)
       | s10 = -{resolve_refmut_Perm_PCell_i32 _43}- s11
       | s11 = replace_i32 {p} {_41} {3: Int32.t} (fun (_x: Int32.t) -> [ &_39 <- _x ] s12)
-      | s12 = [ &_38 <- _39 = (2: Int32.t) ] s13
+      | s12 = [ &_38 <- deep_model_i32 _39 = deep_model_i32 (2: Int32.t) ] s13
       | s13 = any [ br0 -> {_38 = false} (! bb19) | br1 -> {_38} (! bb18) ] ]
     | bb18 = s0 [ s0 = into_inner_i32 {p} {own} (fun (_x: Int32.t) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ]
     | bb19 = {[@expl:panic requires false] false} any

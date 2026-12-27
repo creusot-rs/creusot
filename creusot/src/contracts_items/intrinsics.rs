@@ -126,6 +126,7 @@ contracts_items! {
     "align_of_logic"            AlignOfLogic
     "closure_result"            ClosureResult
     "dead"                      Dead
+    "deep_model"                DeepModel
     "equal"                     Equal
     "exists"                    Exists
     "f32_from_bits_logic"       F32FromBitsLogic
@@ -152,6 +153,8 @@ contracts_items! {
     "is_aligned_logic"          IsAlignedLogic
     "is_aligned_logic_sized"    IsAlignedLogicSized
     "is_aligned_logic_slice"    IsAlignedLogicSlice
+    "le_log"                    LeLog
+    "lt_log"                    LtLog
     "mapping_from_fn"           MappingFromFn
     "metadata_logic"            MetadataLogic
     "metadata_matches"          MetadataMatches

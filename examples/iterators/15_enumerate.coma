@@ -86,6 +86,10 @@ module M_common__trait_ExactSizeIterator__is_empty
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] postcondition_once_len () self result}
       (! return {result}) ]
 
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
@@ -95,7 +99,7 @@ module M_common__trait_ExactSizeIterator__is_empty
     (! bb0
     [ bb0 = s0
       [ s0 = len_Self {self} (fun (_x: UInt64.t) -> [ &_4 <- _x ] s1)
-      | s1 = [ &_ret <- _4 = (0: UInt64.t) ] s2
+      | s1 = [ &_ret <- deep_model_usize _4 = deep_model_usize (0: UInt64.t) ] s2
       | s2 = return {_ret} ] ] [ & _ret: bool = Any.any_l () | & self: t_Self = self | & _4: UInt64.t = Any.any_l () ])
     [ return (result: bool) ->
     {[@stop_split] [@expl:is_empty ensures] exists l: UInt64.t. postcondition_size_hint () self { f0 = l; f1 = Some l }

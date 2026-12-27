@@ -89,6 +89,7 @@ pub use crate::base_macros::DeepModel;
 pub trait DeepModel {
     type DeepModelTy;
     #[logic]
+    #[intrinsic("deep_model")]
     fn deep_model(self) -> Self::DeepModelTy;
 }
 

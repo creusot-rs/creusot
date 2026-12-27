@@ -85,6 +85,10 @@ let len_Self_ (self: t_Self_) (return (x: UInt64.t)) = {[@stop_split] [@expl:len
   [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] postcondition_once_len () self result}
     (! return {result}) ]
 
+function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+meta "rewrite_def" function deep_model_usize
+
 meta "compute_max_steps" 1000000
 
 meta "select_lsinst" "all"
@@ -94,7 +98,7 @@ let extern_spec_core_iter_ExactSizeIterator_is_empty_body_Self_ (self_: t_Self_)
   (! bb0
   [ bb0 = s0
     [ s0 = len_Self_ {self_} (fun (_x: UInt64.t) -> [ &_4 <- _x ] s1)
-    | s1 = [ &_ret <- _4 = (0: UInt64.t) ] s2
+    | s1 = [ &_ret <- deep_model_usize _4 = deep_model_usize (0: UInt64.t) ] s2
     | s2 = return {_ret} ] ] [ & _ret: bool = Any.any_l () | & self_: t_Self_ = self_ | & _4: UInt64.t = Any.any_l () ])
   [ return (result: bool) ->
   {[@stop_split] [@expl:extern_spec_core_iter_ExactSizeIterator_is_empty_body ensures] exists l: UInt64.t. postcondition_size_hint () self_ { f0 = l;

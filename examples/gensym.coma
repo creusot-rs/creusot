@@ -1252,6 +1252,10 @@ module M_use_gensym
   let new_unit (x: ()) (return (x'0: ())) = any
     [ return (result: ()) -> {[@stop_split] [@expl:new ensures] result = x} (! return {result}) ]
 
+  function deep_model_u64 [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_u64
+
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
@@ -1296,7 +1300,7 @@ module M_use_gensym
       | s24 = s25 [ _ck -> (! {[@expl:type invariant] inv_Ghost_UniqueSym px} any) ]
       | s25 = -{resolve_Ghost_UniqueSym'0 px}- s26
       | s26 = new_unit {_20} (fun (_x: ()) -> [ &_19 <- _x ] s27)
-      | s27 = [ &_30 <- x <> y ] s28
+      | s27 = [ &_30 <- deep_model_u64 x <> deep_model_u64 y ] s28
       | s28 = any [ br0 -> {_30 = false} (! bb12) | br1 -> {_30} (! bb11) ] ]
     | bb11 = return {_ret}
     | bb12 = {[@expl:panic requires false] false} any ]

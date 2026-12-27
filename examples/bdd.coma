@@ -3078,6 +3078,10 @@ module M_impl_PartialEq_for_Bdd__eq (* <Bdd<'arena> as std::cmp::PartialEq> *)
   type t_Node = False' | True' | If UInt64.t t_Bdd t_Bdd
   with t_Bdd = { f0: t_Node; f1: UInt64.t }
 
+  function deep_model_u64 [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_u64
+
   function deep_model_Bdd [@inline:trivial] (self: t_Bdd) : UInt64.t = self.f1
 
   meta "rewrite_def" function deep_model_Bdd
@@ -3091,7 +3095,7 @@ module M_impl_PartialEq_for_Bdd__eq (* <Bdd<'arena> as std::cmp::PartialEq> *)
   meta "select_lsinst" "all"
 
   let eq_Bdd (self: t_Bdd) (o: t_Bdd) (return (x: bool)) = (! bb0
-    [ bb0 = s0 [ s0 = [ &_ret <- self.f1 = o.f1 ] s1 | s1 = return {_ret} ] ]
+    [ bb0 = s0 [ s0 = [ &_ret <- deep_model_u64 self.f1 = deep_model_u64 o.f1 ] s1 | s1 = return {_ret} ] ]
     [ & _ret: bool = Any.any_l () | & self: t_Bdd = self | & o: t_Bdd = o ])
     [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result = (view_Bdd self = view_Bdd o)}
       (! return {result}) ]
@@ -3150,6 +3154,10 @@ module M_impl_PartialEq_for_Node__eq (* <Node<'arena> as std::cmp::PartialEq> *)
     [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result = (view_Bdd self = view_Bdd o)}
       (! return {result}) ]
 
+  function deep_model_u64 [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_u64
+
   type t_NodeLog = False''0 | True''0 | If'0 UInt64.t UInt64.t UInt64.t
 
   function deep_model_Node (self: t_Node) : t_NodeLog = match self with
@@ -3189,7 +3197,9 @@ module M_impl_PartialEq_for_Node__eq (* <Node<'arena> as std::cmp::PartialEq> *)
     | bb12 = s0
       [ s0 = eq_Bdd {childt_1} {childt_2} (fun (_x: bool) -> [ &_22 <- _x ] s1)
       | s1 = any [ br0 -> {_22 = false} (! bb19) | br1 -> {_22} (! bb14) ] ]
-    | bb14 = s0 [ s0 = [ &_25 <- v_1 = v_2 ] s1 | s1 = any [ br0 -> {_25 = false} (! bb19) | br1 -> {_25} (! bb15) ] ]
+    | bb14 = s0
+      [ s0 = [ &_25 <- deep_model_u64 v_1 = deep_model_u64 v_2 ] s1
+      | s1 = any [ br0 -> {_25 = false} (! bb19) | br1 -> {_25} (! bb15) ] ]
     | bb15 = s0 [ s0 = [ &_ret <- true ] s1 | s1 = return {_ret} ]
     | bb19 = s0 [ s0 = [ &_ret <- false ] s1 | s1 = return {_ret} ]
     | bb4 = any

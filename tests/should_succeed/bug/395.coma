@@ -3,6 +3,10 @@ module M_signed_division
   use creusot.prelude.Bool
   use creusot.prelude.Any
 
+  function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
+
+  meta "rewrite_def" function deep_model_i32
+
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
@@ -13,14 +17,14 @@ module M_signed_division
       | s1 = [ &y <- 1: Int32.t ] s2
       | s2 = [ &_6 <- x ] s3
       | s3 = [ &_7 <- y ] s4
-      | s4 = [ &_8 <- _7 = (0: Int32.t) ] s5
+      | s4 = [ &_8 <- deep_model_i32 _7 = deep_model_i32 (0: Int32.t) ] s5
       | s5 = {[@expl:division by zero] not _8} s6
-      | s6 = [ &_9 <- _7 = (-1: Int32.t) ] s7
-      | s7 = [ &_10 <- _6 = (-2147483648: Int32.t) ] s8
+      | s6 = [ &_9 <- deep_model_i32 _7 = deep_model_i32 (-1: Int32.t) ] s7
+      | s7 = [ &_10 <- deep_model_i32 _6 = deep_model_i32 (-2147483648: Int32.t) ] s8
       | s8 = [ &_11 <- Bool.bw_and _9 _10 ] s9
       | s9 = {[@expl:Div overflow] not _11} s10
       | s10 = Int32.div {_6} {_7} (fun (_x: Int32.t) -> [ &_5 <- _x ] s11)
-      | s11 = [ &_4 <- _5 = (10: Int32.t) ] s12
+      | s11 = [ &_4 <- deep_model_i32 _5 = deep_model_i32 (10: Int32.t) ] s12
       | s12 = any [ br0 -> {_4 = false} (! bb4) | br1 -> {_4} (! bb3) ] ]
     | bb3 = return {_ret}
     | bb4 = {[@expl:panic requires false] false} any ]

@@ -1413,6 +1413,10 @@ module M_parallel_add
     [ return (result: Int32.t) -> {[@stop_split] [@expl:into_inner ensures] result = val_AtomicI32 own}
       (! return {result}) ]
 
+  function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
+
+  meta "rewrite_def" function deep_model_i32
+
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
@@ -1554,7 +1558,7 @@ module M_parallel_add
       | s76 = frag_lemma_Option_Excl_bool {inv'0.auth2} {_77} (fun (_x: ()) -> [ &_74 <- _x ] s77)
       | s77 = new_Perm_AtomicI32 {inv'0.perm} (fun (_x: t_Perm_AtomicI32) -> [ &perm'1 <- _x ] s78)
       | s78 = into_inner {atomic} {perm'1} (fun (_x: Int32.t) -> [ &n <- _x ] s79)
-      | s79 = [ &_84 <- n = (4: Int32.t) ] s80
+      | s79 = [ &_84 <- deep_model_i32 n = deep_model_i32 (4: Int32.t) ] s80
       | s80 = any [ br0 -> {_84 = false} (! bb43) | br1 -> {_84} (! bb42) ] ]
     | bb42 = return {_ret}
     | bb43 = {[@expl:panic requires false] false} any ]

@@ -46,6 +46,10 @@ let len_T (self: Slice64.slice t_T) (return (x: UInt64.t)) =
     = UInt64.t'int result}
     (! return {result}) ]
 
+function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+meta "rewrite_def" function deep_model_usize
+
 type tup2_ref_T_ref_slice_T = { f0: t_T; f1: Slice64.slice t_T }
 
 type t_Option_tup2_ref_T_ref_slice_T = None | Some tup2_ref_T_ref_slice_T
@@ -121,7 +125,7 @@ let extern_spec_T__slice_T_split_last_body_T (self_: Slice64.slice t_T) (return 
   (! bb0
   [ bb0 = s0
     [ s0 = len_T {self_} (fun (_x: UInt64.t) -> [ &_6 <- _x ] s1)
-    | s1 = [ &_5 <- _6 = (0: UInt64.t) ] s2
+    | s1 = [ &_5 <- deep_model_usize _6 = deep_model_usize (0: UInt64.t) ] s2
     | s2 = any [ br0 -> {_5 = false} (! bb3) | br1 -> {_5} (! bb2) ] ]
   | bb2 = s0 [ s0 = [ &_ret <- None ] s1 | s1 = return {_ret} ]
   | bb3 = s0
@@ -132,7 +136,7 @@ let extern_spec_T__slice_T_split_last_body_T (self_: Slice64.slice t_T) (return 
     | s4 = [ &r <- _11.f1'0 ] s5
     | s5 = [ &_19 <- 0: UInt64.t ] s6
     | s6 = [ &_20 <- Slice64.length r ] s7
-    | s7 = [ &_21 <- UInt64.lt _19 _20 ] s8
+    | s7 = [ &_21 <- Int.(<) (deep_model_usize _19) (deep_model_usize _20) ] s8
     | s8 = {[@expl:index in bounds] _21} s9
     | s9 = Slice64.get <t_T> {r} {_19} (fun (r'0: t_T) -> [ &_18 <- r'0 ] s10)
     | s10 = [ &_16 <- { f0 = _18; f1 = l } ] s11
