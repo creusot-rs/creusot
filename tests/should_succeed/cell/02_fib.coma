@@ -1,5 +1,5 @@
 module M_fib
-  use int.Int
+  use import int.Int as Int
 
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
 
@@ -34,12 +34,12 @@ module M_fib
 
 end
 module M_fib_memo
-  use creusot.int.UInt64
-  use creusot.prelude.Any
-  use seq.Seq
-  use bv.Pow2int
-  use map.Map
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use seq.Seq as Seq
+  use map.Map as Map
+  use bv.Pow2int as Pow2int
 
   type t_Vec_PredCell_Option_usize_Global
 
@@ -79,7 +79,7 @@ module M_fib_memo
 
   let get_Option_usize (self: t_PredCell_Option_usize) (return (x: t_Option_usize)) = any
     [ return (result: t_Option_usize) ->
-    {[@stop_split] [@expl:get ensures] (@) (view_PredCell_Option_usize self) result}
+    {[@stop_split] [@expl:get ensures] Map.(@) (view_PredCell_Option_usize self) result}
       (! return {result}) ]
 
   let elim_Some (_x: t_Option_usize) (return (f0'0: UInt64.t)) = any
@@ -104,7 +104,7 @@ module M_fib_memo
 
   predicate invariant_FibCache (self: t_FibCache) =
     forall i: int. 0 <= i /\ i < Seq.length (view_Vec_PredCell_Option_usize_Global self.f0)
-      -> (forall x: t_Option_usize. (@) (view_PredCell_Option_usize (Seq.get (view_Vec_PredCell_Option_usize_Global self.f0) i)) x
+      -> (forall x: t_Option_usize. Map.(@) (view_PredCell_Option_usize (Seq.get (view_Vec_PredCell_Option_usize_Global self.f0) i)) x
         = match x with
           | None -> true
           | Some v -> UInt64.t'int v = fib i
@@ -132,7 +132,7 @@ module M_fib_memo
       (! return {result}) ]
 
   let set_Option_usize (self: t_PredCell_Option_usize) (v: t_Option_usize) (return (x: ())) =
-  {[@stop_split] [@expl:set requires] (@) (view_PredCell_Option_usize self) v}
+  {[@stop_split] [@expl:set requires] Map.(@) (view_PredCell_Option_usize self) v}
     any [ return (result: ()) -> (! return {result}) ]
 
   meta "compute_max_steps" 1000000
@@ -197,8 +197,8 @@ module M_fib_memo
       (! return {result}) ]
 end
 module M_lemma_fib_bound
-  use bv.Pow2int
-  use int.Int
+  use import int.Int as Int
+  use bv.Pow2int as Pow2int
 
   function fib (i: int) : int
 

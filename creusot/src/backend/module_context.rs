@@ -48,6 +48,7 @@ pub enum PreMod {
     I(IntTy),
     U(UintTy),
     Int,
+    Seq,
     Char,
     Bool,
     MutBor,
@@ -159,12 +160,6 @@ pub(crate) trait Namer<'tcx> {
     }
 
     fn prelude_module_name(&self, module: PreMod) -> Box<[why3::Symbol]> {
-        let name = self.raw_prelude_name(module);
-        self.import_module(&name);
-        name
-    }
-
-    fn raw_prelude_name(&self, module: PreMod) -> Box<[why3::Symbol]> {
         let name: &[_] = match (module, self.bitwise_mode()) {
             (PreMod::F(f @ (FloatTy::F32 | FloatTy::F64)), _) => {
                 let width = f.bit_width();
@@ -178,6 +173,7 @@ pub(crate) trait Namer<'tcx> {
                 self.tcx().crash_and_error(DUMMY_SP, format!("Unsupported {}", f.name_str()))
             }
             (PreMod::Int, _) => &["int", "Int"],
+            (PreMod::Seq, _) => &["seq", "Seq"],
             (PreMod::I(i), bw) => {
                 let width =
                     i.bit_width().unwrap_or_else(|| self.tcx().sess.target.pointer_width as u64);
@@ -202,12 +198,13 @@ pub(crate) trait Namer<'tcx> {
             }
             (PreMod::Any, _) => &["creusot", "prelude", "Any"],
         };
-        name.into_iter().copied().map(Symbol::intern).collect()
+        let name: Box<[_]> = name.into_iter().copied().map(Symbol::intern).collect();
+        self.import_module(&name);
+        name
     }
 
     fn in_pre(&self, module: PreMod, name: &str) -> QName {
         QName { module: self.prelude_module_name(module), name: Symbol::intern(name) }
-            .without_search_path()
     }
 
     fn get_namespace_constructor(&self, namespace_fun: DefId) -> Ident;
@@ -353,7 +350,13 @@ impl<'a, 'tcx> Namer<'tcx> for ModuleContext<'a, 'tcx> {
     }
 
     fn import_module(&self, module: &[why3::Symbol]) {
-        self.modules.borrow_mut().insert(Use { name: module.into(), export: false });
+        // The generated code uses the arithmetic operators and the fields of borrows unqualified,
+        // so these two modules must be `import`ed in addition to being `use`d.
+        let import = matches!(
+            &*module.iter().map(|s| s.as_str()).collect::<Box<[_]>>(),
+            ["int", "Int"] | ["creusot", "prelude", "MutBorrow"]
+        );
+        self.modules.borrow_mut().insert(Use { name: module.into(), import });
     }
 
     fn register_constant_setter(&mut self, setter: Ident) {
@@ -591,16 +594,7 @@ impl<'a, 'tcx> Dependencies<'a, 'tcx> {
             source_id
         );
 
-        let mut uses = std::mem::take(&mut *self.names.modules.borrow_mut());
-
-        // If we use the module int.Int, then we make sure we import it last, because it imports
-        // notations for arithmetic operators (e.g., '+'), which may be shadowed by e.g., real.Real.
-        if let Some(idx) = uses
-            .get_index_of(&Use { name: self.names.raw_prelude_name(PreMod::Int), export: false })
-        {
-            uses.move_index(idx, uses.len() - 1);
-        }
-
+        let uses = std::mem::take(&mut *self.names.modules.borrow_mut());
         if !uses.is_empty() {
             decls.insert(0, Decl::UseDecls(uses.into_iter().collect()));
         }

@@ -1,0 +1,45 @@
+module M_add_lt
+  use import int.Int as Int
+  use real.FromInt as FromInt
+  use real.Real as Real
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  constant x : int
+
+  constant y : int
+
+  constant z : int
+
+  predicate add_lt (x: int) (y: int) (z: int)
+
+  goal vc_add_lt:
+    [@stop_split] [@expl:add_lt ensures] Real.(<) (Real.(+) (FromInt.from_int x) (FromInt.from_int y)) (FromInt.from_int z)
+    = (x + y < z)
+end
+module M_min
+  use import int.Int as Int
+  use int.MinMax as MinMax
+  use real.MinMax as MinMax'0
+  use real.FromInt as FromInt
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  constant x : int
+
+  constant y : int
+
+  function min (x: int) (y: int) : int
+
+  goal vc_min: let result = if x <= y then
+      x
+    else
+      y
+     in [@stop_split] [@expl:min ensures] ([@stop_split] [@expl:min ensures #0] result = MinMax.min x y)
+    /\ ([@stop_split] [@expl:min ensures #1] MinMax'0.min (FromInt.from_int x) (FromInt.from_int y)
+    = FromInt.from_int result)
+end

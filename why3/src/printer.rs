@@ -42,7 +42,22 @@ pub fn render_decls<'a, W: Write>(
 
 pub fn render_module<W: Write>(module: &Module, out: &mut W) -> std::io::Result<()> {
     let mut scope = Why3Scope::new();
-    let doc = module.pretty(&ALLOC, &mut scope).1;
+    scope.open();
+    let doc = ALLOC
+        .text("module ")
+        .append(module.name.as_str())
+        .append(ALLOC.concat(
+            module.attrs.iter().map(|attr| ALLOC.space().append(attr.pretty(&ALLOC, &mut scope))),
+        ))
+        .append(match &module.meta {
+            Some(meta) => ALLOC.text(" (* ").append(meta.pretty(&ALLOC)).append(" *)"),
+            None => ALLOC.nil(),
+        })
+        .append(ALLOC.hardline())
+        .append(pretty_blocks(&module.decls, &ALLOC, &mut scope).indent(2))
+        .append(ALLOC.hardline())
+        .append("end")
+        .1;
     doc.render_raw(120, &mut NoBlankIndent::new(IoWrite::new(out)))
 }
 
@@ -217,16 +232,23 @@ impl Scope {
     }
 }
 
-/// Three separate scopes for values, types, and spans.
+/// Separate scopes for values, types, spans and imported modules.
 pub struct Why3Scope {
     value_scope: Scope,
     type_scope: Scope,
     span_scope: Scope,
+    /// The names given to the modules imported in the current module, indexed by their paths
+    modules: HashMap<Box<[Symbol]>, Symbol>,
 }
 
 impl Why3Scope {
     pub fn new() -> Self {
-        Why3Scope { value_scope: Scope::new(), type_scope: Scope::new(), span_scope: Scope::new() }
+        Why3Scope {
+            value_scope: Scope::new(),
+            type_scope: Scope::new(),
+            span_scope: Scope::new(),
+            modules: HashMap::new(),
+        }
     }
 
     pub fn open(&mut self) {
@@ -255,6 +277,29 @@ impl Why3Scope {
 
     pub fn bind_span(&mut self, ident: Ident) {
         self.span_scope.bind(ident)
+    }
+
+    /// Choose the name of an imported module: this is the last component of its path, with an index
+    /// if another imported module already has this name.
+    fn bind_module(&mut self, path: &[Symbol]) -> Symbol {
+        let name = *path.last().unwrap();
+        let mut alias = name;
+        for i in 0.. {
+            if self.modules.values().all(|other| *other != alias) {
+                break;
+            }
+            alias = Symbol::intern(&format!("{}'{i}", name.as_str()));
+        }
+        let old = self.modules.insert(path.into(), alias);
+        assert!(old.is_none());
+        alias
+    }
+
+    fn get_module(&self, path: &[Symbol]) -> String {
+        match self.modules.get(path) {
+            Some(alias) => alias.as_str().to_owned(),
+            None => format!("ERROR_UNBOUND_{}", path.last().unwrap().as_str()),
+        }
     }
 
     pub fn get_value(&self, ident: Ident) -> String {
@@ -417,39 +462,6 @@ impl Print for Decl {
             Decl::Meta(meta) => meta.pretty(alloc, scope),
             Decl::Comment(c) => alloc.text("(* ").append(c).append(" *)"),
         }
-    }
-}
-
-impl Print for Module {
-    fn pretty<'a, A: DocAllocator<'a>>(
-        &'a self,
-        alloc: &'a A,
-        scope: &mut Why3Scope,
-    ) -> DocBuilder<'a, A>
-    where
-        A::Doc: Clone,
-    {
-        scope.open();
-        let doc = alloc
-            .text("module ")
-            .append(self.name.as_str())
-            .append(if self.attrs.is_empty() {
-                alloc.nil()
-            } else {
-                alloc.concat(
-                    self.attrs.iter().map(|attr| alloc.space().append(attr.pretty(alloc, scope))),
-                )
-            })
-            .append(match self.meta.as_ref() {
-                Some(meta) => alloc.text(" (* ").append(meta.pretty(alloc)).append(" *)"),
-                None => alloc.nil(),
-            })
-            .append(alloc.hardline())
-            .append(pretty_blocks(&self.decls, alloc, scope).indent(2))
-            .append(alloc.hardline())
-            .append("end");
-        scope.close();
-        doc
     }
 }
 
@@ -656,15 +668,17 @@ impl Print for Use {
     fn pretty<'a, A: DocAllocator<'a>>(
         &'a self,
         alloc: &'a A,
-        _: &mut Why3Scope,
+        scope: &mut Why3Scope,
     ) -> DocBuilder<'a, A>
     where
         A::Doc: Clone,
     {
         alloc
             .text("use ")
-            .append(if self.export { alloc.text("export ") } else { alloc.nil() })
+            .append(if self.import { alloc.text("import ") } else { alloc.nil() })
             .append(alloc.intersperse(self.name.iter().map(|t| alloc.text(t.as_str())), "."))
+            .append(" as ")
+            .append(scope.bind_module(&self.name).as_str())
     }
 }
 
@@ -1417,13 +1431,18 @@ impl Print for QName {
     fn pretty<'a, A: DocAllocator<'a>>(
         &'a self,
         alloc: &'a A,
-        _: &mut Why3Scope,
+        scope: &mut Why3Scope,
     ) -> DocBuilder<'a, A>
     where
         A::Doc: Clone,
     {
-        let module_path = self.module.iter().map(|t| alloc.text(t.as_str()));
-        alloc.intersperse(module_path.chain([alloc.text(self.name.as_str())]), ".")
+        let Some(last) = self.module.last() else { return alloc.text(self.name.as_str()) };
+        let module = scope.get_module(&self.module);
+        // HACK: Builtins can be applied to constants of the same module, as in `M.add (M.RNE)`
+        // So we replace the module name with the generated module if it appears as "(M." in the name.
+        let name =
+            self.name.as_str().replace(&format!("({}.", last.as_str()), &format!("({module}."));
+        alloc.text(module).append(".").append(name)
     }
 }
 

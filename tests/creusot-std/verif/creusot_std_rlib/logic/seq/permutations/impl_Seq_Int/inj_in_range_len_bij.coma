@@ -1,9 +1,9 @@
 (* logic::seq::core::Seq<logic::int::Int> *)
 
-use seq.Seq
-use map.Map
-use set.Set
-use int.Int
+use import int.Int as Int
+use seq.Seq as Seq
+use map.Map as Map
+use set.Set as Set
 
 predicate injective_Int (self: Seq.seq int) =
   forall i: int, j: int. 0 <= i /\ i <= j /\ j < Seq.length self -> Seq.get self i = Seq.get self j -> i = j
@@ -45,7 +45,8 @@ axiom count_in_range_full_spec: forall self: Set.set int, a: int, b: int. a <= b
 function inj_helper (s: Seq.seq int) (m: int) (n: int) : ()
 
 axiom inj_helper_spec: forall s: Seq.seq int, m: int, n: int. (forall j: int. m <= j /\ j < n
-        -> (@) (fun (k: int) -> exists i: int. 0 <= i /\ i < Seq.length s /\ Seq.get s i = k) j) -> surj_on_range s m n
+        -> Map.(@) (fun (k: int) -> exists i: int. 0 <= i /\ i < Seq.length s /\ Seq.get s i = k) j)
+    -> surj_on_range s m n
 
 meta "compute_max_steps" 1000000
 
@@ -76,7 +77,7 @@ goal vc_inj_in_range_len_bij: inj_in_range self m n
     /\ (([@stop_split] [@expl:count_in_range_full ensures] (count_in_range set m n = n - m)
       = (forall i: int. m <= i /\ i < n -> contains_Int'0 set i))
     -> ([@stop_split] [@expl:inj_helper requires] forall j: int. m <= j /\ j < n
-        -> (@) (fun (k: int) -> exists i: int. 0 <= i /\ i < Seq.length self /\ Seq.get self i = k) j)
+        -> Map.(@) (fun (k: int) -> exists i: int. 0 <= i /\ i < Seq.length self /\ Seq.get self i = k) j)
     /\ (([@stop_split] [@expl:inj_helper ensures] surj_on_range self m n)
     -> ([@stop_split] [@expl:inj_in_range_len_bij ensures] ([@stop_split] [@expl:inj_in_range_len_bij ensures #0] bij_with_range self m n)
     /\ ([@stop_split] [@expl:inj_in_range_len_bij ensures #1] Seq.length self = n - m))))))))

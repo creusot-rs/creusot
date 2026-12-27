@@ -1,7 +1,7 @@
 (* <logic::ra::fmap::FMapKeyLocalUpdate<K, U> as logic::ra::update::LocalUpdate<logic::fmap::FMap<K, V>>> *)
 
-use map.Map
-use int.Int
+use import int.Int as Int
+use map.Map as Map
 
 type t_K
 
@@ -21,7 +21,7 @@ type tup2_Option_V_Option_V = { f0'0: t_Option_V; f1'0: t_Option_V }
 
 function to_mapping_K (self: t_FMap_K_V) : Map.map t_K t_Option_V
 
-function lookup_K [@inline:trivial] (self: t_FMap_K_V) (k: t_K) : t_Option_V = (@) (to_mapping_K self) k
+function lookup_K [@inline:trivial] (self: t_FMap_K_V) (k: t_K) : t_Option_V = Map.(@) (to_mapping_K self) k
 
 meta "rewrite_def" function lookup_K
 
@@ -43,14 +43,14 @@ type tup2_Option_FMap_K_V_Option_FMap_K_V = { f0'1: t_Option_FMap_K_V; f1'1: t_O
 function map_Option_FMap_K_V (self: t_Option_FMap_K_V) (f: Map.map t_FMap_K_V t_Option_FMap_K_V) : t_Option_Option_FMap_K_V
  = match self with
     | None -> None'1
-    | Some x -> Some'1 ((@) f x)
+    | Some x -> Some'1 (Map.(@) f x)
     end
 
 type t_Option_Option_V = None'2 | Some'2 t_Option_V
 
 function map_Option_V (self: t_Option_V) (f: Map.map t_V t_Option_V) : t_Option_Option_V = match self with
     | None'0 -> None'2
-    | Some'0 x -> Some'2 ((@) f x)
+    | Some'0 x -> Some'2 (Map.(@) f x)
     end
 
 function op_V (self: t_V) (other: t_V) : t_Option_V
@@ -102,12 +102,14 @@ axiom merge_K_spec:
                                                                                                                                              f1'0 = lookup_K m k } with
         | {f0'0 = None'0; f1'0 = y} -> lookup_K (merge_K self m f) k = y
         | {f0'0 = x; f1'0 = None'0} -> lookup_K (merge_K self m f) k = x
-        | {f0'0 = Some'0 x; f1'0 = Some'0 y} -> lookup_K (merge_K self m f) k = Some'0 ((@) f { f0'2 = x; f1'2 = y })
+        | {f0'0 = Some'0 x; f1'0 = Some'0 y} -> lookup_K (merge_K self m f) k
+        = Some'0 (Map.(@) f { f0'2 = x; f1'2 = y })
         end
 
 function such_that_V (p: Map.map t_V bool) : t_V
 
-axiom such_that_V_spec: forall p: Map.map t_V bool [such_that_V p]. (exists x: t_V. (@) p x) -> (@) p (such_that_V p)
+axiom such_that_V_spec: forall p: Map.map t_V bool [such_that_V p]. (exists x: t_V. Map.(@) p x)
+    -> Map.(@) p (such_that_V p)
 
 constant any_V: t_V = such_that_V (fun (_0: t_V) -> true)
 

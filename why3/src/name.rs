@@ -237,15 +237,6 @@ impl QName {
         self.name.clone()
     }
 
-    pub fn without_search_path(mut self) -> QName {
-        self.module = self
-            .module
-            .into_iter()
-            .skip_while(|s| s.as_str().starts_with(char::is_lowercase))
-            .collect();
-        self
-    }
-
     pub fn to_string(&self) -> String {
         let mut s = String::new();
         for i in self.module.iter() {

@@ -150,7 +150,7 @@ impl DepName {
         match self {
             DepName::Unnamed => panic!("Unnamed item"),
             DepName::Named(nm) => Name::local(*nm),
-            DepName::UsedBuiltin(qname) => Name::Global(qname.clone().without_search_path()),
+            DepName::UsedBuiltin(qname) => Name::Global(qname.clone()),
         }
     }
 

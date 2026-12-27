@@ -1,6 +1,6 @@
-use seq.Seq
-use map.Map
-use int.Int
+use seq.Seq as Seq
+use map.Map as Map
+use import int.Int as Int
 
 type t_FilterMap_I_F
 
@@ -77,12 +77,12 @@ function iter_FilterMap_I_F (self: t_FilterMap_I_F) : t_I
 
 predicate produces_inner_I [@inline:trivial] (this: t_FilterMap_I_F) (visited: Seq.seq t_B) (succ: t_FilterMap_I_F) (s: Seq.seq t_Item) (f: Map.map int int) =
   produces_I (iter_FilterMap_I_F this) s (iter_FilterMap_I_F succ)
-  /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> 0 <= (@) f i /\ (@) f i < Seq.length s)
-  /\ (forall i: int, j: int. 0 <= i /\ i < j /\ j < Seq.length visited -> (@) f i < (@) f j)
+  /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> 0 <= Map.(@) f i /\ Map.(@) f i < Seq.length s)
+  /\ (forall i: int, j: int. 0 <= i /\ i < j /\ j < Seq.length visited -> Map.(@) f i < Map.(@) f j)
   /\ (forall i: int. 0 <= i /\ i < Seq.length visited
-      -> postcondition_mut_F (func_FilterMap_I_F this) (Seq.get s ((@) f i)) (func_FilterMap_I_F this) (Some (Seq.get visited i)))
+      -> postcondition_mut_F (func_FilterMap_I_F this) (Seq.get s (Map.(@) f i)) (func_FilterMap_I_F this) (Some (Seq.get visited i)))
   /\ (forall j: int. 0 <= j /\ j < Seq.length s
-    -> (not (exists i: int. 0 <= i /\ i < Seq.length visited /\ (@) f i = j))
+    -> (not (exists i: int. 0 <= i /\ i < Seq.length visited /\ Map.(@) f i = j))
     = postcondition_mut_F (func_FilterMap_I_F this) (Seq.get s j) (func_FilterMap_I_F this) (None))
 
 meta "rewrite_def" predicate produces_inner_I

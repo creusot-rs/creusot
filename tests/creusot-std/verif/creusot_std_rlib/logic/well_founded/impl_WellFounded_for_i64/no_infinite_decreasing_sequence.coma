@@ -1,8 +1,8 @@
 (* <i64 as logic::well_founded::WellFounded> *)
 
-use creusot.int.Int64
-use map.Map
-use int.Int
+use creusot.int.Int64 as Int64
+use import int.Int as Int
+use map.Map as Map
 
 predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
 
@@ -33,7 +33,7 @@ axiom no_infinite_decreasing_sequence_Int_spec:
   forall s: Map.map int int [no_infinite_decreasing_sequence_Int s]. ge_log_Int (no_infinite_decreasing_sequence_Int s) 0
 
 axiom no_infinite_decreasing_sequence_Int_spec'0:
-  forall s: Map.map int int [no_infinite_decreasing_sequence_Int s]. not well_founded_relation_Int ((@) s (no_infinite_decreasing_sequence_Int s)) ((@) s (no_infinite_decreasing_sequence_Int s
+  forall s: Map.map int int [no_infinite_decreasing_sequence_Int s]. not well_founded_relation_Int (Map.(@) s (no_infinite_decreasing_sequence_Int s)) (Map.(@) s (no_infinite_decreasing_sequence_Int s
     + 1))
 
 meta "compute_max_steps" 1000000
@@ -44,12 +44,12 @@ constant s : Map.map int Int64.t
 
 function no_infinite_decreasing_sequence_i64 (s: Map.map int Int64.t) : int
 
-goal vc_no_infinite_decreasing_sequence_i64: forall f: Map.map int int. (forall i: int. Int64.to_int ((@) s i)
+goal vc_no_infinite_decreasing_sequence_i64: forall f: Map.map int int. (forall i: int. Int64.to_int (Map.(@) s i)
           - Int64.to_int const_MIN
         = f i)
     -> ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures] ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #0] ge_log_Int (no_infinite_decreasing_sequence_Int f) 0)
-      /\ ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #1] not well_founded_relation_Int ((@) f (no_infinite_decreasing_sequence_Int f)) ((@) f (no_infinite_decreasing_sequence_Int f
+      /\ ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #1] not well_founded_relation_Int (Map.(@) f (no_infinite_decreasing_sequence_Int f)) (Map.(@) f (no_infinite_decreasing_sequence_Int f
       + 1))))
     -> (let result = no_infinite_decreasing_sequence_Int f in [@stop_split] [@expl:no_infinite_decreasing_sequence_i64 ensures] ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #0] ge_log_Int result 0)
-    /\ ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #1] not well_founded_relation_i64 ((@) s result) ((@) s (result
+    /\ ([@stop_split] [@expl:no_infinite_decreasing_sequence ensures #1] not well_founded_relation_i64 (Map.(@) s result) (Map.(@) s (result
     + 1))))

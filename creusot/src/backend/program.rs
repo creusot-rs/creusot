@@ -928,11 +928,11 @@ impl<'tcx> RValue<'tcx> {
                     .into_iter()
                     .enumerate()
                     .map(|(ix, f)| {
-                        Exp::qvar(name::seq_get())
+                        Exp::qvar(lower.names.in_pre(PreMod::Seq, "get"))
                             .app([arr_elts.clone(), Exp::uint(ix as u128)])
                             .eq(f.into_why(lower, istmts, span))
                     })
-                    .chain([Exp::qvar(name::seq_length())
+                    .chain([Exp::qvar(lower.names.in_pre(PreMod::Seq, "length"))
                         .app([arr_elts.clone()])
                         .eq(Exp::uint(len as u128))])
                     .reduce(Exp::log_and)

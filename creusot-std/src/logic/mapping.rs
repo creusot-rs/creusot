@@ -52,7 +52,7 @@ impl<A: ?Sized, B> IndexLogic<A> for Mapping<A, B> {
 
     /// Get the value associated with `a` in the map.
     #[logic]
-    #[builtin("(@)")]
+    #[builtin("map.Map.(@)")]
     fn index_logic(self, a: A) -> B {
         dead
     }

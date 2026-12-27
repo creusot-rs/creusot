@@ -1,4 +1,4 @@
-use map.Map
+use map.Map as Map
 
 type t_T
 
@@ -6,7 +6,8 @@ type t_Option_T = None | Some t_T
 
 function such_that_T (p: Map.map t_T bool) : t_T
 
-axiom such_that_T_spec: forall p: Map.map t_T bool [such_that_T p]. (exists x: t_T. (@) p x) -> (@) p (such_that_T p)
+axiom such_that_T_spec: forall p: Map.map t_T bool [such_that_T p]. (exists x: t_T. Map.(@) p x)
+    -> Map.(@) p (such_that_T p)
 
 meta "compute_max_steps" 1000000
 
@@ -16,16 +17,16 @@ constant p : Map.map t_T bool
 
 function try_such_that_T (p: Map.map t_T bool) : t_Option_T
 
-goal vc_try_such_that_T: if exists x: t_T. (@) p x then
-    ([@stop_split] [@expl:such_that requires] exists x: t_T. (@) p x)
-    /\ (([@stop_split] [@expl:such_that ensures] (@) p (such_that_T p))
+goal vc_try_such_that_T: if exists x: t_T. Map.(@) p x then
+    ([@stop_split] [@expl:such_that requires] exists x: t_T. Map.(@) p x)
+    /\ (([@stop_split] [@expl:such_that ensures] Map.(@) p (such_that_T p))
     -> ([@stop_split] [@expl:try_such_that ensures] match Some (such_that_T p) with
-      | Some v -> (@) p v
-      | None -> forall x: t_T. not (@) p x
+      | Some v -> Map.(@) p v
+      | None -> forall x: t_T. not Map.(@) p x
       end))
   else
     [@stop_split] [@expl:try_such_that ensures] match None with
-      | Some v -> (@) p v
-      | None -> forall x: t_T. not (@) p x
+      | Some v -> Map.(@) p v
+      | None -> forall x: t_T. not Map.(@) p x
       end
 
