@@ -200,11 +200,11 @@ macro_rules! impl_atomic {
                 G: FnGhost + FnOnce(&mut Committer<Self, $type, SeqCst, SeqCst>),
             {
                 let mut prev = self.load(Ordering::SeqCst, ghost!(|_: &_| {}));
-                let f_snap = snapshot!(f);
-                let g_snap = snapshot!(*g);
+                let _f_snap = snapshot!(f);
+                let _g_snap = snapshot!(*g);
                 let mut g = ghost!(Some(g.into_inner()));
-                #[invariant(*g == Some(*g_snap))]
-                #[invariant(f_snap.hist_inv(f))]
+                #[invariant(*g == Some(*_g_snap))]
+                #[invariant(_f_snap.hist_inv(f))]
                 while let Some(next) = f(prev) {
                     match self.compare_exchange_weak(
                         prev,
