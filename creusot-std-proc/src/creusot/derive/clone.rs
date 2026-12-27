@@ -101,7 +101,7 @@ fn gen_match_arm<'a, I: Iterator<Item = &'a syn::Field>>(fields: I) -> ArmAcc {
     for (i, field) in fields.enumerate() {
         let named = field.ident.is_some();
         let name_base = match &field.ident {
-            Some(ident) => format_ident!("{}", ident),
+            Some(ident) => ident.clone(),
             None => format_ident!("v{}", i),
         };
         let name_1 = format_ident!("{}_1", name_base);
@@ -196,7 +196,7 @@ fn gen_match_arm_post<'a, I: Iterator<Item = &'a syn::Field>>(fields: I) -> ArmA
     for (i, field) in fields.enumerate() {
         let named = field.ident.is_some();
         let name_base = match &field.ident {
-            Some(ident) => format_ident!("{}", ident),
+            Some(ident) => ident.clone(),
             None => format_ident!("v{}", i),
         };
         let name_1 = format_ident!("{}_1", name_base);

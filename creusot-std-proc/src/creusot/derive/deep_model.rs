@@ -79,7 +79,7 @@ pub fn derive_deep_model(input: proc_macro::TokenStream) -> proc_macro::TokenStr
 
         (name, None)
     } else {
-        let ident = Ident::new(&format!("{}DeepModel", name), proc_macro::Span::def_site().into());
+        let ident = format_ident!("{}DeepModel", name, span = proc_macro::Span::def_site().into());
         let deep_model_ty = match deep_model_ty(&ident, &generics, &input.data) {
             Ok(t) => t,
             Err(e) => return e.to_compile_error().into(),
@@ -351,7 +351,7 @@ fn gen_match_arm<'a, I: Iterator<Item = &'a syn::Field>>(fields: I) -> ArmAcc {
     for (i, field) in fields.enumerate() {
         let named = field.ident.is_some();
         let name_base = match &field.ident {
-            Some(ident) => format_ident!("{}", ident),
+            Some(ident) => ident.clone(),
             None => format_ident!("v{}", i),
         };
         let name_1 = format_ident!("{}_1", name_base);

@@ -8,7 +8,7 @@ use crate::{
     backend::{Why3Generator, module_context::elaborator::Expander},
     contracts_items::{Intrinsic, get_builtin, is_bitwise},
     ctx::*,
-    naming::name,
+    naming::{ascii_item_name, name, to_alphanumeric},
     util::{erased_identity_for_item, path_of_span},
 };
 use creusot_args::options::SpanMode;
@@ -372,7 +372,7 @@ impl<'a, 'tcx> Namer<'tcx> for ModuleContext<'a, 'tcx> {
         Some(*self.spans.insert(span, |_| {
             Box::new(Ident::fresh_local(format!(
                 "s{}",
-                path.file_stem().unwrap().to_str().unwrap()
+                to_alphanumeric(path.file_stem().unwrap().to_str().unwrap())
             )))
         }))
     }
@@ -389,8 +389,7 @@ impl<'a, 'tcx> Namer<'tcx> for ModuleContext<'a, 'tcx> {
     ///   order to generate the namespace type.
     fn get_namespace_constructor(&self, namespace_fun: DefId) -> Ident {
         *self.namespaces.insert(namespace_fun, |_| {
-            let name = self.ctx.item_name(namespace_fun);
-            Box::new(Ident::fresh_local(format!("Namespace_{name}")))
+            Box::new(Ident::fresh_local(ascii_item_name("Namespace_", self.tcx(), namespace_fun)))
         })
     }
 }
