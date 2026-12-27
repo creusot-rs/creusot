@@ -340,6 +340,13 @@ macro_rules! define_objective {
 #[cfg(creusot)]
 define_objective! {}
 
+/// Without Creusot, `Objective` is implemented by every type, because auto traits are unstable.
+#[cfg(not(creusot))]
+pub trait Objective {}
+
+#[cfg(not(creusot))]
+impl<T: ?Sized> Objective for T {}
+
 /// A guard for potentially subjective types
 ///
 /// Some types, such as `Perm`, could hold a permission to access a value that

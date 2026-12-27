@@ -71,3 +71,10 @@ mod derives {
         deep_model::<List>();
     }
 }
+
+#[test]
+fn objective() {
+    fn objective<T: creusot_std::ghost::Objective + ?Sized>() {}
+    objective::<Vec<u32>>();
+    objective::<str>();
+}

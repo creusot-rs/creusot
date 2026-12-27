@@ -66,15 +66,12 @@
 //! We plan to relax this limitation at some point.
 
 use crate::{
-    ghost::{FnGhost, Plain},
+    ghost::{FnGhost, Objective, Plain},
     invariant::{GuardRef, Guarded},
     logic::Set,
     prelude::*,
 };
 use core::marker::PhantomData;
-
-#[cfg(creusot)]
-use crate::ghost::Objective;
 
 /// Declare a new namespace.
 ///
@@ -355,12 +352,8 @@ impl<T: Protocol> AtomicInvariantSC<T> {
 #[opaque]
 pub struct AtomicInvariant<T>(PhantomData<*mut T>);
 
-// TODO: Find a real hack to achieve this.
-#[cfg(creusot)]
 #[trusted]
 unsafe impl<T: Send + Objective> Sync for AtomicInvariant<T> {}
-#[cfg(not(creusot))]
-unsafe impl<T: Send> Sync for AtomicInvariant<T> {}
 
 #[trusted]
 unsafe impl<T: Send> Send for AtomicInvariant<T> {}
