@@ -167,7 +167,15 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
                     ),
                 }
             }
-            Rvalue::Cast(CastKind::IntToInt | CastKind::PtrToPtr, op, cast_ty) => {
+            Rvalue::Cast(
+                CastKind::IntToInt
+                | CastKind::PtrToPtr
+                | CastKind::IntToFloat
+                | CastKind::FloatToInt
+                | CastKind::FloatToFloat,
+                op,
+                cast_ty,
+            ) => {
                 let op_ty = op.ty(self.body, self.tcx());
                 RValue::Cast(self.translate_operand(op, span), op_ty, *cast_ty)
             }
@@ -203,10 +211,7 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
                 CastKind::PointerCoercion(..)
                 | CastKind::PointerExposeProvenance
                 | CastKind::PointerWithExposedProvenance
-                | CastKind::IntToFloat
-                | CastKind::FloatToInt
                 | CastKind::FnPtrToPtr
-                | CastKind::FloatToFloat
                 | CastKind::Subtype
                 | CastKind::Transmute
                 | CastKind::BoxDerefTransmute,

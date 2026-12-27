@@ -27,6 +27,13 @@ impl Real {
         dead
     }
 
+    /// The integer part, i.e. this number rounded towards zero
+    #[logic]
+    #[builtin("real.Truncate.truncate")]
+    pub fn truncate(self) -> Int {
+        dead
+    }
+
     /// The real `0.0`
     #[logic]
     #[builtin("real.Real.zero")]

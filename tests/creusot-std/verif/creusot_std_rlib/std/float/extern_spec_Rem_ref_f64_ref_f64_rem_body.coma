@@ -1,0 +1,42 @@
+use creusot.float.Float64 as Float64
+use creusot.prelude.Any as Any
+use creusot.float.Float64Logic as Float64Logic
+use real.Real as Real
+use real.FromInt as FromInt
+use real.Truncate as Truncate
+
+function rem_F64Logic (self: Float64Logic.t) (other: Float64Logic.t) : Float64Logic.t
+
+axiom rem_F64Logic_spec:
+  forall self: Float64Logic.t, other: Float64Logic.t [rem_F64Logic self other]. Float64Logic.is_nan self
+      \/ Float64Logic.is_nan other \/ Float64Logic.is_infinite self \/ Float64Logic.is_zero other
+    -> Float64Logic.is_nan (rem_F64Logic self other)
+
+axiom rem_F64Logic_spec'0:
+  forall self: Float64Logic.t, other: Float64Logic.t [rem_F64Logic self other]. Float64Logic.t'isFinite self
+      /\ Float64Logic.is_infinite other -> rem_F64Logic self other = self
+
+axiom rem_F64Logic_spec'1:
+  forall self: Float64Logic.t, other: Float64Logic.t [rem_F64Logic self other]. Float64Logic.t'isFinite self
+      /\ Float64Logic.t'isFinite other /\ not Float64Logic.is_zero other
+    -> Float64Logic.t'isFinite (rem_F64Logic self other)
+    /\ Float64Logic.t'real (rem_F64Logic self other)
+      = Real.(-) (Float64Logic.t'real self) (Real.(*) (Float64Logic.t'real other) (FromInt.from_int (Truncate.truncate (Real.(/) (Float64Logic.t'real self) (Float64Logic.t'real other)))))
+    /\ Float64Logic.is_negative (rem_F64Logic self other) = Float64Logic.is_negative self
+
+let rem_ref_f64 (self: Float64.t) (other: Float64.t) (return (x: Float64.t)) = any
+  [ return (result: Float64.t) -> {[@stop_split] [@expl:rem ensures] Float64.to_logic result
+    = rem_F64Logic (Float64.to_logic self) (Float64.to_logic other)}
+    (! return {result}) ]
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+let extern_spec_Rem__ref_f64__ref_f64_rem_body (self_: Float64.t) (rhs: Float64.t) (return (x: Float64.t)) = (! bb0
+  [ bb0 = s0 [ s0 = rem_ref_f64 {self_} {rhs} (fun (_x: Float64.t) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
+  [ & _ret: Float64.t = Any.any_l () | & self_: Float64.t = self_ | & rhs: Float64.t = rhs ])
+  [ return (result: Float64.t) ->
+  {[@stop_split] [@expl:extern_spec_Rem__ref_f64__ref_f64_rem_body ensures] Float64.to_logic result
+    = rem_F64Logic (Float64.to_logic self_) (Float64.to_logic rhs)}
+    (! return {result}) ]

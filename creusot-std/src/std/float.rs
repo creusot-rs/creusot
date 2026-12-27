@@ -17,17 +17,20 @@
 use crate::{
     logic::{
         F32Logic, F64Logic,
-        ops::{AddLogic, DivLogic, MulLogic, NegLogic, SubLogic},
+        ops::{AddLogic, DivLogic, MulLogic, NegLogic, RemLogic, SubLogic},
     },
     prelude::*,
 };
 #[cfg(creusot)]
-use core::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Sub, SubAssign};
+use core::ops::{
+    Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Rem, RemAssign, Sub, SubAssign,
+};
 
 macro_rules! float_spec {
     (
         $float:ident, $logic:ident, $from:ident, $to:ident, $ext:ident, $bits:ty,
-        $sign:literal, $exp:literal, $frac:literal, $zero:literal, $neg:literal, $from_bits:literal
+        $sign:literal, $exp:literal, $frac:literal, $zero:literal, $neg:literal, $from_bits:literal,
+        $pos_zero:literal
     ) => {
         pub trait $ext {
             #[doc = concat!("The bits of this float, as [`", stringify!($float), "::to_bits`].")]
@@ -133,6 +136,16 @@ macro_rules! float_spec {
             }
         }
 
+        impl RemLogic for $float {
+            type Output = Self;
+            /// Coincides with `%` in programs when the result is not a NaN.
+            #[logic(opaque)]
+            #[ensures($logic::$from(result) == $logic::$from(self) % $logic::$from(other))]
+            fn rem_logic(self, other: Self) -> Self {
+                ($logic::$from(self) % $logic::$from(other)).$to()
+            }
+        }
+
         impl NegLogic for $float {
             type Output = Self;
             #[doc = concat!("The negation of programs: it flips the sign bit, also of NaNs (see [`",
@@ -169,6 +182,55 @@ macro_rules! float_spec {
 
                 #[logic_alias($float::from_bits_logic)]
                 fn from_bits(v: $bits) -> $float;
+
+                #[logic_alias($logic::$from(self).is_nan())]
+                fn is_nan(self) -> bool;
+
+                #[logic_alias($logic::$from(self).is_infinite())]
+                fn is_infinite(self) -> bool;
+
+                #[logic_alias($logic::$from(self).is_finite())]
+                fn is_finite(self) -> bool;
+
+                #[check(ghost)]
+                #[ensures(result == (self.to_bits() & $sign == $zero))]
+                #[ensures(!self.is_nan() ==> result == $logic::$from(self).is_positive())]
+                fn is_sign_positive(self) -> bool;
+
+                #[check(ghost)]
+                #[ensures(result == (self.to_bits() & $sign != $zero))]
+                #[ensures(!self.is_nan() ==> result == $logic::$from(self).is_negative())]
+                fn is_sign_negative(self) -> bool;
+
+                #[check(ghost)]
+                #[ensures(result.to_bits() == self.to_bits() & !$sign)]
+                #[ensures($logic::$from(result) == $logic::$from(self).abs())]
+                fn abs(self) -> $float;
+
+                // The result is not specified when comparing `+0` and `-0`
+                #[check(ghost)]
+                #[ensures(self.is_nan() ==> $logic::$from(result) == $logic::$from(other))]
+                #[ensures(other.is_nan() ==> $logic::$from(result) == $logic::$from(self))]
+                #[ensures(!self.is_nan() && !other.is_nan() ==>
+                    (result == self || result == other)
+                    && $logic::$from(result).ieee_le($logic::$from(self))
+                    && $logic::$from(result).ieee_le($logic::$from(other)))]
+                fn min(self, other: $float) -> $float;
+
+                #[check(ghost)]
+                #[ensures(self.is_nan() ==> $logic::$from(result) == $logic::$from(other))]
+                #[ensures(other.is_nan() ==> $logic::$from(result) == $logic::$from(self))]
+                #[ensures(!self.is_nan() && !other.is_nan() ==>
+                    (result == self || result == other)
+                    && $logic::$from(self).ieee_le($logic::$from(result))
+                    && $logic::$from(other).ieee_le($logic::$from(result)))]
+                fn max(self, other: $float) -> $float;
+            }
+
+            impl Default for $float {
+                #[check(ghost)]
+                #[ensures(result == $pos_zero)]
+                fn default() -> $float;
             }
 
             #[constant(eval)]
@@ -197,6 +259,41 @@ macro_rules! float_spec {
         float_spec!(@op $float, $logic, $from, Sub, sub, -, SubAssign, sub_assign, -=);
         float_spec!(@op $float, $logic, $from, Mul, mul, *, MulAssign, mul_assign, *=);
         float_spec!(@op $float, $logic, $from, Div, div, /, DivAssign, div_assign, /=);
+        float_spec!(@op $float, $logic, $from, Rem, rem, %, RemAssign, rem_assign, %=);
+
+        #[cfg(feature = "std")]
+        extern_spec! {
+            impl $float {
+                #[check(ghost)]
+                #[ensures($logic::$from(result) == $logic::$from(self).floor())]
+                fn floor(self) -> $float;
+
+                #[check(ghost)]
+                #[ensures($logic::$from(result) == $logic::$from(self).ceil())]
+                fn ceil(self) -> $float;
+
+                #[check(ghost)]
+                #[ensures($logic::$from(result) == $logic::$from(self).trunc())]
+                fn trunc(self) -> $float;
+
+                #[check(ghost)]
+                #[ensures($logic::$from(result) == $logic::$from(self).round())]
+                fn round(self) -> $float;
+
+                #[check(ghost)]
+                #[ensures($logic::$from(result) == $logic::$from(self).round_ties_even())]
+                fn round_ties_even(self) -> $float;
+
+                #[check(ghost)]
+                #[ensures($logic::$from(result) == $logic::$from(self).sqrt())]
+                fn sqrt(self) -> $float;
+
+                #[check(ghost)]
+                #[ensures($logic::$from(result) ==
+                    $logic::$from(self).mul_add($logic::$from(a), $logic::$from(b)))]
+                fn mul_add(self, a: $float, b: $float) -> $float;
+            }
+        }
 
         extern_spec! {
             impl Neg for $float {
@@ -276,7 +373,8 @@ float_spec!(
     0x007f_ffffu32,
     0u32,
     "creusot.float.Float32.neg",
-    "f32_from_bits_logic"
+    "f32_from_bits_logic",
+    0.0f32
 );
 float_spec!(
     f64,
@@ -290,5 +388,31 @@ float_spec!(
     0x000f_ffff_ffff_ffffu64,
     0u64,
     "creusot.float.Float64.neg",
-    "f64_from_bits_logic"
+    "f64_from_bits_logic",
+    0.0f64
 );
+
+extern_spec! {
+    impl From<f32> for f64 {
+        #[check(ghost)]
+        #[ensures(F64Logic::from_f64(result) == F32Logic::from_f32(v).to_f64_logic())]
+        fn from(v: f32) -> f64;
+    }
+}
+
+macro_rules! from_int {
+    ($float:ident, $logic:ident, $from:ident: $($int:ident)*) => {
+        $(
+            extern_spec! {
+                impl From<$int> for $float {
+                    #[check(ghost)]
+                    #[ensures($logic::$from(result) == $logic::from_int(v@))]
+                    fn from(v: $int) -> $float;
+                }
+            }
+        )*
+    };
+}
+
+from_int!(f32, F32Logic, from_f32: i8 i16 u8 u16);
+from_int!(f64, F64Logic, from_f64: i8 i16 i32 u8 u16 u32);

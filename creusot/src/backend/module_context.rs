@@ -45,6 +45,7 @@ use dependency::{DepName, Dependency};
 pub enum PreMod {
     F(FloatTy),      // Machine floats
     FLogic(FloatTy), // Logic floats (all NaNs are merged)
+    FloatConverter,
     I(IntTy),
     U(UintTy),
     Int,
@@ -172,6 +173,7 @@ pub(crate) trait Namer<'tcx> {
             (PreMod::F(f) | PreMod::FLogic(f), _) => {
                 self.tcx().crash_and_error(DUMMY_SP, format!("Unsupported {}", f.name_str()))
             }
+            (PreMod::FloatConverter, _) => &["ieee_float", "FloatConverter"],
             (PreMod::Int, _) => &["int", "Int"],
             (PreMod::Seq, _) => &["seq", "Seq"],
             (PreMod::I(i), bw) => {

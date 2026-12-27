@@ -1,0 +1,256 @@
+module M_consistency
+  use creusot.int.UInt128 as UInt128
+  use creusot.float.Float32Logic as Float32Logic
+  use creusot.float.Float32 as Float32
+  use creusot.float.Float64 as Float64
+  use creusot.int.UInt8 as UInt8
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use creusot.float.Float64Logic as Float64Logic
+  use real.Real as Real
+  use real.FromInt as FromInt
+  use real.Truncate as Truncate
+
+  predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
+
+  meta "rewrite_def" predicate gt_log_Int
+
+  function to_int_saturating (self: Float64Logic.t) (min: int) (max: int) : int = if Float64Logic.is_nan self then
+      0
+    else
+      if Float64Logic.is_infinite self then
+        if Float64Logic.is_positive self then max else min
+      else
+        if Float64Logic.to_int (Float64Logic.RTZ) self < min then
+          min
+        else
+          if gt_log_Int (Float64Logic.to_int (Float64Logic.RTZ) self) max then
+            max
+          else
+            Float64Logic.to_int (Float64Logic.RTZ) self
+
+
+
+
+
+  function rem_F64Logic (self: Float64Logic.t) (other: Float64Logic.t) : Float64Logic.t
+
+  axiom rem_F64Logic_spec:
+    forall self: Float64Logic.t, other: Float64Logic.t [rem_F64Logic self other]. Float64Logic.is_nan self
+        \/ Float64Logic.is_nan other \/ Float64Logic.is_infinite self \/ Float64Logic.is_zero other
+      -> Float64Logic.is_nan (rem_F64Logic self other)
+
+  axiom rem_F64Logic_spec'0:
+    forall self: Float64Logic.t, other: Float64Logic.t [rem_F64Logic self other]. Float64Logic.t'isFinite self
+        /\ Float64Logic.is_infinite other -> rem_F64Logic self other = self
+
+  axiom rem_F64Logic_spec'1:
+    forall self: Float64Logic.t, other: Float64Logic.t [rem_F64Logic self other]. Float64Logic.t'isFinite self
+        /\ Float64Logic.t'isFinite other /\ not Float64Logic.is_zero other
+      -> Float64Logic.t'isFinite (rem_F64Logic self other)
+      /\ Float64Logic.t'real (rem_F64Logic self other)
+        = Real.(-) (Float64Logic.t'real self) (Real.(*) (Float64Logic.t'real other) (FromInt.from_int (Truncate.truncate (Real.(/) (Float64Logic.t'real self) (Float64Logic.t'real other)))))
+      /\ Float64Logic.is_negative (rem_F64Logic self other) = Float64Logic.is_negative self
+
+  type tup3_f32_u8_f64 = { f0: Float32.t; f1: UInt8.t; f2: Float64.t }
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let consistency (x: UInt128.t) (y: Float64.t) (z: Float64.t) (return (x'0: tup3_f32_u8_f64)) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_5 <- Float32.from_logic (Float32Logic.of_int Float32Logic.RNE (UInt128.t'int x)) ] s1
+      | s1 = any
+        [ any_ (_x: UInt8.t) -> (! -{UInt8.t'int _x = to_int_saturating (Float64.to_logic y) 0 255}- [ &_7 <- _x ] s2) ]
+      | s2 = any
+        [ any_ (_x: Float64.t) -> (! -{Float64.to_logic _x = rem_F64Logic (Float64.to_logic y) (Float64.to_logic z)}-
+          [ &_9 <- _x ] s3) ]
+      | s3 = [ &_ret <- { f0 = _5; f1 = _7; f2 = _9 } ] s4
+      | s4 = return {_ret} ] ]
+    [ & _ret: tup3_f32_u8_f64 = Any.any_l ()
+    | & x: UInt128.t = x
+    | & y: Float64.t = y
+    | & z: Float64.t = z
+    | & _5: Float32.t = Any.any_l ()
+    | & _7: UInt8.t = Any.any_l ()
+    | & _9: Float64.t = Any.any_l () ])
+    [ return (result: tup3_f32_u8_f64) -> {[@stop_split] [@expl:consistency ensures] false} (! return {result}) ]
+end
+module M_consistency_constants
+  use creusot.int.Int32 as Int32
+  use creusot.float.Float64Logic as Float64Logic
+  use creusot.float.Float64 as Float64
+  use creusot.int.UInt128 as UInt128
+  use creusot.float.Float32Logic as Float32Logic
+  use creusot.float.Float32 as Float32
+  use creusot.int.UInt8 as UInt8
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt64 as UInt64
+  use import int.Int as Int
+  use real.Real as Real
+  use real.FromInt as FromInt
+  use real.Truncate as Truncate
+
+  constant const_MAX: UInt128.t = 340282366920938463463374607431768211455: UInt128.t
+
+  function to_bits_f64 (self: Float64.t) : UInt64.t
+
+  function neg_bits_f64 (x: Float64.t) : ()
+
+  axiom neg_bits_f64_spec: forall x: Float64.t. to_bits_f64 (Float64.neg x)
+      = UInt64.bw_xor (to_bits_f64 x) (9223372036854775808: UInt64.t)
+
+  function nan_bits_f64 (x: Float64.t) : ()
+
+  axiom nan_bits_f64_spec: forall x: Float64.t. Float64Logic.is_nan (Float64.to_logic x)
+      = (UInt64.bw_and (to_bits_f64 x) (9218868437227405312: UInt64.t) = (9218868437227405312: UInt64.t)
+      /\ UInt64.bw_and (to_bits_f64 x) (4503599627370495: UInt64.t) <> (0: UInt64.t))
+
+  function from_bits_f64 (_1: UInt64.t) : Float64.t
+
+  function to_from_bits_f64 (bits: UInt64.t) : ()
+
+  axiom to_from_bits_f64_spec: forall bits: UInt64.t. to_bits_f64 (from_bits_f64 bits) = bits
+
+  function from_to_bits_f64 (x: Float64.t) : ()
+
+  axiom from_to_bits_f64_spec: forall x: Float64.t. from_bits_f64 (to_bits_f64 x) = x
+
+  constant const_NAN: Float64.t = from_bits_f64 (9221120237041090560: UInt64.t)
+
+  predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
+
+  meta "rewrite_def" predicate gt_log_Int
+
+  function to_int_saturating (self: Float64Logic.t) (min: int) (max: int) : int = if Float64Logic.is_nan self then
+      0
+    else
+      if Float64Logic.is_infinite self then
+        if Float64Logic.is_positive self then max else min
+      else
+        if Float64Logic.to_int (Float64Logic.RTZ) self < min then
+          min
+        else
+          if gt_log_Int (Float64Logic.to_int (Float64Logic.RTZ) self) max then
+            max
+          else
+            Float64Logic.to_int (Float64Logic.RTZ) self
+
+
+
+
+
+  function rem_F64Logic (self: Float64Logic.t) (other: Float64Logic.t) : Float64Logic.t
+
+  axiom rem_F64Logic_spec:
+    forall self: Float64Logic.t, other: Float64Logic.t [rem_F64Logic self other]. Float64Logic.is_nan self
+        \/ Float64Logic.is_nan other \/ Float64Logic.is_infinite self \/ Float64Logic.is_zero other
+      -> Float64Logic.is_nan (rem_F64Logic self other)
+
+  axiom rem_F64Logic_spec'0:
+    forall self: Float64Logic.t, other: Float64Logic.t [rem_F64Logic self other]. Float64Logic.t'isFinite self
+        /\ Float64Logic.is_infinite other -> rem_F64Logic self other = self
+
+  axiom rem_F64Logic_spec'1:
+    forall self: Float64Logic.t, other: Float64Logic.t [rem_F64Logic self other]. Float64Logic.t'isFinite self
+        /\ Float64Logic.t'isFinite other /\ not Float64Logic.is_zero other
+      -> Float64Logic.t'isFinite (rem_F64Logic self other)
+      /\ Float64Logic.t'real (rem_F64Logic self other)
+        = Real.(-) (Float64Logic.t'real self) (Real.(*) (Float64Logic.t'real other) (FromInt.from_int (Truncate.truncate (Real.(/) (Float64Logic.t'real self) (Float64Logic.t'real other)))))
+      /\ Float64Logic.is_negative (rem_F64Logic self other) = Float64Logic.is_negative self
+
+  type tup4_f64_f32_u8_f64 = { f0: Float64.t; f1: Float32.t; f2: UInt8.t; f3: Float64.t }
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let consistency_constants (return (x: tup4_f64_f32_u8_f64)) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_2 <- Float64.from_logic (Float64Logic.of_int Float64Logic.RNE (Int32.to_int (0: Int32.t))) ] s1
+      | s1 = [ &_3 <- Float32.from_logic (Float32Logic.of_int Float32Logic.RNE (UInt128.t'int const_MAX)) ] s2
+      | s2 = any
+        [ any_ (_x: UInt8.t) -> (! -{UInt8.t'int _x = to_int_saturating (Float64.to_logic const_NAN) 0 255}-
+          [ &_4 <- _x ] s3) ]
+      | s3 = any
+        [ any_ (_x: Float64.t) -> (! -{Float64.to_logic _x
+          = rem_F64Logic (Float64.to_logic (Float64.from_logic (-4.0: Float64Logic.t))) (Float64.to_logic (Float64.from_logic (2.0: Float64Logic.t)))}-
+          [ &_5 <- _x ] s4) ]
+      | s4 = [ &_ret <- { f0 = _2; f1 = _3; f2 = _4; f3 = _5 } ] s5
+      | s5 = return {_ret} ] ]
+    [ & _ret: tup4_f64_f32_u8_f64 = Any.any_l ()
+    | & _2: Float64.t = Any.any_l ()
+    | & _3: Float32.t = Any.any_l ()
+    | & _4: UInt8.t = Any.any_l ()
+    | & _5: Float64.t = Any.any_l () ])
+    [ return (result: tup4_f64_f32_u8_f64) -> {[@stop_split] [@expl:consistency_constants ensures] false}
+      (! return {result}) ]
+end
+module M_nan
+  use creusot.float.Float32 as Float32
+  use creusot.float.Float64 as Float64
+  use ieee_float.FloatConverter as FloatConverter
+  use creusot.prelude.Any as Any
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let nan (x: Float32.t) (return (x'0: Float32.t)) = (! bb0
+    [ bb0 = s0
+      [ s0 = any
+        [ any_ (_x: Float64.t) -> (! -{Float64.to_logic _x
+          = FloatConverter.to_float64 FloatConverter.RNE (Float32.to_logic x)}-
+          [ &_4 <- _x ] s1) ]
+      | s1 = any
+        [ any_ (_x: Float32.t) -> (! -{Float32.to_logic _x
+          = FloatConverter.to_float32 FloatConverter.RNE (Float64.to_logic _4)}-
+          [ &_ret <- _x ] s2) ]
+      | s2 = return {_ret} ] ]
+    [ & _ret: Float32.t = Any.any_l () | & x: Float32.t = x | & _4: Float64.t = Any.any_l () ])
+    [ return (result: Float32.t) -> {[@stop_split] [@expl:nan ensures] result = x} (! return {result}) ]
+end
+module M_round_trip
+  use creusot.int.Int64 as Int64
+  use creusot.float.Float64Logic as Float64Logic
+  use creusot.float.Float64 as Float64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+
+  predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
+
+  meta "rewrite_def" predicate gt_log_Int
+
+  function to_int_saturating (self: Float64Logic.t) (min: int) (max: int) : int = if Float64Logic.is_nan self then
+      0
+    else
+      if Float64Logic.is_infinite self then
+        if Float64Logic.is_positive self then max else min
+      else
+        if Float64Logic.to_int (Float64Logic.RTZ) self < min then
+          min
+        else
+          if gt_log_Int (Float64Logic.to_int (Float64Logic.RTZ) self) max then
+            max
+          else
+            Float64Logic.to_int (Float64Logic.RTZ) self
+
+
+
+
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let round_trip (x: Int64.t) (return (x'0: Int64.t)) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_4 <- Float64.from_logic (Float64Logic.of_int Float64Logic.RNE (Int64.to_int x)) ] s1
+      | s1 = any
+        [ any_ (_x: Int64.t) -> (! -{Int64.to_int _x
+          = to_int_saturating (Float64.to_logic _4) (-9223372036854775808) 9223372036854775807}-
+          [ &_ret <- _x ] s2) ]
+      | s2 = return {_ret} ] ] [ & _ret: Int64.t = Any.any_l () | & x: Int64.t = x | & _4: Float64.t = Any.any_l () ])
+    [ return (result: Int64.t) -> {[@stop_split] [@expl:round_trip ensures] result = x} (! return {result}) ]
+end

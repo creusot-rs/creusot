@@ -130,7 +130,11 @@ contracts_items! {
     "equal"                     Equal
     "exists"                    Exists
     "f32_from_bits_logic"       F32FromBitsLogic
+    "f32_rem_logic"             F32RemLogic
+    "f32_to_int_saturating"     F32ToIntSaturating
     "f64_from_bits_logic"       F64FromBitsLogic
+    "f64_rem_logic"             F64RemLogic
+    "f64_to_int_saturating"     F64ToIntSaturating
     "fn_ghost"                  FnGhost
     "fn_ghost_wrapper"          FnGhostWrapper
     "fn_ext"                    FnExt
