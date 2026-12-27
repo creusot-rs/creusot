@@ -2,7 +2,7 @@
 #![feature(deref_patterns)]
 #![feature(try_blocks)]
 #![feature(alloc_slice_into_array)]
-#![feature(iter_intersperse, map_try_insert)]
+#![feature(iter_intersperse)]
 #![feature(default_field_values)]
 #![feature(register_tool)]
 #![register_tool(lint)]

@@ -2,7 +2,11 @@ use rustc_ast::Mutability;
 use rustc_hir::def_id::{DefId, LocalDefId};
 use rustc_middle::ty::{self, AliasTy, AliasTyKind, Ty, TyCtxt};
 use rustc_span::Symbol;
-use std::{collections::HashMap, path::PathBuf};
+use std::{
+    cell::RefCell,
+    collections::{HashMap, HashSet},
+    path::PathBuf,
+};
 
 // * Sanitizing strings
 //
@@ -99,11 +103,13 @@ impl ModulePath {
 
 // * Global name mapping
 
-/// Give a unique path (a sequence of `Symbol`) to every `LocalDefId`
-/// that will have a Coma module (= all the `hir_body_owners()`).
+/// Give a unique path (a sequence of `Symbol`) to every `LocalDefId` that has a Coma module.
 ///
 /// We must avoid collisions otherwise we risk overwriting a Coma module
 /// and missing proof obligations.
+///
+/// Names are chosen on demand, so that the items that do not have a Coma module
+/// (e.g., namespaces, or constants without proof obligations) do not cause collisions.
 ///
 /// Each mapping only gives the last segment of the path for a `LocalDefId`;
 /// the whole path must be reconstructed by looking up its ancestors.
@@ -111,80 +117,53 @@ impl ModulePath {
 /// Each segment must consist of alphanumerical ASCII characters
 /// and not contain double underscores or trailing underscores
 /// so that they can be joined unambiguously with `__`.
-pub struct ComaNames(HashMap<LocalDefId, Symbol>);
+/// It must not be empty, and siblings must differ by more than their case,
+/// because segments are also used as file names.
+#[derive(Default)]
+pub struct ComaNames {
+    names: RefCell<HashMap<LocalDefId, Symbol>>,
+    /// Pairs of a parent and a lowercase name that is already used in this parent
+    used: RefCell<HashSet<(LocalDefId, String)>>,
+}
 
 impl ComaNames {
-    pub fn new(tcx: TyCtxt) -> Self {
-        let mut names = ComaNames(HashMap::new());
-        // Map of (parent, name) to def_id
-        let mut revmap = HashMap::new();
-        for def_id in tcx.hir_body_owners() {
-            names.add_id(tcx, &mut revmap, def_id);
-        }
-        names
-    }
-
-    fn add_id(
-        &mut self,
-        tcx: TyCtxt,
-        revmap: &mut HashMap<(LocalDefId, Symbol), LocalDefId>,
-        id: LocalDefId,
-    ) {
-        let Some(parent) = tcx.opt_local_parent(id) else {
-            return; // No name for the root
-        };
-        if !self.contains(parent) {
-            self.add_id(tcx, revmap, parent);
-        }
-        use rustc_hir::def::DefKind::{Impl, Trait};
-        match tcx.def_kind(id) {
-            Impl { .. } => {
-                self.insert(revmap, parent, id, &impl_name(tcx, id));
-            }
-            Trait => {
-                let name = ascii_item_name("trait_", tcx, id.to_def_id());
-                self.insert(revmap, parent, id, &name);
-            }
-            _ => {
-                // If it doesn't have a name (e.g., closure or promoted constant)
-                // it's not something that will need its own Coma module
-                let Some(name) = tcx.opt_item_name(id) else { return };
-                self.insert(revmap, parent, id, &to_alphanumeric(name.as_str()));
-            }
-        }
-    }
-
-    fn insert(
-        &mut self,
-        revmap: &mut HashMap<(LocalDefId, Symbol), LocalDefId>,
-        parent: LocalDefId,
-        id: LocalDefId,
-        name: &str,
-    ) {
-        let name = trim_underscores(name);
-        let mut sym = Symbol::intern(&name);
-        let mut i = 0;
-        while revmap.try_insert((parent, sym), id).is_err() {
-            sym = Symbol::intern(&format!("{name}_{i}"));
-            i += 1;
-        }
-        self.0.insert(id, sym);
-    }
-
-    fn contains(&self, id: LocalDefId) -> bool {
-        self.0.contains_key(&id)
-    }
-
-    pub fn get(&self, tcx: TyCtxt, def_id: DefId) -> ModulePath {
-        match tcx.opt_parent(def_id) {
+    pub fn get(&self, tcx: TyCtxt, id: LocalDefId) -> ModulePath {
+        match tcx.opt_local_parent(id) {
             None => ModulePath { path: Vec::new() }, // this should only happen at the root, which should always come from a recursive call, so the final `ModulePath` will be non-empty.
-            Some(parent_id) => {
-                let name = self.0[&def_id.expect_local()];
-                let mut module = self.get(tcx, parent_id);
-                module.path.push(name);
+            Some(parent) => {
+                let mut module = self.get(tcx, parent);
+                module.path.push(self.segment(tcx, parent, id));
                 module
             }
         }
+    }
+
+    fn segment(&self, tcx: TyCtxt, parent: LocalDefId, id: LocalDefId) -> Symbol {
+        *self.names.borrow_mut().entry(id).or_insert_with(|| {
+            use rustc_hir::def::DefKind::{Impl, Trait};
+            let name = match tcx.def_kind(id) {
+                Impl { .. } => impl_name(tcx, id),
+                Trait => ascii_item_name("trait_", tcx, id.to_def_id()),
+                _ => match tcx.opt_item_name(id) {
+                    Some(name) => to_alphanumeric(name.as_str()),
+                    // For example, a closure that contains the definition of a function
+                    None => "unnamed".into(),
+                },
+            };
+            let mut name = trim_underscores(&name);
+            if name.is_empty() {
+                name.push_str("underscore")
+            }
+            let mut unique = name.clone();
+            let mut used = self.used.borrow_mut();
+            let mut i = 0;
+            // Some file systems are case-insensitive, so names must differ by more than their case.
+            while !used.insert((parent, unique.to_ascii_lowercase())) {
+                unique = format!("{name}_{i}");
+                i += 1;
+            }
+            Symbol::intern(&unique)
+        })
     }
 }
 

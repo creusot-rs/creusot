@@ -308,15 +308,20 @@ impl<'a, 'tcx> ModuleContext<'a, 'tcx> {
         let other_namespaces_type =
             TyDecl::Opaque { ty_name: namespace_other_name, ty_params: [].into() };
 
+        // The order of the map is not deterministic
+        let mut namespaces =
+            self.namespaces.iter_mut().map(|(id, name)| (*id, **name)).collect::<Vec<_>>();
+        namespaces.sort_by_cached_key(|(id, _)| self.tcx().def_path_str(*id));
+
         let namespaces = TyDecl::Adt {
             tys: [AdtDecl {
                 ty_name: self.ty(namespaces_ty).to_ident(),
                 ty_params: [].into(),
                 sumrecord: SumRecord::Sum(
-                    self.namespaces
-                        .iter_mut()
-                        .map(|(_, n)| ConstructorDecl {
-                            name: **n,
+                    namespaces
+                        .into_iter()
+                        .map(|(_, name)| ConstructorDecl {
+                            name,
                             fields: [Type::qconstructor(why3::QName::parse("int"))].into(),
                         })
                         .chain(std::iter::once(ConstructorDecl {

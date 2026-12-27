@@ -176,7 +176,23 @@ impl Scope {
     /// We use this to generate more uniform identifiers for all the fields or all the constructors of each ADT.
     fn binds(&mut self, idents: &[Ident]) {
         assert!(idents.iter().all(|i| !self.rename.contains_key(i) && i.id() != 0));
-        let base_names = idents.iter().map(|i| i.name.to_identifier()).collect::<Box<[Symbol]>>();
+        // The identifiers may have the same name. Make the base names distinct, so that they remain
+        // distinct when adding the common index.
+        let mut seen = HashSet::new();
+        let base_names = idents
+            .iter()
+            .map(|ident| {
+                let name = ident.name.to_identifier();
+                let mut sym = name;
+                for i in 0.. {
+                    if seen.insert(sym) {
+                        break;
+                    }
+                    sym = Symbol::intern(&format!("{}'{i}", name.as_str()));
+                }
+                sym
+            })
+            .collect::<Box<[Symbol]>>();
         let mut names = base_names.clone();
         for i in 0.. {
             if names.iter().all(|sym| !self.bound.contains(sym)) {
