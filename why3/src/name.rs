@@ -414,6 +414,7 @@ const RESERVED_STR: &[&str] = &[
     "raises",
     "reads",
     "rec",
+    "ref",
     "requires",
     "return",
     "returns",

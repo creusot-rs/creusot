@@ -1,3 +1,16 @@
+module M_ref
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let ref' (ref': UInt32.t) (return (x: UInt32.t)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- ref' ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: UInt32.t = Any.any_l () | & ref': UInt32.t = ref' ])
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:ref ensures] result = ref'} (! return {result}) ]
+end
 module M_then
   use creusot.int.UInt64
   use creusot.prelude.Any
@@ -11,21 +24,23 @@ module M_then
     downto': UInt64.t;
     partial': UInt64.t;
     pure': UInt64.t;
-    raises': UInt64.t }
+    raises': UInt64.t;
+    ref': UInt64.t }
 
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
 
   meta "rewrite_def" predicate ge_log_Int
 
   function sum (k: t_Keywords) : int = match k with
-      | {then' = then''0; theory' = theory''0; so' = so''0; begin' = begin''0; downto' = downto''0; partial' = partial''0; pure' = pure''0; raises' = raises''0} -> UInt64.t'int then''0
-                  + UInt64.t'int theory''0
-                + UInt64.t'int so''0
-              + UInt64.t'int begin''0
-            + UInt64.t'int downto''0
-          + UInt64.t'int partial''0
-        + UInt64.t'int pure''0
-      + UInt64.t'int raises''0
+      | {then' = then''0; theory' = theory''0; so' = so''0; begin' = begin''0; downto' = downto''0; partial' = partial''0; pure' = pure''0; raises' = raises''0; ref' = ref''0} -> UInt64.t'int then''0
+                    + UInt64.t'int theory''0
+                  + UInt64.t'int so''0
+                + UInt64.t'int begin''0
+              + UInt64.t'int downto''0
+            + UInt64.t'int partial''0
+          + UInt64.t'int pure''0
+        + UInt64.t'int raises''0
+      + UInt64.t'int ref''0
       end
 
   meta "compute_max_steps" 1000000
@@ -37,5 +52,28 @@ module M_then
     [ & _ret: UInt64.t = Any.any_l () | & k: t_Keywords = k | & then''0: UInt64.t = Any.any_l () ])
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:then ensures] UInt64.t'int result = UInt64.t'int k.then'
       /\ ge_log_Int (sum k) (UInt64.t'int result)}
+      (! return {result}) ]
+end
+module M_use_ref
+  use creusot.int.UInt32
+  use creusot.prelude.Any
+  use int.Int
+
+  let ref' (ref': UInt32.t) (return (x: UInt32.t)) = any
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:ref ensures] result = ref'} (! return {result}) ]
+
+  function ref''0 (x: int) : int = x + 1
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let use_ref (x: UInt32.t) (return (x'0: UInt32.t)) = {[@stop_split] [@expl:use_ref requires] UInt32.t'int x < 10}
+    (! bb0
+    [ bb0 = s0
+      [ s0 = ref' {x} (fun (_x: UInt32.t) -> [ &_6 <- _x ] s1)
+      | s1 = UInt32.add {_6} {1: UInt32.t} (fun (_x: UInt32.t) -> [ &_ret <- _x ] s2)
+      | s2 = return {_ret} ] ] [ & _ret: UInt32.t = Any.any_l () | & x: UInt32.t = x | & _6: UInt32.t = Any.any_l () ])
+    [ return (result: UInt32.t) -> {[@stop_split] [@expl:use_ref ensures] UInt32.t'int result = ref''0 (UInt32.t'int x)}
       (! return {result}) ]
 end

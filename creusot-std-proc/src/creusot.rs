@@ -248,6 +248,7 @@ impl ContractSubject {
 }
 
 fn generate_unique_ident(prefix: &str, span: Span) -> Ident {
+    let prefix = prefix.strip_prefix("r#").unwrap_or(prefix);
     Ident::new(&generate_unique_string(prefix), span)
 }
 
