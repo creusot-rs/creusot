@@ -135,6 +135,10 @@ pub(crate) trait Namer<'tcx> {
         self.dependency(Dependency::DynCast(source, target)).ident()
     }
 
+    fn fn_ptr_cast(&self, source: Ty<'tcx>, target: Ty<'tcx>) -> Ident {
+        self.dependency(Dependency::FnPtrCast(source, target)).ident()
+    }
+
     fn private_fields(&self, struct_id: DefId, subst: GenericArgs<'tcx>) -> Ident {
         self.dependency(Dependency::PrivateFields(struct_id, subst)).ident()
     }
@@ -659,6 +663,7 @@ fn display_cycle_<'tcx>(
             ),
             &Eliminator(def_id, _args) => write!(f, "eliminator {}", tcx.def_path_str(def_id)),
             &DynCast(ty1, ty2) => write!(f, "dyncast {ty1} -> {ty2}"),
+            &FnPtrCast(ty1, ty2) => write!(f, "fn ptr cast {ty1} -> {ty2}"),
             &PrivateFields(def_id, _args) => {
                 write!(f, "private fields {}", tcx.def_path_str(def_id))
             }

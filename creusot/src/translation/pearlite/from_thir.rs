@@ -798,6 +798,12 @@ impl<'tcx> ThirTerm<'_, 'tcx> {
             ExprKind::PointerCoercion {
                 cast: PointerCoercion::MutToConstPointer, source, ..
             } => Ok(self.expr_term(source)?.coerce(ty).span(span)),
+            ExprKind::PointerCoercion {
+                cast: PointerCoercion::ReifyFnPointer(_), source, ..
+            } => {
+                let source = self.expr_term(source)?;
+                Ok(Term { ty, span, kind: TermKind::Cast { arg: Box::new(source) } })
+            }
             ExprKind::ConstParam { param, def_id: _ } => {
                 Ok(Term::const_param(self.ctx.tcx, param, ty, span))
             }

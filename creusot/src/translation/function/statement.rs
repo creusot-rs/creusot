@@ -104,6 +104,12 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
             },
             Rvalue::Discriminant(place) => RValue::Discriminant(self.translate_place(*place, span)),
             Rvalue::BinaryOp(op, (l, r)) => {
+                if l.ty(self.body, self.tcx()).is_fn_ptr() {
+                    // rustc may merge functions with the same code, so pointers to functions with
+                    // different contracts can be equal.
+                    self.ctx.error(span, "comparing function pointers is not supported").emit();
+                    return;
+                }
                 RValue::BinOp(*op, self.translate_operand(l, span), self.translate_operand(r, span))
             }
             Rvalue::UnaryOp(op, v) => RValue::UnaryOp(*op, self.translate_operand(v, span)),
@@ -207,6 +213,16 @@ impl<'tcx> BodyTranslator<'_, 'tcx> {
                 op,
                 _,
             ) => RValue::Operand(self.translate_operand(op, span)),
+            Rvalue::Cast(
+                CastKind::PointerCoercion(
+                    PointerCoercion::ReifyFnPointer(_) | PointerCoercion::ClosureFnPointer(_),
+                    _,
+                ),
+                op,
+                ty,
+            ) if ty.fn_sig(self.tcx()).skip_binder().is_fn_trait_compatible() => {
+                RValue::Cast(self.translate_operand(op, span), op.ty(self.body, self.tcx()), *ty)
+            }
             Rvalue::Cast(
                 CastKind::PointerCoercion(..)
                 | CastKind::PointerExposeProvenance

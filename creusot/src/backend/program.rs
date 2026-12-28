@@ -31,7 +31,7 @@ use crate::{
             Block, Body, BorrowKind, Branches, LocalDecls, LocalKind, Operand, Place, RValue,
             Statement, StatementKind, Terminator,
         },
-        pearlite::Term,
+        pearlite::{Literal, QuantKind, Term, TermKind, Trigger},
         specification::PreSignature,
     },
 };
@@ -995,6 +995,32 @@ impl<'tcx> RValue<'tcx> {
                             }
                         }
                     }
+                    TyKind::FnDef(..) | TyKind::Closure(..)
+                        if is_fn_ptr_cast(lower.ctx, lower.names.typing_env(), source, target) =>
+                    {
+                        // Each cast yields a fresh pointer: rustc does not guarantee that
+                        // two casts of the same function have the same address.
+                        let ptr_ident = Ident::fresh_local("_ptr");
+                        istmts.push(IntermediateStmt::call(
+                            ptr_ident,
+                            lower.ty(ty),
+                            Name::Global(lower.names.in_pre(PreMod::Opaque, "fresh_ptr")),
+                            [],
+                        ));
+                        for spec in fn_ptr_cast_specs(
+                            lower.ctx,
+                            lower.names.typing_env(),
+                            source,
+                            Term::var(ptr_ident, target),
+                        ) {
+                            istmts.push(IntermediateStmt::Assume(lower_pure(
+                                lower.ctx,
+                                lower.names,
+                                &spec.span(span),
+                            )));
+                        }
+                        Exp::var(ptr_ident)
+                    }
                     _ => unsupported_cast(lower.ctx, span, source, target),
                 }
             }
@@ -1589,6 +1615,74 @@ fn func_call_to_why3<'tcx>(
     };
 
     (lower.names.item(id, subst), args)
+}
+
+/// Check that `source` is a function item or a closure with exactly the arguments, the result
+/// and the ABI of the function pointer type `target`.
+pub(crate) fn is_fn_ptr_cast<'tcx>(
+    ctx: &Why3Generator<'tcx>,
+    typing_env: ty::TypingEnv<'tcx>,
+    source: Ty<'tcx>,
+    target: Ty<'tcx>,
+) -> bool {
+    let source_sig = match source.kind() {
+        TyKind::FnDef(..) => source.fn_sig(ctx.tcx),
+        TyKind::Closure(_, subst) => {
+            ctx.signature_unclosure(subst.as_closure().sig(), Safety::Safe)
+        }
+        _ => return false,
+    };
+    if !target.is_fn_ptr() {
+        return false;
+    }
+    let [source_sig, target_sig] = [source_sig, target.fn_sig(ctx.tcx)]
+        .map(|sig| ctx.normalize_erasing_late_bound_regions(typing_env, sig));
+    target_sig.is_fn_trait_compatible()
+        && source_sig.abi() == target_sig.abi()
+        && source_sig.inputs_and_output == target_sig.inputs_and_output
+}
+
+/// When a function item or a closure of type `source` is cast to a function pointer `ptr`,
+/// `ptr` has the same precondition and the same postcondition as the function.
+///
+/// Function items and the closures that can be cast capture nothing: their only value is
+/// `Literal::ZST`.
+pub(crate) fn fn_ptr_cast_specs<'tcx>(
+    ctx: &Why3Generator<'tcx>,
+    typing_env: ty::TypingEnv<'tcx>,
+    source: Ty<'tcx>,
+    ptr: Term<'tcx>,
+) -> [Term<'tcx>; 2] {
+    let source = Term { ty: source, span: ptr.span, kind: TermKind::Lit(Literal::ZST) };
+    let sig = ctx.normalize_erasing_late_bound_regions(typing_env, ptr.ty.fn_sig(ctx.tcx));
+    let args_ident = Ident::fresh_local("args").into();
+    let args = Term::var(args_ident, Ty::new_tup(ctx.tcx, sig.inputs()));
+    let result_ident = Ident::fresh_local("result").into();
+    let result = Term::var(result_ident, sig.output());
+
+    let precondition = |f: &Term<'tcx>| {
+        let subst = ctx.mk_args(&[args.ty.into(), f.ty.into()]);
+        let id = Intrinsic::Precondition.get(ctx);
+        Term::call(ctx.tcx, typing_env, id, subst, [f.clone(), args.clone()])
+    };
+    let postcondition = |f: &Term<'tcx>| {
+        let subst = ctx.mk_args(&[args.ty.into(), f.ty.into()]);
+        let id = Intrinsic::Postcondition.get(ctx);
+        Term::call(ctx.tcx, typing_env, id, subst, [f.clone(), args.clone(), result.clone()])
+    };
+
+    let pre = precondition(&ptr);
+    let post = postcondition(&ptr);
+    [
+        pre.clone()
+            .eq(ctx.tcx, precondition(&source))
+            .forall_trig((args_ident, args.ty), [Trigger([pre].into())]),
+        post.clone().eq(ctx.tcx, postcondition(&source)).quant(
+            QuantKind::Forall,
+            [(args_ident, args.ty), (result_ident, result.ty)].into(),
+            [Trigger([post].into())],
+        ),
+    ]
 }
 
 /// Pointer-to-pointer casts

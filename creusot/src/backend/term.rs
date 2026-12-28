@@ -1,7 +1,7 @@
 use crate::{
     backend::{
         Why3Generator,
-        program::{PtrCastKind, ptr_cast_kind},
+        program::{PtrCastKind, is_fn_ptr_cast, ptr_cast_kind},
         projections::{borrow_generated_id, projections_term},
         ty::{classify_adt, constructor, translate_ty, ty_to_prelude},
     },
@@ -223,6 +223,11 @@ impl<'tcx, N: Namer<'tcx>> Lower<'_, 'tcx, N> {
                             term.ty,
                             discr,
                         )
+                    }
+                    TyKind::FnDef(..)
+                        if is_fn_ptr_cast(self.ctx, self.names.typing_env(), argty, term.ty) =>
+                    {
+                        Exp::var(self.names.fn_ptr_cast(argty, term.ty))
                     }
                     _ => unsupported_cast(self.ctx, term.span, argty, term.ty),
                 }

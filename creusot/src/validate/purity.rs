@@ -13,7 +13,7 @@ use rustc_hir::def_id::{DefId, LocalDefId};
 use rustc_infer::infer::TyCtxtInferExt;
 use rustc_middle::{
     thir::{self, ClosureExpr, ExprId, ExprKind, Thir, visit::Visitor},
-    ty::{FnDef, TyCtxt, TyKind, TypingEnv},
+    ty::{FnDef, TyCtxt, TyKind, TypingEnv, adjustment::PointerCoercion},
 };
 use rustc_trait_selection::infer::InferCtxtExt;
 
@@ -295,6 +295,20 @@ impl<'a, 'tcx> Visitor<'a, 'tcx> for PurityVisitor<'a, 'tcx> {
 
     fn visit_expr(&mut self, expr: &'a thir::Expr<'tcx>) {
         match expr.kind {
+            ExprKind::PointerCoercion {
+                cast: PointerCoercion::ReifyFnPointer(_), source, ..
+            } if let &FnDef(did, _) = self.thir[source].ty.kind()
+                && is_logic(self.ctx.tcx, did) =>
+            {
+                self.error(
+                    expr.span,
+                    format!(
+                        "logic function {:?} cannot be cast to a function pointer",
+                        self.ctx.def_path_str(did)
+                    ),
+                )
+                .emit();
+            }
             ExprKind::Call { fun, ref args, .. } => {
                 if let &FnDef(func_did, subst) = self.thir[fun].ty.kind() {
                     // try to specialize the called function if it is a trait method.
@@ -407,6 +421,12 @@ impl<'a, 'tcx> Visitor<'a, 'tcx> for PurityVisitor<'a, 'tcx> {
                 } else if self.context.is_logic() {
                     // TODO Add a "code" back in
                     self.ctx.dcx().span_fatal(expr.span, "non function call in logical context")
+                } else if !self.context.can_call(Purity::Program { purity: ProgramPurity::Impure })
+                {
+                    // Nothing is known about the termination of a function behind a pointer.
+                    let msg =
+                        format!("called a function pointer in {} context", self.context.as_str());
+                    self.ctx.dcx().span_err(self.thir[fun].span, msg);
                 }
             }
             ExprKind::Closure(ClosureExpr { closure_id, .. }) => {
