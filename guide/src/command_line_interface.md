@@ -162,6 +162,8 @@ If `Cargo.toml` exists, update an existing package for verification with Creusot
     creusot-std = { path = "/YOUR/PATH/TO/creusot/creusot-std" }
     ```
 
+    This file can also be updated in isolation with [`cargo creusot init --dev-config`](#init---dev-config).
+
     The `[patch.crates-io]` setting is documented in [The Cargo Book: Overriding Dependencies](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html).
 
 - add `why3find.json` if it doesn't exist.
@@ -173,21 +175,17 @@ If `Cargo.toml` exists, update an existing package for verification with Creusot
 - `--tests`: Create a test suite `tests/test.rs`.
 - `--no-std`: Set up a no-std project.
 
+### `init --dev-config`
+
+```
+cargo creusot init --dev-config
+```
+
+Update `.cargo/config.toml` in the current directory.
+
+If you are using a dev version of Creusot then this creates or modifies `.cargo/config.toml`. If you are using a released version, then this removes it.
+
 ## Configuration
-
-### `config`
-
-```
-cargo creusot config [--update]
-```
-
-For users of the dev version of Creusot (`master` branch): configure `~/.cargo/config.toml`
-to point to the local version of `creusot-std`. Or if you are upgrading from a dev version
-to a released version (`vX.Y.Z` tag), undo that configuration, so that you can use `creusot-std` from crates.io.
-
-#### Options
-
-- `--update`: Update `~/.cargo/config.toml` (default is to only check it).
 
 ### `version`
 
