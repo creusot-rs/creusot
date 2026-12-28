@@ -947,9 +947,15 @@ pub(crate) fn proof_tree_nodes<'tcx>(
                 let field_tys: Box<dyn Iterator<Item = _>> = match trait_ref.self_ty().kind() {
                     TyKind::Tuple(tys) => Box::new(tys.iter()),
                     TyKind::Closure(_, subst) => Box::new(subst.as_closure().upvar_tys().iter()),
-                    _ => unreachable!(
-                        "Builtin impls of Clone should be limited to tuples and closures"
-                    ),
+                    TyKind::FnDef(..) | TyKind::FnPtr(..) => Box::new(std::iter::empty()),
+                    // Unsupported types: an error is reported when they are translated
+                    ty @ (TyKind::CoroutineClosure(..)
+                    | TyKind::Coroutine(..)
+                    | TyKind::Pat(..)) => {
+                        tcx.dcx().delayed_bug(format!("unsupported type {ty:?}"));
+                        Box::new(std::iter::empty())
+                    }
+                    ty => unreachable!("Unexpected builtin impl of Clone for {ty:?}"),
                 };
                 predicates.extend(field_tys.map(|field_ty| {
                     TraitRef::from_assoc(
