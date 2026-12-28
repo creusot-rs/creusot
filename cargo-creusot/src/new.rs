@@ -12,17 +12,20 @@ use toml_edit::{InlineTable, TableLike};
 #[derive(Debug, Parser)]
 pub struct NewArgs {
     /// Package name
-    pub name: String,
+    name: String,
     #[clap(flatten)]
-    pub args: NewInitArgs,
+    args: NewInitArgs,
 }
 
 #[derive(Debug, Parser)]
 pub struct InitArgs {
     /// Package name (default: name of the current directory)
-    pub name: Option<String>,
+    name: Option<String>,
+    /// Only update `.cargo/config.toml` (for dev versions of creusot-std)
+    #[clap(long)]
+    dev_config: bool,
     #[clap(flatten)]
-    pub args: NewInitArgs,
+    args: NewInitArgs,
 }
 
 /// Shared arguments for `new` and `init`
@@ -30,13 +33,13 @@ pub struct InitArgs {
 pub struct NewInitArgs {
     /// Create main.rs
     #[clap(long)]
-    pub main: bool,
+    main: bool,
     /// Create test directory
     #[clap(long)]
-    pub tests: bool,
+    tests: bool,
     /// Disable standard library
     #[clap(long)]
-    pub no_std: bool,
+    no_std: bool,
 }
 
 fn cargo_template(name: &str, no_std: bool) -> String {
@@ -125,7 +128,11 @@ pub fn init(args: InitArgs) -> Result<()> {
         Some(name) => name,
     };
     validate_name(&name)?;
-    create_project(&name, Path::new(""), args.args)
+    if args.dev_config {
+        update_cargo_config(Path::new(""))
+    } else {
+        create_project(&name, Path::new(""), args.args)
+    }
 }
 
 pub fn create_project(name: &str, path: &Path, args: NewInitArgs) -> Result<()> {
@@ -166,7 +173,7 @@ pub fn create_project(name: &str, path: &Path, args: NewInitArgs) -> Result<()> 
     let why3find_json = paths.why3find_json();
     copy(&why3find_json, &root.join("why3find.json"));
     write(&root.join(".gitignore"), "target\n_creusot_erasure\n*.coma\n.why3find\n.cargo");
-    update_cargo_config(path)?;
+    update_cargo_config(&root)?;
     Ok(())
 }
 
