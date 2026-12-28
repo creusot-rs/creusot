@@ -2,7 +2,8 @@ use anyhow::{Context as _, anyhow, bail};
 use clap::*;
 use creusot_setup::{self as setup, Binary, CreusotPaths, tools_versions_urls::*};
 use std::{
-    fs, io,
+    fs,
+    io::Write as _,
     path::{Path, PathBuf},
     process::Command,
 };
@@ -403,7 +404,7 @@ fn install_config(paths: &CreusotPaths, args: &Args) -> anyhow::Result<()> {
     )?;
     if args.dry_run {
         println!("cat > {} << EOF", paths.user_why3_conf().display());
-        setup::write_default_why3_conf(&mut io::stdout(), args.provers_parallelism)?;
+        setup::write_default_why3_conf(&mut std::io::stdout(), args.provers_parallelism)?;
         println!("EOF");
     } else {
         setup::update_why3_conf(paths, args.provers_parallelism)?;
@@ -476,7 +477,7 @@ fn download_from_url_with_cache(
         download_from_url(url, &cached_path, args)?;
     } else {
         args.comment();
-        println!("Skipped download (cached)")
+        println!(" Skipped download (cached)")
     }
     if cached_path != dest {
         args.copy(&cached_path, dest)?;
@@ -495,6 +496,7 @@ fn download(
 ) -> anyhow::Result<()> {
     args.comment();
     print!("Install {} {}...", bin.bin.display_name, bin.bin.version);
+    std::io::stdout().flush()?;
     if args.dry_run {
         println!()
     }
