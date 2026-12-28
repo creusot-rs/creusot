@@ -1,5 +1,5 @@
 module M_gt_or_le
-  use creusot.prelude.Any
+  use creusot.prelude.Any as Any
 
   type t_T
 
@@ -79,22 +79,26 @@ module M_gt_or_le
       (! return {result}) ]
 end
 module M_gt_or_le_int
-  use creusot.int.UInt64
-  use creusot.prelude.Any
-  use int.Int
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt64 as UInt64
+  use import int.Int as Int
+
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
 
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
 
   let gt_or_le_int (x: UInt64.t) (y: UInt64.t) (return (x'0: bool)) = (! bb0
-    [ bb0 = s0 [ s0 = [ &_ret <- UInt64.le x y ] s1 | s1 = return {_ret} ] ]
+    [ bb0 = s0 [ s0 = [ &_ret <- Int.(<=) (deep_model_usize x) (deep_model_usize y) ] s1 | s1 = return {_ret} ] ]
     [ & _ret: bool = Any.any_l () | & x: UInt64.t = x | & y: UInt64.t = y ])
     [ return (result: bool) -> {[@stop_split] [@expl:gt_or_le_int ensures] result = (UInt64.t'int x <= UInt64.t'int y)}
       (! return {result}) ]
 end
 module M_x
-  use creusot.prelude.Any
+  use creusot.prelude.Any as Any
 
   type t_T
 

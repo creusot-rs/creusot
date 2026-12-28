@@ -35,8 +35,8 @@ module M_impl_Clone_for_List_T__clone__refines (* <List<T> as std::clone::Clone>
       -> inv_ref_List_T self /\ (forall result: t_List_T. inv_List_T result /\ result = self -> inv_List_T result)
 end
 module M_impl_Hash_for_usize__hash (* <usize as Hash> *)
-  use creusot.int.UInt64
-  use creusot.prelude.Any
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
 
   function hash_log_usize (x: int) : int = x
 
@@ -59,14 +59,14 @@ module M_impl_Hash_for_usize__hash (* <usize as Hash> *)
       = hash_log_usize (deep_model_ref_usize self)}
       (! return {result}) ]
 end
-module M_impl_MyHashMap_K_V_0__add (* MyHashMap<K, V> *)
-  use creusot.int.UInt64
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
-  use seq.Seq
-  use map.Map
-  use int.EuclideanDivision
-  use int.Int
+module M_impl_MyHashMap_K_V__add (* MyHashMap<K, V> *)
+  use creusot.int.UInt64 as UInt64
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
+  use map.Map as Map
+  use seq.Seq as Seq
+  use import int.Int as Int
+  use int.EuclideanDivision as EuclideanDivision
 
   type t_Vec_List_tup2_K_V_Global
 
@@ -190,6 +190,10 @@ module M_impl_MyHashMap_K_V_0__add (* MyHashMap<K, V> *)
     any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:hash ensures] postcondition_once_hash () self result}
       (! return {result}) ]
+
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
 
   predicate invariant_refmut_Vec_List_tup2_K_V_Global [@inline:trivial] (self: MutBorrow.t t_Vec_List_tup2_K_V_Global) =
     inv_Vec_List_tup2_K_V_Global self.current /\ inv_Vec_List_tup2_K_V_Global self.final
@@ -422,7 +426,7 @@ module M_impl_MyHashMap_K_V_0__add (* MyHashMap<K, V> *)
       | s2 = hash_K {key} (fun (_x: UInt64.t) -> [ &_15 <- _x ] s3)
       | s3 = [ &_14 <- _15 ] s4
       | s4 = [ &_17 <- length ] s5
-      | s5 = [ &_18 <- _17 = (0: UInt64.t) ] s6
+      | s5 = [ &_18 <- deep_model_usize _17 = deep_model_usize (0: UInt64.t) ] s6
       | s6 = {[@expl:remainder by zero] not _18} s7
       | s7 = UInt64.rem {_14} {_17} (fun (_x: UInt64.t) -> [ &index <- _x ] s8)
       | s8 = MutBorrow.borrow_final <t_Vec_List_tup2_K_V_Global> {self.current.buckets}
@@ -568,17 +572,17 @@ module M_impl_MyHashMap_K_V_0__add (* MyHashMap<K, V> *)
     | & _68: tup2_K_V = Any.any_l ()
     | & _72: t_List_tup2_K_V = Any.any_l () ])
     [ return (result: ()) ->
-    {[@stop_split] [@expl:add ensures] forall i: t_DeepModelTy. (@) (view_MyHashMap_K_V self.final) i
-        = (if i = deep_model_K key then Some val' else (@) (view_MyHashMap_K_V self.current) i)}
+    {[@stop_split] [@expl:add ensures] forall i: t_DeepModelTy. Map.(@) (view_MyHashMap_K_V self.final) i
+        = (if i = deep_model_K key then Some val' else Map.(@) (view_MyHashMap_K_V self.current) i)}
       (! return {result}) ]
 end
-module M_impl_MyHashMap_K_V_0__get (* MyHashMap<K, V> *)
-  use creusot.int.UInt64
-  use creusot.prelude.Any
-  use seq.Seq
-  use map.Map
-  use int.EuclideanDivision
-  use int.Int
+module M_impl_MyHashMap_K_V__get (* MyHashMap<K, V> *)
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
+  use map.Map as Map
+  use seq.Seq as Seq
+  use import int.Int as Int
+  use int.EuclideanDivision as EuclideanDivision
 
   type t_K
 
@@ -702,6 +706,10 @@ module M_impl_MyHashMap_K_V_0__get (* MyHashMap<K, V> *)
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] UInt64.t'int result
       = Seq.length (view_Vec_List_tup2_K_V_Global self)}
       (! return {result}) ]
+
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
 
   predicate in_bounds_usize [@inline:trivial] (self: UInt64.t) (seq: Seq.seq t_List_tup2_K_V) =
     UInt64.t'int self < Seq.length seq
@@ -835,7 +843,7 @@ module M_impl_MyHashMap_K_V_0__get (* MyHashMap<K, V> *)
       [ s0 = hash_K {key} (fun (_x: UInt64.t) -> [ &_9 <- _x ] s1)
       | s1 = [ &_8 <- _9 ] s2
       | s2 = len_List_tup2_K_V {self.buckets} (fun (_x: UInt64.t) -> [ &_11 <- _x ] s3)
-      | s3 = [ &_13 <- _11 = (0: UInt64.t) ] s4
+      | s3 = [ &_13 <- deep_model_usize _11 = deep_model_usize (0: UInt64.t) ] s4
       | s4 = {[@expl:remainder by zero] not _13} s5
       | s5 = UInt64.rem {_8} {_11} (fun (_x: UInt64.t) -> [ &index <- _x ] s6)
       | s6 = index_Vec_List_tup2_K_V_Global {self.buckets} {index} (fun (_x: t_List_tup2_K_V) -> [ &_15 <- _x ] s7)
@@ -875,18 +883,18 @@ module M_impl_MyHashMap_K_V_0__get (* MyHashMap<K, V> *)
     [ return (result: t_Option_ref_V) ->
     {[@stop_split] [@expl:get_K ensures] ([@stop_split] [@expl:get result type invariant] inv_Option_ref_V result)
       /\ ([@stop_split] [@expl:get ensures] match result with
-        | Some'0 v -> (@) (view_MyHashMap_K_V self) (deep_model_K key) = Some v
-        | None'0 -> (@) (view_MyHashMap_K_V self) (deep_model_K key) = None
+        | Some'0 v -> Map.(@) (view_MyHashMap_K_V self) (deep_model_K key) = Some v
+        | None'0 -> Map.(@) (view_MyHashMap_K_V self) (deep_model_K key) = None
         end)}
       (! return {result}) ]
 end
-module M_impl_MyHashMap_K_V_0__new (* MyHashMap<K, V> *)
-  use creusot.int.UInt64
-  use creusot.prelude.Any
-  use seq.Seq
-  use map.Map
-  use int.EuclideanDivision
-  use int.Int
+module M_impl_MyHashMap_K_V__new (* MyHashMap<K, V> *)
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use map.Map as Map
+  use seq.Seq as Seq
+  use int.EuclideanDivision as EuclideanDivision
 
   type t_K
 
@@ -1047,17 +1055,17 @@ module M_impl_MyHashMap_K_V_0__new (* MyHashMap<K, V> *)
     | & _7: t_List_tup2_K_V = Any.any_l () ])
     [ return (result: t_MyHashMap_K_V) ->
     {[@stop_split] [@expl:new_K ensures] ([@stop_split] [@expl:new result type invariant] inv_MyHashMap_K_V result)
-      /\ ([@stop_split] [@expl:new ensures] forall i: t_DeepModelTy. (@) (view_MyHashMap_K_V result) i = None)}
+      /\ ([@stop_split] [@expl:new ensures] forall i: t_DeepModelTy. Map.(@) (view_MyHashMap_K_V result) i = None)}
       (! return {result}) ]
 end
-module M_impl_MyHashMap_K_V_0__resize (* MyHashMap<K, V> *)
-  use creusot.int.UInt64
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
-  use seq.Seq
-  use int.EuclideanDivision
-  use map.Map
-  use int.Int
+module M_impl_MyHashMap_K_V__resize (* MyHashMap<K, V> *)
+  use creusot.int.UInt64 as UInt64
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use import int.Int as Int
+  use creusot.prelude.Any as Any
+  use seq.Seq as Seq
+  use map.Map as Map
+  use int.EuclideanDivision as EuclideanDivision
 
   type t_Vec_List_tup2_K_V_Global
 
@@ -1195,8 +1203,12 @@ module M_impl_MyHashMap_K_V_0__resize (* MyHashMap<K, V> *)
     any
     [ return (result: t_MyHashMap_K_V) ->
     {[@stop_split] [@expl:new_K ensures] ([@stop_split] [@expl:new result type invariant] inv_MyHashMap_K_V result)
-      /\ ([@stop_split] [@expl:new ensures] forall i: t_DeepModelTy. (@) (view_MyHashMap_K_V result) i = None)}
+      /\ ([@stop_split] [@expl:new ensures] forall i: t_DeepModelTy. Map.(@) (view_MyHashMap_K_V result) i = None)}
       (! return {result}) ]
+
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
 
   predicate invariant_refmut_MyHashMap_K_V [@inline:trivial] (self: MutBorrow.t t_MyHashMap_K_V) =
     inv_MyHashMap_K_V self.current /\ inv_MyHashMap_K_V self.final
@@ -1285,8 +1297,8 @@ module M_impl_MyHashMap_K_V_0__resize (* MyHashMap<K, V> *)
     /\ ([@stop_split] [@expl:add 'val' type invariant] inv_V val')}
     any
     [ return (result: ()) ->
-    {[@stop_split] [@expl:add ensures] forall i: t_DeepModelTy. (@) (view_MyHashMap_K_V self.final) i
-        = (if i = deep_model_K key then Some val' else (@) (view_MyHashMap_K_V self.current) i)}
+    {[@stop_split] [@expl:add ensures] forall i: t_DeepModelTy. Map.(@) (view_MyHashMap_K_V self.final) i
+        = (if i = deep_model_K key then Some val' else Map.(@) (view_MyHashMap_K_V self.current) i)}
       (! return {result}) ]
 
   predicate resolve_V (_1: t_V)
@@ -1321,7 +1333,7 @@ module M_impl_MyHashMap_K_V_0__resize (* MyHashMap<K, V> *)
         end)
 
   predicate resolve_MyHashMap_K_V (self: t_MyHashMap_K_V) =
-    forall k: t_DeepModelTy. resolve_Option_V ((@) (view_MyHashMap_K_V self) k)
+    forall k: t_DeepModelTy. resolve_Option_V (Map.(@) (view_MyHashMap_K_V self) k)
 
   predicate resolve_Vec_List_tup2_K_V_Global [@inline:trivial] (self: t_Vec_List_tup2_K_V_Global) =
     forall i: int. 0 <= i /\ i < Seq.length (view_Vec_List_tup2_K_V_Global self)
@@ -1366,10 +1378,10 @@ module M_impl_MyHashMap_K_V_0__resize (* MyHashMap<K, V> *)
         {[@expl:inferred invariant: unchanged value] _old = self.final}
         {[@expl:loop invariant #0] inv_refmut_MyHashMap_K_V self}
         {[@expl:loop invariant #1] forall k'0: t_DeepModelTy. bucket_ix_K old_self.current k'0 < UInt64.t'int i
-          -> (@) (view_MyHashMap_K_V old_self.current) k'0 = (@) (view_MyHashMap_K_V new) k'0}
+          -> Map.(@) (view_MyHashMap_K_V old_self.current) k'0 = Map.(@) (view_MyHashMap_K_V new) k'0}
         {[@expl:loop invariant #2] forall k'0: t_DeepModelTy. UInt64.t'int i <= bucket_ix_K old_self.current k'0
             /\ bucket_ix_K old_self.current k'0 <= Seq.length (view_Vec_List_tup2_K_V_Global old_self.current.buckets)
-          -> (@) (view_MyHashMap_K_V new) k'0 = None}
+          -> Map.(@) (view_MyHashMap_K_V new) k'0 = None}
         {[@expl:loop invariant #3] forall j: int. UInt64.t'int i <= j
             /\ j < Seq.length (view_Vec_List_tup2_K_V_Global old_self.current.buckets)
           -> index_Vec_List_tup2_K_V_Global self.current.buckets j
@@ -1379,7 +1391,7 @@ module M_impl_MyHashMap_K_V_0__resize (* MyHashMap<K, V> *)
         {[@expl:loop invariant #5] UInt64.t'int i <= Seq.length (view_Vec_List_tup2_K_V_Global self.current.buckets)}
         (! s0)
         [ s0 = len_List_tup2_K_V {self.current.buckets} (fun (_x: UInt64.t) -> [ &_39 <- _x ] s1)
-        | s1 = [ &_37 <- UInt64.lt i _39 ] s2
+        | s1 = [ &_37 <- Int.(<) (deep_model_usize i) (deep_model_usize _39) ] s2
         | s2 = any [ br0 -> {_37 = false} (! bb22) | br1 -> {_37} (! bb7) ] ]
         [ bb7 = s0
           [ s0 = MutBorrow.borrow_mut <t_Vec_List_tup2_K_V_Global> {self.current.buckets}
@@ -1410,15 +1422,15 @@ module M_impl_MyHashMap_K_V_0__resize (* MyHashMap<K, V> *)
           [ bb10 = {[@expl:inferred invariant: type invariant] inv_MyHashMap_K_V new}
             {[@expl:inferred invariant: type invariant] inv_List_tup2_K_V l}
             {[@expl:loop invariant #0] forall k'0: t_DeepModelTy. bucket_ix_K old_self.current k'0 < UInt64.t'int i
-              -> (@) (view_MyHashMap_K_V old_self.current) k'0 = (@) (view_MyHashMap_K_V new) k'0}
+              -> Map.(@) (view_MyHashMap_K_V old_self.current) k'0 = Map.(@) (view_MyHashMap_K_V new) k'0}
             {[@expl:loop invariant #1] forall k'0: t_DeepModelTy. UInt64.t'int i < bucket_ix_K old_self.current k'0
                 /\ bucket_ix_K old_self.current k'0
                 <= Seq.length (view_Vec_List_tup2_K_V_Global old_self.current.buckets)
-              -> (@) (view_MyHashMap_K_V new) k'0 = None}
+              -> Map.(@) (view_MyHashMap_K_V new) k'0 = None}
             {[@expl:loop invariant #2] forall k'0: t_DeepModelTy. bucket_ix_K old_self.current k'0 = UInt64.t'int i
-              -> (@) (view_MyHashMap_K_V old_self.current) k'0
+              -> Map.(@) (view_MyHashMap_K_V old_self.current) k'0
               = match get_K l k'0 with
-                | None -> (@) (view_MyHashMap_K_V new) k'0
+                | None -> Map.(@) (view_MyHashMap_K_V new) k'0
                 | Some v'0 -> Some v'0
                 end}
             {[@expl:loop invariant #3] no_double_binding_K l}
@@ -1441,7 +1453,7 @@ module M_impl_MyHashMap_K_V_0__resize (* MyHashMap<K, V> *)
           [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_List_tup2_K_V l} any) ]
           | s1 = -{resolve_List_tup2_K_V'0 l}- s2
           | s2 = {[@expl:assertion] forall k'0: t_DeepModelTy. bucket_ix_K old_self.current k'0 = UInt64.t'int i
-              -> (@) (view_MyHashMap_K_V old_self.current) k'0 = (@) (view_MyHashMap_K_V new) k'0}
+              -> Map.(@) (view_MyHashMap_K_V old_self.current) k'0 = Map.(@) (view_MyHashMap_K_V new) k'0}
             s3
           | s3 = UInt64.add {i} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &i <- _x ] s4)
           | s4 = bb4 ] ] ]
@@ -1474,8 +1486,8 @@ module M_impl_MyHashMap_K_V_0__resize (* MyHashMap<K, V> *)
     | & _74: MutBorrow.t t_MyHashMap_K_V = Any.any_l ()
     | & _old: t_MyHashMap_K_V = Any.any_l () ])
     [ return (result: ()) ->
-    {[@stop_split] [@expl:resize ensures] forall k: t_DeepModelTy. (@) (view_MyHashMap_K_V self.final) k
-        = (@) (view_MyHashMap_K_V self.current) k}
+    {[@stop_split] [@expl:resize ensures] forall k: t_DeepModelTy. Map.(@) (view_MyHashMap_K_V self.final) k
+        = Map.(@) (view_MyHashMap_K_V self.current) k}
       (! return {result}) ]
 end
 module M_impl_Resolve_for_List_tup2_K_V__resolve_coherence (* <List<(K, V)> as creusot_std::resolve::Resolve> *)
@@ -1635,11 +1647,11 @@ module M_impl_Resolve_for_List_tup2_K_V__resolve_coherence__refines (* <List<(K,
       /\ (forall result: (). resolve_List_tup2_K_V self -> resolve_List_tup2_K_V self)
 end
 module M_impl_Resolve_for_MyHashMap_K_V__resolve_coherence (* <MyHashMap<K, V> as creusot_std::resolve::Resolve> *)
-  use map.Map
-  use seq.Seq
-  use creusot.int.UInt64
-  use int.EuclideanDivision
-  use int.Int
+  use map.Map as Map
+  use import int.Int as Int
+  use seq.Seq as Seq
+  use creusot.int.UInt64 as UInt64
+  use int.EuclideanDivision as EuclideanDivision
 
   type t_Vec_List_tup2_K_V_Global
 
@@ -1802,7 +1814,7 @@ module M_impl_Resolve_for_MyHashMap_K_V__resolve_coherence (* <MyHashMap<K, V> a
     fun (k: t_DeepModelTy) -> get_K (bucket_K self k) k
 
   predicate resolve_MyHashMap_K_V (self: t_MyHashMap_K_V) =
-    forall k: t_DeepModelTy. resolve_Option_V ((@) (view_MyHashMap_K_V self) k)
+    forall k: t_DeepModelTy. resolve_Option_V (Map.(@) (view_MyHashMap_K_V self) k)
 
   meta "compute_max_steps" 1000000
 
@@ -1817,14 +1829,14 @@ module M_impl_Resolve_for_MyHashMap_K_V__resolve_coherence (* <MyHashMap<K, V> a
     -> ([@stop_split] [@expl:resolve_coherence ensures] resolve_MyHashMap_K_V self)
 end
 module M_main
-  use creusot.int.UInt64
-  use creusot.prelude.MutBorrow
-  use creusot.int.Int64
-  use creusot.prelude.Any
-  use map.Map
-  use seq.Seq
-  use int.EuclideanDivision
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.int.Int64 as Int64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use map.Map as Map
+  use seq.Seq as Seq
+  use int.EuclideanDivision as EuclideanDivision
 
   type t_Vec_List_tup2_usize_isize_Global
 
@@ -1895,7 +1907,7 @@ module M_main
     any
     [ return (result: t_MyHashMap_usize_isize) ->
     {[@stop_split] [@expl:new_usize ensures] ([@stop_split] [@expl:new result type invariant] inv_MyHashMap_usize_isize result)
-      /\ ([@stop_split] [@expl:new ensures] forall i: int. (@) (view_MyHashMap_usize_isize result) i = None)}
+      /\ ([@stop_split] [@expl:new ensures] forall i: int. Map.(@) (view_MyHashMap_usize_isize result) i = None)}
       (! return {result}) ]
 
   type t_Option_ref_isize = None'0 | Some'0 Int64.t
@@ -1914,8 +1926,8 @@ module M_main
   {[@stop_split] [@expl:get 'self' type invariant] inv_ref_MyHashMap_usize_isize self}
     any
     [ return (result: t_Option_ref_isize) -> {[@stop_split] [@expl:get ensures] match result with
-        | Some'0 v -> (@) (view_MyHashMap_usize_isize self) (deep_model_usize key) = Some v
-        | None'0 -> (@) (view_MyHashMap_usize_isize self) (deep_model_usize key) = None
+        | Some'0 v -> Map.(@) (view_MyHashMap_usize_isize self) (deep_model_usize key) = Some v
+        | None'0 -> Map.(@) (view_MyHashMap_usize_isize self) (deep_model_usize key) = None
         end}
       (! return {result}) ]
 
@@ -1933,8 +1945,8 @@ module M_main
   {[@stop_split] [@expl:add 'self' type invariant] inv_refmut_MyHashMap_usize_isize self}
     any
     [ return (result: ()) ->
-    {[@stop_split] [@expl:add ensures] forall i: int. (@) (view_MyHashMap_usize_isize self.final) i
-        = (if i = deep_model_usize key then Some val' else (@) (view_MyHashMap_usize_isize self.current) i)}
+    {[@stop_split] [@expl:add ensures] forall i: int. Map.(@) (view_MyHashMap_usize_isize self.final) i
+        = (if i = deep_model_usize key then Some val' else Map.(@) (view_MyHashMap_usize_isize self.current) i)}
       (! return {result}) ]
 
   predicate resolve_Option_isize [@inline:trivial] (_1: t_Option_isize) = true
@@ -1942,7 +1954,7 @@ module M_main
   meta "rewrite_def" predicate resolve_Option_isize
 
   predicate resolve_MyHashMap_usize_isize (self: t_MyHashMap_usize_isize) =
-    forall k: int. resolve_Option_isize ((@) (view_MyHashMap_usize_isize self) k)
+    forall k: int. resolve_Option_isize (Map.(@) (view_MyHashMap_usize_isize self) k)
 
   predicate resolve_List_tup2_usize_isize (self: t_List_tup2_usize_isize) =
     forall k: int. resolve_Option_isize (get_usize self k)

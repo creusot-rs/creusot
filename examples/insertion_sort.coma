@@ -1,13 +1,13 @@
 module M_insertion_sort
-  use creusot.slice.Slice64
-  use creusot.int.Int32
-  use creusot.int.UInt64
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Opaque
-  use creusot.prelude.Any
-  use seq.Seq
-  use set.Set
-  use int.Int
+  use creusot.slice.Slice64 as Slice64
+  use creusot.int.Int32 as Int32
+  use creusot.int.UInt64 as UInt64
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use import int.Int as Int
+  use creusot.prelude.Opaque as Opaque
+  use creusot.prelude.Any as Any
+  use seq.Seq as Seq
+  use set.Set as Set
 
   let len_i32 (self: Slice64.slice Int32.t) (return (x: UInt64.t)) = any
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] Seq.length (Slice64.view self)
@@ -135,6 +135,10 @@ module M_insertion_sort
 
   meta "rewrite_def" function index_slice_i32'0
 
+  function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
+
+  meta "rewrite_def" function deep_model_i32
+
   let swap_i32 (self: MutBorrow.t (Slice64.slice Int32.t)) (a: UInt64.t) (b: UInt64.t) (return (x: ())) =
   {[@stop_split] [@expl:swap_i32 requires] ([@stop_split] [@expl:swap requires #0] UInt64.t'int a
       < Seq.length (Slice64.view self.current))
@@ -201,7 +205,7 @@ module M_insertion_sort
             {[@expl:loop invariant #4] forall a: int. UInt64.t'int j + 1 <= a /\ a <= UInt64.t'int i
               -> Int32.lt (index_slice_i32 array.current j) (index_slice_i32'0 array.current a)}
             (! s0)
-            [ s0 = [ &_72 <- UInt64.gt j (0: UInt64.t) ] s1
+            [ s0 = [ &_72 <- Int.(<) (deep_model_usize (0: UInt64.t)) (deep_model_usize j) ] s1
             | s1 = any [ br0 -> {_72 = false} (! bb6) | br1 -> {_72} (! bb16) ] ]
             [ bb16 = s0
               [ s0 = UInt64.sub {j} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &_77 <- _x ] s1)
@@ -210,7 +214,7 @@ module M_insertion_sort
                     -{Slice64.slice_ptr_len _ptr = Slice64.length array.current}-
                     [ &_79 <- _ptr ] s2)
               | s2 = [ &_80 <- Slice64.slice_ptr_len _79 ] s3
-              | s3 = [ &_81 <- UInt64.lt _77 _80 ] s4
+              | s3 = [ &_81 <- Int.(<) (deep_model_usize _77) (deep_model_usize _80) ] s4
               | s4 = {[@expl:index in bounds] _81} s5
               | s5 = Slice64.get <Int32.t> {array.current} {_77} (fun (r: Int32.t) -> [ &_76 <- r ] s6)
               | s6 = [ &_83 <- j ] s7
@@ -219,10 +223,10 @@ module M_insertion_sort
                     -{Slice64.slice_ptr_len _ptr = Slice64.length array.current}-
                     [ &_84 <- _ptr ] s8)
               | s8 = [ &_85 <- Slice64.slice_ptr_len _84 ] s9
-              | s9 = [ &_86 <- UInt64.lt _83 _85 ] s10
+              | s9 = [ &_86 <- Int.(<) (deep_model_usize _83) (deep_model_usize _85) ] s10
               | s10 = {[@expl:index in bounds] _86} s11
               | s11 = Slice64.get <Int32.t> {array.current} {_83} (fun (r: Int32.t) -> [ &_82 <- r ] s12)
-              | s12 = [ &_75 <- Int32.gt _76 _82 ] s13
+              | s12 = [ &_75 <- Int.(<) (deep_model_i32 _82) (deep_model_i32 _76) ] s13
               | s13 = any [ br0 -> {_75 = false} (! bb6) | br1 -> {_75} (! bb19) ] ]
             | bb19 = s0
               [ s0 = UInt64.sub {j} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &_89 <- _x ] s1)

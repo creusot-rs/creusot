@@ -1,8 +1,8 @@
 module M_nan_bits_f64
-  use creusot.float.Float64
-  use creusot.int.UInt64BW
-  use creusot.prelude.Any
-  use creusot.float.Float64Logic
+  use creusot.float.Float64 as Float64
+  use creusot.int.UInt64BW as UInt64BW
+  use creusot.prelude.Any as Any
+  use creusot.float.Float64Logic as Float64Logic
 
   function to_bits_f64 (self: Float64.t) : UInt64BW.t
 
@@ -33,6 +33,10 @@ module M_nan_bits_f64
     [ return (result: UInt64BW.t) -> {[@stop_split] [@expl:to_bits ensures] result = to_bits_f64 self}
       (! return {result}) ]
 
+  function deep_model_u64 [@inline:trivial] (self: UInt64BW.t) : int = UInt64BW.t'int self
+
+  meta "rewrite_def" function deep_model_u64
+
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
@@ -42,7 +46,7 @@ module M_nan_bits_f64
       [ s0 = to_bits {const_NAN} (fun (_x: UInt64BW.t) -> [ &_2 <- _x ] s1)
       | s1 = [ &_4 <- Float64.neg const_NAN ] s2
       | s2 = to_bits {_4} (fun (_x: UInt64BW.t) -> [ &_3 <- _x ] s3)
-      | s3 = [ &_ret <- _2 = _3 ] s4
+      | s3 = [ &_ret <- deep_model_u64 _2 = deep_model_u64 _3 ] s4
       | s4 = return {_ret} ] ]
     [ & _ret: bool = Any.any_l ()
     | & _2: UInt64BW.t = Any.any_l ()

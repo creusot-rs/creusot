@@ -1,9 +1,9 @@
 module M_example
-  use creusot.prelude.MutBorrow
-  use creusot.int.Int32
-  use creusot.prelude.Any
-  use set.Fset
-  use map.Map
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.int.Int32 as Int32
+  use creusot.prelude.Any as Any
+  use set.Fset as Fset
+  use map.Map as Map
 
   type t_UnionFind_i32
 
@@ -91,8 +91,8 @@ module M_example
 
   axiom roots_map_i32_spec: forall self: t_UnionFind_i32 [roots_map_i32 self]. inv_UnionFind_i32 self
       -> (forall e: t_Element_i32. in_domain_i32 self e
-        -> in_domain_i32 self ((@) (roots_map_i32 self) e)
-        /\ (@) (roots_map_i32 self) e = (@) (roots_map_i32 self) ((@) (roots_map_i32 self) e))
+        -> in_domain_i32 self (Map.(@) (roots_map_i32 self) e)
+        /\ Map.(@) (roots_map_i32 self) e = Map.(@) (roots_map_i32 self) (Map.(@) (roots_map_i32 self) e))
 
   function payloads_map_i32 (self: t_UnionFind_i32) : Map.map t_Element_i32 Int32.t
 
@@ -150,9 +150,9 @@ module M_example
 
   meta "rewrite_def" predicate inv_ref_Element_i32
 
-  function root_i32 (self: t_UnionFind_i32) (e: t_Element_i32) : t_Element_i32 = (@) (roots_map_i32 self) e
+  function root_i32 (self: t_UnionFind_i32) (e: t_Element_i32) : t_Element_i32 = Map.(@) (roots_map_i32 self) e
 
-  function payload_i32 (self: t_UnionFind_i32) (e: t_Element_i32) : Int32.t = (@) (payloads_map_i32 self) e
+  function payload_i32 (self: t_UnionFind_i32) (e: t_Element_i32) : Int32.t = Map.(@) (payloads_map_i32 self) e
 
   let get_i32 (uf: t_UnionFind_i32) (elem: t_Element_i32) (return (x: Int32.t)) =
   {[@stop_split] [@expl:get_i32 requires] ([@stop_split] [@expl:get 'uf' type invariant] inv_Ghost_ref_UnionFind_i32 uf)
@@ -161,6 +161,10 @@ module M_example
     /\ ([@stop_split] [@expl:get requires #1] root_i32 uf elem = elem)}
     any
     [ return (result: Int32.t) -> {[@stop_split] [@expl:get ensures] result = payload_i32 uf elem} (! return {result}) ]
+
+  function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
+
+  meta "rewrite_def" function deep_model_i32
 
   let clone_Element_i32 (self: t_Element_i32) (return (x: t_Element_i32)) =
   {[@stop_split] [@expl:clone 'self' type invariant] inv_ref_Element_i32 self}
@@ -262,19 +266,19 @@ module M_example
       | s10 = borrow_UnionFind_i32 {uf} (fun (_x: t_UnionFind_i32) -> [ &_15 <- _x ] s11)
       | s11 = [ &_18 <- x ] s12
       | s12 = get_i32 {_15} {_18} (fun (_x: Int32.t) -> [ &_14 <- _x ] s13)
-      | s13 = [ &_12 <- _14 = (1: Int32.t) ] s14
+      | s13 = [ &_12 <- deep_model_i32 _14 = deep_model_i32 (1: Int32.t) ] s14
       | s14 = any [ br0 -> {_12 = false} (! bb11) | br1 -> {_12} (! bb10) ] ]
     | bb10 = s0
       [ s0 = borrow_UnionFind_i32 {uf} (fun (_x: t_UnionFind_i32) -> [ &_24 <- _x ] s1)
       | s1 = [ &_27 <- y ] s2
       | s2 = get_i32 {_24} {_27} (fun (_x: Int32.t) -> [ &_23 <- _x ] s3)
-      | s3 = [ &_21 <- _23 = (2: Int32.t) ] s4
+      | s3 = [ &_21 <- deep_model_i32 _23 = deep_model_i32 (2: Int32.t) ] s4
       | s4 = any [ br0 -> {_21 = false} (! bb15) | br1 -> {_21} (! bb14) ] ]
     | bb14 = s0
       [ s0 = borrow_UnionFind_i32 {uf} (fun (_x: t_UnionFind_i32) -> [ &_33 <- _x ] s1)
       | s1 = [ &_36 <- z ] s2
       | s2 = get_i32 {_33} {_36} (fun (_x: Int32.t) -> [ &_32 <- _x ] s3)
-      | s3 = [ &_30 <- _32 = (3: Int32.t) ] s4
+      | s3 = [ &_30 <- deep_model_i32 _32 = deep_model_i32 (3: Int32.t) ] s4
       | s4 = any [ br0 -> {_30 = false} (! bb19) | br1 -> {_30} (! bb18) ] ]
     | bb18 = s0
       [ s0 = MutBorrow.borrow_mut <t_UnionFind_i32> {uf}
@@ -319,7 +323,7 @@ module M_example
       | s13 = -{resolve_Element_i32 yr}- s14
       | s14 = [ &_75 <- yr ] s15
       | s15 = get_i32 {_72} {_75} (fun (_x: Int32.t) -> [ &_71 <- _x ] s16)
-      | s16 = [ &_63 <- _65 = _71 ] s17
+      | s16 = [ &_63 <- deep_model_i32 _65 = deep_model_i32 _71 ] s17
       | s17 = any [ br0 -> {_63 = false} (! bb42) | br1 -> {_63} (! bb41) ] ]
     | bb41 = s0
       [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_Ghost_UnionFind_i32 uf} any) ]
@@ -329,7 +333,7 @@ module M_example
       | s4 = -{resolve_Element_i32 z}- s5
       | s5 = [ &_84 <- z ] s6
       | s6 = get_i32 {_81} {_84} (fun (_x: Int32.t) -> [ &_80 <- _x ] s7)
-      | s7 = [ &_78 <- _80 = (3: Int32.t) ] s8
+      | s7 = [ &_78 <- deep_model_i32 _80 = deep_model_i32 (3: Int32.t) ] s8
       | s8 = any [ br0 -> {_78 = false} (! bb46) | br1 -> {_78} (! bb51) ] ]
     | bb51 = return {_ret}
     | bb46 = {[@expl:panic requires false] false} any
@@ -431,9 +435,9 @@ module M_example
     | & _84: t_Element_i32 = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_example_addrs_eq
-  use creusot.prelude.Any
-  use creusot.int.UInt64
-  use set.Fset
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt64 as UInt64
+  use set.Fset as Fset
 
   type t_Element_T
 
@@ -511,14 +515,14 @@ module M_example_addrs_eq
     [ return (result: ()) -> (! return {result}) ]
 end
 module M_implementation__equiv
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
-  use creusot.int.UInt64
-  use set.Fset
-  use map.Map
-  use creusot.prelude.Ptr
-  use creusot.prelude.Opaque
-  use int.Int
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt64 as UInt64
+  use map.Map as Map
+  use set.Fset as Fset
+  use import int.Int as Int
+  use creusot.prelude.Ptr as Ptr
+  use creusot.prelude.Opaque as Opaque
 
   type t_Rc_PCell_Node_T_Global
 
@@ -549,7 +553,7 @@ module M_implementation__equiv
   function to_mapping_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) : Map.map t_Element_T t_Option_Perm_PCell_Node_T
 
   function lookup_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) : t_Option_Perm_PCell_Node_T
-   = (@) (to_mapping_Snapshot_Element_T self) k
+   = Map.(@) (to_mapping_Snapshot_Element_T self) k
 
   meta "rewrite_def" function lookup_Snapshot_Element_T
 
@@ -591,18 +595,18 @@ module M_implementation__equiv
       -> contains_Snapshot_Element_T self.f0'0.perms e
       /\ ward_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e)
         = deref_Rc_PCell_Node_T_Global e.f0
-      /\ contains_Element_T self.f0'0.domain ((@) self.f0'0.roots e)
-      /\ (@) self.f0'0.roots ((@) self.f0'0.roots e) = (@) self.f0'0.roots e
+      /\ contains_Element_T self.f0'0.domain (Map.(@) self.f0'0.roots e)
+      /\ Map.(@) self.f0'0.roots (Map.(@) self.f0'0.roots e) = Map.(@) self.f0'0.roots e
       /\ match val_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e) with
-          | Link e2 -> (@) self.f0'0.roots e <> e
-          /\ contains_Element_T self.f0'0.domain e2 /\ (@) self.f0'0.roots e = (@) self.f0'0.roots e2
-          | Root _ payload -> (@) self.f0'0.roots e = e /\ (@) self.f0'0.payloads e = payload
+          | Link e2 -> Map.(@) self.f0'0.roots e <> e
+          /\ contains_Element_T self.f0'0.domain e2 /\ Map.(@) self.f0'0.roots e = Map.(@) self.f0'0.roots e2
+          | Root _ payload -> Map.(@) self.f0'0.roots e = e /\ Map.(@) self.f0'0.payloads e = payload
           end
       /\ match val_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e) with
-          | Link e2 -> (@) self.f0'0.depth e < (@) self.f0'0.depth e2
+          | Link e2 -> Map.(@) self.f0'0.depth e < Map.(@) self.f0'0.depth e2
           | Root _ _ -> true
           end
-      /\ (@) self.f0'0.depth e <= self.f0'0.max_depth
+      /\ Map.(@) self.f0'0.depth e <= self.f0'0.max_depth
 
   meta "rewrite_def" predicate invariant_UnionFind_T
 
@@ -691,10 +695,10 @@ module M_implementation__equiv
 
   axiom roots_map_T_spec: forall self: t_UnionFind_T [roots_map_T self]. inv_UnionFind_T self
       -> (forall e: t_Element_T. in_domain_T self e
-        -> in_domain_T self ((@) (roots_map_T self) e)
-        /\ (@) (roots_map_T self) e = (@) (roots_map_T self) ((@) (roots_map_T self) e))
+        -> in_domain_T self (Map.(@) (roots_map_T self) e)
+        /\ Map.(@) (roots_map_T self) e = Map.(@) (roots_map_T self) (Map.(@) (roots_map_T self) e))
 
-  function root_T (self: t_UnionFind_T) (e: t_Element_T) : t_Element_T = (@) (roots_map_T self) e
+  function root_T (self: t_UnionFind_T) (e: t_Element_T) : t_Element_T = Map.(@) (roots_map_T self) e
 
   function payloads_map_T (self: t_UnionFind_T) : Map.map t_Element_T t_T = self.f0'0.payloads
 
@@ -822,12 +826,12 @@ module M_implementation__equiv
       (! return {result}) ]
 end
 module M_implementation__find
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
-  use set.Fset
-  use map.Map
-  use creusot.int.UInt64
-  use int.Int
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use map.Map as Map
+  use set.Fset as Fset
+  use creusot.int.UInt64 as UInt64
 
   type t_Rc_PCell_Node_T_Global
 
@@ -858,7 +862,7 @@ module M_implementation__find
   function to_mapping_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) : Map.map t_Element_T t_Option_Perm_PCell_Node_T
 
   function lookup_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) : t_Option_Perm_PCell_Node_T
-   = (@) (to_mapping_Snapshot_Element_T self) k
+   = Map.(@) (to_mapping_Snapshot_Element_T self) k
 
   meta "rewrite_def" function lookup_Snapshot_Element_T
 
@@ -900,18 +904,18 @@ module M_implementation__find
       -> contains_Snapshot_Element_T self.f0'0.perms e
       /\ ward_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e)
         = deref_Rc_PCell_Node_T_Global e.f0
-      /\ contains_Element_T self.f0'0.domain ((@) self.f0'0.roots e)
-      /\ (@) self.f0'0.roots ((@) self.f0'0.roots e) = (@) self.f0'0.roots e
+      /\ contains_Element_T self.f0'0.domain (Map.(@) self.f0'0.roots e)
+      /\ Map.(@) self.f0'0.roots (Map.(@) self.f0'0.roots e) = Map.(@) self.f0'0.roots e
       /\ match val_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e) with
-          | Link e2 -> (@) self.f0'0.roots e <> e
-          /\ contains_Element_T self.f0'0.domain e2 /\ (@) self.f0'0.roots e = (@) self.f0'0.roots e2
-          | Root _ payload -> (@) self.f0'0.roots e = e /\ (@) self.f0'0.payloads e = payload
+          | Link e2 -> Map.(@) self.f0'0.roots e <> e
+          /\ contains_Element_T self.f0'0.domain e2 /\ Map.(@) self.f0'0.roots e = Map.(@) self.f0'0.roots e2
+          | Root _ payload -> Map.(@) self.f0'0.roots e = e /\ Map.(@) self.f0'0.payloads e = payload
           end
       /\ match val_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e) with
-          | Link e2 -> (@) self.f0'0.depth e < (@) self.f0'0.depth e2
+          | Link e2 -> Map.(@) self.f0'0.depth e < Map.(@) self.f0'0.depth e2
           | Root _ _ -> true
           end
-      /\ (@) self.f0'0.depth e <= self.f0'0.max_depth
+      /\ Map.(@) self.f0'0.depth e <= self.f0'0.max_depth
 
   meta "rewrite_def" predicate invariant_UnionFind_T
 
@@ -954,10 +958,10 @@ module M_implementation__find
 
   axiom roots_map_T_spec: forall self: t_UnionFind_T [roots_map_T self]. inv_UnionFind_T self
       -> (forall e: t_Element_T. in_domain_T self e
-        -> in_domain_T self ((@) (roots_map_T self) e)
-        /\ (@) (roots_map_T self) e = (@) (roots_map_T self) ((@) (roots_map_T self) e))
+        -> in_domain_T self (Map.(@) (roots_map_T self) e)
+        /\ Map.(@) (roots_map_T self) e = Map.(@) (roots_map_T self) (Map.(@) (roots_map_T self) e))
 
-  function root_T (self: t_UnionFind_T) (e: t_Element_T) : t_Element_T = (@) (roots_map_T self) e
+  function root_T (self: t_UnionFind_T) (e: t_Element_T) : t_Element_T = Map.(@) (roots_map_T self) e
 
   function payloads_map_T (self: t_UnionFind_T) : Map.map t_Element_T t_T = self.f0'0.payloads
 
@@ -984,7 +988,7 @@ module M_implementation__find
       /\ ([@stop_split] [@expl:find_inner ensures #1] unchanged_T uf)
       /\ ([@stop_split] [@expl:find_inner ensures #2] (fin_Ghost_refmut_UnionFind_T uf).f0'0.depth
         = uf.current.f0'0.depth)
-      /\ ([@stop_split] [@expl:find_inner ensures #3] ge_log_Int ((@) uf.current.f0'0.depth result) ((@) uf.current.f0'0.depth elem))}
+      /\ ([@stop_split] [@expl:find_inner ensures #3] ge_log_Int (Map.(@) uf.current.f0'0.depth result) (Map.(@) uf.current.f0'0.depth elem))}
       (! return {result}) ]
 
   meta "compute_max_steps" 1000000
@@ -1005,12 +1009,12 @@ module M_implementation__find
       (! return {result}) ]
 end
 module M_implementation__find_inner
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
-  use creusot.int.UInt64
-  use set.Fset
-  use map.Map
-  use int.Int
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use import int.Int as Int
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt64 as UInt64
+  use map.Map as Map
+  use set.Fset as Fset
 
   type t_Rc_PCell_Node_T_Global
 
@@ -1041,7 +1045,7 @@ module M_implementation__find_inner
   function to_mapping_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) : Map.map t_Element_T t_Option_Perm_PCell_Node_T
 
   function lookup_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) : t_Option_Perm_PCell_Node_T
-   = (@) (to_mapping_Snapshot_Element_T self) k
+   = Map.(@) (to_mapping_Snapshot_Element_T self) k
 
   meta "rewrite_def" function lookup_Snapshot_Element_T
 
@@ -1083,18 +1087,18 @@ module M_implementation__find_inner
       -> contains_Snapshot_Element_T self.f0'0.perms e
       /\ ward_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e)
         = deref_Rc_PCell_Node_T_Global e.f0
-      /\ contains_Element_T self.f0'0.domain ((@) self.f0'0.roots e)
-      /\ (@) self.f0'0.roots ((@) self.f0'0.roots e) = (@) self.f0'0.roots e
+      /\ contains_Element_T self.f0'0.domain (Map.(@) self.f0'0.roots e)
+      /\ Map.(@) self.f0'0.roots (Map.(@) self.f0'0.roots e) = Map.(@) self.f0'0.roots e
       /\ match val_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e) with
-          | Link e2 -> (@) self.f0'0.roots e <> e
-          /\ contains_Element_T self.f0'0.domain e2 /\ (@) self.f0'0.roots e = (@) self.f0'0.roots e2
-          | Root _ payload -> (@) self.f0'0.roots e = e /\ (@) self.f0'0.payloads e = payload
+          | Link e2 -> Map.(@) self.f0'0.roots e <> e
+          /\ contains_Element_T self.f0'0.domain e2 /\ Map.(@) self.f0'0.roots e = Map.(@) self.f0'0.roots e2
+          | Root _ payload -> Map.(@) self.f0'0.roots e = e /\ Map.(@) self.f0'0.payloads e = payload
           end
       /\ match val_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e) with
-          | Link e2 -> (@) self.f0'0.depth e < (@) self.f0'0.depth e2
+          | Link e2 -> Map.(@) self.f0'0.depth e < Map.(@) self.f0'0.depth e2
           | Root _ _ -> true
           end
-      /\ (@) self.f0'0.depth e <= self.f0'0.max_depth
+      /\ Map.(@) self.f0'0.depth e <= self.f0'0.max_depth
 
   meta "rewrite_def" predicate invariant_UnionFind_T
 
@@ -1155,7 +1159,7 @@ module M_implementation__find_inner
   function map_Option_Perm_PCell_Node_T (self: t_Option_Perm_PCell_Node_T) (f: Map.map t_Perm_PCell_Node_T t_Perm_PCell_Node_T) : t_Option_ref_Perm_PCell_Node_T
    = match self with
       | None -> None'0
-      | Some x -> Some'0 ((@) f x)
+      | Some x -> Some'0 (Map.(@) f x)
       end
 
   let get_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (key: t_Element_T)
@@ -1301,10 +1305,10 @@ module M_implementation__find_inner
 
   axiom roots_map_T_spec: forall self: t_UnionFind_T [roots_map_T self]. inv_UnionFind_T self
       -> (forall e: t_Element_T. in_domain_T self e
-        -> in_domain_T self ((@) (roots_map_T self) e)
-        /\ (@) (roots_map_T self) e = (@) (roots_map_T self) ((@) (roots_map_T self) e))
+        -> in_domain_T self (Map.(@) (roots_map_T self) e)
+        /\ Map.(@) (roots_map_T self) e = Map.(@) (roots_map_T self) (Map.(@) (roots_map_T self) e))
 
-  function root_T (self: t_UnionFind_T) (e: t_Element_T) : t_Element_T = (@) (roots_map_T self) e
+  function root_T (self: t_UnionFind_T) (e: t_Element_T) : t_Element_T = Map.(@) (roots_map_T self) e
 
   function payloads_map_T (self: t_UnionFind_T) : Map.map t_Element_T t_T = self.f0'0.payloads
 
@@ -1331,7 +1335,7 @@ module M_implementation__find_inner
       /\ ([@stop_split] [@expl:find_inner ensures #1] unchanged_T uf)
       /\ ([@stop_split] [@expl:find_inner ensures #2] (fin_Ghost_refmut_UnionFind_T uf).f0'0.depth
         = uf.current.f0'0.depth)
-      /\ ([@stop_split] [@expl:find_inner ensures #3] ge_log_Int ((@) uf.current.f0'0.depth result) ((@) uf.current.f0'0.depth elem))}
+      /\ ([@stop_split] [@expl:find_inner ensures #3] ge_log_Int (Map.(@) uf.current.f0'0.depth result) (Map.(@) uf.current.f0'0.depth elem))}
       (! return {result}) ]
 
   let new_refmut_UFInner_T (x: MutBorrow.t t_UFInner_T) (return (x'0: MutBorrow.t t_UFInner_T)) = any
@@ -1542,7 +1546,7 @@ module M_implementation__find_inner
             [ &__temp <- _bor ] [ &_50 <- { _50 with current = { _50.current with current = { f0'0 = _bor.final } } } ]
             s21)
       | s21 = new_refmut_UFInner_T {__temp} (fun (_x: MutBorrow.t t_UFInner_T) -> [ &uf'0 <- _x ] s22)
-      | s22 = {[@expl:assertion] (@) uf'0.current.depth elem < (@) uf'0.current.depth root} s23
+      | s22 = {[@expl:assertion] Map.(@) uf'0.current.depth elem < Map.(@) uf'0.current.depth root} s23
       | s23 = MutBorrow.borrow_mut <MutBorrow.t t_UFInner_T> {uf'0}
           (fun (_bor: MutBorrow.t (MutBorrow.t t_UFInner_T)) -> [ &_66 <- _bor ] [ &uf'0 <- _bor.final ] s24)
       | s24 = deref_mut_Ghost_refmut_UFInner_T {_66}
@@ -1630,24 +1634,24 @@ module M_implementation__find_inner
     | & _78: t_PCell_Node_T = Any.any_l () ]
     [ find_inner_T (uf: MutBorrow.t t_UnionFind_T) (elem: t_Element_T) (_k (_ret: t_Element_T)) ->
     {[@expl:function variant] well_founded_relation_Int function_variant (uf.current.f0'0.max_depth
-      - (@) uf.current.f0'0.depth elem)}
+      - Map.(@) uf.current.f0'0.depth elem)}
       find_inner_T {uf} {elem} (_k) ]
-    [ function_variant: int = uf.current.f0'0.max_depth - (@) uf.current.f0'0.depth elem ])
+    [ function_variant: int = uf.current.f0'0.max_depth - Map.(@) uf.current.f0'0.depth elem ])
     [ return (result: t_Element_T) ->
     {[@stop_split] [@expl:find_inner_T ensures] ([@stop_split] [@expl:find_inner result type invariant] inv_Element_T result)
       /\ ([@stop_split] [@expl:find_inner ensures #0] result = root_T uf.current elem)
       /\ ([@stop_split] [@expl:find_inner ensures #1] unchanged_T uf)
       /\ ([@stop_split] [@expl:find_inner ensures #2] (fin_Ghost_refmut_UnionFind_T uf).f0'0.depth
         = uf.current.f0'0.depth)
-      /\ ([@stop_split] [@expl:find_inner ensures #3] ge_log_Int ((@) uf.current.f0'0.depth result) ((@) uf.current.f0'0.depth elem))}
+      /\ ([@stop_split] [@expl:find_inner ensures #3] ge_log_Int (Map.(@) uf.current.f0'0.depth result) (Map.(@) uf.current.f0'0.depth elem))}
       (! return {result}) ]
 end
 module M_implementation__get
-  use creusot.prelude.Any
-  use creusot.int.UInt64
-  use set.Fset
-  use map.Map
-  use int.Int
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt64 as UInt64
+  use map.Map as Map
+  use set.Fset as Fset
+  use import int.Int as Int
 
   type t_Rc_PCell_Node_T_Global
 
@@ -1678,7 +1682,7 @@ module M_implementation__get
   function to_mapping_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) : Map.map t_Element_T t_Option_Perm_PCell_Node_T
 
   function lookup_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) : t_Option_Perm_PCell_Node_T
-   = (@) (to_mapping_Snapshot_Element_T self) k
+   = Map.(@) (to_mapping_Snapshot_Element_T self) k
 
   meta "rewrite_def" function lookup_Snapshot_Element_T
 
@@ -1720,18 +1724,18 @@ module M_implementation__get
       -> contains_Snapshot_Element_T self.f0'0.perms e
       /\ ward_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e)
         = deref_Rc_PCell_Node_T_Global e.f0
-      /\ contains_Element_T self.f0'0.domain ((@) self.f0'0.roots e)
-      /\ (@) self.f0'0.roots ((@) self.f0'0.roots e) = (@) self.f0'0.roots e
+      /\ contains_Element_T self.f0'0.domain (Map.(@) self.f0'0.roots e)
+      /\ Map.(@) self.f0'0.roots (Map.(@) self.f0'0.roots e) = Map.(@) self.f0'0.roots e
       /\ match val_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e) with
-          | Link e2 -> (@) self.f0'0.roots e <> e
-          /\ contains_Element_T self.f0'0.domain e2 /\ (@) self.f0'0.roots e = (@) self.f0'0.roots e2
-          | Root _ payload -> (@) self.f0'0.roots e = e /\ (@) self.f0'0.payloads e = payload
+          | Link e2 -> Map.(@) self.f0'0.roots e <> e
+          /\ contains_Element_T self.f0'0.domain e2 /\ Map.(@) self.f0'0.roots e = Map.(@) self.f0'0.roots e2
+          | Root _ payload -> Map.(@) self.f0'0.roots e = e /\ Map.(@) self.f0'0.payloads e = payload
           end
       /\ match val_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e) with
-          | Link e2 -> (@) self.f0'0.depth e < (@) self.f0'0.depth e2
+          | Link e2 -> Map.(@) self.f0'0.depth e < Map.(@) self.f0'0.depth e2
           | Root _ _ -> true
           end
-      /\ (@) self.f0'0.depth e <= self.f0'0.max_depth
+      /\ Map.(@) self.f0'0.depth e <= self.f0'0.max_depth
 
   meta "rewrite_def" predicate invariant_UnionFind_T
 
@@ -1785,7 +1789,7 @@ module M_implementation__get
   function map_Option_Perm_PCell_Node_T (self: t_Option_Perm_PCell_Node_T) (f: Map.map t_Perm_PCell_Node_T t_Perm_PCell_Node_T) : t_Option_ref_Perm_PCell_Node_T
    = match self with
       | None -> None'0
-      | Some x -> Some'0 ((@) f x)
+      | Some x -> Some'0 (Map.(@) f x)
       end
 
   let get_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (key: t_Element_T)
@@ -1877,10 +1881,10 @@ module M_implementation__get
 
   axiom roots_map_T_spec: forall self: t_UnionFind_T [roots_map_T self]. inv_UnionFind_T self
       -> (forall e: t_Element_T. in_domain_T self e
-        -> in_domain_T self ((@) (roots_map_T self) e)
-        /\ (@) (roots_map_T self) e = (@) (roots_map_T self) ((@) (roots_map_T self) e))
+        -> in_domain_T self (Map.(@) (roots_map_T self) e)
+        /\ Map.(@) (roots_map_T self) e = Map.(@) (roots_map_T self) (Map.(@) (roots_map_T self) e))
 
-  function root_T (self: t_UnionFind_T) (e: t_Element_T) : t_Element_T = (@) (roots_map_T self) e
+  function root_T (self: t_UnionFind_T) (e: t_Element_T) : t_Element_T = Map.(@) (roots_map_T self) e
 
   predicate invariant_ref_T [@inline:trivial] (self: t_T) = inv_T self
 
@@ -1892,7 +1896,7 @@ module M_implementation__get
 
   function payloads_map_T (self: t_UnionFind_T) : Map.map t_Element_T t_T = self.f0'0.payloads
 
-  function payload_T (self: t_UnionFind_T) (e: t_Element_T) : t_T = (@) (payloads_map_T self) e
+  function payload_T (self: t_UnionFind_T) (e: t_Element_T) : t_T = Map.(@) (payloads_map_T self) e
 
   meta "compute_max_steps" 1000000
 
@@ -1940,7 +1944,7 @@ module M_implementation__get
       (! return {result}) ]
 end
 module M_implementation__impl_Clone_for_Element_T__clone (* <implementation::Element<T> as std::clone::Clone> *)
-  use creusot.prelude.Any
+  use creusot.prelude.Any as Any
 
   type t_Rc_PCell_Node_T_Global
 
@@ -2025,10 +2029,10 @@ module M_implementation__impl_Clone_for_Element_T__clone__refines (* <implementa
       /\ (forall result: t_Element_T. inv_Element_T result /\ self = result -> inv_Element_T result)
 end
 module M_implementation__impl_PartialEq_for_Element_T__eq (* <implementation::Element<T> as std::cmp::PartialEq> *)
-  use creusot.prelude.Any
-  use creusot.int.UInt64
-  use creusot.prelude.Ptr
-  use creusot.prelude.Opaque
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Ptr as Ptr
+  use creusot.prelude.Opaque as Opaque
 
   type t_Rc_PCell_Node_T_Global
 
@@ -2105,9 +2109,9 @@ module M_implementation__impl_PartialEq_for_Element_T__eq (* <implementation::El
       (! return {result}) ]
 end
 module M_implementation__impl_PartialEq_for_Element_T__eq__refines (* <implementation::Element<T> as std::cmp::PartialEq> *)
-  use creusot.int.UInt64
-  use creusot.prelude.Ptr
-  use creusot.prelude.Opaque
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Ptr as Ptr
+  use creusot.prelude.Opaque as Opaque
 
   type t_Rc_PCell_Node_T_Global
 
@@ -2151,10 +2155,10 @@ module M_implementation__impl_PartialEq_for_Element_T__eq__refines (* <implement
           /\ (result -> self = other) -> result = (deep_model_ref_Element_T self = deep_model_ref_Element_T other))
 end
 module M_implementation__impl_UnionFind_T__roots_map (* implementation::UnionFind<T> *)
-  use map.Map
-  use set.Fset
-  use creusot.int.UInt64
-  use int.Int
+  use map.Map as Map
+  use set.Fset as Fset
+  use import int.Int as Int
+  use creusot.int.UInt64 as UInt64
 
   type t_Rc_PCell_Node_T_Global
 
@@ -2185,7 +2189,7 @@ module M_implementation__impl_UnionFind_T__roots_map (* implementation::UnionFin
   function to_mapping_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) : Map.map t_Element_T t_Option_Perm_PCell_Node_T
 
   function lookup_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) : t_Option_Perm_PCell_Node_T
-   = (@) (to_mapping_Snapshot_Element_T self) k
+   = Map.(@) (to_mapping_Snapshot_Element_T self) k
 
   meta "rewrite_def" function lookup_Snapshot_Element_T
 
@@ -2227,18 +2231,18 @@ module M_implementation__impl_UnionFind_T__roots_map (* implementation::UnionFin
       -> contains_Snapshot_Element_T self.f0'0.perms e
       /\ ward_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e)
         = deref_Rc_PCell_Node_T_Global e.f0
-      /\ contains_Element_T self.f0'0.domain ((@) self.f0'0.roots e)
-      /\ (@) self.f0'0.roots ((@) self.f0'0.roots e) = (@) self.f0'0.roots e
+      /\ contains_Element_T self.f0'0.domain (Map.(@) self.f0'0.roots e)
+      /\ Map.(@) self.f0'0.roots (Map.(@) self.f0'0.roots e) = Map.(@) self.f0'0.roots e
       /\ match val_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e) with
-          | Link e2 -> (@) self.f0'0.roots e <> e
-          /\ contains_Element_T self.f0'0.domain e2 /\ (@) self.f0'0.roots e = (@) self.f0'0.roots e2
-          | Root _ payload -> (@) self.f0'0.roots e = e /\ (@) self.f0'0.payloads e = payload
+          | Link e2 -> Map.(@) self.f0'0.roots e <> e
+          /\ contains_Element_T self.f0'0.domain e2 /\ Map.(@) self.f0'0.roots e = Map.(@) self.f0'0.roots e2
+          | Root _ payload -> Map.(@) self.f0'0.roots e = e /\ Map.(@) self.f0'0.payloads e = payload
           end
       /\ match val_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e) with
-          | Link e2 -> (@) self.f0'0.depth e < (@) self.f0'0.depth e2
+          | Link e2 -> Map.(@) self.f0'0.depth e < Map.(@) self.f0'0.depth e2
           | Root _ _ -> true
           end
-      /\ (@) self.f0'0.depth e <= self.f0'0.max_depth
+      /\ Map.(@) self.f0'0.depth e <= self.f0'0.max_depth
 
   meta "rewrite_def" predicate invariant_UnionFind_T
 
@@ -2261,18 +2265,18 @@ module M_implementation__impl_UnionFind_T__roots_map (* implementation::UnionFin
 
   goal vc_roots_map_T: inv_UnionFind_T self
     -> (let result = self.f0'0.roots in [@stop_split] [@expl:roots_map ensures] forall e: t_Element_T. in_domain_T self e
-      -> in_domain_T self ((@) result e) /\ (@) result e = (@) result ((@) result e))
+      -> in_domain_T self (Map.(@) result e) /\ Map.(@) result e = Map.(@) result (Map.(@) result e))
 end
 module M_implementation__link
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
-  use creusot.int.UInt64
-  use map.Map
-  use int.MinMax
-  use set.Fset
-  use creusot.prelude.Ptr
-  use creusot.prelude.Opaque
-  use int.Int
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use import int.Int as Int
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt64 as UInt64
+  use map.Map as Map
+  use int.MinMax as MinMax
+  use set.Fset as Fset
+  use creusot.prelude.Ptr as Ptr
+  use creusot.prelude.Opaque as Opaque
 
   type t_Rc_PCell_Node_T_Global
 
@@ -2345,7 +2349,7 @@ module M_implementation__link
   function to_mapping_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) : Map.map t_Element_T t_Option_Perm_PCell_Node_T
 
   function lookup_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) : t_Option_Perm_PCell_Node_T
-   = (@) (to_mapping_Snapshot_Element_T self) k
+   = Map.(@) (to_mapping_Snapshot_Element_T self) k
 
   meta "rewrite_def" function lookup_Snapshot_Element_T
 
@@ -2387,18 +2391,18 @@ module M_implementation__link
       -> contains_Snapshot_Element_T self.f0'0.perms e
       /\ ward_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e)
         = deref_Rc_PCell_Node_T_Global e.f0
-      /\ contains_Element_T self.f0'0.domain ((@) self.f0'0.roots e)
-      /\ (@) self.f0'0.roots ((@) self.f0'0.roots e) = (@) self.f0'0.roots e
+      /\ contains_Element_T self.f0'0.domain (Map.(@) self.f0'0.roots e)
+      /\ Map.(@) self.f0'0.roots (Map.(@) self.f0'0.roots e) = Map.(@) self.f0'0.roots e
       /\ match val_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e) with
-          | Link e2 -> (@) self.f0'0.roots e <> e
-          /\ contains_Element_T self.f0'0.domain e2 /\ (@) self.f0'0.roots e = (@) self.f0'0.roots e2
-          | Root _ payload -> (@) self.f0'0.roots e = e /\ (@) self.f0'0.payloads e = payload
+          | Link e2 -> Map.(@) self.f0'0.roots e <> e
+          /\ contains_Element_T self.f0'0.domain e2 /\ Map.(@) self.f0'0.roots e = Map.(@) self.f0'0.roots e2
+          | Root _ payload -> Map.(@) self.f0'0.roots e = e /\ Map.(@) self.f0'0.payloads e = payload
           end
       /\ match val_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e) with
-          | Link e2 -> (@) self.f0'0.depth e < (@) self.f0'0.depth e2
+          | Link e2 -> Map.(@) self.f0'0.depth e < Map.(@) self.f0'0.depth e2
           | Root _ _ -> true
           end
-      /\ (@) self.f0'0.depth e <= self.f0'0.max_depth
+      /\ Map.(@) self.f0'0.depth e <= self.f0'0.max_depth
 
   meta "rewrite_def" predicate invariant_UnionFind_T
 
@@ -2746,10 +2750,10 @@ module M_implementation__link
 
   axiom roots_map_T_spec: forall self: t_UnionFind_T [roots_map_T self]. inv_UnionFind_T self
       -> (forall e: t_Element_T. in_domain_T self e
-        -> in_domain_T self ((@) (roots_map_T self) e)
-        /\ (@) (roots_map_T self) e = (@) (roots_map_T self) ((@) (roots_map_T self) e))
+        -> in_domain_T self (Map.(@) (roots_map_T self) e)
+        /\ Map.(@) (roots_map_T self) e = Map.(@) (roots_map_T self) (Map.(@) (roots_map_T self) e))
 
-  function root_T (self: t_UnionFind_T) (e: t_Element_T) : t_Element_T = (@) (roots_map_T self) e
+  function root_T (self: t_UnionFind_T) (e: t_Element_T) : t_Element_T = Map.(@) (roots_map_T self) e
 
   predicate domain_unchanged_T (self: MutBorrow.t t_UnionFind_T) = domain_T self.current = domain_T self.final
 
@@ -2930,8 +2934,11 @@ module M_implementation__link
       | s11 = [ &bx <- { bx with current = _81 } ] s12
       | s12 = s13 [ _ck -> (! {[@expl:type invariant] inv_refmut_Node_T bx} any) ]
       | s13 = -{resolve_refmut_Node_T bx}- s14
-      | s14 = [ &_86 <- fun (z: t_Element_T) -> if (@) uf'0.current.roots z = x then y else (@) uf'0.current.roots z ]
-        s15
+      | s14 = [ &_86 <- fun (z: t_Element_T) -> if Map.(@) uf'0.current.roots z = x then
+          y
+        else
+          Map.(@) uf'0.current.roots z
+         ] s15
       | s15 = MutBorrow.borrow_mut <MutBorrow.t t_UFInner_T> {uf'0}
           (fun (_bor: MutBorrow.t (MutBorrow.t t_UFInner_T)) -> [ &_92 <- _bor ] [ &uf'0 <- _bor.final ] s16)
       | s16 = deref_mut_Ghost_refmut_UFInner_T {_92}
@@ -2949,7 +2956,7 @@ module M_implementation__link
         s23
       | s23 = -{resolve_refmut_refmut_UFInner_T _96}- s24
       | s24 = [ &_98 <- Map.set uf'0.current.depth y (1
-        + MinMax.max ((@) uf'0.current.depth x) ((@) uf'0.current.depth y)) ] s25
+        + MinMax.max (Map.(@) uf'0.current.depth x) (Map.(@) uf'0.current.depth y)) ] s25
       | s25 = MutBorrow.borrow_mut <MutBorrow.t t_UFInner_T> {uf'0}
           (fun (_bor: MutBorrow.t (MutBorrow.t t_UFInner_T)) -> [ &_104 <- _bor ] [ &uf'0 <- _bor.final ] s26)
       | s26 = deref_mut_Ghost_refmut_UFInner_T {_104}
@@ -2992,8 +2999,11 @@ module M_implementation__link
       | s5 = s6 [ _ck -> (! {[@expl:type invariant] inv_refmut_Node_T by'} any) ]
       | s6 = -{resolve_refmut_Node_T by'}- s7
       | s7 = -{resolve_Ghost_refmut_FMap_Snapshot_Element_T_Perm_PCell_Node_T'0 m}- s8
-      | s8 = [ &_116 <- fun (z: t_Element_T) -> if (@) uf'0.current.roots z = y then x else (@) uf'0.current.roots z ]
-        s9
+      | s8 = [ &_116 <- fun (z: t_Element_T) -> if Map.(@) uf'0.current.roots z = y then
+          x
+        else
+          Map.(@) uf'0.current.roots z
+         ] s9
       | s9 = MutBorrow.borrow_mut <MutBorrow.t t_UFInner_T> {uf'0}
           (fun (_bor: MutBorrow.t (MutBorrow.t t_UFInner_T)) -> [ &_122 <- _bor ] [ &uf'0 <- _bor.final ] s10)
       | s10 = deref_mut_Ghost_refmut_UFInner_T {_122}
@@ -3012,7 +3022,7 @@ module M_implementation__link
         s17
       | s17 = -{resolve_refmut_refmut_UFInner_T _126}- s18
       | s18 = [ &_128 <- Map.set uf'0.current.depth x (1
-        + MinMax.max ((@) uf'0.current.depth x) ((@) uf'0.current.depth y)) ] s19
+        + MinMax.max (Map.(@) uf'0.current.depth x) (Map.(@) uf'0.current.depth y)) ] s19
       | s19 = MutBorrow.borrow_mut <MutBorrow.t t_UFInner_T> {uf'0}
           (fun (_bor: MutBorrow.t (MutBorrow.t t_UFInner_T)) -> [ &_134 <- _bor ] [ &uf'0 <- _bor.final ] s20)
       | s20 = deref_mut_Ghost_refmut_UFInner_T {_134}
@@ -3111,12 +3121,12 @@ module M_implementation__link
       (! return {result}) ]
 end
 module M_implementation__make
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
-  use creusot.int.UInt64
-  use map.Map
-  use set.Fset
-  use int.Int
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt64 as UInt64
+  use map.Map as Map
+  use set.Fset as Fset
+  use import int.Int as Int
 
   type t_PeanoInt = { f0: UInt64.t }
 
@@ -3204,7 +3214,7 @@ module M_implementation__make
   function to_mapping_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) : Map.map t_Element_T t_Option_Perm_PCell_Node_T
 
   function lookup_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) : t_Option_Perm_PCell_Node_T
-   = (@) (to_mapping_Snapshot_Element_T self) k
+   = Map.(@) (to_mapping_Snapshot_Element_T self) k
 
   meta "rewrite_def" function lookup_Snapshot_Element_T
 
@@ -3230,18 +3240,18 @@ module M_implementation__make
       -> contains_Snapshot_Element_T self.f0'2.perms e
       /\ ward_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'2.perms e)
         = deref_Rc_PCell_Node_T_Global e.f0'0
-      /\ contains_Element_T self.f0'2.domain ((@) self.f0'2.roots e)
-      /\ (@) self.f0'2.roots ((@) self.f0'2.roots e) = (@) self.f0'2.roots e
+      /\ contains_Element_T self.f0'2.domain (Map.(@) self.f0'2.roots e)
+      /\ Map.(@) self.f0'2.roots (Map.(@) self.f0'2.roots e) = Map.(@) self.f0'2.roots e
       /\ match val_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'2.perms e) with
-          | Link e2 -> (@) self.f0'2.roots e <> e
-          /\ contains_Element_T self.f0'2.domain e2 /\ (@) self.f0'2.roots e = (@) self.f0'2.roots e2
-          | Root _ payload -> (@) self.f0'2.roots e = e /\ (@) self.f0'2.payloads e = payload
+          | Link e2 -> Map.(@) self.f0'2.roots e <> e
+          /\ contains_Element_T self.f0'2.domain e2 /\ Map.(@) self.f0'2.roots e = Map.(@) self.f0'2.roots e2
+          | Root _ payload -> Map.(@) self.f0'2.roots e = e /\ Map.(@) self.f0'2.payloads e = payload
           end
       /\ match val_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'2.perms e) with
-          | Link e2 -> (@) self.f0'2.depth e < (@) self.f0'2.depth e2
+          | Link e2 -> Map.(@) self.f0'2.depth e < Map.(@) self.f0'2.depth e2
           | Root _ _ -> true
           end
-      /\ (@) self.f0'2.depth e <= self.f0'2.max_depth
+      /\ Map.(@) self.f0'2.depth e <= self.f0'2.max_depth
 
   meta "rewrite_def" predicate invariant_UnionFind_T
 
@@ -3284,7 +3294,7 @@ module M_implementation__make
   function map_Option_Perm_PCell_Node_T (self: t_Option_Perm_PCell_Node_T) (f: Map.map t_Perm_PCell_Node_T t_Perm_PCell_Node_T) : t_Option_ref_Perm_PCell_Node_T
    = match self with
       | None -> None'0
-      | Some x -> Some'0 ((@) f x)
+      | Some x -> Some'0 (Map.(@) f x)
       end
 
   let get_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (key: t_Element_T)
@@ -3369,8 +3379,8 @@ module M_implementation__make
 
   axiom roots_map_T_spec: forall self: t_UnionFind_T [roots_map_T self]. inv_UnionFind_T self
       -> (forall e: t_Element_T. in_domain_T self e
-        -> in_domain_T self ((@) (roots_map_T self) e)
-        /\ (@) (roots_map_T self) e = (@) (roots_map_T self) ((@) (roots_map_T self) e))
+        -> in_domain_T self (Map.(@) (roots_map_T self) e)
+        /\ Map.(@) (roots_map_T self) e = Map.(@) (roots_map_T self) (Map.(@) (roots_map_T self) e))
 
   function payloads_map_T (self: t_UnionFind_T) : Map.map t_Element_T t_T = self.f0'2.payloads
 
@@ -3476,12 +3486,12 @@ module M_implementation__make
       (! return {result}) ]
 end
 module M_implementation__new
-  use creusot.prelude.Any
-  use set.Fset
-  use map.Map
-  use map.Const
-  use creusot.int.UInt64
-  use int.Int
+  use creusot.prelude.Any as Any
+  use set.Fset as Fset
+  use map.Map as Map
+  use import int.Int as Int
+  use map.Const as Const
+  use creusot.int.UInt64 as UInt64
 
   type t_Rc_PCell_Node_T_Global
 
@@ -3505,7 +3515,7 @@ module M_implementation__new
   function to_mapping_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) : Map.map t_Element_T t_Option_Perm_PCell_Node_T
 
   function lookup_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) : t_Option_Perm_PCell_Node_T
-   = (@) (to_mapping_Snapshot_Element_T self) k
+   = Map.(@) (to_mapping_Snapshot_Element_T self) k
 
   meta "rewrite_def" function lookup_Snapshot_Element_T
 
@@ -3600,18 +3610,18 @@ module M_implementation__new
       -> contains_Snapshot_Element_T self.f0'0.perms e
       /\ ward_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e)
         = deref_Rc_PCell_Node_T_Global e.f0
-      /\ contains_Element_T self.f0'0.domain ((@) self.f0'0.roots e)
-      /\ (@) self.f0'0.roots ((@) self.f0'0.roots e) = (@) self.f0'0.roots e
+      /\ contains_Element_T self.f0'0.domain (Map.(@) self.f0'0.roots e)
+      /\ Map.(@) self.f0'0.roots (Map.(@) self.f0'0.roots e) = Map.(@) self.f0'0.roots e
       /\ match val_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e) with
-          | Link e2 -> (@) self.f0'0.roots e <> e
-          /\ contains_Element_T self.f0'0.domain e2 /\ (@) self.f0'0.roots e = (@) self.f0'0.roots e2
-          | Root _ payload -> (@) self.f0'0.roots e = e /\ (@) self.f0'0.payloads e = payload
+          | Link e2 -> Map.(@) self.f0'0.roots e <> e
+          /\ contains_Element_T self.f0'0.domain e2 /\ Map.(@) self.f0'0.roots e = Map.(@) self.f0'0.roots e2
+          | Root _ payload -> Map.(@) self.f0'0.roots e = e /\ Map.(@) self.f0'0.payloads e = payload
           end
       /\ match val_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e) with
-          | Link e2 -> (@) self.f0'0.depth e < (@) self.f0'0.depth e2
+          | Link e2 -> Map.(@) self.f0'0.depth e < Map.(@) self.f0'0.depth e2
           | Root _ _ -> true
           end
-      /\ (@) self.f0'0.depth e <= self.f0'0.max_depth
+      /\ Map.(@) self.f0'0.depth e <= self.f0'0.max_depth
 
   meta "rewrite_def" predicate invariant_UnionFind_T
 
@@ -3672,12 +3682,12 @@ module M_implementation__new
       (! return {result}) ]
 end
 module M_implementation__union
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
-  use set.Fset
-  use map.Map
-  use creusot.int.UInt64
-  use int.Int
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
+  use map.Map as Map
+  use set.Fset as Fset
+  use import int.Int as Int
+  use creusot.int.UInt64 as UInt64
 
   type t_Rc_PCell_Node_T_Global
 
@@ -3708,7 +3718,7 @@ module M_implementation__union
   function to_mapping_Snapshot_Element_T (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) : Map.map t_Element_T t_Option_Perm_PCell_Node_T
 
   function lookup_Snapshot_Element_T [@inline:trivial] (self: t_FMap_Snapshot_Element_T_Perm_PCell_Node_T) (k: t_Element_T) : t_Option_Perm_PCell_Node_T
-   = (@) (to_mapping_Snapshot_Element_T self) k
+   = Map.(@) (to_mapping_Snapshot_Element_T self) k
 
   meta "rewrite_def" function lookup_Snapshot_Element_T
 
@@ -3750,18 +3760,18 @@ module M_implementation__union
       -> contains_Snapshot_Element_T self.f0'0.perms e
       /\ ward_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e)
         = deref_Rc_PCell_Node_T_Global e.f0
-      /\ contains_Element_T self.f0'0.domain ((@) self.f0'0.roots e)
-      /\ (@) self.f0'0.roots ((@) self.f0'0.roots e) = (@) self.f0'0.roots e
+      /\ contains_Element_T self.f0'0.domain (Map.(@) self.f0'0.roots e)
+      /\ Map.(@) self.f0'0.roots (Map.(@) self.f0'0.roots e) = Map.(@) self.f0'0.roots e
       /\ match val_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e) with
-          | Link e2 -> (@) self.f0'0.roots e <> e
-          /\ contains_Element_T self.f0'0.domain e2 /\ (@) self.f0'0.roots e = (@) self.f0'0.roots e2
-          | Root _ payload -> (@) self.f0'0.roots e = e /\ (@) self.f0'0.payloads e = payload
+          | Link e2 -> Map.(@) self.f0'0.roots e <> e
+          /\ contains_Element_T self.f0'0.domain e2 /\ Map.(@) self.f0'0.roots e = Map.(@) self.f0'0.roots e2
+          | Root _ payload -> Map.(@) self.f0'0.roots e = e /\ Map.(@) self.f0'0.payloads e = payload
           end
       /\ match val_PCell_Node_T (index_FMap_Snapshot_Element_T_Perm_PCell_Node_T self.f0'0.perms e) with
-          | Link e2 -> (@) self.f0'0.depth e < (@) self.f0'0.depth e2
+          | Link e2 -> Map.(@) self.f0'0.depth e < Map.(@) self.f0'0.depth e2
           | Root _ _ -> true
           end
-      /\ (@) self.f0'0.depth e <= self.f0'0.max_depth
+      /\ Map.(@) self.f0'0.depth e <= self.f0'0.max_depth
 
   meta "rewrite_def" predicate invariant_UnionFind_T
 
@@ -3850,10 +3860,10 @@ module M_implementation__union
 
   axiom roots_map_T_spec: forall self: t_UnionFind_T [roots_map_T self]. inv_UnionFind_T self
       -> (forall e: t_Element_T. in_domain_T self e
-        -> in_domain_T self ((@) (roots_map_T self) e)
-        /\ (@) (roots_map_T self) e = (@) (roots_map_T self) ((@) (roots_map_T self) e))
+        -> in_domain_T self (Map.(@) (roots_map_T self) e)
+        /\ Map.(@) (roots_map_T self) e = Map.(@) (roots_map_T self) (Map.(@) (roots_map_T self) e))
 
-  function root_T (self: t_UnionFind_T) (e: t_Element_T) : t_Element_T = (@) (roots_map_T self) e
+  function root_T (self: t_UnionFind_T) (e: t_Element_T) : t_Element_T = Map.(@) (roots_map_T self) e
 
   function payloads_map_T (self: t_UnionFind_T) : Map.map t_Element_T t_T = self.f0'0.payloads
 

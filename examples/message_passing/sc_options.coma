@@ -1,9 +1,9 @@
 module M_message_passing
-  use creusot.int.Int32
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
-  use map.Map
-  use set.Set
+  use creusot.int.Int32 as Int32
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
+  use map.Map as Map
+  use set.Set as Set
 
   type namespace_other
 
@@ -106,7 +106,7 @@ module M_message_passing
   function map_Option_Excl_unit (self: t_Option_Excl_unit) (f: Map.map t_Excl_unit t_Option_Excl_unit) : t_Option_Option_Excl_unit
    = match self with
       | None -> None'1
-      | Some x -> Some'1 ((@) f x)
+      | Some x -> Some'1 (Map.(@) f x)
       end
 
   function op_Excl_unit (self: t_Excl_unit) (_other: t_Excl_unit) : t_Option_Excl_unit = None
@@ -969,6 +969,10 @@ module M_message_passing
 
   meta "rewrite_def" predicate resolve_closure1
 
+  function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
+
+  meta "rewrite_def" function deep_model_i32
+
   let closure1 [@coma:extspec] (self: closure1) (tokens: t_Tokens) (return (x: ())) =
   {[@stop_split] [@expl:closure 'self' type invariant] inv_closure1 self}
     bb0
@@ -1030,7 +1034,7 @@ module M_message_passing
       | s13 = borrow_mut_i32 {self.c3'3} {data_perm'1} (fun (_x: MutBorrow.t Int32.t) -> [ &_36 <- _x ] s14)
       | s14 = -{resolve_refmut_i32 _36}- s15
       | s15 = [ &res <- _36.current ] s16
-      | s16 = [ &_40 <- res = (42: Int32.t) ] s17
+      | s16 = [ &_40 <- deep_model_i32 res = deep_model_i32 (42: Int32.t) ] s17
       | s17 = any [ br0 -> {_40 = false} (! bb16) | br1 -> {_40} (! bb15) ] ]
     | bb15 = return {_ret}
     | bb16 = {[@expl:panic requires false] false} any ]

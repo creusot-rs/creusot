@@ -1,7 +1,7 @@
 module M_fraction_1
-  use real.FromInt
-  use real.Real
-  use int.Int
+  use import int.Int as Int
+  use real.FromInt as FromInt
+  use real.Real as Real
 
   type t_PositiveReal
 
@@ -45,9 +45,9 @@ module M_fraction_1
   goal vc_fraction_1: [@stop_split] [@expl:fraction_1 ensures] fraction (n + 1) n = from_int 1
 end
 module M_fraction_add
-  use real.Real
-  use real.FromInt
-  use int.Int
+  use import int.Int as Int
+  use real.Real as Real
+  use real.FromInt as FromInt
 
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
 
@@ -106,19 +106,19 @@ module M_fraction_add
     -> ([@stop_split] [@expl:fraction_add ensures] add_PositiveReal (fraction a n) (fraction b n) = fraction (a + b) n)
 end
 module M_parallel_add
-  use creusot.prelude.MutBorrow
-  use creusot.int.Int32
-  use creusot.prelude.Any
-  use map.Map
-  use real.FromInt
-  use seq.Seq
-  use real.Real
-  use bv.Pow2int
-  use creusot.int.UInt64
-  use map.Const
-  use creusot.int.Int128
-  use set.Set
-  use int.Int
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.int.Int32 as Int32
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use map.Map as Map
+  use real.FromInt as FromInt
+  use seq.Seq as Seq
+  use real.Real as Real
+  use bv.Pow2int as Pow2int
+  use creusot.int.UInt64 as UInt64
+  use map.Const as Const
+  use creusot.int.Int128 as Int128
+  use set.Set as Set
 
   type namespace_other
 
@@ -175,7 +175,7 @@ module M_parallel_add
   axiom len_Int_spec: forall self: t_FMap_Int_tup2_i32_SyncView [len_Int self]. ge_log_Int (len_Int self) 0
 
   function lookup_Int [@inline:trivial] (self: t_FMap_Int_tup2_i32_SyncView) (k: int) : t_Option_tup2_i32_SyncView =
-    (@) (to_mapping_Int self) k
+    Map.(@) (to_mapping_Int self) k
 
   meta "rewrite_def" function lookup_Int
 
@@ -328,7 +328,7 @@ module M_parallel_add
   function map_Option_tup2_PositiveReal_Int (self: t_Option_tup2_PositiveReal_Int) (f: Map.map tup2_PositiveReal_Int t_Option_tup2_PositiveReal_Int) : t_Option_Option_tup2_PositiveReal_Int
    = match self with
       | None'0 -> None'1
-      | Some'0 x -> Some'1 ((@) f x)
+      | Some'0 x -> Some'1 (Map.(@) f x)
       end
 
   type t_Option_PositiveReal = None'2 | Some'2 t_PositiveReal
@@ -555,7 +555,7 @@ module M_parallel_add
   function map_Option_Option_tup2_PositiveReal_Int (self: t_Option_Option_tup2_PositiveReal_Int) (f: Map.map t_Option_tup2_PositiveReal_Int t_Option_Option_tup2_PositiveReal_Int) : t_Option_Option_Option_tup2_PositiveReal_Int
    = match self with
       | None'1 -> None'4
-      | Some'1 x -> Some'4 ((@) f x)
+      | Some'1 x -> Some'4 (Map.(@) f x)
       end
 
   function op_Option_Option_tup2_PositiveReal_Int (self: t_Option_Option_tup2_PositiveReal_Int) (other: t_Option_Option_tup2_PositiveReal_Int) : t_Option_Option_Option_tup2_PositiveReal_Int
@@ -726,8 +726,8 @@ module M_parallel_add
 
   function such_that_Int (p: Map.map int bool) : int
 
-  axiom such_that_Int_spec: forall p: Map.map int bool [such_that_Int p]. (exists x: int. (@) p x)
-      -> (@) p (such_that_Int p)
+  axiom such_that_Int_spec: forall p: Map.map int bool [such_that_Int p]. (exists x: int. Map.(@) p x)
+      -> Map.(@) p (such_that_Int p)
 
   let into_inner_Perm_AtomicI32 (self: t_Perm_AtomicI32) (return (x: t_Perm_AtomicI32)) = any
     [ return (result: t_Perm_AtomicI32) -> {[@stop_split] [@expl:into_inner ensures] result = self}
@@ -2270,10 +2270,10 @@ module M_parallel_add
         | s32 = any
           [ any_ (_dest: int) -> (! -{exists f: Map.map int bool. (forall t: int. contains_Int (val_AtomicI32 perm'0) t
                   = f t)
-              /\ ([@stop_split] [@expl:such_that ensures] (@) f (such_that_Int f)) /\ _dest = such_that_Int f}-
+              /\ ([@stop_split] [@expl:such_that ensures] Map.(@) f (such_that_Int f)) /\ _dest = such_that_Int f}-
             [ &timestamp <- _dest ] s33) ]
           [ _ck -> (! {forall f: Map.map int bool. (forall t: int. contains_Int (val_AtomicI32 perm'0) t = f t)
-              -> ([@stop_split] [@expl:such_that requires] exists x'0: int. (@) f x'0)}
+              -> ([@stop_split] [@expl:such_that requires] exists x'0: int. Map.(@) f x'0)}
             any) ]
         | s33 = into_inner_Perm_AtomicI32 {perm'0} (fun (_x: t_Perm_AtomicI32) -> [ &_43 <- _x ] s34)
         | s34 = into_inner_Authority_Option_tup2_PositiveReal_Int {auth'0}
@@ -2306,7 +2306,7 @@ module M_parallel_add
         | s55 = new_Perm_AtomicI32 {inv'0.perm} (fun (_x: t_Perm_AtomicI32) -> [ &perm'1 <- _x ] s56)
         | s56 = into_inner {atomic} {perm'1} (fun (_x: tup2_i32_Ghost_SyncView) -> [ &_72 <- _x ] s57)
         | s57 = [ &x <- _72.f0'14 ] s58
-        | s58 = [ &_76 <- n = x ] s59
+        | s58 = [ &_76 <- deep_model_i32 n = deep_model_i32 x ] s59
         | s59 = any [ br0 -> {_76 = false} (! bb37) | br1 -> {_76} (! bb36) ] ]
       | bb36 = return {_ret}
       | bb37 = {[@expl:panic requires false] false} any ]

@@ -1,6 +1,11 @@
 module M_f
-  use creusot.int.Int32
-  use creusot.prelude.Any
+  use creusot.int.Int32 as Int32
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+
+  function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
+
+  meta "rewrite_def" function deep_model_i32
 
   meta "compute_max_steps" 1000000
 
@@ -9,10 +14,11 @@ module M_f
   let f (return (x: ())) = (! bb0
     [ bb0 = s0
       [ s0 = [ &_1 <- 1: Int32.t ] s1
-      | s1 = [ &_2 <- Int32.le (0: Int32.t) _1 ] s2
+      | s1 = [ &_2 <- Int.(<=) (deep_model_i32 (0: Int32.t)) (deep_model_i32 _1) ] s2
       | s2 = any [ br0 -> {_2 = false} (! bb1) | br1 -> {_2} (! bb3) ] ]
     | bb3 = s0
-      [ s0 = [ &_3 <- Int32.lt _1 (10: Int32.t) ] s1 | s1 = any [ br0 -> {_3 = false} (! bb1) | br1 -> {_3} (! bb7) ] ]
+      [ s0 = [ &_3 <- Int.(<) (deep_model_i32 _1) (deep_model_i32 (10: Int32.t)) ] s1
+      | s1 = any [ br0 -> {_3 = false} (! bb1) | br1 -> {_3} (! bb7) ] ]
     | bb7 = any [ br0 -> {false} (! bb8) | br1 -> (! bb14) ]
     | bb8 = {[@expl:panic requires false] false} any
     | bb1 = any

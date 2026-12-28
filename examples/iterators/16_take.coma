@@ -1,9 +1,9 @@
 module M_common__trait_ExactSizeIterator__is_empty
-  use creusot.int.UInt64
-  use creusot.prelude.Any
-  use creusot.prelude.MutBorrow
-  use seq.Seq
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use import int.Int as Int
+  use seq.Seq as Seq
 
   type t_Self
 
@@ -86,6 +86,10 @@ module M_common__trait_ExactSizeIterator__is_empty
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] postcondition_once_len () self result}
       (! return {result}) ]
 
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
@@ -95,7 +99,7 @@ module M_common__trait_ExactSizeIterator__is_empty
     (! bb0
     [ bb0 = s0
       [ s0 = len_Self {self} (fun (_x: UInt64.t) -> [ &_4 <- _x ] s1)
-      | s1 = [ &_ret <- _4 = (0: UInt64.t) ] s2
+      | s1 = [ &_ret <- deep_model_usize _4 = deep_model_usize (0: UInt64.t) ] s2
       | s2 = return {_ret} ] ] [ & _ret: bool = Any.any_l () | & self: t_Self = self | & _4: UInt64.t = Any.any_l () ])
     [ return (result: bool) ->
     {[@stop_split] [@expl:is_empty ensures] exists l: UInt64.t. postcondition_size_hint () self { f0 = l; f1 = Some l }
@@ -103,11 +107,11 @@ module M_common__trait_ExactSizeIterator__is_empty
       (! return {result}) ]
 end
 module M_common__trait_ExactSizeIterator__len
-  use creusot.int.UInt64
-  use creusot.prelude.Any
-  use creusot.prelude.MutBorrow
-  use seq.Seq
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use import int.Int as Int
+  use seq.Seq as Seq
 
   type t_Self
 
@@ -244,10 +248,10 @@ module M_common__trait_ExactSizeIterator__len
       (! return {result}) ]
 end
 module M_impl_ExactSizeIterator_for_Take_I__size_hint_exact (* <Take<I> as common::ExactSizeIterator> *)
-  use creusot.int.UInt64
-  use creusot.prelude.MutBorrow
-  use seq.Seq
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use import int.Int as Int
+  use seq.Seq as Seq
 
   type t_I
 
@@ -394,15 +398,19 @@ module M_impl_ExactSizeIterator_for_Take_I__size_hint_exact (* <Take<I> as commo
     -> ([@stop_split] [@expl:size_hint_exact ensures] r.f1 = Some (r.f0))
 end
 module M_impl_Iterator_for_Take_I__next (* <Take<I> as common::Iterator> *)
-  use creusot.int.UInt64
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
-  use seq.Seq
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use seq.Seq as Seq
 
   type t_I
 
   type t_Take_I = { iter: t_I; n: UInt64.t }
+
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
 
   predicate inv_I (_1: t_I)
 
@@ -506,7 +514,7 @@ module M_impl_Iterator_for_Take_I__next (* <Take<I> as common::Iterator> *)
   {[@stop_split] [@expl:next 'self' type invariant] inv_refmut_Take_I self}
     (! bb0
     [ bb0 = s0
-      [ s0 = [ &_2 <- self.current.n <> (0: UInt64.t) ] s1
+      [ s0 = [ &_2 <- deep_model_usize self.current.n <> deep_model_usize (0: UInt64.t) ] s1
       | s1 = any [ br0 -> {_2 = false} (! bb3) | br1 -> {_2} (! bb1) ] ]
     | bb1 = s0
       [ s0 = UInt64.sub {self.current.n} {1: UInt64.t}
@@ -538,9 +546,9 @@ module M_impl_Iterator_for_Take_I__next (* <Take<I> as common::Iterator> *)
       (! return {result}) ]
 end
 module M_impl_Iterator_for_Take_I__produces_refl (* <Take<I> as common::Iterator> *)
-  use creusot.int.UInt64
-  use seq.Seq
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use import int.Int as Int
+  use seq.Seq as Seq
 
   type t_I
 
@@ -574,9 +582,9 @@ module M_impl_Iterator_for_Take_I__produces_refl (* <Take<I> as common::Iterator
     [@stop_split] [@expl:produces_refl ensures] produces_Take_I self (Seq.empty: Seq.seq t_Item) self
 end
 module M_impl_Iterator_for_Take_I__produces_trans (* <Take<I> as common::Iterator> *)
-  use creusot.int.UInt64
-  use seq.Seq
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use seq.Seq as Seq
+  use import int.Int as Int
 
   type t_I
 
@@ -618,15 +626,19 @@ module M_impl_Iterator_for_Take_I__produces_trans (* <Take<I> as common::Iterato
     -> produces_Take_I b bc c -> ([@stop_split] [@expl:produces_trans ensures] produces_Take_I a (Seq.(++) ab bc) c)
 end
 module M_impl_Iterator_for_Take_I__size_hint (* <Take<I> as common::Iterator> *)
-  use creusot.int.UInt64
-  use creusot.prelude.Any
-  use creusot.prelude.MutBorrow
-  use seq.Seq
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use seq.Seq as Seq
 
   type t_I
 
   type t_Take_I = { iter: t_I; n: UInt64.t }
+
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
 
   type t_Option_usize = None | Some UInt64.t
 
@@ -685,10 +697,6 @@ module M_impl_Iterator_for_Take_I__size_hint (* <Take<I> as common::Iterator> *)
     {[@stop_split] [@expl:size_hint ensures] postcondition_once_size_hint () self result}
       (! return {result}) ]
 
-  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
-
-  meta "rewrite_def" function deep_model_usize
-
   let min_usize (v1: UInt64.t) (v2: UInt64.t) (return (x: UInt64.t)) = any
     [ return (result: UInt64.t) ->
     {[@stop_split] [@expl:min_usize ensures] ([@stop_split] [@expl:min ensures #0] deep_model_usize result
@@ -735,7 +743,8 @@ module M_impl_Iterator_for_Take_I__size_hint (* <Take<I> as common::Iterator> *)
   {[@stop_split] [@expl:size_hint 'self' type invariant] inv_ref_Take_I self}
     (! bb0
     [ bb0 = s0
-      [ s0 = [ &_7 <- self.n = (0: UInt64.t) ] s1 | s1 = any [ br0 -> {_7 = false} (! bb2) | br1 -> {_7} (! bb1) ] ]
+      [ s0 = [ &_7 <- deep_model_usize self.n = deep_model_usize (0: UInt64.t) ] s1
+      | s1 = any [ br0 -> {_7 = false} (! bb2) | br1 -> {_7} (! bb1) ] ]
     | bb1 = s0
       [ s0 = [ &_10 <- Some (0: UInt64.t) ] s1
       | s1 = [ &_ret <- { f0 = 0: UInt64.t; f1 = _10 } ] s2
@@ -748,7 +757,7 @@ module M_impl_Iterator_for_Take_I__size_hint (* <Take<I> as common::Iterator> *)
       | s4 = any [ br0 -> {upper = None} (! bb5) | br1 (x0: UInt64.t) -> {upper = Some x0} (! bb7) ] ]
     | bb7 = s0
       [ s0 = elim_Some {upper} (fun (r0: UInt64.t) -> [ &x'0 <- r0 ] s1)
-      | s1 = [ &_23 <- UInt64.lt x'0 self.n ] s2
+      | s1 = [ &_23 <- Int.(<) (deep_model_usize x'0) (deep_model_usize self.n) ] s2
       | s2 = any [ br0 -> {_23 = false} (! bb5) | br1 -> {_23} (! bb8) ] ]
     | bb8 = s0
       [ s0 = elim_Some {upper} (fun (r0: UInt64.t) -> [ &x <- r0 ] s1) | s1 = [ &upper'0 <- Some x ] s2 | s2 = bb10 ]
@@ -781,10 +790,10 @@ module M_impl_Iterator_for_Take_I__size_hint (* <Take<I> as common::Iterator> *)
       (! return {result}) ]
 end
 module M_impl_Iterator_for_Take_I__size_hint__refines (* <Take<I> as common::Iterator> *)
-  use creusot.int.UInt64
-  use creusot.prelude.MutBorrow
-  use seq.Seq
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use import int.Int as Int
+  use seq.Seq as Seq
 
   type t_I
 

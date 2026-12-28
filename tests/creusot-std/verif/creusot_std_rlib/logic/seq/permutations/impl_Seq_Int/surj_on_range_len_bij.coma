@@ -1,9 +1,9 @@
 (* logic::seq::core::Seq<logic::int::Int> *)
 
-use seq.Seq
-use map.Map
-use set.Set
-use int.Int
+use import int.Int as Int
+use seq.Seq as Seq
+use map.Map as Map
+use set.Set as Set
 
 predicate contains_Int (self: Seq.seq int) (x: int) = exists i: int. 0 <= i /\ i < Seq.length self /\ Seq.get self i = x
 
@@ -48,16 +48,16 @@ type t_Option_tup2_Int_Int = None | Some tup2_Int_Int
 function such_that_tup2_Int_Int (p: Map.map tup2_Int_Int bool) : tup2_Int_Int
 
 axiom such_that_tup2_Int_Int_spec:
-  forall p: Map.map tup2_Int_Int bool [such_that_tup2_Int_Int p]. (exists x: tup2_Int_Int. (@) p x)
-    -> (@) p (such_that_tup2_Int_Int p)
+  forall p: Map.map tup2_Int_Int bool [such_that_tup2_Int_Int p]. (exists x: tup2_Int_Int. Map.(@) p x)
+    -> Map.(@) p (such_that_tup2_Int_Int p)
 
 function try_such_that_tup2_Int_Int (p: Map.map tup2_Int_Int bool) : t_Option_tup2_Int_Int =
-  if exists x: tup2_Int_Int. (@) p x then Some (such_that_tup2_Int_Int p) else None
+  if exists x: tup2_Int_Int. Map.(@) p x then Some (such_that_tup2_Int_Int p) else None
 
 axiom try_such_that_tup2_Int_Int_spec:
   forall p: Map.map tup2_Int_Int bool [try_such_that_tup2_Int_Int p]. match try_such_that_tup2_Int_Int p with
-      | Some v -> (@) p v
-      | None -> forall x: tup2_Int_Int. not (@) p x
+      | Some v -> Map.(@) p v
+      | None -> forall x: tup2_Int_Int. not Map.(@) p x
       end
 
 function inj_in_range_len (self: Seq.seq int) (m: int) (n: int) : ()
@@ -126,8 +126,8 @@ goal vc_surj_on_range_len_bij: surj_on_range self m n
             false = f'0 _0
         )
       -> ([@stop_split] [@expl:try_such_that ensures] match try_such_that_tup2_Int_Int f'0 with
-          | Some v -> (@) f'0 v
-          | None -> forall x: tup2_Int_Int. not (@) f'0 x
+          | Some v -> Map.(@) f'0 v
+          | None -> forall x: tup2_Int_Int. not Map.(@) f'0 x
           end)
       -> match try_such_that_tup2_Int_Int f'0 with
         | None -> ([@stop_split] [@expl:inj_in_range_len requires] ([@stop_split] [@expl:inj_in_range_len requires #0] inj_in_range self m n)

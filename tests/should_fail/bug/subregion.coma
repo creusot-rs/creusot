@@ -1,6 +1,10 @@
 module M_list_reversal_h
-  use creusot.int.UInt64
-  use creusot.prelude.Any
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
+
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
 
   meta "compute_max_steps" 1000000
 
@@ -10,7 +14,8 @@ module M_list_reversal_h
     [ bb0 = s0 [ s0 = [ &r <- 0: UInt64.t ] s1 | s1 = bb1 ]
     | bb1 = bb1
       [ bb1 = (! s0)
-        [ s0 = [ &_8 <- l <> (0: UInt64.t) ] s1 | s1 = any [ br0 -> {_8 = false} (! bb4) | br1 -> {_8} (! bb3) ] ]
+        [ s0 = [ &_8 <- deep_model_usize l <> deep_model_usize (0: UInt64.t) ] s1
+        | s1 = any [ br0 -> {_8 = false} (! bb4) | br1 -> {_8} (! bb3) ] ]
         [ bb3 = s0 [ s0 = {[@expl:assertion] false} s1 | s1 = [ &tmp <- l ] s2 | s2 = [ &r <- tmp ] s3 | s3 = bb1 ] ] ]
     | bb4 = s0 [ s0 = [ &_ret <- r ] s1 | s1 = return {_ret} ] ]
     [ & _ret: UInt64.t = Any.any_l ()

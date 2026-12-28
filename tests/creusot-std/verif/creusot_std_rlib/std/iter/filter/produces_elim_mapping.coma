@@ -1,6 +1,6 @@
-use seq.Seq
-use map.Map
-use int.Int
+use seq.Seq as Seq
+use map.Map as Map
+use import int.Int as Int
 
 type t_Filter_I_F
 
@@ -57,11 +57,11 @@ function func_Filter_I_F (self: t_Filter_I_F) : t_F
 
 predicate produces_inner_I [@inline:trivial] (this: t_Filter_I_F) (visited: Seq.seq t_Item) (succ: t_Filter_I_F) (s: Seq.seq t_Item) (f: Map.map int int) =
   produces_I (iter_Filter_I_F this) s (iter_Filter_I_F succ)
-  /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> 0 <= (@) f i /\ (@) f i < Seq.length s)
-  /\ (forall i: int, j: int. 0 <= i /\ i < j /\ j < Seq.length visited -> (@) f i < (@) f j)
-  /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = Seq.get s ((@) f i))
+  /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> 0 <= Map.(@) f i /\ Map.(@) f i < Seq.length s)
+  /\ (forall i: int, j: int. 0 <= i /\ i < j /\ j < Seq.length visited -> Map.(@) f i < Map.(@) f j)
+  /\ (forall i: int. 0 <= i /\ i < Seq.length visited -> Seq.get visited i = Seq.get s (Map.(@) f i))
   /\ (forall i: int. 0 <= i /\ i < Seq.length s
-    -> (exists j: int. 0 <= j /\ j < Seq.length visited /\ (@) f j = i)
+    -> (exists j: int. 0 <= j /\ j < Seq.length visited /\ Map.(@) f j = i)
     = postcondition_mut_F (func_Filter_I_F this) (Seq.get s i) (func_Filter_I_F this) true)
 
 meta "rewrite_def" predicate produces_inner_I
@@ -69,8 +69,8 @@ meta "rewrite_def" predicate produces_inner_I
 function such_that_Mapping_Int_Int (p: Map.map (Map.map int int) bool) : Map.map int int
 
 axiom such_that_Mapping_Int_Int_spec:
-  forall p: Map.map (Map.map int int) bool [such_that_Mapping_Int_Int p]. (exists x: Map.map int int. (@) p x)
-    -> (@) p (such_that_Mapping_Int_Int p)
+  forall p: Map.map (Map.map int int) bool [such_that_Mapping_Int_Int p]. (exists x: Map.map int int. Map.(@) p x)
+    -> Map.(@) p (such_that_Mapping_Int_Int p)
 
 meta "compute_max_steps" 1000000
 
@@ -89,6 +89,6 @@ function produces_elim_mapping_I (this: t_Filter_I_F) (visited: Seq.seq t_Item) 
 goal vc_produces_elim_mapping_I: (exists f: Map.map int int. produces_inner_I this visited succ s f)
   -> (forall f: Map.map (Map.map int int) bool. (forall f'0: Map.map int int. produces_inner_I this visited succ s f'0
         = f f'0)
-    -> ([@stop_split] [@expl:such_that requires] exists x: Map.map int int. (@) f x)
-    /\ (([@stop_split] [@expl:such_that ensures] (@) f (such_that_Mapping_Int_Int f))
+    -> ([@stop_split] [@expl:such_that requires] exists x: Map.map int int. Map.(@) f x)
+    /\ (([@stop_split] [@expl:such_that ensures] Map.(@) f (such_that_Mapping_Int_Int f))
     -> ([@stop_split] [@expl:produces_elim_mapping ensures] produces_inner_I this visited succ s (such_that_Mapping_Int_Int f))))

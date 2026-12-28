@@ -1,10 +1,10 @@
 module M_knapsack01_dyn
-  use creusot.int.UInt64
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
-  use seq.Seq
-  use int.MinMax
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use import int.Int as Int
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
+  use seq.Seq as Seq
+  use int.MinMax as MinMax
 
   type t_Vec_usize_Global
 
@@ -133,6 +133,10 @@ module M_knapsack01_dyn
         -> index_Vec_Vec_usize_Global_Global result i = elem
         \/ postcondition_clone'0 () elem (index_Vec_Vec_usize_Global_Global result i))}
       (! return {result}) ]
+
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
 
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
 
@@ -376,7 +380,7 @@ module M_knapsack01_dyn
           <= 10000000 * ii}
         (! s0)
         [ s0 = len_Item_Name {items} (fun (_x: UInt64.t) -> [ &_37 <- _x ] s1)
-        | s1 = [ &_35 <- UInt64.lt i _37 ] s2
+        | s1 = [ &_35 <- Int.(<) (deep_model_usize i) (deep_model_usize _37) ] s2
         | s2 = any [ br0 -> {_35 = false} (! bb25) | br1 -> {_35} (! bb7) ] ]
         [ bb7 = s0
           [ s0 = index_Vec_Item_Name_Global {items} {i} (fun (_x: t_Item_Name) -> [ &_40 <- _x ] s1)
@@ -403,10 +407,10 @@ module M_knapsack01_dyn
               -> UInt64.t'int (Seq.get (view_Vec_usize_Global (index_Vec_Vec_usize_Global_Global best_value ii)) ww)
               <= 10000000 * ii}
             (! s0)
-            [ s0 = [ &_66 <- UInt64.le w max_weight ] s1
+            [ s0 = [ &_66 <- Int.(<=) (deep_model_usize w) (deep_model_usize max_weight) ] s1
             | s1 = any [ br0 -> {_66 = false} (! bb24) | br1 -> {_66} (! bb11) ] ]
             [ bb11 = s0
-              [ s0 = [ &_70 <- UInt64.gt it.weight w ] s1
+              [ s0 = [ &_70 <- Int.(<) (deep_model_usize w) (deep_model_usize it.weight) ] s1
               | s1 = any [ br0 -> {_70 = false} (! bb15) | br1 -> {_70} (! bb12) ] ]
             | bb12 = s0
               [ s0 = index_Vec_Vec_usize_Global_Global'0 {best_value} {i}
@@ -453,7 +457,7 @@ module M_knapsack01_dyn
         {[@expl:loop invariant #0] UInt64.t'int j <= Seq.length (view_Vec_Item_Name_Global items)}
         {[@expl:loop invariant #1] UInt64.t'int left_weight <= UInt64.t'int max_weight}
         (! s0)
-        [ s0 = [ &_120 <- UInt64.lt (0: UInt64.t) j ] s1
+        [ s0 = [ &_120 <- Int.(<) (deep_model_usize (0: UInt64.t)) (deep_model_usize j) ] s1
         | s1 = any [ br0 -> {_120 = false} (! bb41) | br1 -> {_120} (! bb31) ] ]
         [ bb31 = s0
           [ s0 = UInt64.sub {j} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &j <- _x ] s1)
@@ -466,7 +470,7 @@ module M_knapsack01_dyn
           | s6 = index_Vec_Vec_usize_Global_Global'0 {best_value} {j}
               (fun (_x: t_Vec_usize_Global) -> [ &_138 <- _x ] s7)
           | s7 = index_Vec_usize_Global'0 {_138} {left_weight} (fun (_x: UInt64.t) -> [ &_136 <- _x ] s8)
-          | s8 = [ &_126 <- _128 <> _136 ] s9
+          | s8 = [ &_126 <- deep_model_usize _128 <> deep_model_usize _136 ] s9
           | s9 = any [ br0 -> {_126 = false} (! bb29) | br1 -> {_126} (! bb37) ] ]
         | bb37 = s0
           [ s0 = MutBorrow.borrow_mut <t_Vec_ref_Item_Name_Global> {result}
@@ -528,10 +532,10 @@ module M_knapsack01_dyn
       (! return {result}) ]
 end
 module M_m
-  use seq.Seq
-  use creusot.int.UInt64
-  use int.MinMax
-  use int.Int
+  use import int.Int as Int
+  use seq.Seq as Seq
+  use creusot.int.UInt64 as UInt64
+  use int.MinMax as MinMax
 
   type t_Name
 
@@ -591,16 +595,23 @@ module M_m
     )
 end
 module M_max
-  use creusot.int.UInt64
-  use creusot.prelude.Any
-  use int.MinMax
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use int.MinMax as MinMax
+
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
 
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
 
   let max (a: UInt64.t) (b: UInt64.t) (return (x: UInt64.t)) = (! bb0
-    [ bb0 = s0 [ s0 = [ &_7 <- UInt64.lt a b ] s1 | s1 = any [ br0 -> {_7 = false} (! bb2) | br1 -> {_7} (! bb1) ] ]
+    [ bb0 = s0
+      [ s0 = [ &_7 <- Int.(<) (deep_model_usize a) (deep_model_usize b) ] s1
+      | s1 = any [ br0 -> {_7 = false} (! bb2) | br1 -> {_7} (! bb1) ] ]
     | bb1 = s0 [ s0 = [ &_ret <- b ] s1 | s1 = return {_ret} ]
     | bb2 = s0 [ s0 = [ &_ret <- a ] s1 | s1 = return {_ret} ] ]
     [ & _ret: UInt64.t = Any.any_l () | & a: UInt64.t = a | & b: UInt64.t = b | & _7: bool = Any.any_l () ])

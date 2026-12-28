@@ -172,11 +172,12 @@ pub struct LogicDecl {
     pub sig: Signature,
 }
 
+/// `use <name> as <alias>`, where the alias is chosen by the printer.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serialize", derive(Serialize, Deserialize))]
 pub struct Use {
     pub name: Box<[Symbol]>,
-    pub export: bool,
+    pub import: bool,
 }
 
 #[derive(Debug, Clone)]

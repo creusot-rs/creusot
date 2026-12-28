@@ -52,3 +52,35 @@ pub fn clone_tuple_with_closure(b: bool, x: u32) -> (bool, impl Fn(u32) -> u32) 
     let t = (b, move |y: u32| x + y);
     t.clone()
 }
+
+pub fn need_clone<T: Clone>(_: T) {}
+
+pub fn clone_fn_item() {
+    need_clone(clone_flat);
+    need_clone(Some::<u32>);
+    let f = clone_flat;
+    let g = f.clone();
+    proof_assert!(f == g);
+}
+
+#[ensures(result == *p)]
+pub fn clone_fn_ptr(p: &fn(u32) -> u32) -> fn(u32) -> u32 {
+    need_clone(*p);
+    p.clone()
+}
+
+#[ensures(^p == *q)]
+pub fn clone_from_fn_ptr(p: &mut unsafe extern "C" fn(&u32), q: &unsafe extern "C" fn(&u32)) {
+    p.clone_from(q)
+}
+
+#[ensures(result == *x)]
+pub fn clone_fn_ptr_leaf(x: &(fn(), u32)) -> (fn(), u32) {
+    x.clone()
+}
+
+pub fn clone_closure_with_fn_ptr(p: fn()) {
+    let f = move || p;
+    let g = f.clone();
+    proof_assert!(f == g);
+}

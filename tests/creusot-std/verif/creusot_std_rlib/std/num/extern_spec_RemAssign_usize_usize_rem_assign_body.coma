@@ -1,8 +1,12 @@
-use creusot.int.UInt64
-use creusot.prelude.Any
-use creusot.prelude.MutBorrow
-use int.ComputerDivision
-use int.Int
+use creusot.int.UInt64 as UInt64
+use creusot.prelude.Any as Any
+use import creusot.prelude.MutBorrow as MutBorrow
+use import int.Int as Int
+use int.ComputerDivision as ComputerDivision
+
+function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+meta "rewrite_def" function deep_model_usize
 
 predicate resolve_refmut_usize [@inline:trivial] (_1: MutBorrow.t UInt64.t) = _1.final = _1.current
 
@@ -22,7 +26,7 @@ let extern_spec_RemAssign_usize_usize_rem_assign_body (self_: MutBorrow.t UInt64
   (! bb0
   [ bb0 = s0
     [ s0 = [ &_11 <- rhs ] s1
-    | s1 = [ &_12 <- _11 = (0: UInt64.t) ] s2
+    | s1 = [ &_12 <- deep_model_usize _11 = deep_model_usize (0: UInt64.t) ] s2
     | s2 = {[@expl:remainder by zero] not _12} s3
     | s3 = UInt64.rem {self_.current} {_11} (fun (_x: UInt64.t) -> [ &self_ <- { self_ with current = _x } ] s4)
     | s4 = -{resolve_refmut_usize self_}- s5

@@ -24,6 +24,14 @@ extern_spec! {
         fn default() -> char;
     }
 
+    impl Clone for char {
+        #[check(ghost)]
+        #[ensures(result == *self)]
+        fn clone(&self) -> char {
+            *self
+        }
+    }
+
     impl char {
         #[check(ghost)]
         #[ensures(result == (self@ <= 127))]

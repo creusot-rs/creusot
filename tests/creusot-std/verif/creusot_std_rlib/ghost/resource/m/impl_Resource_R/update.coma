@@ -1,9 +1,9 @@
 (* ghost::resource::m::Resource<R> *)
 
-use creusot.prelude.MutBorrow
-use creusot.prelude.Any
-use map.Map
-use set.Set
+use import creusot.prelude.MutBorrow as MutBorrow
+use creusot.prelude.Any as Any
+use map.Map as Map
+use set.Set as Set
 
 type t_U
 
@@ -72,7 +72,7 @@ type tup2_Option_R_Option_R = { f0: t_Option_R; f1: t_Option_R }
 
 function map_Option_R (self: t_Option_R) (f: Map.map t_R t_Option_R) : t_Option_Option_R = match self with
     | None -> None'0
-    | Some x -> Some'0 ((@) f x)
+    | Some x -> Some'0 (Map.(@) f x)
     end
 
 function op_Option_R (self: t_Option_R) (other: t_Option_R) : t_Option_Option_R = match { f0 = self; f1 = other } with
@@ -106,8 +106,8 @@ meta "rewrite_def" predicate resolve_refmut_Resource_R
 
 function such_that_Choice (p: Map.map t_Choice bool) : t_Choice
 
-axiom such_that_Choice_spec: forall p: Map.map t_Choice bool [such_that_Choice p]. (exists x: t_Choice. (@) p x)
-    -> (@) p (such_that_Choice p)
+axiom such_that_Choice_spec: forall p: Map.map t_Choice bool [such_that_Choice p]. (exists x: t_Choice. Map.(@) p x)
+    -> Map.(@) p (such_that_Choice p)
 
 meta "compute_max_steps" 1000000
 
@@ -135,11 +135,11 @@ let update_R (self: MutBorrow.t t_Resource_R) (upd: t_U) (return (x: t_Choice)) 
     | s10 = any
       [ any_ (_dest: t_Choice) -> (! -{exists f: Map.map t_Choice bool. (forall ch: t_Choice. (update_U upd _v ch = _r)
               = f ch)
-          /\ ([@stop_split] [@expl:such_that ensures] (@) f (such_that_Choice f)) /\ _dest = such_that_Choice f}-
+          /\ ([@stop_split] [@expl:such_that ensures] Map.(@) f (such_that_Choice f)) /\ _dest = such_that_Choice f}-
         [ &_ret <- _dest ] s11) ]
       [ _ck -> (! {(forall ch: t_Choice. [@stop_split] [@expl:update requires] premise_U upd _v)
         /\ (forall f: Map.map t_Choice bool. (forall ch: t_Choice. (update_U upd _v ch = _r) = f ch)
-          -> ([@stop_split] [@expl:such_that requires] exists x: t_Choice. (@) f x))}
+          -> ([@stop_split] [@expl:such_that requires] exists x: t_Choice. Map.(@) f x))}
         any) ]
     | s11 = return {_ret} ] ]
   [ & _ret: t_Choice = Any.any_l ()

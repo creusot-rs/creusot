@@ -1,0 +1,56 @@
+(* <std::ptr::PtrDeepModel<T> as logic::ord::OrdLogic> *)
+
+use creusot.int.UInt64 as UInt64
+
+type t_Metadata
+
+type t_PtrDeepModel_T = { addr: UInt64.t; metadata: t_Metadata }
+
+predicate lt_log_Metadata (self: t_Metadata) (other: t_Metadata)
+
+predicate le_log_Metadata (self: t_Metadata) (other: t_Metadata)
+
+function le_lt_log_Metadata (self: t_Metadata) (other: t_Metadata) : ()
+
+axiom le_lt_log_Metadata_spec: forall self: t_Metadata, other: t_Metadata. le_log_Metadata self other
+    = (lt_log_Metadata self other \/ self = other)
+
+function transitive_Metadata (x: t_Metadata) (y: t_Metadata) (z: t_Metadata) : ()
+
+axiom transitive_Metadata_spec: forall x: t_Metadata, y: t_Metadata, z: t_Metadata. lt_log_Metadata x y
+    -> lt_log_Metadata y z -> lt_log_Metadata x z
+
+function irreflexive_Metadata (self: t_Metadata) : ()
+
+axiom irreflexive_Metadata_spec: forall self: t_Metadata. not lt_log_Metadata self self
+
+predicate le_log_PtrDeepModel_T (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) =
+  UInt64.lt self.addr other.addr \/ self.addr = other.addr /\ le_log_Metadata self.metadata other.metadata
+
+predicate lt_log_PtrDeepModel_T (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) =
+  UInt64.lt self.addr other.addr \/ self.addr = other.addr /\ lt_log_Metadata self.metadata other.metadata
+
+function le_lt_log_PtrDeepModel_T (self: t_PtrDeepModel_T) (other: t_PtrDeepModel_T) : () = ()
+
+axiom le_lt_log_PtrDeepModel_T_spec:
+  forall self: t_PtrDeepModel_T, other: t_PtrDeepModel_T. le_log_PtrDeepModel_T self other
+    = (lt_log_PtrDeepModel_T self other \/ self = other)
+
+function transitive_PtrDeepModel_T (x: t_PtrDeepModel_T) (y: t_PtrDeepModel_T) (z: t_PtrDeepModel_T) : () = ()
+
+axiom transitive_PtrDeepModel_T_spec:
+  forall x: t_PtrDeepModel_T, y: t_PtrDeepModel_T, z: t_PtrDeepModel_T. lt_log_PtrDeepModel_T x y
+    -> lt_log_PtrDeepModel_T y z -> lt_log_PtrDeepModel_T x z
+
+function irreflexive_PtrDeepModel_T (self: t_PtrDeepModel_T) : () = ()
+
+axiom irreflexive_PtrDeepModel_T_spec: forall self: t_PtrDeepModel_T. not lt_log_PtrDeepModel_T self self
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+goal refines:
+  forall self: t_PtrDeepModel_T, other: t_PtrDeepModel_T. forall result: (). lt_log_PtrDeepModel_T self other
+        \/ self = other \/ lt_log_PtrDeepModel_T other self
+      -> lt_log_PtrDeepModel_T self other \/ self = other \/ lt_log_PtrDeepModel_T other self

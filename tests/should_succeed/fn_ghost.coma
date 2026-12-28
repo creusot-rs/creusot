@@ -1,6 +1,6 @@
 module M_foo
-  use creusot.int.Int32
-  use creusot.prelude.Any
+  use creusot.int.Int32 as Int32
+  use creusot.prelude.Any as Any
 
   let closure0 [@coma:extspec] (self: ()) (x: Int32.t) (return (x'0: Int32.t)) = bb0
     [ bb0 = s0 [ s0 = Int32.add {x} {1: Int32.t} (fun (_x: Int32.t) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
@@ -41,6 +41,10 @@ module M_foo
     [ return (result: Int32.t) ->
     {[@stop_split] [@expl:takes_ghost_fn ensures] postcondition_FnGhostWrapper_closure0 f (1: Int32.t) result}
       (! return {result}) ]
+
+  function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
+
+  meta "rewrite_def" function deep_model_i32
 
   predicate postcondition_mut_closure0 (self: ()) (args: Int32.t) (result_state: ()) (result: Int32.t) =
     let x = args in closure0'post'return self x result /\ self = result_state
@@ -85,15 +89,15 @@ module M_foo
       [ s0 = [ &_2 <- () ] s1
       | s1 = __new_closure0 {_2} (fun (_x: t_FnGhostWrapper_closure0) -> [ &f <- _x ] s2)
       | s2 = takes_ghost_fn_FnGhostWrapper_closure0 {f} (fun (_x: Int32.t) -> [ &result <- _x ] s3)
-      | s3 = [ &_6 <- result = (2: Int32.t) ] s4
+      | s3 = [ &_6 <- deep_model_i32 result = deep_model_i32 (2: Int32.t) ] s4
       | s4 = any [ br0 -> {_6 = false} (! bb4) | br1 -> {_6} (! bb3) ] ]
     | bb3 = s0
       [ s0 = takes_ghost_fnmut_FnGhostWrapper_closure0 {f} (fun (_x: Int32.t) -> [ &result'0 <- _x ] s1)
-      | s1 = [ &_12 <- result'0 = (2: Int32.t) ] s2
+      | s1 = [ &_12 <- deep_model_i32 result'0 = deep_model_i32 (2: Int32.t) ] s2
       | s2 = any [ br0 -> {_12 = false} (! bb7) | br1 -> {_12} (! bb6) ] ]
     | bb6 = s0
       [ s0 = takes_ghost_fnonce_FnGhostWrapper_closure0 {f} (fun (_x: Int32.t) -> [ &result'1 <- _x ] s1)
-      | s1 = [ &_18 <- result'1 = (2: Int32.t) ] s2
+      | s1 = [ &_18 <- deep_model_i32 result'1 = deep_model_i32 (2: Int32.t) ] s2
       | s2 = any [ br0 -> {_18 = false} (! bb10) | br1 -> {_18} (! bb9) ] ]
     | bb9 = return {_ret}
     | bb10 = {[@expl:panic requires false] false} any
@@ -110,8 +114,8 @@ module M_foo
     | & _18: bool = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_takes_ghost_fn
-  use creusot.int.Int32
-  use creusot.prelude.Any
+  use creusot.int.Int32 as Int32
+  use creusot.prelude.Any as Any
 
   type t_F
 
@@ -201,9 +205,9 @@ module M_takes_ghost_fn
       (! return {result}) ]
 end
 module M_takes_ghost_fnmut
-  use creusot.prelude.MutBorrow
-  use creusot.int.Int32
-  use creusot.prelude.Any
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.int.Int32 as Int32
+  use creusot.prelude.Any as Any
 
   type t_F
 
@@ -283,8 +287,8 @@ module M_takes_ghost_fnmut
       (! return {result}) ]
 end
 module M_takes_ghost_fnonce
-  use creusot.int.Int32
-  use creusot.prelude.Any
+  use creusot.int.Int32 as Int32
+  use creusot.prelude.Any as Any
 
   type t_F
 

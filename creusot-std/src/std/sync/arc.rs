@@ -50,8 +50,14 @@ impl<T: ?Sized, A: Allocator> DerefLogic for Arc<T, A> {
 }
 
 extern_spec! {
+    #[trusted(positive(T))]
+    type Arc<T>;
+
     impl<T> Arc<T> {
-        #[check(ghost)]
+        /// Note: if you want to have an `Arc` in ghost code, please use
+        /// [`crate::ghost::GhostShared`].
+        #[check(terminates)] // Not ghost, to avoid exhausting all possible `Arc`
+                             // addresses. This could be observed by `ptr_eq`.
         #[ensures(*result == value)]
         fn new(value: T) -> Self;
     }
@@ -62,8 +68,8 @@ extern_spec! {
         #[ensures(!result.is_null_logic())]
         fn as_ptr(this: &Arc<T, A>) -> *const T;
 
-        #[check(terminates)] // Not ghost, as this would allow deducing that there is a finite number of possible `Arc`s.
-        #[ensures(result == (this.as_ptr_logic().deep_model() == other.as_ptr_logic().deep_model()))]
+        #[check(ghost)]
+        #[ensures(result == (this.as_ptr_logic().addr_logic() == other.as_ptr_logic().addr_logic()))]
         #[ensures(result ==> this == other)]
         fn ptr_eq(this: &Arc<T, A>, other: &Arc<T, A>) -> bool;
     }
@@ -75,7 +81,9 @@ extern_spec! {
     }
 
     impl<T: ?Sized, A: std::alloc::AllocatorClone> Clone for Arc<T, A> {
-        #[check(ghost)]
+        // Not ghost: see `Arc::new`. Moreover, the reference count would not be incremented
+        // in the compiled program, so the allocation could be freed too early.
+        #[check(terminates)]
         #[ensures(result == *self)]
         fn clone(&self) -> Arc<T, A>;
     }

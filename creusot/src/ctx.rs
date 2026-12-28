@@ -296,7 +296,7 @@ impl<'tcx> TranslationCtx<'tcx> {
             trusted_positivity: Default::default(),
             erased_local_defid: Default::default(),
             erasures_to_check: Default::default(),
-            coma_names: ComaNames::new(tcx),
+            coma_names: Default::default(),
             fmir_body: Default::default(),
             trait_impl: Default::default(),
             sig: Default::default(),
@@ -831,7 +831,7 @@ impl<'tcx> TranslationCtx<'tcx> {
     }
 
     pub(crate) fn module_path(&self, id: DefId) -> ModulePath {
-        self.coma_names.get(self.tcx, id)
+        self.coma_names.get(self.tcx, id.expect_local())
     }
 
     pub(crate) fn crate_name(&self) -> why3::Symbol {

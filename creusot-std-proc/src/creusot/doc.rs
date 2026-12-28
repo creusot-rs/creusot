@@ -2,6 +2,7 @@ use proc_macro::{Delimiter, Span, TokenStream as TS1, TokenTree};
 use proc_macro2::TokenStream;
 use syn::{
     Expr, GenericArgument, Generics, Ident, Lifetime, Path, PathArguments, QSelf, ReturnType, Type,
+    ext::IdentExt as _,
 };
 
 /// The body of a logical function or a spec.
@@ -185,7 +186,7 @@ pub(crate) struct DocItemName(pub(crate) String);
 impl DocItemName {
     pub(crate) fn add_ident(&mut self, i: &Ident) {
         self.0.push('_');
-        self.0.push_str(&i.to_string());
+        self.0.push_str(&i.unraw().to_string());
     }
 
     pub(crate) fn add_type(&mut self, ty: &Type) {
@@ -284,7 +285,7 @@ impl DocItemName {
             }
             syn::GenericParam::Const(const_param) => {
                 self.0.push_str("__const");
-                self.0.push_str(&const_param.ident.to_string());
+                self.0.push_str(&const_param.ident.unraw().to_string());
             }
         }
     }

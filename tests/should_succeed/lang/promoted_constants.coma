@@ -1,6 +1,10 @@
 module M_promoted_int
-  use creusot.int.Int32
-  use creusot.prelude.Any
+  use creusot.int.Int32 as Int32
+  use creusot.prelude.Any as Any
+
+  function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
+
+  meta "rewrite_def" function deep_model_i32
 
   meta "compute_max_steps" 1000000
 
@@ -17,7 +21,7 @@ module M_promoted_int
         [ & _ret'0: Int32.t = Any.any_l () | & _1: Int32.t = Any.any_l () | & _2: Int32.t = Any.any_l () ]
         [ _const_ret (_const: Int32.t) -> [ &_8 <- _const ] s1 ]
       | s1 = [ &ix <- _8 ] s2
-      | s2 = [ &_4 <- ix <> (16: Int32.t) ] s3
+      | s2 = [ &_4 <- deep_model_i32 ix <> deep_model_i32 (16: Int32.t) ] s3
       | s3 = any [ br0 -> {_4 = false} (! bb2) | br1 -> {_4} (! bb1) ] ]
     | bb1 = {[@expl:panic_default_msg requires false] false} any
     | bb2 = return {_ret} ]
@@ -27,8 +31,8 @@ module M_promoted_int
     | & _8: Int32.t = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_promoted_none
-  use creusot.int.Int32
-  use creusot.prelude.Any
+  use creusot.int.Int32 as Int32
+  use creusot.prelude.Any as Any
 
   type t_Option_i32 = None | Some Int32.t
 
@@ -63,7 +67,7 @@ module M_promoted_none
     | & _12: t_Option_i32 = Any.any_l () ]) [ return (result: t_Option_i32) -> (! return {result}) ]
 end
 module M_str
-  use creusot.prelude.Any
+  use creusot.prelude.Any as Any
 
   meta "compute_max_steps" 1000000
 
@@ -79,7 +83,7 @@ module M_str
     [ return (result: string) -> (! return {result}) ]
 end
 module M_string
-  use creusot.prelude.Any
+  use creusot.prelude.Any as Any
 
   type t_String
 

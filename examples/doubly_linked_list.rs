@@ -328,10 +328,10 @@ mod imp {
 
     /// ghost helpers
     impl<T> Cursor<'_, T> {
-        /// If the current pointer is the head (and is non-null), then the cursor
+        /// If the current pointer has the same address as the head (and is non-null), then the cursor
         /// points to the first element.
         #[check(ghost)]
-        #[requires(self.current == self.list.head)]
+        #[requires(self.current.addr_logic() == self.list.head.addr_logic())]
         #[requires(!self.current.is_null_logic())]
         #[ensures(*self == ^self)]
         #[ensures(*self.pos == 0)]
@@ -344,10 +344,10 @@ mod imp {
             };
         }
 
-        /// If the current pointer is the tail (and is non-null), then the cursor
+        /// If the current pointer has the same address as the tail (and is non-null), then the cursor
         /// points to the last element.
         #[check(ghost)]
-        #[requires(self.current == self.list.tail)]
+        #[requires(self.current.addr_logic() == self.list.tail.addr_logic())]
         #[requires(!self.current.is_null_logic())]
         #[ensures(*self == ^self)]
         #[ensures(*self.pos == self.list.permissions.len() - 1)]

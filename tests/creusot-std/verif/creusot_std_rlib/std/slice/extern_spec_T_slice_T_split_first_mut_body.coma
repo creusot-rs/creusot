@@ -1,10 +1,10 @@
-use creusot.prelude.MutBorrow
-use creusot.slice.Slice64
-use creusot.int.UInt64
-use creusot.prelude.Opaque
-use creusot.prelude.Any
-use seq.Seq
-use int.Int
+use import creusot.prelude.MutBorrow as MutBorrow
+use creusot.slice.Slice64 as Slice64
+use creusot.int.UInt64 as UInt64
+use creusot.prelude.Opaque as Opaque
+use creusot.prelude.Any as Any
+use import int.Int as Int
+use seq.Seq as Seq
 
 type t_T
 
@@ -205,6 +205,10 @@ let elim_Continue (_x: t_ControlFlow_Option_never_tup2_refmut_slice_T_refmut_sli
       end}
     any) ]
 
+function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+meta "rewrite_def" function deep_model_usize
+
 predicate resolve_refmut_T [@inline:trivial] (_1: MutBorrow.t t_T) = _1.final = _1.current
 
 meta "rewrite_def" predicate resolve_refmut_T
@@ -258,7 +262,7 @@ let extern_spec_T__slice_T_split_first_mut_body_T (self_: MutBorrow.t (Slice64.s
     | s5 = Opaque.fresh_ptr
         (fun (_ptr: Opaque.ptr) -> -{Slice64.slice_ptr_len _ptr = Slice64.length l.current}- [ &_21 <- _ptr ] s6)
     | s6 = [ &_22 <- Slice64.slice_ptr_len _21 ] s7
-    | s7 = [ &_23 <- UInt64.lt _20 _22 ] s8
+    | s7 = [ &_23 <- Int.(<) (deep_model_usize _20) (deep_model_usize _22) ] s8
     | s8 = {[@expl:index in bounds] _23} s9
     | s9 = Slice64.get <t_T> {l.current} {_20}
         (fun (r'0: t_T) ->

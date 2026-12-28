@@ -1,8 +1,8 @@
-use creusot.slice.Slice64
-use creusot.int.UInt64
-use creusot.prelude.Any
-use seq.Seq
-use int.Int
+use creusot.slice.Slice64 as Slice64
+use creusot.int.UInt64 as UInt64
+use creusot.prelude.Any as Any
+use import int.Int as Int
+use seq.Seq as Seq
 
 type t_T
 
@@ -45,6 +45,10 @@ let len_T (self: Slice64.slice t_T) (return (x: UInt64.t)) =
   [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] Seq.length (Slice64.view self)
     = UInt64.t'int result}
     (! return {result}) ]
+
+function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+meta "rewrite_def" function deep_model_usize
 
 type tup2_ref_slice_T_ref_slice_T = { f0: Slice64.slice t_T; f1: Slice64.slice t_T }
 
@@ -104,7 +108,7 @@ let extern_spec_T__slice_T_split_at_checked_body_T (self_: Slice64.slice t_T) (m
   (! bb0
   [ bb0 = s0
     [ s0 = len_T {self_} (fun (_x: UInt64.t) -> [ &_8 <- _x ] s1)
-    | s1 = [ &_6 <- UInt64.gt mid _8 ] s2
+    | s1 = [ &_6 <- Int.(<) (deep_model_usize _8) (deep_model_usize mid) ] s2
     | s2 = any [ br0 -> {_6 = false} (! bb3) | br1 -> {_6} (! bb2) ] ]
   | bb2 = s0 [ s0 = [ &_ret <- None ] s1 | s1 = return {_ret} ]
   | bb3 = s0

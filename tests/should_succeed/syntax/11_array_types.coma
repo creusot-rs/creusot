@@ -1,10 +1,10 @@
 module M_call_omg
-  use creusot.int.Int64
-  use creusot.int.UInt64
-  use creusot.slice.Slice64
-  use creusot.prelude.Any
-  use seq.Seq
-  use int.Int
+  use creusot.int.Int64 as Int64
+  use creusot.int.UInt64 as UInt64
+  use creusot.slice.Slice64 as Slice64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use seq.Seq as Seq
 
   type t_UsesArray = { f0: Slice64.array Int64.t }
 
@@ -50,12 +50,16 @@ module M_call_omg
     [ return (result: ()) -> (! return {result}) ]
 end
 module M_omg
-  use creusot.int.UInt64
-  use creusot.int.Int64
-  use creusot.slice.Slice64
-  use creusot.prelude.Any
-  use seq.Seq
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use creusot.int.Int64 as Int64
+  use creusot.slice.Slice64 as Slice64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use seq.Seq as Seq
+
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
 
   type t_UsesArray = { f0: Slice64.array Int64.t }
 
@@ -96,7 +100,7 @@ module M_omg
     (! bb0
     [ bb0 = s0
       [ s0 = [ &_4 <- 0: UInt64.t ] s1
-      | s1 = [ &_5 <- UInt64.lt _4 (5: UInt64.t) ] s2
+      | s1 = [ &_5 <- Int.(<) (deep_model_usize _4) (deep_model_usize (5: UInt64.t)) ] s2
       | s2 = {[@expl:index in bounds] _5} s3
       | s3 = Slice64.set <Int64.t> {x.f0} {_4} {5: Int64.t} (fun (r: Slice64.array Int64.t) -> [ &x <- { f0 = r } ] s4)
       | s4 = {[@expl:assertion] Int64.to_int (index_array_i64_5 x.f0 0) = 5} s5

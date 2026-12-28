@@ -1,7 +1,7 @@
 module M_f
-  use creusot.int.Int32
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
+  use creusot.int.Int32 as Int32
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
 
   let proj_toggle_i32 (toggle: bool) (a: MutBorrow.t Int32.t) (b: MutBorrow.t Int32.t)
     (return (x: MutBorrow.t Int32.t)) = any
@@ -15,6 +15,10 @@ module M_f
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
 
   meta "rewrite_def" predicate resolve_refmut_i32
+
+  function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
+
+  meta "rewrite_def" function deep_model_i32
 
   meta "compute_max_steps" 1000000
 
@@ -37,7 +41,7 @@ module M_f
       | s8 = -{resolve_refmut_i32 _5}- s9
       | s9 = Int32.add {x.current} {5: Int32.t} (fun (_x: Int32.t) -> [ &x <- { x with current = _x } ] s10)
       | s10 = -{resolve_refmut_i32 x}- s11
-      | s11 = [ &_9 <- a = (15: Int32.t) ] s12
+      | s11 = [ &_9 <- deep_model_i32 a = deep_model_i32 (15: Int32.t) ] s12
       | s12 = any [ br0 -> {_9 = false} (! bb3) | br1 -> {_9} (! bb2) ] ]
     | bb2 = return {_ret}
     | bb3 = {[@expl:panic requires false] false} any ]
@@ -52,8 +56,8 @@ module M_f
     | & _9: bool = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_proj_toggle
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
 
   type t_T
 

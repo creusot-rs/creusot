@@ -1,4 +1,6 @@
 //! Common definitions for `creusot` and `dummy` macro implementations.
+pub mod derive;
+
 use proc_macro2::{Delimiter, Group, Literal, TokenStream, TokenTree};
 use quote::{ToTokens, TokenStreamExt, quote_spanned};
 use std::iter;

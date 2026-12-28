@@ -4,13 +4,13 @@ use crate::{
     logic::ops::{AddLogic, DivLogic, MulLogic, NegLogic, SubLogic},
     prelude::*,
 };
-#[cfg(all(creusot, feature = "num-rational"))]
+#[cfg(feature = "num-rational")]
 use num_rational::BigRational;
 
 #[builtin("real.Real.real")]
 pub struct Real;
 
-#[cfg(all(creusot, feature = "num-rational"))]
+#[cfg(feature = "num-rational")]
 impl DeepModel for BigRational {
     type DeepModelTy = Real;
 
@@ -24,6 +24,13 @@ impl Real {
     #[logic]
     #[builtin("real.FromInt.from_int")]
     pub fn from_int(_: Int) -> Self {
+        dead
+    }
+
+    /// The integer part, i.e. this number rounded towards zero
+    #[logic]
+    #[builtin("real.Truncate.truncate")]
+    pub fn truncate(self) -> Int {
         dead
     }
 

@@ -1,8 +1,8 @@
 (* logic::seq::core::Seq<T> *)
 
-use seq.Seq
-use map.Map
-use int.Int
+use import int.Int as Int
+use seq.Seq as Seq
+use map.Map as Map
 
 type t_T
 
@@ -58,15 +58,15 @@ goal vc_map_T: ([@stop_split] [@expl:is_empty_log ensures] is_empty_log_T self =
     let result = Seq.empty: Seq.seq t_U in [@stop_split] [@expl:map_T ensures] ([@stop_split] [@expl:map ensures #0] Seq.length result
       = Seq.length self)
     /\ ([@stop_split] [@expl:map ensures #1] forall i: int. 0 <= i /\ i < Seq.length self
-      -> Seq.get result i = (@) m (Seq.get self i))
+      -> Seq.get result i = Map.(@) m (Seq.get self i))
   else
     ([@expl:variant decreases] well_founded_relation_Int (Seq.length self) (Seq.length (tail_T self)))
     /\ (([@stop_split] [@expl:map ensures] ([@stop_split] [@expl:map ensures #0] Seq.length (map_T (tail_T self) m)
         = Seq.length (tail_T self))
       /\ ([@stop_split] [@expl:map ensures #1] forall i: int. 0 <= i /\ i < Seq.length (tail_T self)
-        -> Seq.get (map_T (tail_T self) m) i = (@) m (Seq.get (tail_T self) i)))
-    -> (let result = cons_U (map_T (tail_T self) m) ((@) m (Seq.get self 0)) in [@stop_split] [@expl:map_T ensures] ([@stop_split] [@expl:map ensures #0] Seq.length result
+        -> Seq.get (map_T (tail_T self) m) i = Map.(@) m (Seq.get (tail_T self) i)))
+    -> (let result = cons_U (map_T (tail_T self) m) (Map.(@) m (Seq.get self 0)) in [@stop_split] [@expl:map_T ensures] ([@stop_split] [@expl:map ensures #0] Seq.length result
       = Seq.length self)
     /\ ([@stop_split] [@expl:map ensures #1] forall i: int. 0 <= i /\ i < Seq.length self
-      -> Seq.get result i = (@) m (Seq.get self i))))
+      -> Seq.get result i = Map.(@) m (Seq.get self i))))
   )

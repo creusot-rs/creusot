@@ -1,10 +1,17 @@
-use crate::common::{ContractSubject, GhostLet, ghost_int_lit_suffix};
+use crate::common::{
+    ContractSubject, GhostLet,
+    derive::{
+        DeepModelTyAttr, add_deep_model_bounds, add_ord_logic_bounds, deep_model_ty,
+        parse_deep_model_ty_attr,
+    },
+    ghost_int_lit_suffix,
+};
 use proc_macro::TokenStream as TS1;
 use proc_macro2::{Ident, TokenStream, TokenTree};
-use quote::ToTokens as _;
+use quote::{ToTokens as _, format_ident, quote};
 use std::collections::HashSet;
 use syn::{
-    Block, Stmt, parse_macro_input, parse_quote_spanned,
+    Block, DeriveInput, Path, Stmt, parse_macro_input, parse_quote, parse_quote_spanned,
     visit::{self, Visit},
     visit_mut::VisitMut,
 };
@@ -190,14 +197,67 @@ pub fn bitwise_proof(_: TS1, tokens: TS1) -> TS1 {
 pub fn constant(_: TS1, tokens: TS1) -> TS1 {
     tokens
 }
-pub fn derive_deep_model(_: TS1) -> TS1 {
-    TS1::new()
+
+/// Generate the same impl as with Creusot, without the logic function.
+pub fn derive_deep_model(tokens: TS1) -> TS1 {
+    let input = parse_macro_input!(tokens as DeriveInput);
+    let name = &input.ident;
+    let generics = add_deep_model_bounds(input.generics);
+    let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
+
+    let mut ty_name = None;
+    let mut derives = Vec::new();
+    for attr in input.attrs.iter().filter(|attr| attr.path().is_ident("DeepModelTy")) {
+        match parse_deep_model_ty_attr(&attr.meta) {
+            Ok(DeepModelTyAttr::Path(path)) => ty_name = Some(path),
+            Ok(DeepModelTyAttr::Derives(paths)) => derives.push(paths),
+            Err(e) => return e.into_compile_error().into(),
+        }
+    }
+
+    let (ty_name, ty) = match ty_name {
+        Some(ty_name) => (ty_name, None),
+        None => {
+            let ident = format_ident!("{}DeepModel", name);
+            let ty = match deep_model_ty(&ident, &generics, &input.data) {
+                Ok(ty) => ty,
+                Err(e) => return e.into_compile_error().into(),
+            };
+            let bounds_attr = (!derives.is_empty()).then_some(quote!(#[DeepModelTy_bounds]));
+            let vis = &input.vis;
+            (ident.into(), Some(quote! { #(#[derive(#derives)])* #bounds_attr #vis #ty }))
+        }
+    };
+
+    // `Span::def_site` is unstable, so we use a block to hide the name of the deep model type.
+    quote! {
+        #[allow(unused, nonstandard_style, missing_docs)]
+        const _: () = {
+            #ty
+
+            impl #impl_generics ::creusot_std::model::DeepModel for #name #ty_generics #where_clause {
+                type DeepModelTy = #ty_name #ty_generics;
+            }
+        };
+    }
+    .into()
 }
-pub fn derive_partial_ord_logic(_: TS1) -> TS1 {
-    TS1::new()
+
+pub fn derive_partial_ord_logic(tokens: TS1) -> TS1 {
+    derive_ord_trait(tokens, parse_quote!(::creusot_std::logic::ord::PartialOrdLogic))
 }
-pub fn derive_ord_logic(_: TS1) -> TS1 {
-    TS1::new()
+
+pub fn derive_ord_logic(tokens: TS1) -> TS1 {
+    derive_ord_trait(tokens, parse_quote!(::creusot_std::logic::ord::OrdLogic))
+}
+
+fn derive_ord_trait(tokens: TS1, trait_: Path) -> TS1 {
+    let input = parse_macro_input!(tokens as DeriveInput);
+    let name = &input.ident;
+    let deep_model = input.attrs.iter().any(|attr| attr.path().is_ident("DeepModelTy_bounds"));
+    let generics = add_ord_logic_bounds(input.generics, deep_model, trait_.clone());
+    let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
+    quote! { impl #impl_generics #trait_ for #name #ty_generics #where_clause {} }.into()
 }
 
 /// Visitor to delete all `#[invariant]` and `#[creusot_std::invariant]`

@@ -1,7 +1,7 @@
-use creusot.int.UInt64BW
-use creusot.prelude.Opaque
-use creusot.prelude.Any
-use creusot.prelude.PtrBW
+use creusot.int.UInt64BW as UInt64BW
+use creusot.prelude.Opaque as Opaque
+use creusot.prelude.Any as Any
+use creusot.prelude.PtrBW as PtrBW
 
 let is_power_of_two (self: UInt64BW.t) (return (x: bool)) = any
   [ return (result: bool) -> {[@stop_split] [@expl:is_power_of_two ensures] result
@@ -11,6 +11,10 @@ let is_power_of_two (self: UInt64BW.t) (return (x: bool)) = any
 let addr_T (self: Opaque.ptr) (return (x: UInt64BW.t)) = any
   [ return (result: UInt64BW.t) -> {[@stop_split] [@expl:addr ensures] result = PtrBW.addr_logic_u64 self}
     (! return {result}) ]
+
+function deep_model_usize [@inline:trivial] (self: UInt64BW.t) : int = UInt64BW.t'int self
+
+meta "rewrite_def" function deep_model_usize
 
 type t_Arguments
 
@@ -38,7 +42,7 @@ let extern_spec_T__ptrmut_T_is_aligned_to_body_T (self_: Opaque.ptr) (align: UIn
     [ s0 = addr_T {self_} (fun (_x: UInt64BW.t) -> [ &_19 <- _x ] s1)
     | s1 = UInt64BW.sub {align} {1: UInt64BW.t} (fun (_x: UInt64BW.t) -> [ &_21 <- _x ] s2)
     | s2 = [ &_18 <- UInt64BW.bw_and _19 _21 ] s3
-    | s3 = [ &_ret <- _18 = (0: UInt64BW.t) ] s4
+    | s3 = [ &_ret <- deep_model_usize _18 = deep_model_usize (0: UInt64BW.t) ] s4
     | s4 = return {_ret} ]
   | bb3 = s0
     [ s0 = from_str {"is_aligned_to: align is not a power-of-two"} (fun (_x: t_Arguments) -> [ &_17 <- _x ] s1)

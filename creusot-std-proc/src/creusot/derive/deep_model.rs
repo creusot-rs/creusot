@@ -1,11 +1,12 @@
 use super::visibility::{self, VisibilityExt};
+use crate::common::derive::{
+    DeepModelTyAttr, add_deep_model_bounds, deep_model_ty, parse_deep_model_ty_attr,
+};
 use proc_macro::{Diagnostic, Level};
 use proc_macro2::{Ident, TokenStream};
 use quote::{format_ident, quote, quote_spanned};
 use syn::{
-    Attribute, Data, DeriveInput, Error, Expr, ExprLit, Fields, GenericParam, Generics, Index, Lit,
-    Meta, MetaNameValue, Path, Token, parse_macro_input, parse_quote, punctuated::Punctuated,
-    spanned::Spanned,
+    Attribute, Data, DeriveInput, Fields, Index, Meta, Path, parse_macro_input, spanned::Spanned,
 };
 
 pub fn derive_deep_model(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
@@ -16,7 +17,7 @@ pub fn derive_deep_model(input: proc_macro::TokenStream) -> proc_macro::TokenStr
     let non_exhaustive_attr =
         input.attrs.iter().find(|attr| attr.path().is_ident("non_exhaustive")).cloned();
 
-    let generics = add_trait_bounds(input.generics);
+    let generics = add_deep_model_bounds(input.generics);
     let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
     let vis = input.vis;
 
@@ -34,6 +35,7 @@ pub fn derive_deep_model(input: proc_macro::TokenStream) -> proc_macro::TokenStr
                     repeated_ty_name_attr_spans.push(attr.span().unwrap())
                 }
                 (Ok(DeepModelTyAttr::Derives(append)), _) => {
+                    warn_unneeded_deep_model_ty_derives(&append);
                     derives.push((append, attr.span().unwrap()))
                 }
             };
@@ -79,7 +81,7 @@ pub fn derive_deep_model(input: proc_macro::TokenStream) -> proc_macro::TokenStr
 
         (name, None)
     } else {
-        let ident = Ident::new(&format!("{}DeepModel", name), proc_macro::Span::def_site().into());
+        let ident = format_ident!("{}DeepModel", name, span = proc_macro::Span::def_site().into());
         let deep_model_ty = match deep_model_ty(&ident, &generics, &input.data) {
             Ok(t) => t,
             Err(e) => return e.to_compile_error().into(),
@@ -161,121 +163,6 @@ pub(crate) fn is_deep_model_ty(attrs: &[Attribute]) -> bool {
     }
 }
 
-fn parse_deep_model_ty_attr(m: &Meta) -> syn::Result<DeepModelTyAttr> {
-    match m {
-        Meta::NameValue(MetaNameValue {
-            value: Expr::Lit(ExprLit { lit: Lit::Str(l), .. }),
-            ..
-        }) => {
-            let token = l.value();
-            Ok(DeepModelTyAttr::Path(syn::parse_str(&token)?))
-        }
-        Meta::List(list) => {
-            use syn::{Error, Meta, Path, Token, punctuated::Punctuated};
-
-            let nested: Meta = list.parse_args()?;
-
-            let derives = match nested {
-                Meta::List(list) if list.path.is_ident("derive") => {
-                    list.parse_args_with(Punctuated::<Path, Token![,]>::parse_terminated)?
-                }
-                other => {
-                    return Err(Error::new_spanned(other, "only derive(...) is currently allowed"));
-                }
-            };
-
-            warn_unneeded_deep_model_ty_derives(&derives);
-
-            Ok(DeepModelTyAttr::Derives(derives))
-        }
-        Meta::NameValue(MetaNameValue { value, .. }) => {
-            Err(Error::new(value.span(), "expected a literal"))
-        }
-        Meta::Path(_) => {
-            let msg = "expected `= \"path::to::YourDeepModel\"` following the attribute name";
-            Err(Error::new(m.span(), msg))
-        }
-    }
-}
-
-enum DeepModelTyAttr {
-    // FIXME: `TypePath` should be used instead of `Path` however it causes problems when
-    // constructing the type because of unstable feature
-    // https://github.com/rust-lang/rust/issues/86935. The stabilization seems to be just around the
-    // corner, so this can be changed afterwards.
-    Path(Path),
-    Derives(Punctuated<Path, Token![,]>),
-}
-
-fn add_trait_bounds(mut generics: Generics) -> Generics {
-    for param in &mut generics.params {
-        if let GenericParam::Type(ref mut type_param) = *param {
-            type_param.bounds.push(parse_quote!(::creusot_std::model::DeepModel));
-        }
-    }
-    generics
-}
-
-fn deep_model_ty_fields(fields: &Fields) -> TokenStream {
-    match fields {
-        Fields::Named(fields) => {
-            let recurse = fields.named.iter().map(|f| {
-                let name = &f.ident;
-                let ty = &f.ty;
-                let vis = &f.vis;
-                quote_spanned! {f.span()=>
-                    #vis #name: < #ty as ::creusot_std::model::DeepModel> :: DeepModelTy
-                }
-            });
-            quote! {
-                 { #(#recurse),*}
-            }
-        }
-        Fields::Unnamed(fields) => {
-            let recurse = fields.unnamed.iter().map(|f| {
-                let ty = &f.ty;
-                let vis = &f.vis;
-                quote_spanned! {f.span()=>
-                   #vis < #ty as ::creusot_std::model::DeepModel> :: DeepModelTy
-                }
-            });
-            quote! {
-                 (#(#recurse),*)
-            }
-        }
-        Fields::Unit => quote! {},
-    }
-}
-
-fn deep_model_ty(base_ident: &Ident, generics: &Generics, data: &Data) -> syn::Result<TokenStream> {
-    match data {
-        Data::Struct(data) => {
-            let semi_colon = data.semi_token;
-            let data = deep_model_ty_fields(&data.fields);
-            Ok(quote! { struct #base_ident #generics #data #semi_colon })
-        }
-        Data::Enum(data) => {
-            let arms = data.variants.iter().map(|v| {
-                let ident = &v.ident;
-                let fields = deep_model_ty_fields(&v.fields);
-                match &v.discriminant {
-                    Some((token, val)) => quote! { #ident #fields #token #val },
-                    None => quote! { #ident #fields },
-                }
-            });
-
-            Ok(quote! {
-                enum #base_ident #generics {
-                    #(#arms),*
-                }
-            })
-        }
-        Data::Union(_) => {
-            Err(syn::Error::new(base_ident.span(), "cannot derive `DeepModel` on a union"))
-        }
-    }
-}
-
 fn deep_model(src_ident: &Ident, tgt_ident: &Path, data: &Data) -> syn::Result<TokenStream> {
     match *data {
         Data::Struct(ref data) => match data.fields {
@@ -351,7 +238,7 @@ fn gen_match_arm<'a, I: Iterator<Item = &'a syn::Field>>(fields: I) -> ArmAcc {
     for (i, field) in fields.enumerate() {
         let named = field.ident.is_some();
         let name_base = match &field.ident {
-            Some(ident) => format_ident!("{}", ident),
+            Some(ident) => ident.clone(),
             None => format_ident!("v{}", i),
         };
         let name_1 = format_ident!("{}_1", name_base);

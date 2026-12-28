@@ -8,7 +8,7 @@ use crate::{
     backend::{Why3Generator, module_context::elaborator::Expander},
     contracts_items::{Intrinsic, get_builtin, is_bitwise},
     ctx::*,
-    naming::name,
+    naming::{ascii_item_name, name, to_alphanumeric},
     util::{erased_identity_for_item, path_of_span},
 };
 use creusot_args::options::SpanMode;
@@ -45,9 +45,11 @@ use dependency::{DepName, Dependency};
 pub enum PreMod {
     F(FloatTy),      // Machine floats
     FLogic(FloatTy), // Logic floats (all NaNs are merged)
+    FloatConverter,
     I(IntTy),
     U(UintTy),
     Int,
+    Seq,
     Char,
     Bool,
     MutBor,
@@ -159,12 +161,6 @@ pub(crate) trait Namer<'tcx> {
     }
 
     fn prelude_module_name(&self, module: PreMod) -> Box<[why3::Symbol]> {
-        let name = self.raw_prelude_name(module);
-        self.import_module(&name);
-        name
-    }
-
-    fn raw_prelude_name(&self, module: PreMod) -> Box<[why3::Symbol]> {
         let name: &[_] = match (module, self.bitwise_mode()) {
             (PreMod::F(f @ (FloatTy::F32 | FloatTy::F64)), _) => {
                 let width = f.bit_width();
@@ -177,7 +173,9 @@ pub(crate) trait Namer<'tcx> {
             (PreMod::F(f) | PreMod::FLogic(f), _) => {
                 self.tcx().crash_and_error(DUMMY_SP, format!("Unsupported {}", f.name_str()))
             }
+            (PreMod::FloatConverter, _) => &["ieee_float", "FloatConverter"],
             (PreMod::Int, _) => &["int", "Int"],
+            (PreMod::Seq, _) => &["seq", "Seq"],
             (PreMod::I(i), bw) => {
                 let width =
                     i.bit_width().unwrap_or_else(|| self.tcx().sess.target.pointer_width as u64);
@@ -202,12 +200,13 @@ pub(crate) trait Namer<'tcx> {
             }
             (PreMod::Any, _) => &["creusot", "prelude", "Any"],
         };
-        name.into_iter().copied().map(Symbol::intern).collect()
+        let name: Box<[_]> = name.into_iter().copied().map(Symbol::intern).collect();
+        self.import_module(&name);
+        name
     }
 
     fn in_pre(&self, module: PreMod, name: &str) -> QName {
         QName { module: self.prelude_module_name(module), name: Symbol::intern(name) }
-            .without_search_path()
     }
 
     fn get_namespace_constructor(&self, namespace_fun: DefId) -> Ident;
@@ -308,15 +307,20 @@ impl<'a, 'tcx> ModuleContext<'a, 'tcx> {
         let other_namespaces_type =
             TyDecl::Opaque { ty_name: namespace_other_name, ty_params: [].into() };
 
+        // The order of the map is not deterministic
+        let mut namespaces =
+            self.namespaces.iter_mut().map(|(id, name)| (*id, **name)).collect::<Vec<_>>();
+        namespaces.sort_by_cached_key(|(id, _)| self.tcx().def_path_str(*id));
+
         let namespaces = TyDecl::Adt {
             tys: [AdtDecl {
                 ty_name: self.ty(namespaces_ty).to_ident(),
                 ty_params: [].into(),
                 sumrecord: SumRecord::Sum(
-                    self.namespaces
-                        .iter_mut()
-                        .map(|(_, n)| ConstructorDecl {
-                            name: **n,
+                    namespaces
+                        .into_iter()
+                        .map(|(_, name)| ConstructorDecl {
+                            name,
                             fields: [Type::qconstructor(why3::QName::parse("int"))].into(),
                         })
                         .chain(std::iter::once(ConstructorDecl {
@@ -348,7 +352,13 @@ impl<'a, 'tcx> Namer<'tcx> for ModuleContext<'a, 'tcx> {
     }
 
     fn import_module(&self, module: &[why3::Symbol]) {
-        self.modules.borrow_mut().insert(Use { name: module.into(), export: false });
+        // The generated code uses the arithmetic operators and the fields of borrows unqualified,
+        // so these two modules must be `import`ed in addition to being `use`d.
+        let import = matches!(
+            &*module.iter().map(|s| s.as_str()).collect::<Box<[_]>>(),
+            ["int", "Int"] | ["creusot", "prelude", "MutBorrow"]
+        );
+        self.modules.borrow_mut().insert(Use { name: module.into(), import });
     }
 
     fn register_constant_setter(&mut self, setter: Ident) {
@@ -372,7 +382,7 @@ impl<'a, 'tcx> Namer<'tcx> for ModuleContext<'a, 'tcx> {
         Some(*self.spans.insert(span, |_| {
             Box::new(Ident::fresh_local(format!(
                 "s{}",
-                path.file_stem().unwrap().to_str().unwrap()
+                to_alphanumeric(path.file_stem().unwrap().to_str().unwrap())
             )))
         }))
     }
@@ -389,8 +399,7 @@ impl<'a, 'tcx> Namer<'tcx> for ModuleContext<'a, 'tcx> {
     ///   order to generate the namespace type.
     fn get_namespace_constructor(&self, namespace_fun: DefId) -> Ident {
         *self.namespaces.insert(namespace_fun, |_| {
-            let name = self.ctx.item_name(namespace_fun);
-            Box::new(Ident::fresh_local(format!("Namespace_{name}")))
+            Box::new(Ident::fresh_local(ascii_item_name("Namespace_", self.tcx(), namespace_fun)))
         })
     }
 }
@@ -587,16 +596,7 @@ impl<'a, 'tcx> Dependencies<'a, 'tcx> {
             source_id
         );
 
-        let mut uses = std::mem::take(&mut *self.names.modules.borrow_mut());
-
-        // If we use the module int.Int, then we make sure we import it last, because it imports
-        // notations for arithmetic operators (e.g., '+'), which may be shadowed by e.g., real.Real.
-        if let Some(idx) = uses
-            .get_index_of(&Use { name: self.names.raw_prelude_name(PreMod::Int), export: false })
-        {
-            uses.move_index(idx, uses.len() - 1);
-        }
-
+        let uses = std::mem::take(&mut *self.names.modules.borrow_mut());
         if !uses.is_empty() {
             decls.insert(0, Decl::UseDecls(uses.into_iter().collect()));
         }

@@ -1,7 +1,7 @@
 module M_fraction_1
-  use real.FromInt
-  use real.Real
-  use int.Int
+  use import int.Int as Int
+  use real.FromInt as FromInt
+  use real.Real as Real
 
   type t_PositiveReal
 
@@ -45,9 +45,9 @@ module M_fraction_1
   goal vc_fraction_1: [@stop_split] [@expl:fraction_1 ensures] fraction (n + 1) n = from_int 1
 end
 module M_fraction_add
-  use real.Real
-  use real.FromInt
-  use int.Int
+  use import int.Int as Int
+  use real.Real as Real
+  use real.FromInt as FromInt
 
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
 
@@ -106,18 +106,18 @@ module M_fraction_add
     -> ([@stop_split] [@expl:fraction_add ensures] add_PositiveReal (fraction a n) (fraction b n) = fraction (a + b) n)
 end
 module M_parallel_add
-  use creusot.int.Int32
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
-  use real.FromInt
-  use seq.Seq
-  use real.Real
-  use bv.Pow2int
-  use creusot.int.UInt64
-  use creusot.int.Int128
-  use map.Map
-  use set.Set
-  use int.Int
+  use creusot.int.Int32 as Int32
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use real.FromInt as FromInt
+  use seq.Seq as Seq
+  use real.Real as Real
+  use bv.Pow2int as Pow2int
+  use creusot.int.UInt64 as UInt64
+  use creusot.int.Int128 as Int128
+  use map.Map as Map
+  use set.Set as Set
 
   type namespace_other
 
@@ -233,7 +233,7 @@ module M_parallel_add
   function map_Option_tup2_PositiveReal_Int (self: t_Option_tup2_PositiveReal_Int) (f: Map.map tup2_PositiveReal_Int t_Option_tup2_PositiveReal_Int) : t_Option_Option_tup2_PositiveReal_Int
    = match self with
       | None -> None'0
-      | Some x -> Some'0 ((@) f x)
+      | Some x -> Some'0 (Map.(@) f x)
       end
 
   type t_Option_PositiveReal = None'1 | Some'1 t_PositiveReal
@@ -460,7 +460,7 @@ module M_parallel_add
   function map_Option_Option_tup2_PositiveReal_Int (self: t_Option_Option_tup2_PositiveReal_Int) (f: Map.map t_Option_tup2_PositiveReal_Int t_Option_Option_tup2_PositiveReal_Int) : t_Option_Option_Option_tup2_PositiveReal_Int
    = match self with
       | None'0 -> None'3
-      | Some'0 x -> Some'3 ((@) f x)
+      | Some'0 x -> Some'3 (Map.(@) f x)
       end
 
   function op_Option_Option_tup2_PositiveReal_Int (self: t_Option_Option_tup2_PositiveReal_Int) (other: t_Option_Option_tup2_PositiveReal_Int) : t_Option_Option_Option_tup2_PositiveReal_Int
@@ -2073,7 +2073,7 @@ module M_parallel_add
       | s46 = frag_lemma_Option_tup2_PositiveReal_Int {inv'0.auth} {_55} (fun (_x: ()) -> [ &_52 <- _x ] s47)
       | s47 = new_Perm_AtomicI32 {inv'0.perm} (fun (_x: t_Perm_AtomicI32) -> [ &perm'1 <- _x ] s48)
       | s48 = into_inner {atomic} {perm'1} (fun (_x: Int32.t) -> [ &x <- _x ] s49)
-      | s49 = [ &_62 <- n = x ] s50
+      | s49 = [ &_62 <- deep_model_i32 n = deep_model_i32 x ] s50
       | s50 = any [ br0 -> {_62 = false} (! bb30) | br1 -> {_62} (! bb29) ] ]
     | bb29 = return {_ret}
     | bb30 = {[@expl:panic requires false] false} any ]

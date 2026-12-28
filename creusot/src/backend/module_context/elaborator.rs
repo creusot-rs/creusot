@@ -130,7 +130,8 @@ fn builtin_clone_posts<'tcx>(
     let field_tys: Box<dyn Iterator<Item = Ty>> = match self_val.ty.kind() {
         TyKind::Tuple(tys) => Box::new(tys.iter()),
         TyKind::Closure(_, subst) => Box::new(subst.as_closure().upvar_tys().iter()),
-        _ => unreachable!("Builtin impls of Clone should be limited to tuples and closures"),
+        TyKind::FnDef(..) | TyKind::FnPtr(..) => return vec![result_val.eq(ctx.tcx, self_val)],
+        ty => unreachable!("Unexpected builtin impl of Clone for {ty:?}"),
     };
 
     field_tys

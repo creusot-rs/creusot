@@ -1,0 +1,49 @@
+use creusot.float.Float32 as Float32
+use creusot.prelude.Any as Any
+use import creusot.prelude.MutBorrow as MutBorrow
+use creusot.float.Float32Logic as Float32Logic
+use real.Real as Real
+use real.FromInt as FromInt
+use real.Truncate as Truncate
+
+function rem_F32Logic (self: Float32Logic.t) (other: Float32Logic.t) : Float32Logic.t
+
+axiom rem_F32Logic_spec:
+  forall self: Float32Logic.t, other: Float32Logic.t [rem_F32Logic self other]. Float32Logic.is_nan self
+      \/ Float32Logic.is_nan other \/ Float32Logic.is_infinite self \/ Float32Logic.is_zero other
+    -> Float32Logic.is_nan (rem_F32Logic self other)
+
+axiom rem_F32Logic_spec'0:
+  forall self: Float32Logic.t, other: Float32Logic.t [rem_F32Logic self other]. Float32Logic.t'isFinite self
+      /\ Float32Logic.is_infinite other -> rem_F32Logic self other = self
+
+axiom rem_F32Logic_spec'1:
+  forall self: Float32Logic.t, other: Float32Logic.t [rem_F32Logic self other]. Float32Logic.t'isFinite self
+      /\ Float32Logic.t'isFinite other /\ not Float32Logic.is_zero other
+    -> Float32Logic.t'isFinite (rem_F32Logic self other)
+    /\ Float32Logic.t'real (rem_F32Logic self other)
+      = Real.(-) (Float32Logic.t'real self) (Real.(*) (Float32Logic.t'real other) (FromInt.from_int (Truncate.truncate (Real.(/) (Float32Logic.t'real self) (Float32Logic.t'real other)))))
+    /\ Float32Logic.is_negative (rem_F32Logic self other) = Float32Logic.is_negative self
+
+predicate resolve_refmut_f32 [@inline:trivial] (_1: MutBorrow.t Float32.t) = _1.final = _1.current
+
+meta "rewrite_def" predicate resolve_refmut_f32
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+let extern_spec_RemAssign_f32_f32_rem_assign_body (self_: MutBorrow.t Float32.t) (rhs: Float32.t) (return (x: ())) =
+(! bb0
+  [ bb0 = s0
+    [ s0 = any
+      [ any_ (_x: Float32.t) -> (! -{Float32.to_logic _x
+        = rem_F32Logic (Float32.to_logic self_.current) (Float32.to_logic rhs)}-
+        [ &self_ <- { self_ with current = _x } ] s1) ]
+    | s1 = -{resolve_refmut_f32 self_}- s2
+    | s2 = return {_ret} ] ]
+  [ & _ret: () = Any.any_l () | & self_: MutBorrow.t Float32.t = self_ | & rhs: Float32.t = rhs ])
+  [ return (result: ()) ->
+  {[@stop_split] [@expl:extern_spec_RemAssign_f32_f32_rem_assign_body ensures] Float32.to_logic self_.final
+    = rem_F32Logic (Float32.to_logic self_.current) (Float32.to_logic rhs)}
+    (! return {result}) ]

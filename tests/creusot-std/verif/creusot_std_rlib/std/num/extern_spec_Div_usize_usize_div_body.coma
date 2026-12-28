@@ -1,7 +1,11 @@
-use creusot.int.UInt64
-use creusot.prelude.Any
-use int.ComputerDivision
-use int.Int
+use creusot.int.UInt64 as UInt64
+use creusot.prelude.Any as Any
+use import int.Int as Int
+use int.ComputerDivision as ComputerDivision
+
+function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+meta "rewrite_def" function deep_model_usize
 
 constant const_MIN: UInt64.t = 0: UInt64.t
 
@@ -18,7 +22,7 @@ let extern_spec_Div_usize_usize_div_body (self_: UInt64.t) (rhs: UInt64.t) (retu
   (! bb0
   [ bb0 = s0
     [ s0 = [ &_12 <- rhs ] s1
-    | s1 = [ &_13 <- _12 = (0: UInt64.t) ] s2
+    | s1 = [ &_13 <- deep_model_usize _12 = deep_model_usize (0: UInt64.t) ] s2
     | s2 = {[@expl:division by zero] not _13} s3
     | s3 = UInt64.div {self_} {_12} (fun (_x: UInt64.t) -> [ &_ret <- _x ] s4)
     | s4 = return {_ret} ] ]

@@ -1,6 +1,6 @@
 module M_ghost_arg
-  use creusot.prelude.Any
-  use creusot.int.UInt32
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt32 as UInt32
 
   meta "compute_max_steps" 1000000
 
@@ -12,12 +12,12 @@ module M_ghost_arg
     [ return (result: ()) -> (! return {result}) ]
 end
 module M_ghost_check
-  use creusot.prelude.MutBorrow
-  use creusot.int.Int32
-  use creusot.int.UInt64
-  use creusot.prelude.Any
-  use seq.Seq
-  use int.Int
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.int.Int32 as Int32
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use seq.Seq as Seq
 
   type t_Vec_i32_Global
 
@@ -54,6 +54,10 @@ module M_ghost_check
       = Seq.length (view_Vec_i32_Global self)}
       (! return {result}) ]
 
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
@@ -66,7 +70,7 @@ module M_ghost_check
           (fun (_bor: MutBorrow.t t_Vec_i32_Global) -> [ &_6 <- _bor ] [ &x <- _bor.final ] s3)
       | s3 = push_i32 {_6} {0: Int32.t} (fun (_x: ()) -> [ &_5 <- _x ] s4)
       | s4 = len_i32 {x} (fun (_x: UInt64.t) -> [ &_9 <- _x ] s5)
-      | s5 = [ &_8 <- _9 = (1: UInt64.t) ] s6
+      | s5 = [ &_8 <- deep_model_usize _9 = deep_model_usize (1: UInt64.t) ] s6
       | s6 = any [ br0 -> {_8 = false} (! bb6) | br1 -> {_8} (! bb7) ] ]
     | bb7 = return {_ret}
     | bb6 = {[@expl:panic requires false] false} any ]
@@ -79,9 +83,9 @@ module M_ghost_check
     | & _9: UInt64.t = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_ghost_copy
-  use creusot.int.Int32
-  use creusot.prelude.Any
-  use seq.Seq
+  use creusot.int.Int32 as Int32
+  use creusot.prelude.Any as Any
+  use seq.Seq as Seq
 
   meta "compute_max_steps" 1000000
 
@@ -100,9 +104,9 @@ module M_ghost_copy
     | & _4: Seq.seq Int32.t = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_ghost_is_copy
-  use creusot.int.Int32
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
+  use creusot.int.Int32 as Int32
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
 
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
 
@@ -131,11 +135,11 @@ module M_ghost_is_copy
     | & g2: MutBorrow.t Int32.t = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_ghost_vec
-  use creusot.prelude.Any
-  use creusot.int.UInt32
-  use seq.Seq
-  use creusot.int.UInt64
-  use int.Int
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt32 as UInt32
+  use import int.Int as Int
+  use seq.Seq as Seq
+  use creusot.int.UInt64 as UInt64
 
   type t_Vec_u32_Global
 
@@ -171,8 +175,8 @@ module M_ghost_vec
     [ return (result: ()) -> (! return {result}) ]
 end
 module M_takes_struct
-  use creusot.prelude.Any
-  use creusot.int.UInt32
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt32 as UInt32
 
   type t_MyStruct = { f: UInt32.t; g: UInt32.t }
 

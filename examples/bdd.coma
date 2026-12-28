@@ -1,8 +1,8 @@
 module M_hashmap__impl_Hash_for_tup2_U_V__hash (* <(U, V) as hashmap::Hash> *)
-  use creusot.int.UInt64
-  use creusot.prelude.Any
-  use int.ComputerDivision
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use int.ComputerDivision as ComputerDivision
 
   type t_U
 
@@ -150,8 +150,8 @@ module M_hashmap__impl_Hash_for_tup2_U_V__hash (* <(U, V) as hashmap::Hash> *)
       (! return {result}) ]
 end
 module M_impl_Bdd__size (* Bdd<'arena> *)
-  use creusot.int.UInt64
-  use int.Int
+  use import int.Int as Int
+  use creusot.int.UInt64 as UInt64
 
   type t_Node = False' | True' | If UInt64.t t_Bdd t_Bdd
   with t_Bdd = { f0: t_Node; f1: UInt64.t }
@@ -177,8 +177,8 @@ module M_impl_Bdd__size (* Bdd<'arena> *)
       end
 end
 module M_impl_Clone_for_Bdd__clone (* <Bdd<'arena> as std::clone::Clone> *)
-  use creusot.prelude.Any
-  use creusot.int.UInt64
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt64 as UInt64
 
   type t_Node = False' | True' | If UInt64.t t_Bdd t_Bdd
   with t_Bdd = { f0: t_Node; f1: UInt64.t }
@@ -193,8 +193,8 @@ module M_impl_Clone_for_Bdd__clone (* <Bdd<'arena> as std::clone::Clone> *)
     [ return (result: t_Bdd) -> {[@stop_split] [@expl:clone ensures] result = self} (! return {result}) ]
 end
 module M_impl_Clone_for_Node__clone (* <Node<'arena> as std::clone::Clone> *)
-  use creusot.int.UInt64
-  use creusot.prelude.Any
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
 
   type t_Bdd = { f0: t_Node; f1: UInt64.t }
   with t_Node = False' | True' | If UInt64.t t_Bdd t_Bdd
@@ -267,10 +267,10 @@ module M_impl_Clone_for_Node__clone (* <Node<'arena> as std::clone::Clone> *)
       (! return {result}) ]
 end
 module M_impl_Context__bdd_canonical (* Context<'arena> *)
-  use creusot.int.UInt64
-  use map.Map
-  use map.Const
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use map.Map as Map
+  use import int.Int as Int
+  use map.Const as Const
 
   type t_Bump
 
@@ -310,7 +310,7 @@ module M_impl_Context__bdd_canonical (* Context<'arena> *)
   meta "rewrite_def" function view_Node
 
   predicate is_valid_bdd (self: t_Context) (b: t_Bdd) =
-    (@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some b
+    Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some b
 
   constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
 
@@ -339,7 +339,7 @@ module M_impl_Context__bdd_canonical (* Context<'arena> *)
     match self with
       | {f0 = True'; f1 = _} -> true
       | {f0 = False'; f1 = _} -> false
-      | {f0 = If v childt childf; f1 = _} -> if (@) vars v then interp childt vars else interp childf vars
+      | {f0 = If v childt childf; f1 = _} -> if Map.(@) vars v then interp childt vars else interp childf vars
       end
 
   type tup2_u64_u64 = { f0'1: UInt64.t; f1'1: UInt64.t }
@@ -347,21 +347,22 @@ module M_impl_Context__bdd_canonical (* Context<'arena> *)
   function view_MyHashMap_tup2_Bdd_Bdd_Bdd (self: t_MyHashMap_tup2_Bdd_Bdd_Bdd) : Map.map tup2_u64_u64 t_Option_Bdd
 
   predicate invariant_Context [@inline:trivial] (self: t_Context) =
-    (forall n: t_NodeLog. match (@) (view_MyHashMap_Node_Bdd self.hashcons) n with
+    (forall n: t_NodeLog. match Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) n with
           | Some b -> view_Node b.f0 = n
-          /\ is_valid_node self b.f0 /\ UInt64.lt b.f1 (view_PeanoInt self.cnt) /\ (@) self.hashcons_ghost b.f1 = b.f0
+          /\ is_valid_node self b.f0
+          /\ UInt64.lt b.f1 (view_PeanoInt self.cnt) /\ Map.(@) self.hashcons_ghost b.f1 = b.f0
           | None -> true
           end)
-    /\ (forall bm: UInt64.t. match (@) (view_MyHashMap_Bdd_Bdd self.not_memo) bm with
+    /\ (forall bm: UInt64.t. match Map.(@) (view_MyHashMap_Bdd_Bdd self.not_memo) bm with
           | None -> true
-          | Some n -> let b = { f0 = (@) self.hashcons_ghost bm; f1 = bm } in is_valid_bdd self n
+          | Some n -> let b = { f0 = Map.(@) self.hashcons_ghost bm; f1 = bm } in is_valid_bdd self n
           /\ is_valid_bdd self b
           /\ (forall v: Map.map UInt64.t bool. interp n v = (not interp b v)) /\ leastvar b <= leastvar n
           end)
-    /\ (forall abm: tup2_u64_u64. match (@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.and_memo) abm with
+    /\ (forall abm: tup2_u64_u64. match Map.(@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.and_memo) abm with
         | None -> true
-        | Some n -> let a = { f0 = (@) self.hashcons_ghost abm.f0'1;
-                              f1 = abm.f0'1 } in let b = { f0 = (@) self.hashcons_ghost abm.f1'1;
+        | Some n -> let a = { f0 = Map.(@) self.hashcons_ghost abm.f0'1;
+                              f1 = abm.f0'1 } in let b = { f0 = Map.(@) self.hashcons_ghost abm.f1'1;
                                                            f1 = abm.f1'1 } in is_valid_bdd self n
         /\ is_valid_bdd self a
         /\ is_valid_bdd self b
@@ -464,10 +465,10 @@ module M_impl_Context__bdd_canonical (* Context<'arena> *)
     )
 end
 module M_impl_Context__discr_valuation (* Context<'arena> *)
-  use creusot.int.UInt64
-  use map.Map
-  use map.Const
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use import int.Int as Int
+  use map.Map as Map
+  use map.Const as Const
 
   type t_Bump
 
@@ -519,7 +520,7 @@ module M_impl_Context__discr_valuation (* Context<'arena> *)
   meta "rewrite_def" function view_Node
 
   predicate is_valid_bdd (self: t_Context) (b: t_Bdd) =
-    (@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some b
+    Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some b
 
   constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
 
@@ -548,7 +549,7 @@ module M_impl_Context__discr_valuation (* Context<'arena> *)
     match self with
       | {f0 = True'; f1 = _} -> true
       | {f0 = False'; f1 = _} -> false
-      | {f0 = If v childt childf; f1 = _} -> if (@) vars v then interp childt vars else interp childf vars
+      | {f0 = If v childt childf; f1 = _} -> if Map.(@) vars v then interp childt vars else interp childf vars
       end
 
   type tup2_u64_u64 = { f0'1: UInt64.t; f1'1: UInt64.t }
@@ -556,21 +557,22 @@ module M_impl_Context__discr_valuation (* Context<'arena> *)
   function view_MyHashMap_tup2_Bdd_Bdd_Bdd (self: t_MyHashMap_tup2_Bdd_Bdd_Bdd) : Map.map tup2_u64_u64 t_Option_Bdd
 
   predicate invariant_Context [@inline:trivial] (self: t_Context) =
-    (forall n: t_NodeLog. match (@) (view_MyHashMap_Node_Bdd self.hashcons) n with
+    (forall n: t_NodeLog. match Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) n with
           | Some b -> view_Node b.f0 = n
-          /\ is_valid_node self b.f0 /\ UInt64.lt b.f1 (view_PeanoInt self.cnt) /\ (@) self.hashcons_ghost b.f1 = b.f0
+          /\ is_valid_node self b.f0
+          /\ UInt64.lt b.f1 (view_PeanoInt self.cnt) /\ Map.(@) self.hashcons_ghost b.f1 = b.f0
           | None -> true
           end)
-    /\ (forall bm: UInt64.t. match (@) (view_MyHashMap_Bdd_Bdd self.not_memo) bm with
+    /\ (forall bm: UInt64.t. match Map.(@) (view_MyHashMap_Bdd_Bdd self.not_memo) bm with
           | None -> true
-          | Some n -> let b = { f0 = (@) self.hashcons_ghost bm; f1 = bm } in is_valid_bdd self n
+          | Some n -> let b = { f0 = Map.(@) self.hashcons_ghost bm; f1 = bm } in is_valid_bdd self n
           /\ is_valid_bdd self b
           /\ (forall v: Map.map UInt64.t bool. interp n v = (not interp b v)) /\ leastvar b <= leastvar n
           end)
-    /\ (forall abm: tup2_u64_u64. match (@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.and_memo) abm with
+    /\ (forall abm: tup2_u64_u64. match Map.(@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.and_memo) abm with
         | None -> true
-        | Some n -> let a = { f0 = (@) self.hashcons_ghost abm.f0'1;
-                              f1 = abm.f0'1 } in let b = { f0 = (@) self.hashcons_ghost abm.f1'1;
+        | Some n -> let a = { f0 = Map.(@) self.hashcons_ghost abm.f0'1;
+                              f1 = abm.f0'1 } in let b = { f0 = Map.(@) self.hashcons_ghost abm.f1'1;
                                                            f1 = abm.f1'1 } in is_valid_bdd self n
         /\ is_valid_bdd self a
         /\ is_valid_bdd self b
@@ -708,9 +710,9 @@ module M_impl_Context__discr_valuation (* Context<'arena> *)
     )
 end
 module M_impl_Context__grows_is_valid_bdd (* Context<'arena> *)
-  use creusot.prelude.MutBorrow
-  use creusot.int.UInt64
-  use map.Map
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.int.UInt64 as UInt64
+  use map.Map as Map
 
   type t_Bump
 
@@ -745,8 +747,8 @@ module M_impl_Context__grows_is_valid_bdd (* Context<'arena> *)
 
   predicate grows (self: MutBorrow.t t_Context) =
     UInt64.le (view_PeanoInt self.current.cnt) (view_PeanoInt self.final.cnt)
-    /\ (forall n: t_NodeLog. match (@) (view_MyHashMap_Node_Bdd self.current.hashcons) n with
-        | Some b -> (@) (view_MyHashMap_Node_Bdd self.final.hashcons) n = Some b
+    /\ (forall n: t_NodeLog. match Map.(@) (view_MyHashMap_Node_Bdd self.current.hashcons) n with
+        | Some b -> Map.(@) (view_MyHashMap_Node_Bdd self.final.hashcons) n = Some b
         | None -> true
         end)
 
@@ -761,7 +763,7 @@ module M_impl_Context__grows_is_valid_bdd (* Context<'arena> *)
   meta "rewrite_def" function view_Node
 
   predicate is_valid_bdd (self: t_Context) (b: t_Bdd) =
-    (@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some b
+    Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some b
 
   meta "compute_max_steps" 1000000
 
@@ -777,9 +779,9 @@ module M_impl_Context__grows_is_valid_bdd (* Context<'arena> *)
     -> is_valid_bdd self.current b -> ([@stop_split] [@expl:grows_is_valid_bdd ensures] is_valid_bdd self.final b)
 end
 module M_impl_Context__grows_trans (* Context<'arena> *)
-  use creusot.prelude.MutBorrow
-  use creusot.int.UInt64
-  use map.Map
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.int.UInt64 as UInt64
+  use map.Map as Map
 
   type t_Bump
 
@@ -814,8 +816,8 @@ module M_impl_Context__grows_trans (* Context<'arena> *)
 
   predicate grows (self: MutBorrow.t t_Context) =
     UInt64.le (view_PeanoInt self.current.cnt) (view_PeanoInt self.final.cnt)
-    /\ (forall n: t_NodeLog. match (@) (view_MyHashMap_Node_Bdd self.current.hashcons) n with
-        | Some b -> (@) (view_MyHashMap_Node_Bdd self.final.hashcons) n = Some b
+    /\ (forall n: t_NodeLog. match Map.(@) (view_MyHashMap_Node_Bdd self.current.hashcons) n with
+        | Some b -> Map.(@) (view_MyHashMap_Node_Bdd self.final.hashcons) n = Some b
         | None -> true
         end)
 
@@ -837,9 +839,9 @@ module M_impl_Context__grows_trans (* Context<'arena> *)
     -> self.current = oo.current /\ self.final = oo.final -> ([@stop_split] [@expl:grows_trans ensures] grows oo)
 end
 module M_impl_Context__set_irrelevent_var (* Context<'arena> *)
-  use creusot.int.UInt64
-  use map.Map
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use import int.Int as Int
+  use map.Map as Map
 
   type t_Bump
 
@@ -879,7 +881,7 @@ module M_impl_Context__set_irrelevent_var (* Context<'arena> *)
   meta "rewrite_def" function view_Node
 
   predicate is_valid_bdd (self: t_Context) (b: t_Bdd) =
-    (@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some b
+    Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some b
 
   constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
 
@@ -908,7 +910,7 @@ module M_impl_Context__set_irrelevent_var (* Context<'arena> *)
     match self with
       | {f0 = True'; f1 = _} -> true
       | {f0 = False'; f1 = _} -> false
-      | {f0 = If v childt childf; f1 = _} -> if (@) vars v then interp childt vars else interp childf vars
+      | {f0 = If v childt childf; f1 = _} -> if Map.(@) vars v then interp childt vars else interp childf vars
       end
 
   type tup2_u64_u64 = { f0'1: UInt64.t; f1'1: UInt64.t }
@@ -916,21 +918,22 @@ module M_impl_Context__set_irrelevent_var (* Context<'arena> *)
   function view_MyHashMap_tup2_Bdd_Bdd_Bdd (self: t_MyHashMap_tup2_Bdd_Bdd_Bdd) : Map.map tup2_u64_u64 t_Option_Bdd
 
   predicate invariant_Context [@inline:trivial] (self: t_Context) =
-    (forall n: t_NodeLog. match (@) (view_MyHashMap_Node_Bdd self.hashcons) n with
+    (forall n: t_NodeLog. match Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) n with
           | Some b -> view_Node b.f0 = n
-          /\ is_valid_node self b.f0 /\ UInt64.lt b.f1 (view_PeanoInt self.cnt) /\ (@) self.hashcons_ghost b.f1 = b.f0
+          /\ is_valid_node self b.f0
+          /\ UInt64.lt b.f1 (view_PeanoInt self.cnt) /\ Map.(@) self.hashcons_ghost b.f1 = b.f0
           | None -> true
           end)
-    /\ (forall bm: UInt64.t. match (@) (view_MyHashMap_Bdd_Bdd self.not_memo) bm with
+    /\ (forall bm: UInt64.t. match Map.(@) (view_MyHashMap_Bdd_Bdd self.not_memo) bm with
           | None -> true
-          | Some n -> let b = { f0 = (@) self.hashcons_ghost bm; f1 = bm } in is_valid_bdd self n
+          | Some n -> let b = { f0 = Map.(@) self.hashcons_ghost bm; f1 = bm } in is_valid_bdd self n
           /\ is_valid_bdd self b
           /\ (forall v: Map.map UInt64.t bool. interp n v = (not interp b v)) /\ leastvar b <= leastvar n
           end)
-    /\ (forall abm: tup2_u64_u64. match (@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.and_memo) abm with
+    /\ (forall abm: tup2_u64_u64. match Map.(@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.and_memo) abm with
         | None -> true
-        | Some n -> let a = { f0 = (@) self.hashcons_ghost abm.f0'1;
-                              f1 = abm.f0'1 } in let b = { f0 = (@) self.hashcons_ghost abm.f1'1;
+        | Some n -> let a = { f0 = Map.(@) self.hashcons_ghost abm.f0'1;
+                              f1 = abm.f0'1 } in let b = { f0 = Map.(@) self.hashcons_ghost abm.f1'1;
                                                            f1 = abm.f1'1 } in is_valid_bdd self n
         /\ is_valid_bdd self a
         /\ is_valid_bdd self b
@@ -977,11 +980,11 @@ module M_impl_Context__set_irrelevent_var (* Context<'arena> *)
       end
 end
 module M_impl_Context_0__and (* Context<'arena> *)
-  use creusot.int.UInt64
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
-  use map.Map
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use map.Map as Map
 
   type t_Node = False' | True' | If UInt64.t t_Bdd t_Bdd
   with t_Bdd = { f0: t_Node; f1: UInt64.t }
@@ -1030,8 +1033,8 @@ module M_impl_Context_0__and (* Context<'arena> *)
 
   let get_tup2_Bdd_Bdd (self: t_MyHashMap_tup2_Bdd_Bdd_Bdd) (key: tup2_Bdd_Bdd) (return (x: t_Option_ref_Bdd)) = any
     [ return (result: t_Option_ref_Bdd) -> {[@stop_split] [@expl:get ensures] match result with
-        | Some v -> (@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self) (deep_model_ref_tup2_Bdd_Bdd key) = Some'0 v
-        | None -> (@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self) (deep_model_ref_tup2_Bdd_Bdd key) = None'0
+        | Some v -> Map.(@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self) (deep_model_ref_tup2_Bdd_Bdd key) = Some'0 v
+        | None -> Map.(@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self) (deep_model_ref_tup2_Bdd_Bdd key) = None'0
         end}
       (! return {result}) ]
 
@@ -1052,7 +1055,7 @@ module M_impl_Context_0__and (* Context<'arena> *)
   meta "rewrite_def" function view_Node
 
   predicate is_valid_bdd (self: t_Context) (b: t_Bdd) =
-    (@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some'0 b
+    Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some'0 b
 
   constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
 
@@ -1081,25 +1084,26 @@ module M_impl_Context_0__and (* Context<'arena> *)
     match self with
       | {f0 = True'; f1 = _} -> true
       | {f0 = False'; f1 = _} -> false
-      | {f0 = If v childt childf; f1 = _} -> if (@) vars v then interp childt vars else interp childf vars
+      | {f0 = If v childt childf; f1 = _} -> if Map.(@) vars v then interp childt vars else interp childf vars
       end
 
   predicate invariant_Context [@inline:trivial] (self: t_Context) =
-    (forall n: t_NodeLog. match (@) (view_MyHashMap_Node_Bdd self.hashcons) n with
+    (forall n: t_NodeLog. match Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) n with
           | Some'0 b -> view_Node b.f0 = n
-          /\ is_valid_node self b.f0 /\ UInt64.lt b.f1 (view_PeanoInt self.cnt) /\ (@) self.hashcons_ghost b.f1 = b.f0
+          /\ is_valid_node self b.f0
+          /\ UInt64.lt b.f1 (view_PeanoInt self.cnt) /\ Map.(@) self.hashcons_ghost b.f1 = b.f0
           | None'0 -> true
           end)
-    /\ (forall bm: UInt64.t. match (@) (view_MyHashMap_Bdd_Bdd self.not_memo) bm with
+    /\ (forall bm: UInt64.t. match Map.(@) (view_MyHashMap_Bdd_Bdd self.not_memo) bm with
           | None'0 -> true
-          | Some'0 n -> let b = { f0 = (@) self.hashcons_ghost bm; f1 = bm } in is_valid_bdd self n
+          | Some'0 n -> let b = { f0 = Map.(@) self.hashcons_ghost bm; f1 = bm } in is_valid_bdd self n
           /\ is_valid_bdd self b
           /\ (forall v: Map.map UInt64.t bool. interp n v = (not interp b v)) /\ leastvar b <= leastvar n
           end)
-    /\ (forall abm: tup2_u64_u64. match (@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.and_memo) abm with
+    /\ (forall abm: tup2_u64_u64. match Map.(@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.and_memo) abm with
         | None'0 -> true
-        | Some'0 n -> let a = { f0 = (@) self.hashcons_ghost abm.f0'2;
-                                f1 = abm.f0'2 } in let b = { f0 = (@) self.hashcons_ghost abm.f1'2;
+        | Some'0 n -> let a = { f0 = Map.(@) self.hashcons_ghost abm.f0'2;
+                                f1 = abm.f0'2 } in let b = { f0 = Map.(@) self.hashcons_ghost abm.f1'2;
                                                              f1 = abm.f1'2 } in is_valid_bdd self n
         /\ is_valid_bdd self a
         /\ is_valid_bdd self b
@@ -1165,8 +1169,8 @@ module M_impl_Context_0__and (* Context<'arena> *)
 
   predicate grows (self: MutBorrow.t t_Context) =
     UInt64.le (view_PeanoInt self.current.cnt) (view_PeanoInt self.final.cnt)
-    /\ (forall n: t_NodeLog. match (@) (view_MyHashMap_Node_Bdd self.current.hashcons) n with
-        | Some'0 b -> (@) (view_MyHashMap_Node_Bdd self.final.hashcons) n = Some'0 b
+    /\ (forall n: t_NodeLog. match Map.(@) (view_MyHashMap_Node_Bdd self.current.hashcons) n with
+        | Some'0 b -> Map.(@) (view_MyHashMap_Node_Bdd self.final.hashcons) n = Some'0 b
         | None'0 -> true
         end)
 
@@ -1191,7 +1195,7 @@ module M_impl_Context_0__and (* Context<'arena> *)
     [ return (result: t_Bdd) -> {[@stop_split] [@expl:node ensures] ([@stop_split] [@expl:node ensures #0] grows self)
       /\ ([@stop_split] [@expl:node ensures #1] is_valid_bdd self.final result)
       /\ ([@stop_split] [@expl:node ensures #2] forall v: Map.map UInt64.t bool. interp result v
-          = (if (@) v x then interp childt v else interp childf v))
+          = (if Map.(@) v x then interp childt v else interp childf v))
       /\ ([@stop_split] [@expl:node ensures #3] UInt64.t'int x <= leastvar result)}
       (! return {result}) ]
 
@@ -1208,11 +1212,11 @@ module M_impl_Context_0__and (* Context<'arena> *)
   let add_tup2_Bdd_Bdd (self: MutBorrow.t t_MyHashMap_tup2_Bdd_Bdd_Bdd) (key: tup2_Bdd_Bdd) (val': t_Bdd)
     (return (x: ())) = any
     [ return (result: ()) ->
-    {[@stop_split] [@expl:add ensures] forall i: tup2_u64_u64. (@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.final) i
+    {[@stop_split] [@expl:add ensures] forall i: tup2_u64_u64. Map.(@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.final) i
         = (if i = deep_model_tup2_Bdd_Bdd key then
           Some'0 val'
         else
-          (@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.current) i
+          Map.(@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.current) i
         )}
       (! return {result}) ]
 
@@ -1418,11 +1422,11 @@ module M_impl_Context_0__and (* Context<'arena> *)
       (! return {result}) ]
 end
 module M_impl_Context_0__false (* Context<'arena> *)
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
-  use creusot.int.UInt64
-  use map.Map
-  use int.Int
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt64 as UInt64
+  use import int.Int as Int
+  use map.Map as Map
 
   type t_Bdd = { f0: t_Node; f1: UInt64.t }
   with t_Node = False' | True' | If UInt64.t t_Bdd t_Bdd
@@ -1462,7 +1466,7 @@ module M_impl_Context_0__false (* Context<'arena> *)
   meta "rewrite_def" function view_Node
 
   predicate is_valid_bdd (self: t_Context) (b: t_Bdd) =
-    (@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some b
+    Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some b
 
   constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
 
@@ -1491,7 +1495,7 @@ module M_impl_Context_0__false (* Context<'arena> *)
     match self with
       | {f0 = True'; f1 = _} -> true
       | {f0 = False'; f1 = _} -> false
-      | {f0 = If v childt childf; f1 = _} -> if (@) vars v then interp childt vars else interp childf vars
+      | {f0 = If v childt childf; f1 = _} -> if Map.(@) vars v then interp childt vars else interp childf vars
       end
 
   type tup2_u64_u64 = { f0'1: UInt64.t; f1'1: UInt64.t }
@@ -1499,21 +1503,22 @@ module M_impl_Context_0__false (* Context<'arena> *)
   function view_MyHashMap_tup2_Bdd_Bdd_Bdd (self: t_MyHashMap_tup2_Bdd_Bdd_Bdd) : Map.map tup2_u64_u64 t_Option_Bdd
 
   predicate invariant_Context [@inline:trivial] (self: t_Context) =
-    (forall n: t_NodeLog. match (@) (view_MyHashMap_Node_Bdd self.hashcons) n with
+    (forall n: t_NodeLog. match Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) n with
           | Some b -> view_Node b.f0 = n
-          /\ is_valid_node self b.f0 /\ UInt64.lt b.f1 (view_PeanoInt self.cnt) /\ (@) self.hashcons_ghost b.f1 = b.f0
+          /\ is_valid_node self b.f0
+          /\ UInt64.lt b.f1 (view_PeanoInt self.cnt) /\ Map.(@) self.hashcons_ghost b.f1 = b.f0
           | None -> true
           end)
-    /\ (forall bm: UInt64.t. match (@) (view_MyHashMap_Bdd_Bdd self.not_memo) bm with
+    /\ (forall bm: UInt64.t. match Map.(@) (view_MyHashMap_Bdd_Bdd self.not_memo) bm with
           | None -> true
-          | Some n -> let b = { f0 = (@) self.hashcons_ghost bm; f1 = bm } in is_valid_bdd self n
+          | Some n -> let b = { f0 = Map.(@) self.hashcons_ghost bm; f1 = bm } in is_valid_bdd self n
           /\ is_valid_bdd self b
           /\ (forall v: Map.map UInt64.t bool. interp n v = (not interp b v)) /\ leastvar b <= leastvar n
           end)
-    /\ (forall abm: tup2_u64_u64. match (@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.and_memo) abm with
+    /\ (forall abm: tup2_u64_u64. match Map.(@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.and_memo) abm with
         | None -> true
-        | Some n -> let a = { f0 = (@) self.hashcons_ghost abm.f0'1;
-                              f1 = abm.f0'1 } in let b = { f0 = (@) self.hashcons_ghost abm.f1'1;
+        | Some n -> let a = { f0 = Map.(@) self.hashcons_ghost abm.f0'1;
+                              f1 = abm.f0'1 } in let b = { f0 = Map.(@) self.hashcons_ghost abm.f1'1;
                                                            f1 = abm.f1'1 } in is_valid_bdd self n
         /\ is_valid_bdd self a
         /\ is_valid_bdd self b
@@ -1538,8 +1543,8 @@ module M_impl_Context_0__false (* Context<'arena> *)
 
   predicate grows (self: MutBorrow.t t_Context) =
     UInt64.le (view_PeanoInt self.current.cnt) (view_PeanoInt self.final.cnt)
-    /\ (forall n: t_NodeLog. match (@) (view_MyHashMap_Node_Bdd self.current.hashcons) n with
-        | Some b -> (@) (view_MyHashMap_Node_Bdd self.final.hashcons) n = Some b
+    /\ (forall n: t_NodeLog. match Map.(@) (view_MyHashMap_Node_Bdd self.current.hashcons) n with
+        | Some b -> Map.(@) (view_MyHashMap_Node_Bdd self.final.hashcons) n = Some b
         | None -> true
         end)
 
@@ -1587,11 +1592,11 @@ module M_impl_Context_0__false (* Context<'arena> *)
       (! return {result}) ]
 end
 module M_impl_Context_0__hashcons (* Context<'arena> *)
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
-  use creusot.int.UInt64
-  use map.Map
-  use int.Int
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt64 as UInt64
+  use map.Map as Map
+  use import int.Int as Int
 
   type t_MyHashMap_Node_Bdd
 
@@ -1634,8 +1639,8 @@ module M_impl_Context_0__hashcons (* Context<'arena> *)
 
   let get_Node (self: t_MyHashMap_Node_Bdd) (key: t_Node) (return (x: t_Option_ref_Bdd)) = any
     [ return (result: t_Option_ref_Bdd) -> {[@stop_split] [@expl:get ensures] match result with
-        | Some v -> (@) (view_MyHashMap_Node_Bdd self) (deep_model_ref_Node key) = Some'0 v
-        | None -> (@) (view_MyHashMap_Node_Bdd self) (deep_model_ref_Node key) = None'0
+        | Some v -> Map.(@) (view_MyHashMap_Node_Bdd self) (deep_model_ref_Node key) = Some'0 v
+        | None -> Map.(@) (view_MyHashMap_Node_Bdd self) (deep_model_ref_Node key) = None'0
         end}
       (! return {result}) ]
 
@@ -1649,8 +1654,8 @@ module M_impl_Context_0__hashcons (* Context<'arena> *)
 
   let add_Node (self: MutBorrow.t t_MyHashMap_Node_Bdd) (key: t_Node) (val': t_Bdd) (return (x: ())) = any
     [ return (result: ()) ->
-    {[@stop_split] [@expl:add ensures] forall i: t_NodeLog. (@) (view_MyHashMap_Node_Bdd self.final) i
-        = (if i = deep_model_Node key then Some'0 val' else (@) (view_MyHashMap_Node_Bdd self.current) i)}
+    {[@stop_split] [@expl:add ensures] forall i: t_NodeLog. Map.(@) (view_MyHashMap_Node_Bdd self.final) i
+        = (if i = deep_model_Node key then Some'0 val' else Map.(@) (view_MyHashMap_Node_Bdd self.current) i)}
       (! return {result}) ]
 
   let incr (self: t_PeanoInt) (return (x: t_PeanoInt)) = any
@@ -1663,7 +1668,7 @@ module M_impl_Context_0__hashcons (* Context<'arena> *)
   meta "rewrite_def" function view_Node
 
   predicate is_valid_bdd (self: t_Context) (b: t_Bdd) =
-    (@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some'0 b
+    Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some'0 b
 
   constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
 
@@ -1692,7 +1697,7 @@ module M_impl_Context_0__hashcons (* Context<'arena> *)
     match self with
       | {f0 = True'; f1 = _} -> true
       | {f0 = False'; f1 = _} -> false
-      | {f0 = If v childt childf; f1 = _} -> if (@) vars v then interp childt vars else interp childf vars
+      | {f0 = If v childt childf; f1 = _} -> if Map.(@) vars v then interp childt vars else interp childf vars
       end
 
   type tup2_u64_u64 = { f0'1: UInt64.t; f1'1: UInt64.t }
@@ -1700,21 +1705,22 @@ module M_impl_Context_0__hashcons (* Context<'arena> *)
   function view_MyHashMap_tup2_Bdd_Bdd_Bdd (self: t_MyHashMap_tup2_Bdd_Bdd_Bdd) : Map.map tup2_u64_u64 t_Option_Bdd
 
   predicate invariant_Context [@inline:trivial] (self: t_Context) =
-    (forall n: t_NodeLog. match (@) (view_MyHashMap_Node_Bdd self.hashcons) n with
+    (forall n: t_NodeLog. match Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) n with
           | Some'0 b -> view_Node b.f0 = n
-          /\ is_valid_node self b.f0 /\ UInt64.lt b.f1 (view_PeanoInt self.cnt) /\ (@) self.hashcons_ghost b.f1 = b.f0
+          /\ is_valid_node self b.f0
+          /\ UInt64.lt b.f1 (view_PeanoInt self.cnt) /\ Map.(@) self.hashcons_ghost b.f1 = b.f0
           | None'0 -> true
           end)
-    /\ (forall bm: UInt64.t. match (@) (view_MyHashMap_Bdd_Bdd self.not_memo) bm with
+    /\ (forall bm: UInt64.t. match Map.(@) (view_MyHashMap_Bdd_Bdd self.not_memo) bm with
           | None'0 -> true
-          | Some'0 n -> let b = { f0 = (@) self.hashcons_ghost bm; f1 = bm } in is_valid_bdd self n
+          | Some'0 n -> let b = { f0 = Map.(@) self.hashcons_ghost bm; f1 = bm } in is_valid_bdd self n
           /\ is_valid_bdd self b
           /\ (forall v: Map.map UInt64.t bool. interp n v = (not interp b v)) /\ leastvar b <= leastvar n
           end)
-    /\ (forall abm: tup2_u64_u64. match (@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.and_memo) abm with
+    /\ (forall abm: tup2_u64_u64. match Map.(@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.and_memo) abm with
         | None'0 -> true
-        | Some'0 n -> let a = { f0 = (@) self.hashcons_ghost abm.f0'1;
-                                f1 = abm.f0'1 } in let b = { f0 = (@) self.hashcons_ghost abm.f1'1;
+        | Some'0 n -> let a = { f0 = Map.(@) self.hashcons_ghost abm.f0'1;
+                                f1 = abm.f0'1 } in let b = { f0 = Map.(@) self.hashcons_ghost abm.f1'1;
                                                              f1 = abm.f1'1 } in is_valid_bdd self n
         /\ is_valid_bdd self a
         /\ is_valid_bdd self b
@@ -1751,8 +1757,8 @@ module M_impl_Context_0__hashcons (* Context<'arena> *)
 
   predicate grows (self: MutBorrow.t t_Context) =
     UInt64.le (view_PeanoInt self.current.cnt) (view_PeanoInt self.final.cnt)
-    /\ (forall n: t_NodeLog. match (@) (view_MyHashMap_Node_Bdd self.current.hashcons) n with
-        | Some'0 b -> (@) (view_MyHashMap_Node_Bdd self.final.hashcons) n = Some'0 b
+    /\ (forall n: t_NodeLog. match Map.(@) (view_MyHashMap_Node_Bdd self.current.hashcons) n with
+        | Some'0 b -> Map.(@) (view_MyHashMap_Node_Bdd self.final.hashcons) n = Some'0 b
         | None'0 -> true
         end)
 
@@ -1811,11 +1817,11 @@ module M_impl_Context_0__hashcons (* Context<'arena> *)
       (! return {result}) ]
 end
 module M_impl_Context_0__new (* Context<'arena> *)
-  use creusot.prelude.Any
-  use creusot.int.UInt64
-  use map.Const
-  use map.Map
-  use int.Int
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt64 as UInt64
+  use map.Const as Const
+  use map.Map as Map
+  use import int.Int as Int
 
   type t_MyHashMap_Node_Bdd
 
@@ -1880,7 +1886,7 @@ module M_impl_Context_0__new (* Context<'arena> *)
   meta "rewrite_def" function view_Node
 
   predicate is_valid_bdd (self: t_Context) (b: t_Bdd) =
-    (@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some b
+    Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some b
 
   constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
 
@@ -1907,25 +1913,26 @@ module M_impl_Context_0__new (* Context<'arena> *)
     match self with
       | {f0 = True''0; f1 = _} -> true
       | {f0 = False''0; f1 = _} -> false
-      | {f0 = If'0 v childt childf; f1 = _} -> if (@) vars v then interp childt vars else interp childf vars
+      | {f0 = If'0 v childt childf; f1 = _} -> if Map.(@) vars v then interp childt vars else interp childf vars
       end
 
   predicate invariant_Context [@inline:trivial] (self: t_Context) =
-    (forall n: t_NodeLog. match (@) (view_MyHashMap_Node_Bdd self.hashcons) n with
+    (forall n: t_NodeLog. match Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) n with
           | Some b -> view_Node b.f0 = n
-          /\ is_valid_node self b.f0 /\ UInt64.lt b.f1 (view_PeanoInt self.cnt) /\ (@) self.hashcons_ghost b.f1 = b.f0
+          /\ is_valid_node self b.f0
+          /\ UInt64.lt b.f1 (view_PeanoInt self.cnt) /\ Map.(@) self.hashcons_ghost b.f1 = b.f0
           | None -> true
           end)
-    /\ (forall bm: UInt64.t. match (@) (view_MyHashMap_Bdd_Bdd self.not_memo) bm with
+    /\ (forall bm: UInt64.t. match Map.(@) (view_MyHashMap_Bdd_Bdd self.not_memo) bm with
           | None -> true
-          | Some n -> let b = { f0 = (@) self.hashcons_ghost bm; f1 = bm } in is_valid_bdd self n
+          | Some n -> let b = { f0 = Map.(@) self.hashcons_ghost bm; f1 = bm } in is_valid_bdd self n
           /\ is_valid_bdd self b
           /\ (forall v: Map.map UInt64.t bool. interp n v = (not interp b v)) /\ leastvar b <= leastvar n
           end)
-    /\ (forall abm: tup2_u64_u64. match (@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.and_memo) abm with
+    /\ (forall abm: tup2_u64_u64. match Map.(@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.and_memo) abm with
         | None -> true
-        | Some n -> let a = { f0 = (@) self.hashcons_ghost abm.f0'0;
-                              f1 = abm.f0'0 } in let b = { f0 = (@) self.hashcons_ghost abm.f1'0;
+        | Some n -> let a = { f0 = Map.(@) self.hashcons_ghost abm.f0'0;
+                              f1 = abm.f0'0 } in let b = { f0 = Map.(@) self.hashcons_ghost abm.f1'0;
                                                            f1 = abm.f1'0 } in is_valid_bdd self n
         /\ is_valid_bdd self a
         /\ is_valid_bdd self b
@@ -1968,11 +1975,11 @@ module M_impl_Context_0__new (* Context<'arena> *)
       (! return {result}) ]
 end
 module M_impl_Context_0__node (* Context<'arena> *)
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
-  use creusot.int.UInt64
-  use map.Map
-  use int.Int
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt64 as UInt64
+  use import int.Int as Int
+  use map.Map as Map
 
   type t_Node = False' | True' | If UInt64.t t_Bdd t_Bdd
   with t_Bdd = { f0: t_Node; f1: UInt64.t }
@@ -2024,7 +2031,7 @@ module M_impl_Context_0__node (* Context<'arena> *)
   meta "rewrite_def" function view_Node
 
   predicate is_valid_bdd (self: t_Context) (b: t_Bdd) =
-    (@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some b
+    Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some b
 
   constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
 
@@ -2053,7 +2060,7 @@ module M_impl_Context_0__node (* Context<'arena> *)
     match self with
       | {f0 = True'; f1 = _} -> true
       | {f0 = False'; f1 = _} -> false
-      | {f0 = If v childt childf; f1 = _} -> if (@) vars v then interp childt vars else interp childf vars
+      | {f0 = If v childt childf; f1 = _} -> if Map.(@) vars v then interp childt vars else interp childf vars
       end
 
   type tup2_u64_u64 = { f0'1: UInt64.t; f1'1: UInt64.t }
@@ -2061,21 +2068,22 @@ module M_impl_Context_0__node (* Context<'arena> *)
   function view_MyHashMap_tup2_Bdd_Bdd_Bdd (self: t_MyHashMap_tup2_Bdd_Bdd_Bdd) : Map.map tup2_u64_u64 t_Option_Bdd
 
   predicate invariant_Context [@inline:trivial] (self: t_Context) =
-    (forall n: t_NodeLog. match (@) (view_MyHashMap_Node_Bdd self.hashcons) n with
+    (forall n: t_NodeLog. match Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) n with
           | Some b -> view_Node b.f0 = n
-          /\ is_valid_node self b.f0 /\ UInt64.lt b.f1 (view_PeanoInt self.cnt) /\ (@) self.hashcons_ghost b.f1 = b.f0
+          /\ is_valid_node self b.f0
+          /\ UInt64.lt b.f1 (view_PeanoInt self.cnt) /\ Map.(@) self.hashcons_ghost b.f1 = b.f0
           | None -> true
           end)
-    /\ (forall bm: UInt64.t. match (@) (view_MyHashMap_Bdd_Bdd self.not_memo) bm with
+    /\ (forall bm: UInt64.t. match Map.(@) (view_MyHashMap_Bdd_Bdd self.not_memo) bm with
           | None -> true
-          | Some n -> let b = { f0 = (@) self.hashcons_ghost bm; f1 = bm } in is_valid_bdd self n
+          | Some n -> let b = { f0 = Map.(@) self.hashcons_ghost bm; f1 = bm } in is_valid_bdd self n
           /\ is_valid_bdd self b
           /\ (forall v: Map.map UInt64.t bool. interp n v = (not interp b v)) /\ leastvar b <= leastvar n
           end)
-    /\ (forall abm: tup2_u64_u64. match (@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.and_memo) abm with
+    /\ (forall abm: tup2_u64_u64. match Map.(@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.and_memo) abm with
         | None -> true
-        | Some n -> let a = { f0 = (@) self.hashcons_ghost abm.f0'1;
-                              f1 = abm.f0'1 } in let b = { f0 = (@) self.hashcons_ghost abm.f1'1;
+        | Some n -> let a = { f0 = Map.(@) self.hashcons_ghost abm.f0'1;
+                              f1 = abm.f0'1 } in let b = { f0 = Map.(@) self.hashcons_ghost abm.f1'1;
                                                            f1 = abm.f1'1 } in is_valid_bdd self n
         /\ is_valid_bdd self a
         /\ is_valid_bdd self b
@@ -2104,8 +2112,8 @@ module M_impl_Context_0__node (* Context<'arena> *)
 
   predicate grows (self: MutBorrow.t t_Context) =
     UInt64.le (view_PeanoInt self.current.cnt) (view_PeanoInt self.final.cnt)
-    /\ (forall n: t_NodeLog. match (@) (view_MyHashMap_Node_Bdd self.current.hashcons) n with
-        | Some b -> (@) (view_MyHashMap_Node_Bdd self.final.hashcons) n = Some b
+    /\ (forall n: t_NodeLog. match Map.(@) (view_MyHashMap_Node_Bdd self.current.hashcons) n with
+        | Some b -> Map.(@) (view_MyHashMap_Node_Bdd self.final.hashcons) n = Some b
         | None -> true
         end)
 
@@ -2159,16 +2167,16 @@ module M_impl_Context_0__node (* Context<'arena> *)
     [ return (result: t_Bdd) -> {[@stop_split] [@expl:node ensures] ([@stop_split] [@expl:node ensures #0] grows self)
       /\ ([@stop_split] [@expl:node ensures #1] is_valid_bdd self.final result)
       /\ ([@stop_split] [@expl:node ensures #2] forall v: Map.map UInt64.t bool. interp result v
-          = (if (@) v x then interp childt v else interp childf v))
+          = (if Map.(@) v x then interp childt v else interp childf v))
       /\ ([@stop_split] [@expl:node ensures #3] UInt64.t'int x <= leastvar result)}
       (! return {result}) ]
 end
 module M_impl_Context_0__not (* Context<'arena> *)
-  use creusot.int.UInt64
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
-  use map.Map
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use map.Map as Map
 
   type t_MyHashMap_Bdd_Bdd
 
@@ -2207,8 +2215,8 @@ module M_impl_Context_0__not (* Context<'arena> *)
 
   let get_Bdd (self: t_MyHashMap_Bdd_Bdd) (key: t_Bdd) (return (x: t_Option_ref_Bdd)) = any
     [ return (result: t_Option_ref_Bdd) -> {[@stop_split] [@expl:get ensures] match result with
-        | Some v -> (@) (view_MyHashMap_Bdd_Bdd self) (deep_model_ref_Bdd key) = Some'0 v
-        | None -> (@) (view_MyHashMap_Bdd_Bdd self) (deep_model_ref_Bdd key) = None'0
+        | Some v -> Map.(@) (view_MyHashMap_Bdd_Bdd self) (deep_model_ref_Bdd key) = Some'0 v
+        | None -> Map.(@) (view_MyHashMap_Bdd_Bdd self) (deep_model_ref_Bdd key) = None'0
         end}
       (! return {result}) ]
 
@@ -2235,7 +2243,7 @@ module M_impl_Context_0__not (* Context<'arena> *)
   meta "rewrite_def" function view_Node
 
   predicate is_valid_bdd (self: t_Context) (b: t_Bdd) =
-    (@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some'0 b
+    Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some'0 b
 
   constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
 
@@ -2262,7 +2270,7 @@ module M_impl_Context_0__not (* Context<'arena> *)
     match self with
       | {f0 = True'; f1 = _} -> true
       | {f0 = False'; f1 = _} -> false
-      | {f0 = If v childt childf; f1 = _} -> if (@) vars v then interp childt vars else interp childf vars
+      | {f0 = If v childt childf; f1 = _} -> if Map.(@) vars v then interp childt vars else interp childf vars
       end
 
   type tup2_u64_u64 = { f0'1: UInt64.t; f1'1: UInt64.t }
@@ -2270,21 +2278,22 @@ module M_impl_Context_0__not (* Context<'arena> *)
   function view_MyHashMap_tup2_Bdd_Bdd_Bdd (self: t_MyHashMap_tup2_Bdd_Bdd_Bdd) : Map.map tup2_u64_u64 t_Option_Bdd
 
   predicate invariant_Context [@inline:trivial] (self: t_Context) =
-    (forall n: t_NodeLog. match (@) (view_MyHashMap_Node_Bdd self.hashcons) n with
+    (forall n: t_NodeLog. match Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) n with
           | Some'0 b -> view_Node b.f0 = n
-          /\ is_valid_node self b.f0 /\ UInt64.lt b.f1 (view_PeanoInt self.cnt) /\ (@) self.hashcons_ghost b.f1 = b.f0
+          /\ is_valid_node self b.f0
+          /\ UInt64.lt b.f1 (view_PeanoInt self.cnt) /\ Map.(@) self.hashcons_ghost b.f1 = b.f0
           | None'0 -> true
           end)
-    /\ (forall bm: UInt64.t. match (@) (view_MyHashMap_Bdd_Bdd self.not_memo) bm with
+    /\ (forall bm: UInt64.t. match Map.(@) (view_MyHashMap_Bdd_Bdd self.not_memo) bm with
           | None'0 -> true
-          | Some'0 n -> let b = { f0 = (@) self.hashcons_ghost bm; f1 = bm } in is_valid_bdd self n
+          | Some'0 n -> let b = { f0 = Map.(@) self.hashcons_ghost bm; f1 = bm } in is_valid_bdd self n
           /\ is_valid_bdd self b
           /\ (forall v: Map.map UInt64.t bool. interp n v = (not interp b v)) /\ leastvar b <= leastvar n
           end)
-    /\ (forall abm: tup2_u64_u64. match (@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.and_memo) abm with
+    /\ (forall abm: tup2_u64_u64. match Map.(@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.and_memo) abm with
         | None'0 -> true
-        | Some'0 n -> let a = { f0 = (@) self.hashcons_ghost abm.f0'1;
-                                f1 = abm.f0'1 } in let b = { f0 = (@) self.hashcons_ghost abm.f1'1;
+        | Some'0 n -> let a = { f0 = Map.(@) self.hashcons_ghost abm.f0'1;
+                                f1 = abm.f0'1 } in let b = { f0 = Map.(@) self.hashcons_ghost abm.f1'1;
                                                              f1 = abm.f1'1 } in is_valid_bdd self n
         /\ is_valid_bdd self a
         /\ is_valid_bdd self b
@@ -2321,8 +2330,8 @@ module M_impl_Context_0__not (* Context<'arena> *)
 
   predicate grows (self: MutBorrow.t t_Context) =
     UInt64.le (view_PeanoInt self.current.cnt) (view_PeanoInt self.final.cnt)
-    /\ (forall n: t_NodeLog. match (@) (view_MyHashMap_Node_Bdd self.current.hashcons) n with
-        | Some'0 b -> (@) (view_MyHashMap_Node_Bdd self.final.hashcons) n = Some'0 b
+    /\ (forall n: t_NodeLog. match Map.(@) (view_MyHashMap_Node_Bdd self.current.hashcons) n with
+        | Some'0 b -> Map.(@) (view_MyHashMap_Node_Bdd self.final.hashcons) n = Some'0 b
         | None'0 -> true
         end)
 
@@ -2345,7 +2354,7 @@ module M_impl_Context_0__not (* Context<'arena> *)
     [ return (result: t_Bdd) -> {[@stop_split] [@expl:node ensures] ([@stop_split] [@expl:node ensures #0] grows self)
       /\ ([@stop_split] [@expl:node ensures #1] is_valid_bdd self.final result)
       /\ ([@stop_split] [@expl:node ensures #2] forall v: Map.map UInt64.t bool. interp result v
-          = (if (@) v x then interp childt v else interp childf v))
+          = (if Map.(@) v x then interp childt v else interp childf v))
       /\ ([@stop_split] [@expl:node ensures #3] UInt64.t'int x <= leastvar result)}
       (! return {result}) ]
 
@@ -2370,8 +2379,8 @@ module M_impl_Context_0__not (* Context<'arena> *)
 
   let add_Bdd (self: MutBorrow.t t_MyHashMap_Bdd_Bdd) (key: t_Bdd) (val': t_Bdd) (return (x: ())) = any
     [ return (result: ()) ->
-    {[@stop_split] [@expl:add ensures] forall i: UInt64.t. (@) (view_MyHashMap_Bdd_Bdd self.final) i
-        = (if i = deep_model_Bdd key then Some'0 val' else (@) (view_MyHashMap_Bdd_Bdd self.current) i)}
+    {[@stop_split] [@expl:add ensures] forall i: UInt64.t. Map.(@) (view_MyHashMap_Bdd_Bdd self.final) i
+        = (if i = deep_model_Bdd key then Some'0 val' else Map.(@) (view_MyHashMap_Bdd_Bdd self.current) i)}
       (! return {result}) ]
 
   predicate resolve_refmut_Context [@inline:trivial] (_1: MutBorrow.t t_Context) = _1.final = _1.current
@@ -2495,11 +2504,11 @@ module M_impl_Context_0__not (* Context<'arena> *)
       (! return {result}) ]
 end
 module M_impl_Context_0__true (* Context<'arena> *)
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
-  use creusot.int.UInt64
-  use map.Map
-  use int.Int
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt64 as UInt64
+  use import int.Int as Int
+  use map.Map as Map
 
   type t_Bdd = { f0: t_Node; f1: UInt64.t }
   with t_Node = False' | True' | If UInt64.t t_Bdd t_Bdd
@@ -2539,7 +2548,7 @@ module M_impl_Context_0__true (* Context<'arena> *)
   meta "rewrite_def" function view_Node
 
   predicate is_valid_bdd (self: t_Context) (b: t_Bdd) =
-    (@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some b
+    Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some b
 
   constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
 
@@ -2568,7 +2577,7 @@ module M_impl_Context_0__true (* Context<'arena> *)
     match self with
       | {f0 = True'; f1 = _} -> true
       | {f0 = False'; f1 = _} -> false
-      | {f0 = If v childt childf; f1 = _} -> if (@) vars v then interp childt vars else interp childf vars
+      | {f0 = If v childt childf; f1 = _} -> if Map.(@) vars v then interp childt vars else interp childf vars
       end
 
   type tup2_u64_u64 = { f0'1: UInt64.t; f1'1: UInt64.t }
@@ -2576,21 +2585,22 @@ module M_impl_Context_0__true (* Context<'arena> *)
   function view_MyHashMap_tup2_Bdd_Bdd_Bdd (self: t_MyHashMap_tup2_Bdd_Bdd_Bdd) : Map.map tup2_u64_u64 t_Option_Bdd
 
   predicate invariant_Context [@inline:trivial] (self: t_Context) =
-    (forall n: t_NodeLog. match (@) (view_MyHashMap_Node_Bdd self.hashcons) n with
+    (forall n: t_NodeLog. match Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) n with
           | Some b -> view_Node b.f0 = n
-          /\ is_valid_node self b.f0 /\ UInt64.lt b.f1 (view_PeanoInt self.cnt) /\ (@) self.hashcons_ghost b.f1 = b.f0
+          /\ is_valid_node self b.f0
+          /\ UInt64.lt b.f1 (view_PeanoInt self.cnt) /\ Map.(@) self.hashcons_ghost b.f1 = b.f0
           | None -> true
           end)
-    /\ (forall bm: UInt64.t. match (@) (view_MyHashMap_Bdd_Bdd self.not_memo) bm with
+    /\ (forall bm: UInt64.t. match Map.(@) (view_MyHashMap_Bdd_Bdd self.not_memo) bm with
           | None -> true
-          | Some n -> let b = { f0 = (@) self.hashcons_ghost bm; f1 = bm } in is_valid_bdd self n
+          | Some n -> let b = { f0 = Map.(@) self.hashcons_ghost bm; f1 = bm } in is_valid_bdd self n
           /\ is_valid_bdd self b
           /\ (forall v: Map.map UInt64.t bool. interp n v = (not interp b v)) /\ leastvar b <= leastvar n
           end)
-    /\ (forall abm: tup2_u64_u64. match (@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.and_memo) abm with
+    /\ (forall abm: tup2_u64_u64. match Map.(@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.and_memo) abm with
         | None -> true
-        | Some n -> let a = { f0 = (@) self.hashcons_ghost abm.f0'1;
-                              f1 = abm.f0'1 } in let b = { f0 = (@) self.hashcons_ghost abm.f1'1;
+        | Some n -> let a = { f0 = Map.(@) self.hashcons_ghost abm.f0'1;
+                              f1 = abm.f0'1 } in let b = { f0 = Map.(@) self.hashcons_ghost abm.f1'1;
                                                            f1 = abm.f1'1 } in is_valid_bdd self n
         /\ is_valid_bdd self a
         /\ is_valid_bdd self b
@@ -2615,8 +2625,8 @@ module M_impl_Context_0__true (* Context<'arena> *)
 
   predicate grows (self: MutBorrow.t t_Context) =
     UInt64.le (view_PeanoInt self.current.cnt) (view_PeanoInt self.final.cnt)
-    /\ (forall n: t_NodeLog. match (@) (view_MyHashMap_Node_Bdd self.current.hashcons) n with
-        | Some b -> (@) (view_MyHashMap_Node_Bdd self.final.hashcons) n = Some b
+    /\ (forall n: t_NodeLog. match Map.(@) (view_MyHashMap_Node_Bdd self.current.hashcons) n with
+        | Some b -> Map.(@) (view_MyHashMap_Node_Bdd self.final.hashcons) n = Some b
         | None -> true
         end)
 
@@ -2663,11 +2673,11 @@ module M_impl_Context_0__true (* Context<'arena> *)
       (! return {result}) ]
 end
 module M_impl_Context_0__v (* Context<'arena> *)
-  use creusot.prelude.MutBorrow
-  use creusot.int.UInt64
-  use creusot.prelude.Any
-  use map.Map
-  use int.Int
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use map.Map as Map
 
   type t_Bump
 
@@ -2707,7 +2717,7 @@ module M_impl_Context_0__v (* Context<'arena> *)
   meta "rewrite_def" function view_Node
 
   predicate is_valid_bdd (self: t_Context) (b: t_Bdd) =
-    (@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some b
+    Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) (view_Node b.f0) = Some b
 
   constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
 
@@ -2736,7 +2746,7 @@ module M_impl_Context_0__v (* Context<'arena> *)
     match self with
       | {f0 = True'; f1 = _} -> true
       | {f0 = False'; f1 = _} -> false
-      | {f0 = If v childt childf; f1 = _} -> if (@) vars v then interp childt vars else interp childf vars
+      | {f0 = If v childt childf; f1 = _} -> if Map.(@) vars v then interp childt vars else interp childf vars
       end
 
   type tup2_u64_u64 = { f0'1: UInt64.t; f1'1: UInt64.t }
@@ -2744,21 +2754,22 @@ module M_impl_Context_0__v (* Context<'arena> *)
   function view_MyHashMap_tup2_Bdd_Bdd_Bdd (self: t_MyHashMap_tup2_Bdd_Bdd_Bdd) : Map.map tup2_u64_u64 t_Option_Bdd
 
   predicate invariant_Context [@inline:trivial] (self: t_Context) =
-    (forall n: t_NodeLog. match (@) (view_MyHashMap_Node_Bdd self.hashcons) n with
+    (forall n: t_NodeLog. match Map.(@) (view_MyHashMap_Node_Bdd self.hashcons) n with
           | Some b -> view_Node b.f0 = n
-          /\ is_valid_node self b.f0 /\ UInt64.lt b.f1 (view_PeanoInt self.cnt) /\ (@) self.hashcons_ghost b.f1 = b.f0
+          /\ is_valid_node self b.f0
+          /\ UInt64.lt b.f1 (view_PeanoInt self.cnt) /\ Map.(@) self.hashcons_ghost b.f1 = b.f0
           | None -> true
           end)
-    /\ (forall bm: UInt64.t. match (@) (view_MyHashMap_Bdd_Bdd self.not_memo) bm with
+    /\ (forall bm: UInt64.t. match Map.(@) (view_MyHashMap_Bdd_Bdd self.not_memo) bm with
           | None -> true
-          | Some n -> let b = { f0 = (@) self.hashcons_ghost bm; f1 = bm } in is_valid_bdd self n
+          | Some n -> let b = { f0 = Map.(@) self.hashcons_ghost bm; f1 = bm } in is_valid_bdd self n
           /\ is_valid_bdd self b
           /\ (forall v: Map.map UInt64.t bool. interp n v = (not interp b v)) /\ leastvar b <= leastvar n
           end)
-    /\ (forall abm: tup2_u64_u64. match (@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.and_memo) abm with
+    /\ (forall abm: tup2_u64_u64. match Map.(@) (view_MyHashMap_tup2_Bdd_Bdd_Bdd self.and_memo) abm with
         | None -> true
-        | Some n -> let a = { f0 = (@) self.hashcons_ghost abm.f0'1;
-                              f1 = abm.f0'1 } in let b = { f0 = (@) self.hashcons_ghost abm.f1'1;
+        | Some n -> let a = { f0 = Map.(@) self.hashcons_ghost abm.f0'1;
+                              f1 = abm.f0'1 } in let b = { f0 = Map.(@) self.hashcons_ghost abm.f1'1;
                                                            f1 = abm.f1'1 } in is_valid_bdd self n
         /\ is_valid_bdd self a
         /\ is_valid_bdd self b
@@ -2783,8 +2794,8 @@ module M_impl_Context_0__v (* Context<'arena> *)
 
   predicate grows (self: MutBorrow.t t_Context) =
     UInt64.le (view_PeanoInt self.current.cnt) (view_PeanoInt self.final.cnt)
-    /\ (forall n: t_NodeLog. match (@) (view_MyHashMap_Node_Bdd self.current.hashcons) n with
-        | Some b -> (@) (view_MyHashMap_Node_Bdd self.final.hashcons) n = Some b
+    /\ (forall n: t_NodeLog. match Map.(@) (view_MyHashMap_Node_Bdd self.current.hashcons) n with
+        | Some b -> Map.(@) (view_MyHashMap_Node_Bdd self.final.hashcons) n = Some b
         | None -> true
         end)
 
@@ -2816,7 +2827,7 @@ module M_impl_Context_0__v (* Context<'arena> *)
     [ return (result: t_Bdd) -> {[@stop_split] [@expl:node ensures] ([@stop_split] [@expl:node ensures #0] grows self)
       /\ ([@stop_split] [@expl:node ensures #1] is_valid_bdd self.final result)
       /\ ([@stop_split] [@expl:node ensures #2] forall v: Map.map UInt64.t bool. interp result v
-          = (if (@) v x then interp childt v else interp childf v))
+          = (if Map.(@) v x then interp childt v else interp childf v))
       /\ ([@stop_split] [@expl:node ensures #3] UInt64.t'int x <= leastvar result)}
       (! return {result}) ]
 
@@ -2863,12 +2874,12 @@ module M_impl_Context_0__v (* Context<'arena> *)
     | & _13: MutBorrow.t t_Context = Any.any_l () ])
     [ return (result: t_Bdd) -> {[@stop_split] [@expl:v ensures] ([@stop_split] [@expl:v ensures #0] grows self)
       /\ ([@stop_split] [@expl:v ensures #1] is_valid_bdd self.final result)
-      /\ ([@stop_split] [@expl:v ensures #2] forall v: Map.map UInt64.t bool. interp result v = (@) v x)}
+      /\ ([@stop_split] [@expl:v ensures #2] forall v: Map.map UInt64.t bool. interp result v = Map.(@) v x)}
       (! return {result}) ]
 end
 module M_impl_Eq_for_Bdd__assert_fields_are_eq (* <Bdd<'arena> as std::cmp::Eq> *)
-  use creusot.prelude.Any
-  use creusot.int.UInt64
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt64 as UInt64
 
   type t_Node = False' | True' | If UInt64.t t_Bdd t_Bdd
   with t_Bdd = { f0: t_Node; f1: UInt64.t }
@@ -2881,8 +2892,8 @@ module M_impl_Eq_for_Bdd__assert_fields_are_eq (* <Bdd<'arena> as std::cmp::Eq> 
     [ bb0 = return {_ret} ] [ & _ret: () = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_impl_Eq_for_Node__assert_fields_are_eq (* <Node<'arena> as std::cmp::Eq> *)
-  use creusot.prelude.Any
-  use creusot.int.UInt64
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt64 as UInt64
 
   type t_Bdd = { f0: t_Node; f1: UInt64.t }
   with t_Node = False' | True' | If UInt64.t t_Bdd t_Bdd
@@ -2895,8 +2906,8 @@ module M_impl_Eq_for_Node__assert_fields_are_eq (* <Node<'arena> as std::cmp::Eq
     [ bb0 = return {_ret} ] [ & _ret: () = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_impl_Hash_for_Bdd__hash (* <Bdd<'arena> as hashmap::Hash> *)
-  use creusot.int.UInt64
-  use creusot.prelude.Any
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
 
   type t_Node = False' | True' | If UInt64.t t_Bdd t_Bdd
   with t_Bdd = { f0: t_Node; f1: UInt64.t }
@@ -2925,7 +2936,7 @@ module M_impl_Hash_for_Bdd__hash (* <Bdd<'arena> as hashmap::Hash> *)
       (! return {result}) ]
 end
 module M_impl_Hash_for_Bdd__hash__refines (* <Bdd<'arena> as hashmap::Hash> *)
-  use creusot.int.UInt64
+  use creusot.int.UInt64 as UInt64
 
   type t_Node = False' | True' | If UInt64.t t_Bdd t_Bdd
   with t_Bdd = { f0: t_Node; f1: UInt64.t }
@@ -2954,10 +2965,10 @@ module M_impl_Hash_for_Bdd__hash__refines (* <Bdd<'arena> as hashmap::Hash> *)
         -> UInt64.t'int result = hash_log_Bdd (deep_model_ref_Bdd self)
 end
 module M_impl_Hash_for_Node__hash (* <Node<'arena> as hashmap::Hash> *)
-  use creusot.int.UInt64
-  use creusot.prelude.Any
-  use int.ComputerDivision
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use int.ComputerDivision as ComputerDivision
 
   type t_Bdd = { f0: t_Node; f1: UInt64.t }
   with t_Node = False' | True' | If UInt64.t t_Bdd t_Bdd
@@ -3032,9 +3043,9 @@ module M_impl_Hash_for_Node__hash (* <Node<'arena> as hashmap::Hash> *)
       (! return {result}) ]
 end
 module M_impl_Hash_for_Node__hash__refines (* <Node<'arena> as hashmap::Hash> *)
-  use creusot.int.UInt64
-  use int.ComputerDivision
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use import int.Int as Int
+  use int.ComputerDivision as ComputerDivision
 
   type t_Bdd = { f0: t_Node; f1: UInt64.t }
   with t_Node = False' | True' | If UInt64.t t_Bdd t_Bdd
@@ -3072,11 +3083,15 @@ module M_impl_Hash_for_Node__hash__refines (* <Node<'arena> as hashmap::Hash> *)
         -> UInt64.t'int result = hash_log_Node (deep_model_ref_Node self)
 end
 module M_impl_PartialEq_for_Bdd__eq (* <Bdd<'arena> as std::cmp::PartialEq> *)
-  use creusot.prelude.Any
-  use creusot.int.UInt64
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt64 as UInt64
 
   type t_Node = False' | True' | If UInt64.t t_Bdd t_Bdd
   with t_Bdd = { f0: t_Node; f1: UInt64.t }
+
+  function deep_model_u64 [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_u64
 
   function deep_model_Bdd [@inline:trivial] (self: t_Bdd) : UInt64.t = self.f1
 
@@ -3091,13 +3106,13 @@ module M_impl_PartialEq_for_Bdd__eq (* <Bdd<'arena> as std::cmp::PartialEq> *)
   meta "select_lsinst" "all"
 
   let eq_Bdd (self: t_Bdd) (o: t_Bdd) (return (x: bool)) = (! bb0
-    [ bb0 = s0 [ s0 = [ &_ret <- self.f1 = o.f1 ] s1 | s1 = return {_ret} ] ]
+    [ bb0 = s0 [ s0 = [ &_ret <- deep_model_u64 self.f1 = deep_model_u64 o.f1 ] s1 | s1 = return {_ret} ] ]
     [ & _ret: bool = Any.any_l () | & self: t_Bdd = self | & o: t_Bdd = o ])
     [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result = (view_Bdd self = view_Bdd o)}
       (! return {result}) ]
 end
 module M_impl_PartialEq_for_Bdd__eq__refines (* <Bdd<'arena> as std::cmp::PartialEq> *)
-  use creusot.int.UInt64
+  use creusot.int.UInt64 as UInt64
 
   type t_Node = False' | True' | If UInt64.t t_Bdd t_Bdd
   with t_Bdd = { f0: t_Node; f1: UInt64.t }
@@ -3122,8 +3137,8 @@ module M_impl_PartialEq_for_Bdd__eq__refines (* <Bdd<'arena> as std::cmp::Partia
         -> result = (deep_model_ref_Bdd self = deep_model_ref_Bdd other)
 end
 module M_impl_PartialEq_for_Node__eq (* <Node<'arena> as std::cmp::PartialEq> *)
-  use creusot.int.UInt64
-  use creusot.prelude.Any
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
 
   type t_Bdd = { f0: t_Node; f1: UInt64.t }
   with t_Node = False' | True' | If UInt64.t t_Bdd t_Bdd
@@ -3149,6 +3164,10 @@ module M_impl_PartialEq_for_Node__eq (* <Node<'arena> as std::cmp::PartialEq> *)
   let eq_Bdd (self: t_Bdd) (o: t_Bdd) (return (x: bool)) = any
     [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result = (view_Bdd self = view_Bdd o)}
       (! return {result}) ]
+
+  function deep_model_u64 [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_u64
 
   type t_NodeLog = False''0 | True''0 | If'0 UInt64.t UInt64.t UInt64.t
 
@@ -3189,7 +3208,9 @@ module M_impl_PartialEq_for_Node__eq (* <Node<'arena> as std::cmp::PartialEq> *)
     | bb12 = s0
       [ s0 = eq_Bdd {childt_1} {childt_2} (fun (_x: bool) -> [ &_22 <- _x ] s1)
       | s1 = any [ br0 -> {_22 = false} (! bb19) | br1 -> {_22} (! bb14) ] ]
-    | bb14 = s0 [ s0 = [ &_25 <- v_1 = v_2 ] s1 | s1 = any [ br0 -> {_25 = false} (! bb19) | br1 -> {_25} (! bb15) ] ]
+    | bb14 = s0
+      [ s0 = [ &_25 <- deep_model_u64 v_1 = deep_model_u64 v_2 ] s1
+      | s1 = any [ br0 -> {_25 = false} (! bb19) | br1 -> {_25} (! bb15) ] ]
     | bb15 = s0 [ s0 = [ &_ret <- true ] s1 | s1 = return {_ret} ]
     | bb19 = s0 [ s0 = [ &_ret <- false ] s1 | s1 = return {_ret} ]
     | bb4 = any
@@ -3221,7 +3242,7 @@ module M_impl_PartialEq_for_Node__eq (* <Node<'arena> as std::cmp::PartialEq> *)
       (! return {result}) ]
 end
 module M_impl_PartialEq_for_Node__eq__refines (* <Node<'arena> as std::cmp::PartialEq> *)
-  use creusot.int.UInt64
+  use creusot.int.UInt64 as UInt64
 
   type t_Bdd = { f0: t_Node; f1: UInt64.t }
   with t_Node = False' | True' | If UInt64.t t_Bdd t_Bdd

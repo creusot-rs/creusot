@@ -1,0 +1,56 @@
+use import creusot.prelude.MutBorrow as MutBorrow
+use creusot.float.Float64 as Float64
+use creusot.prelude.Any as Any
+use creusot.float.Float64Logic as Float64Logic
+use real.Real as Real
+use real.FromInt as FromInt
+use real.Truncate as Truncate
+
+function rem_F64Logic (self: Float64Logic.t) (other: Float64Logic.t) : Float64Logic.t
+
+axiom rem_F64Logic_spec:
+  forall self: Float64Logic.t, other: Float64Logic.t [rem_F64Logic self other]. Float64Logic.is_nan self
+      \/ Float64Logic.is_nan other \/ Float64Logic.is_infinite self \/ Float64Logic.is_zero other
+    -> Float64Logic.is_nan (rem_F64Logic self other)
+
+axiom rem_F64Logic_spec'0:
+  forall self: Float64Logic.t, other: Float64Logic.t [rem_F64Logic self other]. Float64Logic.t'isFinite self
+      /\ Float64Logic.is_infinite other -> rem_F64Logic self other = self
+
+axiom rem_F64Logic_spec'1:
+  forall self: Float64Logic.t, other: Float64Logic.t [rem_F64Logic self other]. Float64Logic.t'isFinite self
+      /\ Float64Logic.t'isFinite other /\ not Float64Logic.is_zero other
+    -> Float64Logic.t'isFinite (rem_F64Logic self other)
+    /\ Float64Logic.t'real (rem_F64Logic self other)
+      = Real.(-) (Float64Logic.t'real self) (Real.(*) (Float64Logic.t'real other) (FromInt.from_int (Truncate.truncate (Real.(/) (Float64Logic.t'real self) (Float64Logic.t'real other)))))
+    /\ Float64Logic.is_negative (rem_F64Logic self other) = Float64Logic.is_negative self
+
+let rem_assign_f64 (self: MutBorrow.t Float64.t) (other: Float64.t) (return (x: ())) = any
+  [ return (result: ()) -> {[@stop_split] [@expl:rem_assign ensures] Float64.to_logic self.final
+    = rem_F64Logic (Float64.to_logic self.current) (Float64.to_logic other)}
+    (! return {result}) ]
+
+predicate resolve_refmut_f64 [@inline:trivial] (_1: MutBorrow.t Float64.t) = _1.final = _1.current
+
+meta "rewrite_def" predicate resolve_refmut_f64
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+let extern_spec_RemAssign__ref_f64_f64_rem_assign_body (self_: MutBorrow.t Float64.t) (rhs: Float64.t)
+  (return (x: ())) = (! bb0
+  [ bb0 = s0
+    [ s0 = MutBorrow.borrow_final <Float64.t> {self_.current} {MutBorrow.get_id self_}
+        (fun (_bor: MutBorrow.t Float64.t) -> [ &_6 <- _bor ] [ &self_ <- { self_ with current = _bor.final } ] s1)
+    | s1 = rem_assign_f64 {_6} {rhs} (fun (_x: ()) -> [ &_ret <- _x ] s2)
+    | s2 = -{resolve_refmut_f64 self_}- s3
+    | s3 = return {_ret} ] ]
+  [ & _ret: () = Any.any_l ()
+  | & self_: MutBorrow.t Float64.t = self_
+  | & rhs: Float64.t = rhs
+  | & _6: MutBorrow.t Float64.t = Any.any_l () ])
+  [ return (result: ()) ->
+  {[@stop_split] [@expl:extern_spec_RemAssign__ref_f64_f64_rem_assign_body ensures] Float64.to_logic self_.final
+    = rem_F64Logic (Float64.to_logic self_.current) (Float64.to_logic rhs)}
+    (! return {result}) ]

@@ -1,6 +1,6 @@
 (* logic::fmap::FMap<K, V> *)
 
-use map.Map
+use map.Map as Map
 
 type t_FMap_K_V
 
@@ -14,7 +14,7 @@ type t_Option_V = None | Some t_V
 
 function to_mapping_K (self: t_FMap_K_V) : Map.map t_K t_Option_V
 
-function lookup_K [@inline:trivial] (self: t_FMap_K_V) (k: t_K) : t_Option_V = (@) (to_mapping_K self) k
+function lookup_K [@inline:trivial] (self: t_FMap_K_V) (k: t_K) : t_Option_V = Map.(@) (to_mapping_K self) k
 
 meta "rewrite_def" function lookup_K
 
@@ -24,7 +24,7 @@ axiom filter_map_K_spec:
   forall self: t_FMap_K_V, f: Map.map tup2_K_V t_Option_V [filter_map_K self f]. forall k: t_K [lookup_K (filter_map_K self f) k]. lookup_K (filter_map_K self f) k
       = match lookup_K self k with
         | None -> None
-        | Some v -> (@) f { f0 = k; f1 = v }
+        | Some v -> Map.(@) f { f0 = k; f1 = v }
         end
 
 meta "compute_max_steps" 1000000
@@ -38,8 +38,8 @@ constant p : Map.map tup2_K_V bool
 function filter_K (self: t_FMap_K_V) (p: Map.map tup2_K_V bool) : t_FMap_K_V
 
 goal vc_filter_K:
-  forall f: Map.map tup2_K_V t_Option_V. (forall _0: tup2_K_V. let {f0 = k; f1 = v} = _0 in if (@) p { f0 = k;
-                                                                                                       f1 = v } then
+  forall f: Map.map tup2_K_V t_Option_V. (forall _0: tup2_K_V. let {f0 = k; f1 = v} = _0 in if Map.(@) p { f0 = k;
+                                                                                                           f1 = v } then
           Some v = f _0
         else
           None = f _0
@@ -47,10 +47,10 @@ goal vc_filter_K:
     -> ([@stop_split] [@expl:filter_map ensures] forall k: t_K [lookup_K (filter_map_K self f) k]. lookup_K (filter_map_K self f) k
         = match lookup_K self k with
           | None -> None
-          | Some v -> (@) f { f0 = k; f1 = v }
+          | Some v -> Map.(@) f { f0 = k; f1 = v }
           end)
     -> (let result = filter_map_K self f in [@stop_split] [@expl:filter ensures] forall k: t_K [lookup_K result k]. lookup_K result k
       = match lookup_K self k with
         | None -> None
-        | Some v -> if (@) p { f0 = k; f1 = v } then Some v else None
+        | Some v -> if Map.(@) p { f0 = k; f1 = v } then Some v else None
         end)

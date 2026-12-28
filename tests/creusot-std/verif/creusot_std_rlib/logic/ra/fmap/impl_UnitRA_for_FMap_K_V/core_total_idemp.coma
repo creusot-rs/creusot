@@ -1,6 +1,6 @@
 (* <logic::fmap::FMap<K, V> as logic::ra::UnitRA> *)
 
-use map.Map
+use map.Map as Map
 
 type t_FMap_K_V
 
@@ -16,7 +16,7 @@ type tup2_Option_V_Option_V = { f0: t_Option_V; f1: t_Option_V }
 
 function map_Option_V (self: t_Option_V) (f: Map.map t_V t_Option_V) : t_Option_Option_V = match self with
     | None'0 -> None'1
-    | Some'0 x -> Some'1 ((@) f x)
+    | Some'0 x -> Some'1 (Map.(@) f x)
     end
 
 function op_V (self: t_V) (other: t_V) : t_Option_V
@@ -62,7 +62,7 @@ type t_K
 
 function to_mapping_K (self: t_FMap_K_V) : Map.map t_K t_Option_V
 
-function lookup_K [@inline:trivial] (self: t_FMap_K_V) (k: t_K) : t_Option_V = (@) (to_mapping_K self) k
+function lookup_K [@inline:trivial] (self: t_FMap_K_V) (k: t_K) : t_Option_V = Map.(@) (to_mapping_K self) k
 
 meta "rewrite_def" function lookup_K
 
@@ -75,12 +75,13 @@ axiom merge_K_spec:
                                                                                                                                              f1 = lookup_K m k } with
         | {f0 = None'0; f1 = y} -> lookup_K (merge_K self m f) k = y
         | {f0 = x; f1 = None'0} -> lookup_K (merge_K self m f) k = x
-        | {f0 = Some'0 x; f1 = Some'0 y} -> lookup_K (merge_K self m f) k = Some'0 ((@) f { f0'0 = x; f1'0 = y })
+        | {f0 = Some'0 x; f1 = Some'0 y} -> lookup_K (merge_K self m f) k = Some'0 (Map.(@) f { f0'0 = x; f1'0 = y })
         end
 
 function such_that_V (p: Map.map t_V bool) : t_V
 
-axiom such_that_V_spec: forall p: Map.map t_V bool [such_that_V p]. (exists x: t_V. (@) p x) -> (@) p (such_that_V p)
+axiom such_that_V_spec: forall p: Map.map t_V bool [such_that_V p]. (exists x: t_V. Map.(@) p x)
+    -> Map.(@) p (such_that_V p)
 
 constant any_V: t_V = such_that_V (fun (_0: t_V) -> true)
 
@@ -114,7 +115,7 @@ axiom filter_map_K_spec:
   forall self: t_FMap_K_V, f: Map.map tup2_K_V t_Option_V [filter_map_K self f]. forall k: t_K [lookup_K (filter_map_K self f) k]. lookup_K (filter_map_K self f) k
       = match lookup_K self k with
         | None'0 -> None'0
-        | Some'0 v -> (@) f { f0'1 = k; f1'1 = v }
+        | Some'0 v -> Map.(@) f { f0'1 = k; f1'1 = v }
         end
 
 function core_V (self: t_V) : t_Option_V
@@ -143,8 +144,9 @@ axiom core_idemp_V_spec'0: forall self: t_V. core_V self <> None'0
 
 function such_that_FMap_K_V (p: Map.map t_FMap_K_V bool) : t_FMap_K_V
 
-axiom such_that_FMap_K_V_spec: forall p: Map.map t_FMap_K_V bool [such_that_FMap_K_V p]. (exists x: t_FMap_K_V. (@) p x)
-    -> (@) p (such_that_FMap_K_V p)
+axiom such_that_FMap_K_V_spec:
+  forall p: Map.map t_FMap_K_V bool [such_that_FMap_K_V p]. (exists x: t_FMap_K_V. Map.(@) p x)
+    -> Map.(@) p (such_that_FMap_K_V p)
 
 constant any_FMap_K_V: t_FMap_K_V = such_that_FMap_K_V (fun (_0: t_FMap_K_V) -> true)
 

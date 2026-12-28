@@ -1,6 +1,6 @@
 module M_dumb_nonlinear_arith
-  use creusot.int.UInt64
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use import int.Int as Int
 
   meta "compute_max_steps" 1000000
 
@@ -14,17 +14,25 @@ module M_dumb_nonlinear_arith
     -> ([@stop_split] [@expl:dumb_nonlinear_arith ensures] UInt64.t'int a * UInt64.t'int a <= 1000000)
 end
 module M_impl_Board__available (* Board *)
-  use creusot.int.Int64
-  use creusot.int.UInt64
-  use creusot.prelude.Any
-  use seq.Seq
-  use int.Int
+  use creusot.int.Int64 as Int64
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use seq.Seq as Seq
 
   type t_Point = { x: Int64.t; y: Int64.t }
+
+  function deep_model_isize [@inline:trivial] (self: Int64.t) : int = Int64.to_int self
+
+  meta "rewrite_def" function deep_model_isize
 
   type t_Vec_Vec_usize_Global_Global
 
   type t_Board = { size: UInt64.t; field: t_Vec_Vec_usize_Global_Global }
+
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
 
   type t_Vec_usize_Global
 
@@ -99,24 +107,25 @@ module M_impl_Board__available (* Board *)
   let available (self: t_Board) (p: t_Point) (return (x'0: bool)) = {[@stop_split] [@expl:available requires] wf self}
     (! bb0
     [ bb0 = s0
-      [ s0 = [ &_8 <- Int64.le (0: Int64.t) p.x ] s1 | s1 = any [ br0 -> {_8 = false} (! bb9) | br1 -> {_8} (! bb1) ] ]
+      [ s0 = [ &_8 <- Int.(<=) (deep_model_isize (0: Int64.t)) (deep_model_isize p.x) ] s1
+      | s1 = any [ br0 -> {_8 = false} (! bb9) | br1 -> {_8} (! bb1) ] ]
     | bb1 = s0
       [ s0 = [ &_11 <- UInt64.of_int (Int64.to_int p.x) ] s1
-      | s1 = [ &_10 <- UInt64.lt _11 self.size ] s2
+      | s1 = [ &_10 <- Int.(<) (deep_model_usize _11) (deep_model_usize self.size) ] s2
       | s2 = any [ br0 -> {_10 = false} (! bb9) | br1 -> {_10} (! bb2) ] ]
     | bb2 = s0
-      [ s0 = [ &_14 <- Int64.le (0: Int64.t) p.y ] s1
+      [ s0 = [ &_14 <- Int.(<=) (deep_model_isize (0: Int64.t)) (deep_model_isize p.y) ] s1
       | s1 = any [ br0 -> {_14 = false} (! bb9) | br1 -> {_14} (! bb3) ] ]
     | bb3 = s0
       [ s0 = [ &_17 <- UInt64.of_int (Int64.to_int p.y) ] s1
-      | s1 = [ &_16 <- UInt64.lt _17 self.size ] s2
+      | s1 = [ &_16 <- Int.(<) (deep_model_usize _17) (deep_model_usize self.size) ] s2
       | s2 = any [ br0 -> {_16 = false} (! bb9) | br1 -> {_16} (! bb4) ] ]
     | bb4 = s0
       [ s0 = [ &_25 <- UInt64.of_int (Int64.to_int p.x) ] s1
       | s1 = index_Vec_Vec_usize_Global_Global {self.field} {_25} (fun (_x: t_Vec_usize_Global) -> [ &_23 <- _x ] s2)
       | s2 = [ &_27 <- UInt64.of_int (Int64.to_int p.y) ] s3
       | s3 = index_Vec_usize_Global {_23} {_27} (fun (_x: UInt64.t) -> [ &_21 <- _x ] s4)
-      | s4 = [ &_ret <- _21 = (0: UInt64.t) ] s5
+      | s4 = [ &_ret <- deep_model_usize _21 = deep_model_usize (0: UInt64.t) ] s5
       | s5 = return {_ret} ]
     | bb9 = s0 [ s0 = [ &_ret <- false ] s1 | s1 = return {_ret} ] ]
     [ & _ret: bool = Any.any_l ()
@@ -136,12 +145,12 @@ module M_impl_Board__available (* Board *)
       (! return {result}) ]
 end
 module M_impl_Board__count_degree (* Board *)
-  use creusot.int.UInt64
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
-  use seq.Seq
-  use creusot.int.Int64
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use import int.Int as Int
+  use creusot.prelude.Any as Any
+  use seq.Seq as Seq
+  use creusot.int.Int64 as Int64
 
   type t_Vec_tup2_isize_isize_Global
 
@@ -402,11 +411,11 @@ module M_impl_Board__count_degree (* Board *)
     | & _48: bool = Any.any_l () ]) [ return (result: UInt64.t) -> (! return {result}) ]
 end
 module M_impl_Board__new (* Board *)
-  use creusot.int.UInt64
-  use creusot.prelude.Any
-  use creusot.prelude.MutBorrow
-  use seq.Seq
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use seq.Seq as Seq
 
   type t_Range_usize = { start: UInt64.t; end': UInt64.t }
 
@@ -758,12 +767,12 @@ module M_impl_Board__new (* Board *)
       (! return {result}) ]
 end
 module M_impl_Board__set (* Board *)
-  use creusot.prelude.MutBorrow
-  use creusot.int.Int64
-  use creusot.int.UInt64
-  use creusot.prelude.Any
-  use seq.Seq
-  use int.Int
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.int.Int64 as Int64
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use seq.Seq as Seq
 
   type t_Vec_Vec_usize_Global_Global
 
@@ -910,8 +919,8 @@ module M_impl_Board__set (* Board *)
       (! return {result}) ]
 end
 module M_impl_Clone_for_Point__clone (* <Point as std::clone::Clone> *)
-  use creusot.int.Int64
-  use creusot.prelude.Any
+  use creusot.int.Int64 as Int64
+  use creusot.prelude.Any as Any
 
   type t_Point = { x: Int64.t; y: Int64.t }
 
@@ -945,13 +954,13 @@ module M_impl_Clone_for_Point__clone (* <Point as std::clone::Clone> *)
       (! return {result}) ]
 end
 module M_impl_Point__mov (* Point *)
-  use creusot.int.Int64
-  use creusot.prelude.Any
-  use int.Int
-
-  type tup2_isize_isize = { f0: Int64.t; f1: Int64.t }
+  use creusot.int.Int64 as Int64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
 
   type t_Point = { x: Int64.t; y: Int64.t }
+
+  type tup2_isize_isize = { f0: Int64.t; f1: Int64.t }
 
   meta "compute_max_steps" 1000000
 
@@ -981,12 +990,12 @@ module M_impl_Point__mov (* Point *)
       (! return {result}) ]
 end
 module M_knights_tour
-  use creusot.int.UInt64
-  use creusot.int.Int64
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
-  use seq.Seq
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use creusot.int.Int64 as Int64
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use import int.Int as Int
+  use creusot.prelude.Any as Any
+  use seq.Seq as Seq
 
   type t_Vec_Vec_usize_Global_Global
 
@@ -1493,13 +1502,13 @@ module M_knights_tour
     | & _130: MutBorrow.t t_Board = Any.any_l () ]) [ return (result: t_Option_Board) -> (! return {result}) ]
 end
 module M_min
-  use creusot.prelude.MutBorrow
-  use creusot.int.UInt64
-  use creusot.prelude.Any
-  use seq.Seq
-  use creusot.slice.Slice64
-  use creusot.int.Int64
-  use int.Int
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use import int.Int as Int
+  use creusot.prelude.Any as Any
+  use seq.Seq as Seq
+  use creusot.int.UInt64 as UInt64
+  use creusot.slice.Slice64 as Slice64
+  use creusot.int.Int64 as Int64
 
   type t_Point = { x: Int64.t; y: Int64.t }
 
@@ -1612,6 +1621,10 @@ module M_min
         end}
       any) ]
 
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
+
   predicate resolve_Iter_tup2_usize_Point (_1: t_Iter_tup2_usize_Point)
 
   meta "compute_max_steps" 1000000
@@ -1656,7 +1669,7 @@ module M_min
           | s4 = any [ br0 -> {min = None} (! bb15) | br1 (x0: tup2_usize_Point) -> {min = Some x0} (! bb14) ] ]
         | bb14 = s0
           [ s0 = elim_Some {min} (fun (r0: tup2_usize_Point) -> [ &m <- r0 ] s1)
-          | s1 = [ &_45 <- UInt64.lt x'0.f0 m.f0 ] s2
+          | s1 = [ &_45 <- Int.(<) (deep_model_usize x'0.f0) (deep_model_usize m.f0) ] s2
           | s2 = any [ br0 -> {_45 = false} (! bb4) | br1 -> {_45} (! bb16) ] ]
         | bb16 = s0 [ s0 = [ &_48 <- Some x'0 ] s1 | s1 = [ &min <- _48 ] s2 | s2 = bb4 ]
         | bb15 = s0 [ s0 = [ &_42 <- Some x'0 ] s1 | s1 = [ &min <- _42 ] s2 | s2 = bb4 ] ] ]

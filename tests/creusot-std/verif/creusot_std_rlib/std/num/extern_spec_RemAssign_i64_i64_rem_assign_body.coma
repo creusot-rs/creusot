@@ -1,9 +1,13 @@
-use creusot.int.Int64
-use creusot.prelude.Bool
-use creusot.prelude.Any
-use creusot.prelude.MutBorrow
-use int.ComputerDivision
-use int.Int
+use creusot.int.Int64 as Int64
+use creusot.prelude.Bool as Bool
+use creusot.prelude.Any as Any
+use import creusot.prelude.MutBorrow as MutBorrow
+use import int.Int as Int
+use int.ComputerDivision as ComputerDivision
+
+function deep_model_i64 [@inline:trivial] (self: Int64.t) : int = Int64.to_int self
+
+meta "rewrite_def" function deep_model_i64
 
 predicate resolve_refmut_i64 [@inline:trivial] (_1: MutBorrow.t Int64.t) = _1.final = _1.current
 
@@ -23,10 +27,10 @@ let extern_spec_RemAssign_i64_i64_rem_assign_body (self_: MutBorrow.t Int64.t) (
   (! bb0
   [ bb0 = s0
     [ s0 = [ &_11 <- rhs ] s1
-    | s1 = [ &_12 <- _11 = (0: Int64.t) ] s2
+    | s1 = [ &_12 <- deep_model_i64 _11 = deep_model_i64 (0: Int64.t) ] s2
     | s2 = {[@expl:remainder by zero] not _12} s3
-    | s3 = [ &_13 <- _11 = (-1: Int64.t) ] s4
-    | s4 = [ &_14 <- self_.current = (-9223372036854775808: Int64.t) ] s5
+    | s3 = [ &_13 <- deep_model_i64 _11 = deep_model_i64 (-1: Int64.t) ] s4
+    | s4 = [ &_14 <- deep_model_i64 self_.current = deep_model_i64 (-9223372036854775808: Int64.t) ] s5
     | s5 = [ &_15 <- Bool.bw_and _13 _14 ] s6
     | s6 = {[@expl:Rem overflow] not _15} s7
     | s7 = Int64.rem {self_.current} {_11} (fun (_x: Int64.t) -> [ &self_ <- { self_ with current = _x } ] s8)

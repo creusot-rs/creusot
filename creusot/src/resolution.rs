@@ -185,7 +185,7 @@ pub(crate) enum TraitResolved<'tcx> {
     UnknownFound,
     /// Builtin impl of one of the closure traits
     BuiltinFn,
-    /// Builtin impl of the `Clone` trait (tuple or closure) -- for the `clone` method only
+    /// Builtin impl of the `Clone` trait (tuple, closure or function) -- for the `clone` method only
     BuiltinClone,
     /// Builtin impl of a `dyn` type
     BuiltinDyn,

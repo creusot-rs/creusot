@@ -1,6 +1,7 @@
 module M_test
-  use creusot.int.UInt32
-  use creusot.prelude.Any
+  use creusot.int.UInt32 as UInt32
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
 
   type t_M_u32 = F UInt32.t | G UInt32.t
 
@@ -11,6 +12,10 @@ module M_test
         | _ -> false
         end}
       any) ]
+
+  function deep_model_u32 [@inline:trivial] (self: UInt32.t) : int = UInt32.t'int self
+
+  meta "rewrite_def" function deep_model_u32
 
   let elim_F (_x: t_M_u32) (return (field1: UInt32.t)) = any
     [ _k (field1: UInt32.t) -> {F field1 = _x} (! return {field1})
@@ -28,11 +33,11 @@ module M_test
     [ bb0 = any [ br0 (x0: UInt32.t) -> {o = F x0} (! bb4) | br1 (x0: UInt32.t) -> {o = G x0} (! bb3) ]
     | bb3 = s0
       [ s0 = elim_G {o} (fun (rfield2: UInt32.t) -> [ &field2 <- rfield2 ] s1)
-      | s1 = [ &_ret <- field2 = (0: UInt32.t) ] s2
+      | s1 = [ &_ret <- deep_model_u32 field2 = deep_model_u32 (0: UInt32.t) ] s2
       | s2 = return {_ret} ]
     | bb4 = s0
       [ s0 = elim_F {o} (fun (rfield1: UInt32.t) -> [ &field1 <- rfield1 ] s1)
-      | s1 = [ &_ret <- UInt32.gt field1 (0: UInt32.t) ] s2
+      | s1 = [ &_ret <- Int.(<) (deep_model_u32 (0: UInt32.t)) (deep_model_u32 field1) ] s2
       | s2 = return {_ret} ] ]
     [ & _ret: bool = Any.any_l ()
     | & o: t_M_u32 = o

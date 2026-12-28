@@ -1,7 +1,11 @@
-use creusot.int.UInt16
-use creusot.prelude.Any
-use int.ComputerDivision
-use int.Int
+use creusot.int.UInt16 as UInt16
+use creusot.prelude.Any as Any
+use import int.Int as Int
+use int.ComputerDivision as ComputerDivision
+
+function deep_model_u16 [@inline:trivial] (self: UInt16.t) : int = UInt16.t'int self
+
+meta "rewrite_def" function deep_model_u16
 
 constant const_MIN: UInt16.t = 0: UInt16.t
 
@@ -18,7 +22,7 @@ let extern_spec_Rem_u16_u16_rem_body (self_: UInt16.t) (rhs: UInt16.t) (return (
   (! bb0
   [ bb0 = s0
     [ s0 = [ &_12 <- rhs ] s1
-    | s1 = [ &_13 <- _12 = (0: UInt16.t) ] s2
+    | s1 = [ &_13 <- deep_model_u16 _12 = deep_model_u16 (0: UInt16.t) ] s2
     | s2 = {[@expl:remainder by zero] not _13} s3
     | s3 = UInt16.rem {self_} {_12} (fun (_x: UInt16.t) -> [ &_ret <- _x ] s4)
     | s4 = return {_ret} ] ]

@@ -38,3 +38,30 @@ pub fn arc() {
     // the content of the two arc is not the same, so their pointer have to be different
     proof_assert!(!b2);
 }
+
+// `ptr_eq` compares addresses, and is allowed in ghost code.
+pub fn rc_ptr_eq(a: &Rc<i32>, b: &Rc<i32>) {
+    let eq = ghost!(Rc::ptr_eq(a, b));
+    let (pa, pb) = (Rc::as_ptr(a), Rc::as_ptr(b));
+    proof_assert!(Rc::as_ptr(a) == pa);
+    proof_assert!(*eq == (pa.addr_logic() == pb.addr_logic()));
+}
+
+pub fn arc_ptr_eq(a: &Arc<i32>, b: &Arc<i32>) {
+    let eq = ghost!(Arc::ptr_eq(a, b));
+    let (pa, pb) = (Arc::as_ptr(a), Arc::as_ptr(b));
+    proof_assert!(Arc::as_ptr(a) == pa);
+    proof_assert!(*eq == (pa.addr_logic() == pb.addr_logic()));
+}
+
+// Recursive types through `Rc` and `Arc`
+pub struct RcList(pub Option<Rc<RcList>>);
+pub struct ArcList(pub Option<Arc<ArcList>>);
+
+pub fn rc_list(l: RcList) -> RcList {
+    RcList(Some(Rc::new(l)))
+}
+
+pub fn arc_list(l: ArcList) -> ArcList {
+    ArcList(Some(Arc::new(l)))
+}

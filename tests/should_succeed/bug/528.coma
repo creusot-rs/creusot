@@ -1,11 +1,15 @@
 module M_neq
-  use creusot.prelude.Any
+  use creusot.prelude.Any as Any
+
+  predicate deep_model_bool [@inline:trivial] (self: bool) = self
+
+  meta "rewrite_def" predicate deep_model_bool
 
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
 
   let neq (a: bool) (b: bool) (return (x: bool)) = (! bb0
-    [ bb0 = s0 [ s0 = [ &_ret <- a <> b ] s1 | s1 = return {_ret} ] ]
+    [ bb0 = s0 [ s0 = [ &_ret <- deep_model_bool a <> deep_model_bool b ] s1 | s1 = return {_ret} ] ]
     [ & _ret: bool = Any.any_l () | & a: bool = a | & b: bool = b ]) [ return (result: bool) -> (! return {result}) ]
 end

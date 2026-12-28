@@ -1,17 +1,15 @@
 (* <*mut T as std::ptr::SizedPointerExt<T>> *)
 
-use creusot.prelude.Opaque
-use creusot.int.UInt64
-use creusot.prelude.Ptr
-use int.Int
+use creusot.prelude.Opaque as Opaque
+use import int.Int as Int
+use creusot.int.UInt64 as UInt64
+use creusot.prelude.Ptr as Ptr
 
 constant size_of_T : int
 
 axiom size_of_T_spec: 0 <= size_of_T
 
 constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
-
-function sub_ptr_T (self: Opaque.ptr) (_rhs: Opaque.ptr) : int
 
 function offset_ptr_T (self: Opaque.ptr) (offset: int) : Opaque.ptr
 
@@ -20,6 +18,8 @@ axiom offset_ptr_T_spec: forall self: Opaque.ptr, offset: int [offset_ptr_T self
     -> UInt64.t'int (Ptr.addr_logic_u64 self) + offset * size_of_T <= UInt64.t'int const_MAX
     -> UInt64.t'int (Ptr.addr_logic_u64 (offset_ptr_T self offset))
     = UInt64.t'int (Ptr.addr_logic_u64 self) + offset * size_of_T
+
+function sub_ptr_T (self: Opaque.ptr) (_rhs: Opaque.ptr) : int
 
 function sub_offset_ptr_T (self: Opaque.ptr) (offset: int) : () = ()
 
@@ -42,6 +42,10 @@ function offset_logic_zero_ptr_T (self: Opaque.ptr) : () = ()
 
 axiom offset_logic_zero_ptr_T_spec: forall self: Opaque.ptr. offset_ptr_T self 0 = self
 
+function sub_ptr_T'0 [@inline:trivial] (self: Opaque.ptr) (rhs: Opaque.ptr) : int = sub_ptr_T self rhs
+
+meta "rewrite_def" function sub_ptr_T'0
+
 function offset_ptr_T'0 [@inline:trivial] (self: Opaque.ptr) (offset: int) : Opaque.ptr = offset_ptr_T self offset
 
 meta "rewrite_def" function offset_ptr_T'0
@@ -58,6 +62,11 @@ meta "select_lsinst" "all"
 
 constant self : Opaque.ptr
 
-function offset_logic_zero_ptr_T'0 (self: Opaque.ptr) : ()
+constant offset : int
 
-goal vc_offset_logic_zero_ptr_T: [@stop_split] [@expl:offset_logic_zero ensures] offset_ptr_T'0 self 0 = self
+function sub_offset_ptr_T'0 (self: Opaque.ptr) (offset: int) : ()
+
+goal vc_sub_offset_ptr_T:
+  [@stop_split] [@expl:sub_offset_ptr_T ensures] ([@stop_split] [@expl:sub_offset_logic ensures #0] sub_ptr_T'0 (offset_ptr_T'0 self offset) self
+    = offset)
+  /\ ([@stop_split] [@expl:sub_offset_logic ensures #1] sub_ptr_T'0 self (offset_ptr_T'0 self offset) = - offset)

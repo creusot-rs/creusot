@@ -1,11 +1,11 @@
 module M_gnome_sort
-  use creusot.int.UInt64
-  use creusot.prelude.MutBorrow
-  use creusot.slice.Slice64
-  use creusot.prelude.Any
-  use seq.Seq
-  use set.Set
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.slice.Slice64 as Slice64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use seq.Seq as Seq
+  use set.Set as Set
 
   type t_Vec_T_Global
 
@@ -57,6 +57,10 @@ module M_gnome_sort
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] UInt64.t'int result
       = Seq.length (view_Vec_T_Global self)}
       (! return {result}) ]
+
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
 
   predicate exchange_T (self: Seq.seq t_T) (other: Seq.seq t_T) (i: int) (j: int) =
     Seq.length self = Seq.length other
@@ -259,10 +263,11 @@ module M_gnome_sort
         {[@expl:loop invariant #1] permutation_of_T (view_Vec_T_Global v.current) (view_Vec_T_Global old_v.current)}
         (! s0)
         [ s0 = len_T {v.current} (fun (_x: UInt64.t) -> [ &_20 <- _x ] s1)
-        | s1 = [ &_18 <- UInt64.lt i _20 ] s2
+        | s1 = [ &_18 <- Int.(<) (deep_model_usize i) (deep_model_usize _20) ] s2
         | s2 = any [ br0 -> {_18 = false} (! bb17) | br1 -> {_18} (! bb5) ] ]
         [ bb5 = s0
-          [ s0 = [ &_22 <- i = (0: UInt64.t) ] s1 | s1 = any [ br0 -> {_22 = false} (! bb7) | br1 -> {_22} (! bb12) ] ]
+          [ s0 = [ &_22 <- deep_model_usize i = deep_model_usize (0: UInt64.t) ] s1
+          | s1 = any [ br0 -> {_22 = false} (! bb7) | br1 -> {_22} (! bb12) ] ]
         | bb7 = s0
           [ s0 = UInt64.sub {i} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &_28 <- _x ] s1)
           | s1 = index_Vec_T_Global'0 {v.current} {_28} (fun (_x: t_T) -> [ &_26 <- _x ] s2)

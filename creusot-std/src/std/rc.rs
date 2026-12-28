@@ -60,7 +60,7 @@ extern_spec! {
 
     impl<T, A: Allocator> Rc<T, A> {
         #[check(ghost)]
-        #[ensures(result == this.as_ptr_logic())]
+        #[logic_alias(Rc::<T, A>::as_ptr_logic(*this))]
         #[ensures(!result.is_null_logic())]
         fn as_ptr(this: &Rc<T, A>) -> *const T;
 
@@ -78,7 +78,9 @@ extern_spec! {
     }
 
     impl<T: ?Sized, A: std::alloc::AllocatorClone> Clone for Rc<T, A> {
-        #[check(terminates)] // Not ghost: see `Rc::new`
+        // Not ghost: see `Rc::new`. Moreover, the reference count would not be incremented
+        // in the compiled program, so the allocation could be freed too early.
+        #[check(terminates)]
         #[ensures(result == *self)]
         fn clone(&self) -> Rc<T, A>;
     }

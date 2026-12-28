@@ -126,10 +126,15 @@ contracts_items! {
     "align_of_logic"            AlignOfLogic
     "closure_result"            ClosureResult
     "dead"                      Dead
+    "deep_model"                DeepModel
     "equal"                     Equal
     "exists"                    Exists
     "f32_from_bits_logic"       F32FromBitsLogic
+    "f32_rem_logic"             F32RemLogic
+    "f32_to_int_saturating"     F32ToIntSaturating
     "f64_from_bits_logic"       F64FromBitsLogic
+    "f64_rem_logic"             F64RemLogic
+    "f64_to_int_saturating"     F64ToIntSaturating
     "fn_ghost"                  FnGhost
     "fn_ghost_wrapper"          FnGhostWrapper
     "fn_ext"                    FnExt
@@ -152,7 +157,10 @@ contracts_items! {
     "is_aligned_logic"          IsAlignedLogic
     "is_aligned_logic_sized"    IsAlignedLogicSized
     "is_aligned_logic_slice"    IsAlignedLogicSlice
+    "le_log"                    LeLog
+    "lt_log"                    LtLog
     "mapping_from_fn"           MappingFromFn
+    "metadata_logic"            MetadataLogic
     "metadata_matches"          MetadataMatches
     "metadata_matches_slice"    MetadataMatchesSlice
     "metadata_matches_str"      MetadataMatchesStr

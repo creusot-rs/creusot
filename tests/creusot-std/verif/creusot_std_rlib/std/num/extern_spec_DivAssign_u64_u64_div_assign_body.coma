@@ -1,8 +1,12 @@
-use creusot.int.UInt64
-use creusot.prelude.Any
-use creusot.prelude.MutBorrow
-use int.ComputerDivision
-use int.Int
+use creusot.int.UInt64 as UInt64
+use creusot.prelude.Any as Any
+use import creusot.prelude.MutBorrow as MutBorrow
+use import int.Int as Int
+use int.ComputerDivision as ComputerDivision
+
+function deep_model_u64 [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+meta "rewrite_def" function deep_model_u64
 
 predicate resolve_refmut_u64 [@inline:trivial] (_1: MutBorrow.t UInt64.t) = _1.final = _1.current
 
@@ -22,7 +26,7 @@ let extern_spec_DivAssign_u64_u64_div_assign_body (self_: MutBorrow.t UInt64.t) 
   (! bb0
   [ bb0 = s0
     [ s0 = [ &_11 <- rhs ] s1
-    | s1 = [ &_12 <- _11 = (0: UInt64.t) ] s2
+    | s1 = [ &_12 <- deep_model_u64 _11 = deep_model_u64 (0: UInt64.t) ] s2
     | s2 = {[@expl:division by zero] not _12} s3
     | s3 = UInt64.div {self_.current} {_11} (fun (_x: UInt64.t) -> [ &self_ <- { self_ with current = _x } ] s4)
     | s4 = -{resolve_refmut_u64 self_}- s5

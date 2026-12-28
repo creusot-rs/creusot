@@ -1,10 +1,10 @@
 (* std::sync::atomic_sc::AtomicPtr<T> *)
 
-use creusot.prelude.Opaque
-use creusot.prelude.MutBorrow
-use creusot.prelude.Any
-use creusot.int.UInt64
-use creusot.prelude.Ptr
+use creusot.prelude.Opaque as Opaque
+use import creusot.prelude.MutBorrow as MutBorrow
+use creusot.prelude.Any as Any
+use creusot.int.UInt64 as UInt64
+use creusot.prelude.Ptr as Ptr
 
 type t_Ordering = Relaxed | Release | Acquire | AcqRel | SeqCst
 
@@ -396,14 +396,16 @@ predicate shot_store_AtomicPtr_T'0 (self: t_Committer_AtomicPtr_T_ptr_T_SeqCst_S
 
 function ward_AtomicPtr_T'0 (self: t_Committer_AtomicPtr_T_ptr_T_SeqCst_SeqCst) : t_AtomicPtr_T
 
-type t_PtrDeepModel__private
+type t_PtrDeepModel_T = { addr: UInt64.t; metadata: () }
 
-type t_PtrDeepModel = { addr: UInt64.t; t_PtrDeepModel__private: t_PtrDeepModel__private }
+function metadata_T (_1: Opaque.ptr) : ()
 
-function deep_model_ptr_T (self: Opaque.ptr) : t_PtrDeepModel
+function deep_model_ptr_T (self: Opaque.ptr) : t_PtrDeepModel_T = { addr = Ptr.addr_logic_u64 self;
+                                                                    metadata = metadata_T self }
 
-axiom deep_model_ptr_T_spec: forall self: Opaque.ptr [deep_model_ptr_T self]. (deep_model_ptr_T self).addr
-    = Ptr.addr_logic_u64 self
+function deep_model_ptr_T'0 [@inline:trivial] (self: Opaque.ptr) : t_PtrDeepModel_T = deep_model_ptr_T self
+
+meta "rewrite_def" function deep_model_ptr_T'0
 
 function val_load_AtomicPtr_T'0 (self: t_Committer_AtomicPtr_T_ptr_T_SeqCst_SeqCst) : Opaque.ptr
 
@@ -447,7 +449,7 @@ let compare_exchange_weak_T (self: t_AtomicPtr_T) (current': Opaque.ptr) (new: O
   /\ ([@stop_split] [@expl:compare_exchange_weak requires #0] success = SeqCst /\ failure = SeqCst)
   /\ ([@stop_split] [@expl:compare_exchange_weak requires #1] forall c: MutBorrow.t t_Committer_AtomicPtr_T_ptr_T_SeqCst_SeqCst. not shot_store_AtomicPtr_T'0 c.current
       -> ward_AtomicPtr_T'0 c.current = self
-      -> deep_model_ptr_T (val_load_AtomicPtr_T'0 c.current) = deep_model_ptr_T current'
+      -> deep_model_ptr_T'0 (val_load_AtomicPtr_T'0 c.current) = deep_model_ptr_T'0 current'
       -> val_store_AtomicPtr_T c.current = new
       -> precondition_FnGhostWrapper_closure9 f (Ok c)
       /\ (postcondition_once_FnGhostWrapper_closure9 f (Ok c) () -> shot_store_AtomicPtr_T'0 c.final))
@@ -457,7 +459,7 @@ let compare_exchange_weak_T (self: t_AtomicPtr_T) (current': Opaque.ptr) (new: O
   [ return (result: t_Result_ptr_T_ptr_T) ->
   {[@stop_split] [@expl:compare_exchange_weak ensures] (exists c: MutBorrow.t t_Committer_AtomicPtr_T_ptr_T_SeqCst_SeqCst. not shot_store_AtomicPtr_T'0 c.current
         /\ ward_AtomicPtr_T'0 c.current = self
-        /\ deep_model_ptr_T (val_load_AtomicPtr_T'0 c.current) = deep_model_ptr_T current'
+        /\ deep_model_ptr_T'0 (val_load_AtomicPtr_T'0 c.current) = deep_model_ptr_T'0 current'
         /\ val_store_AtomicPtr_T c.current = new
         /\ result = Ok'0 (val_load_AtomicPtr_T'0 c.current) /\ postcondition_once_FnGhostWrapper_closure9 f (Ok c) ())
     \/ (exists c: t_Committer_AtomicPtr_T_ptr_T_SeqCst_unit. not shot_store_AtomicPtr_T c
@@ -513,7 +515,7 @@ let try_update_T (self: t_AtomicPtr_T) (f: t_F) (g: t_G) (return (x: t_Result_pt
     -> ward_AtomicPtr_T'0 c.current = self
     -> hist_inv_F f f2
     -> postcondition_mut_F f2 current' f3 (Some'0 new)
-    -> deep_model_ptr_T (val_load_AtomicPtr_T'0 c.current) = deep_model_ptr_T current'
+    -> deep_model_ptr_T'0 (val_load_AtomicPtr_T'0 c.current) = deep_model_ptr_T'0 current'
     -> val_store_AtomicPtr_T c.current = new
     -> precondition_G g c /\ (postcondition_once_G g c () -> shot_store_AtomicPtr_T'0 c.final))}
   (! bb0
@@ -603,14 +605,14 @@ let try_update_T (self: t_AtomicPtr_T) (f: t_F) (g: t_G) (return (x: t_Result_pt
   | & x: t_Result_ptr_T_ptr_T = Any.any_l ()
   | & next_prev: Opaque.ptr = Any.any_l () ])
   [ return (result: t_Result_ptr_T_ptr_T) -> {[@stop_split] [@expl:try_update ensures] match result with
-      | Ok'0 res -> exists current': Opaque.ptr, new: Opaque.ptr, f2: t_F, f3: t_F. deep_model_ptr_T current'
-          = deep_model_ptr_T res
+      | Ok'0 res -> exists current': Opaque.ptr, new: Opaque.ptr, f2: t_F, f3: t_F. deep_model_ptr_T'0 current'
+          = deep_model_ptr_T'0 res
         /\ hist_inv_F f f2
         /\ postcondition_mut_F f2 current' f3 (Some'0 new)
         /\ resolve_F f3
         /\ (exists c: MutBorrow.t t_Committer_AtomicPtr_T_ptr_T_SeqCst_SeqCst. not shot_store_AtomicPtr_T'0 c.current
           /\ ward_AtomicPtr_T'0 c.current = self
-          /\ deep_model_ptr_T (val_load_AtomicPtr_T'0 c.current) = deep_model_ptr_T res
+          /\ deep_model_ptr_T'0 (val_load_AtomicPtr_T'0 c.current) = deep_model_ptr_T'0 res
           /\ val_store_AtomicPtr_T c.current = new /\ postcondition_once_G g c ())
       | Err'0 current' -> exists f2: t_F, f3: t_F. hist_inv_F f f2
         /\ postcondition_mut_F f2 current' f3 (None'0) /\ resolve_F f3 /\ resolve_Ghost_G'0 g

@@ -172,7 +172,7 @@ impl<'tcx, N: Namer<'tcx>> Lower<'_, 'tcx, N> {
             TermKind::Lit(l) => self.lower_literal(l, term.ty),
             TermKind::SeqLiteral(elts) => {
                 let elts: Box<[Exp]> = elts.iter().map(|elt| self.lower_term(elt)).collect();
-                Exp::qvar(name::seq_create())
+                Exp::qvar(self.names.in_pre(PreMod::Seq, "create"))
                     .app([Exp::int(elts.len() as i128), Exp::FunLiteral(elts)])
             }
             TermKind::Cast { arg } => {

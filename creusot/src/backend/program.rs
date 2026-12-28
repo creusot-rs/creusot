@@ -24,6 +24,7 @@ use crate::{
     contracts_items::Intrinsic,
     ctx::{BodyId, Dependencies, HasTyCtxt as _},
     naming::name,
+    resolution::TraitResolved,
     translated_item::FileModule,
     translation::{
         fmir::{
@@ -37,6 +38,7 @@ use crate::{
 use indexmap::IndexMap;
 use petgraph::graphmap::DiGraphMap;
 use rustc_abi::{Integer, VariantIdx};
+use rustc_ast::FloatTy;
 use rustc_hir::{Safety, def::DefKind, def_id::DefId};
 use rustc_middle::{
     mir::{BasicBlock, BinOp, PlaceTy, ProjectionElem, START_BLOCK, UnOp},
@@ -601,49 +603,117 @@ impl<'tcx> RValue<'tcx> {
             RValue::Operand(op) => op.into_why(lower, istmts, span),
             RValue::BinOp(op, l, r) => {
                 let l_ty = l.ty(lower.ctx.tcx, lower.locals);
+                let r_ty = r.ty(lower.ctx.tcx, lower.locals);
+                let l = l.into_why(lower, istmts, span);
+                let mut r = r.into_why(lower, istmts, span);
 
-                match (op, l_ty.kind()) {
-                    (_, TyKind::Float(_)) => (),
-                    (BinOp::Eq, _) => {
-                        return l.into_why(lower, istmts, span).eq(r.into_why(lower, istmts, span));
+                if let BinOp::Eq | BinOp::Ne | BinOp::Lt | BinOp::Le | BinOp::Gt | BinOp::Ge = op {
+                    if l_ty.is_floating_point() {
+                        let name = match op {
+                            BinOp::Eq => "eq",
+                            BinOp::Ne => "ne",
+                            BinOp::Lt => "lt",
+                            BinOp::Le => "le",
+                            BinOp::Gt => "gt",
+                            BinOp::Ge => "ge",
+                            _ => unreachable!(),
+                        };
+                        let fname = lower.names.in_pre(ty_to_prelude(l_ty), name);
+                        return Exp::qvar(fname).app([l, r]);
                     }
-                    (BinOp::Ne, _) => {
-                        return l
-                            .into_why(lower, istmts, span)
-                            .neq(r.into_why(lower, istmts, span));
-                    }
-                    _ => (),
+
+                    let did = Intrinsic::DeepModel.get(lower.ctx);
+                    let subst = lower.ctx.mk_args(&[l_ty.into()]);
+                    let Some((did, subst)) = TraitResolved::resolve_item(
+                        lower.ctx.tcx,
+                        lower.names.typing_env(),
+                        did,
+                        subst,
+                    )
+                    .to_opt(did, subst) else {
+                        lower.ctx.crash_and_error(
+                            span,
+                            format!("unsupported comparison of values of type `{l_ty}`"),
+                        )
+                    };
+                    let deep_model_ty =
+                        Term::call(lower.ctx.tcx, lower.names.typing_env(), did, subst, []).ty;
+                    let deep_model = Exp::Var(lower.names.item(did, subst));
+                    let (l, r) = (deep_model.clone().app([l]), deep_model.app([r]));
+                    let (order, l, r) = match op {
+                        BinOp::Eq => return l.eq(r),
+                        BinOp::Ne => return l.neq(r),
+                        BinOp::Lt => (Intrinsic::LtLog, l, r),
+                        BinOp::Le => (Intrinsic::LeLog, l, r),
+                        BinOp::Gt => (Intrinsic::LtLog, r, l),
+                        BinOp::Ge => (Intrinsic::LeLog, r, l),
+                        _ => unreachable!(),
+                    };
+                    let did = order.get(lower.ctx);
+                    let subst = lower.ctx.mk_args(&[deep_model_ty.into()]);
+                    // For example, pointers to trait objects have a deep model, but it is not ordered
+                    let Some((did, subst)) = TraitResolved::resolve_item(
+                        lower.ctx.tcx,
+                        lower.names.typing_env(),
+                        did,
+                        subst,
+                    )
+                    .to_opt(did, subst) else {
+                        lower.ctx.crash_and_error(
+                            span,
+                            format!(
+                                "unsupported comparison of values of type `{l_ty}`: \
+                                their deep model is not ordered"
+                            ),
+                        )
+                    };
+                    return Exp::Var(lower.names.item(did, subst)).app([l, r]);
                 }
 
-                let prelude = ty_to_prelude(l_ty);
+                if let BinOp::Rem = op
+                    && let TyKind::Float(fty) = l_ty.kind()
+                {
+                    let rem = match fty {
+                        FloatTy::F32 => Intrinsic::F32RemLogic.get(lower.ctx),
+                        FloatTy::F64 => Intrinsic::F64RemLogic.get(lower.ctx),
+                        _ => lower.ctx.crash_and_error(span, format!("unsupported type `{l_ty}`")),
+                    };
+                    let rem = lower.names.item(rem, GenericArgs::empty());
+                    let to_logic = Exp::qvar(lower.names.in_pre(PreMod::F(*fty), "to_logic"));
+                    // The bits of the result are not specified if it is a NaN
+                    let res = Ident::fresh_local("_x");
+                    istmts.push(IntermediateStmt::Any(res, lower.ty(ty)));
+                    istmts.push(IntermediateStmt::Assume(
+                        to_logic
+                            .clone()
+                            .app([Exp::var(res)])
+                            .eq(Exp::Var(rem).app([to_logic.clone().app([l]), to_logic.app([r])])),
+                    ));
+                    return Exp::var(res);
+                }
 
-                // shifts need to convert the right operand
-                let r = match op {
-                    // right operand must be converted to integer
-                    BinOp::Shl | BinOp::ShlUnchecked | BinOp::Shr | BinOp::ShrUnchecked => {
-                        let r_ty = r.ty(lower.ctx.tcx, lower.locals);
-                        if !r_ty.is_integral() {
-                            unreachable!(
-                                "right operand, non-integer type for binary operation {op:?} {ty:?}"
-                            )
-                        };
+                // shifts need to convert the right operand to integer
+                if let BinOp::Shl | BinOp::ShlUnchecked | BinOp::Shr | BinOp::ShrUnchecked = op {
+                    if !r_ty.is_integral() {
+                        unreachable!(
+                            "right operand, non-integer type for binary operation {op:?} {ty:?}"
+                        )
+                    };
 
-                        // rust allows shifting by a value of any integer type
-                        // so we need to cast the right operand
-                        let conv = if lower.names.bitwise_mode() {
-                            "to_BV256"
-                        } else if let TyKind::Int(_) = r_ty.kind() {
-                            "to_int"
-                        } else {
-                            "t'int"
-                        };
-                        let qname = lower.names.in_pre(ty_to_prelude(r_ty), conv);
+                    // rust allows shifting by a value of any integer type
+                    // so we need to cast the right operand
+                    let conv = if lower.names.bitwise_mode() {
+                        "to_BV256"
+                    } else if let TyKind::Int(_) = r_ty.kind() {
+                        "to_int"
+                    } else {
+                        "t'int"
+                    };
+                    let qname = lower.names.in_pre(ty_to_prelude(r_ty), conv);
 
-                        // build the expression for this convertion
-                        Exp::qvar(qname).app([r.into_why(lower, istmts, span)])
-                    }
-                    _ => r.into_why(lower, istmts, span),
-                };
+                    // build the expression for this convertion
+                    r = Exp::qvar(qname).app([r]);
+                }
 
                 enum OpKind {
                     Program,
@@ -658,19 +728,13 @@ impl<'tcx> RValue<'tcx> {
                     Sub | SubUnchecked => ("sub", Program),
                     Mul | MulUnchecked => ("mul", Program),
                     Div => ("div", Program),
-                    Rem if l_ty.is_floating_point() => lower
-                        .ctx
-                        .crash_and_error(span, "the remainder of floats (`%`) is not supported"),
-                    Rem => ("rem", Program),
+                    Rem => {
+                        assert!(l_ty.is_integral());
+                        ("rem", Program)
+                    }
                     Shl | ShlUnchecked => ("shl", Program),
                     Shr | ShrUnchecked => ("shr", Program),
 
-                    Eq => ("eq", Logic),
-                    Ne => ("ne", Logic),
-                    Lt => ("lt", Logic),
-                    Le => ("le", Logic),
-                    Ge => ("ge", Logic),
-                    Gt => ("gt", Logic),
                     BitXor => ("bw_xor", Logic),
                     BitAnd => ("bw_and", Logic),
                     BitOr => ("bw_or", Logic),
@@ -678,22 +742,21 @@ impl<'tcx> RValue<'tcx> {
                     SubWithOverflow => ("sub_with_overflow", LogicPair),
                     MulWithOverflow => ("mul_with_overflow", LogicPair),
 
+                    Eq | Ne | Lt | Le | Gt | Ge => unreachable!("comparisons are handled above"),
                     Cmp => lower.ctx.span_bug(span, format!("Unsupported binary operation {op:?}")),
                     Offset => lower.ctx.span_bug(span, "pointer offsets are unsupported"),
                 };
 
-                let fname = lower.names.in_pre(prelude, opname);
-                let args = [l.into_why(lower, istmts, span), r];
-
+                let fname = lower.names.in_pre(ty_to_prelude(l_ty), opname);
                 match opkind {
-                    Logic => Exp::qvar(fname).app(args),
+                    Logic => Exp::qvar(fname).app([l, r]),
                     Program => {
                         let ret_ident = Ident::fresh_local("_x");
                         istmts.push(IntermediateStmt::call_span(
                             ret_ident,
                             lower.ty(ty),
                             Name::Global(fname),
-                            args.map(Arg::Term),
+                            [Arg::Term(l), Arg::Term(r)],
                             span,
                         ));
                         Exp::var(ret_ident)
@@ -705,7 +768,7 @@ impl<'tcx> RValue<'tcx> {
                         use why3::exp::Pattern::{TupleP, VarP};
                         Exp::Let {
                             pattern: TupleP([VarP(fst), VarP(snd)].into()),
-                            arg: Exp::qvar(fname).app(args).boxed(),
+                            arg: Exp::qvar(fname).app([l, r]).boxed(),
                             body: Exp::Record {
                                 fields: [(0usize, fst), (1, snd)]
                                     .into_iter()
@@ -830,8 +893,96 @@ impl<'tcx> RValue<'tcx> {
                         TyKind::Int(_) | TyKind::Uint(_) => {
                             cast_int(lower.names, source, target, arg)
                         }
+                        TyKind::Float(fty) => {
+                            let to_int = if source.is_signed() { "to_int" } else { "t'int" };
+                            let to_int = lower.names.in_pre(ty_to_prelude(source), to_int);
+                            let of_int = lower.names.in_pre(PreMod::FLogic(*fty), "of_int");
+                            let rne = lower.names.in_pre(PreMod::FLogic(*fty), "RNE");
+                            // The result is never a NaN, so from_logic is fine
+                            Exp::qvar(lower.names.in_pre(PreMod::F(*fty), "from_logic"))
+                                .app([Exp::qvar(of_int)
+                                    .app([Exp::qvar(rne), Exp::qvar(to_int).app([arg])])])
+                        }
                         _ => unsupported_cast(lower.ctx, span, source, target),
                     },
+                    TyKind::Float(source_fty) => match target.kind() {
+                        // The result is truncated and saturated, and NaNs are converted to 0
+                        TyKind::Int(_) | TyKind::Uint(_) => {
+                            let size = target.primitive_size(lower.ctx.tcx);
+                            let (min, max) = if target.is_signed() {
+                                (Exp::int(size.signed_int_min()), Exp::int(size.signed_int_max()))
+                            } else {
+                                (Exp::int(0), Exp::big_int(size.unsigned_int_max().to_string()))
+                            };
+                            let to_logic =
+                                Exp::qvar(lower.names.in_pre(PreMod::F(*source_fty), "to_logic"))
+                                    .app([arg]);
+                            let saturating = match source_fty {
+                                FloatTy::F32 => Intrinsic::F32ToIntSaturating.get(lower.ctx),
+                                FloatTy::F64 => Intrinsic::F64ToIntSaturating.get(lower.ctx),
+                                _ => unsupported_cast(lower.ctx, span, source, target),
+                            };
+                            let saturating = lower.names.item(saturating, GenericArgs::empty());
+                            let value = Exp::Var(saturating).app([to_logic, min, max]);
+                            let to_int = if target.is_signed() { "to_int" } else { "t'int" };
+                            let to_int = lower.names.in_pre(ty_to_prelude(target), to_int);
+                            let res = Ident::fresh_local("_x");
+                            istmts.push(IntermediateStmt::Any(res, lower.ty(ty)));
+                            istmts.push(IntermediateStmt::Assume(
+                                Exp::qvar(to_int).app([Exp::var(res)]).eq(value),
+                            ));
+                            Exp::var(res)
+                        }
+                        TyKind::Float(target_fty) => {
+                            let cast = match (source_fty, target_fty) {
+                                (FloatTy::F32, FloatTy::F64) => "to_float64",
+                                (FloatTy::F64, FloatTy::F32) => "to_float32",
+                                _ => unsupported_cast(lower.ctx, span, source, target),
+                            };
+                            let res = Ident::fresh_local("_x");
+                            let to_logic_source =
+                                Exp::qvar(lower.names.in_pre(PreMod::F(*source_fty), "to_logic"));
+                            let to_logic_tgt =
+                                Exp::qvar(lower.names.in_pre(PreMod::F(*target_fty), "to_logic"));
+                            let cast = Exp::qvar(lower.names.in_pre(PreMod::FloatConverter, cast));
+                            let rne = Exp::qvar(lower.names.in_pre(PreMod::FloatConverter, "RNE"));
+                            // The bits of the result are not specified if it is a NaN
+                            istmts.push(IntermediateStmt::Any(res, lower.ty(ty)));
+                            istmts.push(IntermediateStmt::Assume(
+                                to_logic_tgt
+                                    .app([Exp::var(res)])
+                                    .eq(cast.app([rne, to_logic_source.app([arg])])),
+                            ));
+                            Exp::var(res)
+                        }
+                        _ => unsupported_cast(lower.ctx, span, source, target),
+                    },
+                    // Unsizing `*const [T; N]` to `*const [T]`: this adds the length to the pointer,
+                    // so the result differs from the argument.
+                    TyKind::RawPtr(ty1, _)
+                        if let &TyKind::Array(elt1, len) = ty1.kind()
+                            && let TyKind::RawPtr(ty2, _) = target.kind()
+                            && let &TyKind::Slice(elt2) = ty2.kind() =>
+                    {
+                        assert_eq!(
+                            lower.ctx.erase_and_anonymize_regions(elt1),
+                            lower.ctx.erase_and_anonymize_regions(elt2),
+                        );
+                        let res = Ident::fresh_local("_ptr");
+                        istmts.push(IntermediateStmt::Any(res, lower.ty(ty)));
+                        let thin = Exp::qvar(lower.names.in_pre(PreMod::Opaque, "thin"))
+                            .app([Exp::var(res)]);
+                        istmts.push(IntermediateStmt::Assume(thin.eq(arg)));
+                        let metadata = Exp::Var(lower.names.item(
+                            Intrinsic::MetadataLogic.get(lower.ctx),
+                            lower.ctx.mk_args(&[(*ty2).into()]),
+                        ))
+                        .app([Exp::var(res)]);
+                        let len = Term::const_(len, lower.ctx.types.usize, span);
+                        let len = lower_pure(lower.ctx, lower.names, &len);
+                        istmts.push(IntermediateStmt::Assume(metadata.eq(len)));
+                        Exp::var(res)
+                    }
                     // Pointer-to-pointer casts
                     TyKind::RawPtr(ty1, _) if let TyKind::RawPtr(ty2, _) = target.kind() => {
                         match ptr_cast_kind(lower.ctx.tcx, lower.names.typing_env(), ty1, ty2) {
@@ -862,11 +1013,11 @@ impl<'tcx> RValue<'tcx> {
                     .into_iter()
                     .enumerate()
                     .map(|(ix, f)| {
-                        Exp::qvar(name::seq_get())
+                        Exp::qvar(lower.names.in_pre(PreMod::Seq, "get"))
                             .app([arr_elts.clone(), Exp::uint(ix as u128)])
                             .eq(f.into_why(lower, istmts, span))
                     })
-                    .chain([Exp::qvar(name::seq_length())
+                    .chain([Exp::qvar(lower.names.in_pre(PreMod::Seq, "length"))
                         .app([arr_elts.clone()])
                         .eq(Exp::uint(len as u128))])
                     .reduce(Exp::log_and)

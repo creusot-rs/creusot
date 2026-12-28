@@ -2,7 +2,7 @@ use crate::{
     backend::{Why3Generator, module_context::Namer, program::IntermediateStmt, ty::translate_ty},
     contracts_items::Intrinsic,
     ctx::{PreMod, TranslationCtx},
-    naming::name,
+    naming::{ascii_item_name, name},
     resolution::TraitResolved,
     translation::pearlite::{PIdent, Pattern, Term},
 };
@@ -115,7 +115,7 @@ pub(crate) fn projections_to_expr<'tcx, 'a>(
                         .map(|f| {
                             let ty = names.normalize(f.ty(names.tcx(), *subst));
                             Param::Term(
-                                Ident::fresh_local(format!("r{}", f.name)),
+                                Ident::fresh_local(ascii_item_name("r", ctx.tcx, f.did)),
                                 translate_ty(ctx, names, span, ty),
                             )
                         })

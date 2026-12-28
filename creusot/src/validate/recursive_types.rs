@@ -179,7 +179,9 @@ fn forbid_recursion<'tcx>(
                         Err(NotStrictlyPositive(def.did(), index))
                     }
                 }
-                Unit | Empty | Namespace => unreachable!(),
+                // `PhantomData<T>` is treated as if it contained a `T`
+                Unit => Ok(()),
+                Empty | Namespace => unreachable!(),
             }
         }
         // recursion through arrays and slices is not yet supported
@@ -251,7 +253,7 @@ fn get_positivity(ctx: &TranslationCtx, def_id: DefId) -> DenseBitSet<usize> {
     for field in ctx.adt_def(def_id).all_fields() {
         let mut ty = ctx.type_of(field.did).instantiate_identity().skip_normalization();
         // "Strictly positive" parameters are those that appear only naked or under `Box`,
-        // `Ghost`, `Snapshot`, and `&`.
+        // `Ghost`, `Snapshot`, `PhantomData`, and `&`.
         // FIXME: allow nesting under other "strictly positive" types
         loop {
             use crate::backend::ty::AdtKind as K;
@@ -264,6 +266,7 @@ fn get_positivity(ctx: &TranslationCtx, def_id: DefId) -> DenseBitSet<usize> {
                     ty = arg
                 }
                 &Ref(_, arg, _) => ty = arg,
+                &Adt(def, args) if def.is_phantom_data() => ty = args.type_at(0),
                 Param(_) => break,
                 _ => {
                     // Mark all parameters that appear here as not strictly positive

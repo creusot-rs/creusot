@@ -1,6 +1,6 @@
 module M_f
-  use creusot.prelude.Any
-  use creusot.prelude.MutBorrow
+  use creusot.prelude.Any as Any
+  use import creusot.prelude.MutBorrow as MutBorrow
 
   type t_T
 
@@ -31,9 +31,14 @@ module M_f
     [ return (result: ()) -> (! return {result}) ]
 end
 module M_nested_borrows
-  use creusot.int.Int32
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
+  use creusot.int.Int32 as Int32
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+
+  function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
+
+  meta "rewrite_def" function deep_model_i32
 
   let replace_refmut_i32 (dest: MutBorrow.t (MutBorrow.t Int32.t)) (src: MutBorrow.t Int32.t)
     (return (x: MutBorrow.t Int32.t)) = any
@@ -67,7 +72,7 @@ module M_nested_borrows
         {[@expl:inferred invariant: unchanged value] _old = x.final}
         {[@expl:loop invariant] x.current.current = (0: Int32.t)}
         (! s0)
-        [ s0 = [ &_17 <- Int32.gt i (10: Int32.t) ] s1
+        [ s0 = [ &_17 <- Int.(<) (deep_model_i32 (10: Int32.t)) (deep_model_i32 i) ] s1
         | s1 = any [ br0 -> {_17 = false} (! bb4) | br1 -> {_17} (! bb3) ] ]
         [ bb4 = s0
           [ s0 = Int32.add {i} {1: Int32.t} (fun (_x: Int32.t) -> [ &i <- _x ] s1)
@@ -101,9 +106,14 @@ module M_nested_borrows
       (! return {result}) ]
 end
 module M_nested_loops
-  use creusot.int.Int32
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
+  use creusot.int.Int32 as Int32
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+
+  function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
+
+  meta "rewrite_def" function deep_model_i32
 
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
 
@@ -121,7 +131,7 @@ module M_nested_loops
       [ bb1 = {[@expl:inferred invariant: unchanged value] _old'0 = x.final}
         {[@expl:loop invariant] x.current = (0: Int32.t)}
         (! s0)
-        [ s0 = [ &_12 <- Int32.gt i (10: Int32.t) ] s1
+        [ s0 = [ &_12 <- Int.(<) (deep_model_i32 (10: Int32.t)) (deep_model_i32 i) ] s1
         | s1 = any [ br0 -> {_12 = false} (! bb4) | br1 -> {_12} (! bb3) ] ]
         [ bb4 = s0
           [ s0 = Int32.add {i} {1: Int32.t} (fun (_x: Int32.t) -> [ &i <- _x ] s1)
@@ -132,7 +142,7 @@ module M_nested_loops
           [ bb5 = {[@expl:inferred invariant: unchanged value] _old = x.final}
             {[@expl:loop invariant] x.current = (0: Int32.t)}
             (! s0)
-            [ s0 = [ &_20 <- Int32.gt j (10: Int32.t) ] s1
+            [ s0 = [ &_20 <- Int.(<) (deep_model_i32 (10: Int32.t)) (deep_model_i32 j) ] s1
             | s1 = any [ br0 -> {_20 = false} (! bb8) | br1 -> {_20} (! bb1) ] ]
             [ bb8 = s0
               [ s0 = Int32.add {j} {1: Int32.t} (fun (_x: Int32.t) -> [ &j <- _x ] s1)
@@ -150,8 +160,8 @@ module M_nested_loops
     [ return (result: ()) -> {[@stop_split] [@expl:nested_loops ensures] x.final = (0: Int32.t)} (! return {result}) ]
 end
 module M_simple
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
 
   type t_T
 
@@ -192,8 +202,8 @@ module M_simple
     | & _old: t_T = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_swapper
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
 
   type t_T
 
@@ -246,8 +256,8 @@ module M_swapper
     | & _7: MutBorrow.t t_T = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_temp_move
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Any as Any
 
   type t_T
 
@@ -288,8 +298,8 @@ module M_temp_move
     [ return (result: ()) -> (! return {result}) ]
 end
 module M_tuple
-  use creusot.prelude.Any
-  use creusot.prelude.MutBorrow
+  use creusot.prelude.Any as Any
+  use import creusot.prelude.MutBorrow as MutBorrow
 
   type t_T
 
@@ -326,12 +336,12 @@ module M_tuple
     [ return (result: ()) -> (! return {result}) ]
 end
 module M_y
-  use creusot.int.UInt64
-  use creusot.prelude.MutBorrow
-  use creusot.int.Int32
-  use creusot.prelude.Any
-  use seq.Seq
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use import int.Int as Int
+  use creusot.int.Int32 as Int32
+  use creusot.prelude.Any as Any
+  use seq.Seq as Seq
 
   type t_Vec_i32_Global
 
@@ -347,6 +357,10 @@ module M_y
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] UInt64.t'int result
       = Seq.length (view_Vec_i32_Global self)}
       (! return {result}) ]
+
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
 
   predicate in_bounds_usize [@inline:trivial] (self: UInt64.t) (seq: Seq.seq Int32.t) =
     UInt64.t'int self < Seq.length seq
@@ -396,7 +410,7 @@ module M_y
         {[@expl:loop invariant #1] UInt64.t'int i <= 10}
         (! s0)
         [ s0 = len_i32 {v.current} (fun (_x: UInt64.t) -> [ &_16 <- _x ] s1)
-        | s1 = [ &_14 <- UInt64.lt i _16 ] s2
+        | s1 = [ &_14 <- Int.(<) (deep_model_usize i) (deep_model_usize _16) ] s2
         | s2 = any [ br0 -> {_14 = false} (! bb8) | br1 -> {_14} (! bb5) ] ]
         [ bb5 = s0
           [ s0 = MutBorrow.borrow_mut <t_Vec_i32_Global> {v.current}
@@ -408,7 +422,7 @@ module M_y
           | s4 = bb8 ]
         | bb8 = s0
           [ s0 = UInt64.add {i} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &i <- _x ] s1)
-          | s1 = [ &_21 <- UInt64.gt i (10: UInt64.t) ] s2
+          | s1 = [ &_21 <- Int.(<) (deep_model_usize (10: UInt64.t)) (deep_model_usize i) ] s2
           | s2 = any [ br0 -> {_21 = false} (! bb2) | br1 -> {_21} (! bb9) ] ] ] ]
     | bb9 = s0 [ s0 = -{resolve_refmut_Vec_i32_Global v}- s1 | s1 = return {_ret} ] ]
     [ & _ret: () = Any.any_l ()

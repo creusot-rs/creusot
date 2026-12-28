@@ -1,10 +1,10 @@
 module M_test_duration
-  use creusot.int.UInt64
-  use creusot.int.UInt32
-  use creusot.int.UInt128
-  use creusot.prelude.Any
-  use int.ComputerDivision
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use creusot.int.UInt32 as UInt32
+  use creusot.int.UInt128 as UInt128
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use int.ComputerDivision as ComputerDivision
 
   type t_Duration
 
@@ -52,6 +52,10 @@ module M_test_duration
       <= secs_to_nanos (UInt64.t'int const_MAX) + 999999999)}
       (! return {result}) ]
 
+  function deep_model_u128 [@inline:trivial] (self: UInt128.t) : int = UInt128.t'int self
+
+  meta "rewrite_def" function deep_model_u128
+
   let from_secs (secs: UInt64.t) (return (x: t_Duration)) = any
     [ return (result: t_Duration) ->
     {[@stop_split] [@expl:from_secs ensures] ([@stop_split] [@expl:from_secs result type invariant] inv_Duration result)
@@ -92,6 +96,10 @@ module M_test_duration
       = nanos_to_secs (view_Duration self)}
       (! return {result}) ]
 
+  function deep_model_u64 [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_u64
+
   function nanos_to_millis (nanos: int) : int = ComputerDivision.div nanos 1000000
 
   let subsec_millis (self: t_Duration) (return (x: UInt32.t)) =
@@ -102,6 +110,10 @@ module M_test_duration
         = ComputerDivision.mod (nanos_to_millis (view_Duration self)) 1000)
       /\ ([@stop_split] [@expl:subsec_millis ensures #1] UInt32.lt result (1000: UInt32.t))}
       (! return {result}) ]
+
+  function deep_model_u32 [@inline:trivial] (self: UInt32.t) : int = UInt32.t'int self
+
+  meta "rewrite_def" function deep_model_u32
 
   function nanos_to_micros (nanos: int) : int = ComputerDivision.div nanos 1000
 
@@ -256,7 +268,7 @@ module M_test_duration
       [ s0 = new {0: UInt64.t} {0: UInt32.t} (fun (_x: t_Duration) -> [ &zero <- _x ] s1)
       | s1 = {[@expl:assertion] view_Duration zero = 0} s2
       | s2 = as_nanos {zero} (fun (_x: UInt128.t) -> [ &_7 <- _x ] s3)
-      | s3 = [ &_6 <- _7 = (0: UInt128.t) ] s4
+      | s3 = [ &_6 <- deep_model_u128 _7 = deep_model_u128 (0: UInt128.t) ] s4
       | s4 = any [ br0 -> {_6 = false} (! bb4) | br1 -> {_6} (! bb3) ] ]
     | bb3 = s0
       [ s0 = new {const_MAX} {999999999: UInt32.t} (fun (_x: t_Duration) -> [ &max <- _x ] s1)
@@ -276,37 +288,37 @@ module M_test_duration
     | bb14 = {[@expl:panic requires false] false} any
     | bb15 = s0
       [ s0 = as_secs {d_secs} (fun (_x: UInt64.t) -> [ &_37 <- _x ] s1)
-      | s1 = [ &_36 <- (1: UInt64.t) = _37 ] s2
+      | s1 = [ &_36 <- deep_model_u64 (1: UInt64.t) = deep_model_u64 _37 ] s2
       | s2 = any [ br0 -> {_36 = false} (! bb18) | br1 -> {_36} (! bb17) ] ]
     | bb17 = s0
       [ s0 = subsec_millis {d_secs} (fun (_x: UInt32.t) -> [ &_42 <- _x ] s1)
-      | s1 = [ &_41 <- (0: UInt32.t) = _42 ] s2
+      | s1 = [ &_41 <- deep_model_u32 (0: UInt32.t) = deep_model_u32 _42 ] s2
       | s2 = any [ br0 -> {_41 = false} (! bb21) | br1 -> {_41} (! bb20) ] ]
     | bb20 = s0
       [ s0 = subsec_micros {d_secs} (fun (_x: UInt32.t) -> [ &_47 <- _x ] s1)
-      | s1 = [ &_46 <- (0: UInt32.t) = _47 ] s2
+      | s1 = [ &_46 <- deep_model_u32 (0: UInt32.t) = deep_model_u32 _47 ] s2
       | s2 = any [ br0 -> {_46 = false} (! bb24) | br1 -> {_46} (! bb23) ] ]
     | bb23 = s0
       [ s0 = subsec_nanos {d_secs} (fun (_x: UInt32.t) -> [ &_52 <- _x ] s1)
-      | s1 = [ &_51 <- (0: UInt32.t) = _52 ] s2
+      | s1 = [ &_51 <- deep_model_u32 (0: UInt32.t) = deep_model_u32 _52 ] s2
       | s2 = any [ br0 -> {_51 = false} (! bb27) | br1 -> {_51} (! bb26) ] ]
     | bb26 = s0
       [ s0 = subsec_millis {d_millis} (fun (_x: UInt32.t) -> [ &_58 <- _x ] s1)
       | s1 = [ &_57 <- UInt128.of_int (UInt32.t'int _58) ] s2
       | s2 = as_millis {d_millis} (fun (_x: UInt128.t) -> [ &_60 <- _x ] s3)
-      | s3 = [ &_56 <- _57 = _60 ] s4
+      | s3 = [ &_56 <- deep_model_u128 _57 = deep_model_u128 _60 ] s4
       | s4 = any [ br0 -> {_56 = false} (! bb31) | br1 -> {_56} (! bb30) ] ]
     | bb30 = s0
       [ s0 = subsec_micros {d_micros} (fun (_x: UInt32.t) -> [ &_66 <- _x ] s1)
       | s1 = [ &_65 <- UInt128.of_int (UInt32.t'int _66) ] s2
       | s2 = as_micros {d_micros} (fun (_x: UInt128.t) -> [ &_68 <- _x ] s3)
-      | s3 = [ &_64 <- _65 = _68 ] s4
+      | s3 = [ &_64 <- deep_model_u128 _65 = deep_model_u128 _68 ] s4
       | s4 = any [ br0 -> {_64 = false} (! bb35) | br1 -> {_64} (! bb34) ] ]
     | bb34 = s0
       [ s0 = subsec_nanos {d_nanos} (fun (_x: UInt32.t) -> [ &_74 <- _x ] s1)
       | s1 = [ &_73 <- UInt128.of_int (UInt32.t'int _74) ] s2
       | s2 = as_nanos {d_nanos} (fun (_x: UInt128.t) -> [ &_76 <- _x ] s3)
-      | s3 = [ &_72 <- _73 = _76 ] s4
+      | s3 = [ &_72 <- deep_model_u128 _73 = deep_model_u128 _76 ] s4
       | s4 = any [ br0 -> {_72 = false} (! bb39) | br1 -> {_72} (! bb38) ] ]
     | bb38 = s0
       [ s0 = checked_add {d_secs} {max} (fun (_x: t_Option_Duration) -> [ &_82 <- _x ] s1)

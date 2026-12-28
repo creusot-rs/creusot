@@ -1,6 +1,6 @@
 module M_clone_closure
-  use creusot.prelude.Any
-  use creusot.int.UInt32
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt32 as UInt32
 
   type closure0 = { c0: UInt32.t }
 
@@ -38,9 +38,50 @@ module M_clone_closure
       | s2 = return {_ret} ] ] [ & _ret: closure0 = Any.any_l () | & x: UInt32.t = x | & f: closure0 = Any.any_l () ])
     [ return (result: closure0) -> (! return {result}) ]
 end
+module M_clone_closure_with_fn_ptr
+  use creusot.prelude.Any as Any
+  use creusot.prelude.Opaque as Opaque
+
+  type closure0 = { c0: Opaque.ptr }
+
+  let closure0 [@coma:extspec] (self: closure0) (return (x: Opaque.ptr)) = bb0
+    [ bb0 = s0 [ s0 = [ &_ret <- self.c0 ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: Opaque.ptr = Any.any_l () | & self: closure0 = self ] [ return (result: Opaque.ptr) -> return {result} ]
+
+  meta "rewrite_def" predicate closure0'pre
+
+  meta "rewrite_def" predicate closure0'post'return
+
+  predicate postcondition_clone (self: ()) (args: Opaque.ptr) (result: Opaque.ptr) = result = args
+
+  meta "rewrite_def" predicate postcondition_clone
+
+  predicate postcondition_once_clone (self: ()) (args: Opaque.ptr) (result: Opaque.ptr) =
+    postcondition_clone self args result
+
+  meta "rewrite_def" predicate postcondition_once_clone
+
+  let clone_closure0 (self: closure0) (return (x: closure0)) = any
+    [ return (result: closure0) ->
+    {[@stop_split] [@expl:clone ensures #0] postcondition_once_clone () self.c0 result.c0}
+      (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let clone_closure_with_fn_ptr (p: Opaque.ptr) (return (x: ())) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &f <- { c0 = p } ] s1
+      | s1 = clone_closure0 {f} (fun (_x: closure0) -> [ &g <- _x ] s2)
+      | s2 = {[@expl:assertion] f = g} s3
+      | s3 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l () | & p: Opaque.ptr = p | & f: closure0 = Any.any_l () | & g: closure0 = Any.any_l () ])
+    [ return (result: ()) -> (! return {result}) ]
+end
 module M_clone_flat
-  use creusot.prelude.Any
-  use creusot.int.UInt32
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt32 as UInt32
 
   type tup2_u32_bool = { f0: UInt32.t; f1: bool }
 
@@ -77,8 +118,151 @@ module M_clone_flat
     [ return (result: tup2_u32_bool) -> {[@stop_split] [@expl:clone_flat ensures] result.f0 = x.f0 /\ result.f1 = x.f1}
       (! return {result}) ]
 end
+module M_clone_fn_item
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt32 as UInt32
+
+  type tup2_u32_bool = { f0: UInt32.t; f1: bool }
+
+  let clone_flat (x: tup2_u32_bool) (return (x'0: tup2_u32_bool)) = any
+    [ return (result: tup2_u32_bool) -> {[@stop_split] [@expl:clone_flat ensures] result.f0 = x.f0 /\ result.f1 = x.f1}
+      (! return {result}) ]
+
+  let need_clone_clone_flat (_1: ()) (return (x: ())) = any [ return (result: ()) -> (! return {result}) ]
+
+  type t_Option_u32 = None | Some UInt32.t
+
+  let c_Some [@coma:extspec] (_1: UInt32.t) (return (x: t_Option_u32)) = return {Some _1}
+
+  let need_clone_Some (_1: ()) (return (x: ())) = any [ return (result: ()) -> (! return {result}) ]
+
+  let clone_clone_flat (self: ()) (return (x: ())) = any
+    [ return (result: ()) -> {[@stop_split] [@expl:clone ensures #0] result = self} (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let clone_fn_item (return (x: ())) = (! bb0
+    [ bb0 = s0
+      [ s0 = need_clone_clone_flat {()} (fun (_x: ()) -> [ &_1 <- _x ] s1)
+      | s1 = need_clone_Some {()} (fun (_x: ()) -> [ &_2 <- _x ] s2)
+      | s2 = [ &f <- () ] s3
+      | s3 = clone_clone_flat {f} (fun (_x: ()) -> [ &g <- _x ] s4)
+      | s4 = {[@expl:assertion] f = g} s5
+      | s5 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l ()
+    | & _1: () = Any.any_l ()
+    | & _2: () = Any.any_l ()
+    | & f: () = Any.any_l ()
+    | & g: () = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+end
+module M_clone_fn_ptr
+  use creusot.prelude.Opaque as Opaque
+  use creusot.prelude.Any as Any
+
+  let need_clone_FnPtr (_1: Opaque.ptr) (return (x: ())) = any [ return (result: ()) -> (! return {result}) ]
+
+  let clone_FnPtr (self: Opaque.ptr) (return (x: Opaque.ptr)) = any
+    [ return (result: Opaque.ptr) -> {[@stop_split] [@expl:clone ensures #0] result = self} (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let clone_fn_ptr (p: Opaque.ptr) (return (x: Opaque.ptr)) = (! bb0
+    [ bb0 = s0
+      [ s0 = need_clone_FnPtr {p} (fun (_x: ()) -> [ &_4 <- _x ] s1)
+      | s1 = clone_FnPtr {p} (fun (_x: Opaque.ptr) -> [ &_ret <- _x ] s2)
+      | s2 = return {_ret} ] ] [ & _ret: Opaque.ptr = Any.any_l () | & p: Opaque.ptr = p | & _4: () = Any.any_l () ])
+    [ return (result: Opaque.ptr) -> {[@stop_split] [@expl:clone_fn_ptr ensures] result = p} (! return {result}) ]
+end
+module M_clone_fn_ptr_leaf
+  use creusot.prelude.Any as Any
+  use creusot.prelude.Opaque as Opaque
+  use creusot.int.UInt32 as UInt32
+
+  type tup2_FnPtr_u32 = { f0: Opaque.ptr; f1: UInt32.t }
+
+  predicate postcondition_clone (self: ()) (args: Opaque.ptr) (result: Opaque.ptr) = result = args
+
+  meta "rewrite_def" predicate postcondition_clone
+
+  predicate postcondition_once_clone (self: ()) (args: Opaque.ptr) (result: Opaque.ptr) =
+    postcondition_clone self args result
+
+  meta "rewrite_def" predicate postcondition_once_clone
+
+  predicate postcondition_clone'0 (self: ()) (args: UInt32.t) (result: UInt32.t) = let self'0 = args in result = self'0
+
+  meta "rewrite_def" predicate postcondition_clone'0
+
+  predicate postcondition_once_clone'0 (self: ()) (args: UInt32.t) (result: UInt32.t) =
+    postcondition_clone'0 self args result
+
+  meta "rewrite_def" predicate postcondition_once_clone'0
+
+  let clone_tup2_FnPtr_u32 (self: tup2_FnPtr_u32) (return (x: tup2_FnPtr_u32)) = any
+    [ return (result: tup2_FnPtr_u32) ->
+    {[@stop_split] [@expl:clone_tup2_FnPtr_u32 ensures] ([@stop_split] [@expl:clone ensures #0] postcondition_once_clone () self.f0 result.f0)
+      /\ ([@stop_split] [@expl:clone ensures #1] postcondition_once_clone'0 () self.f1 result.f1)}
+      (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let clone_fn_ptr_leaf (x: tup2_FnPtr_u32) (return (x'0: tup2_FnPtr_u32)) = (! bb0
+    [ bb0 = s0 [ s0 = clone_tup2_FnPtr_u32 {x} (fun (_x: tup2_FnPtr_u32) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
+    [ & _ret: tup2_FnPtr_u32 = Any.any_l () | & x: tup2_FnPtr_u32 = x ])
+    [ return (result: tup2_FnPtr_u32) -> {[@stop_split] [@expl:clone_fn_ptr_leaf ensures] result = x}
+      (! return {result}) ]
+end
+module M_clone_from_fn_ptr
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.prelude.Opaque as Opaque
+  use creusot.prelude.Any as Any
+
+  predicate resolve_FnPtr [@inline:trivial] (_1: Opaque.ptr) = true
+
+  meta "rewrite_def" predicate resolve_FnPtr
+
+  predicate postcondition_clone (self: ()) (args: Opaque.ptr) (result: Opaque.ptr) = result = args
+
+  meta "rewrite_def" predicate postcondition_clone
+
+  let clone_FnPtr (self: Opaque.ptr) (return (x: Opaque.ptr)) = any
+    [ return (result: Opaque.ptr) -> {[@stop_split] [@expl:clone ensures #0] result = self} (! return {result}) ]
+
+  let clone_from_FnPtr (self: MutBorrow.t Opaque.ptr) (source: Opaque.ptr) (return (x: ())) = any
+    [ return (result: ()) ->
+    {[@stop_split] [@expl:clone_from_FnPtr ensures] ([@stop_split] [@expl:clone_from ensures #0] resolve_FnPtr self.current)
+      /\ ([@stop_split] [@expl:clone_from ensures #1] postcondition_clone () source self.final)}
+      (! return {result}) ]
+
+  predicate resolve_refmut_FnPtr [@inline:trivial] (_1: MutBorrow.t Opaque.ptr) = _1.final = _1.current
+
+  meta "rewrite_def" predicate resolve_refmut_FnPtr
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let clone_from_fn_ptr (p: MutBorrow.t Opaque.ptr) (q: Opaque.ptr) (return (x: ())) = (! bb0
+    [ bb0 = s0
+      [ s0 = MutBorrow.borrow_final <Opaque.ptr> {p.current} {MutBorrow.get_id p}
+          (fun (_bor: MutBorrow.t Opaque.ptr) -> [ &_6 <- _bor ] [ &p <- { p with current = _bor.final } ] s1)
+      | s1 = clone_from_FnPtr {_6} {q} (fun (_x: ()) -> [ &_ret <- _x ] s2)
+      | s2 = -{resolve_refmut_FnPtr p}- s3
+      | s3 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l ()
+    | & p: MutBorrow.t Opaque.ptr = p
+    | & q: Opaque.ptr = q
+    | & _6: MutBorrow.t Opaque.ptr = Any.any_l () ])
+    [ return (result: ()) -> {[@stop_split] [@expl:clone_from_fn_ptr ensures] p.final = q} (! return {result}) ]
+end
 module M_clone_generic
-  use creusot.prelude.Any
+  use creusot.prelude.Any as Any
 
   type t_T
 
@@ -183,9 +367,9 @@ module M_clone_generic
       (! return {result}) ]
 end
 module M_clone_nested
-  use creusot.prelude.Any
-  use creusot.int.UInt8
-  use creusot.int.UInt32
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt8 as UInt8
+  use creusot.int.UInt32 as UInt32
 
   type tup2_u32_bool = { f0: UInt32.t; f1: bool }
 
@@ -246,8 +430,8 @@ module M_clone_nested
       (! return {result}) ]
 end
 module M_clone_one
-  use creusot.int.UInt32
-  use creusot.prelude.Any
+  use creusot.int.UInt32 as UInt32
+  use creusot.prelude.Any as Any
 
   predicate postcondition_clone (self: ()) (args: UInt32.t) (result: UInt32.t) = let self'0 = args in result = self'0
 
@@ -272,8 +456,8 @@ module M_clone_one
     [ return (result: UInt32.t) -> {[@stop_split] [@expl:clone_one ensures] result = x} (! return {result}) ]
 end
 module M_clone_ref_leaf
-  use creusot.prelude.Any
-  use creusot.int.UInt32
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt32 as UInt32
 
   type tup2_bool_ref_u32 = { f0: bool; f1: UInt32.t }
 
@@ -312,8 +496,8 @@ module M_clone_ref_leaf
       (! return {result}) ]
 end
 module M_clone_tuple_with_closure
-  use creusot.prelude.Any
-  use creusot.int.UInt32
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt32 as UInt32
 
   type closure0 = { c0: UInt32.t }
 
@@ -378,7 +562,7 @@ module M_clone_tuple_with_closure
     | & _5: closure0 = Any.any_l () ]) [ return (result: tup2_bool_closure0) -> (! return {result}) ]
 end
 module M_clone_unit_leaf
-  use creusot.prelude.Any
+  use creusot.prelude.Any as Any
 
   type tup2_bool_unit = { f0: bool; f1: () }
 
@@ -413,4 +597,23 @@ module M_clone_unit_leaf
     [ & _ret: tup2_bool_unit = Any.any_l () | & x: tup2_bool_unit = x ])
     [ return (result: tup2_bool_unit) -> {[@stop_split] [@expl:clone_unit_leaf ensures] result.f0 = x.f0}
       (! return {result}) ]
+end
+module M_need_clone
+  use creusot.prelude.Any as Any
+
+  type t_T
+
+  predicate inv_T (_1: t_T)
+
+  predicate resolve_T (_1: t_T)
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let need_clone_T (_1: t_T) (return (x: ())) = {[@stop_split] [@expl:need_clone '_1' type invariant] inv_T _1}
+    (! bb0
+    [ bb0 = s0
+      [ s0 = s1 [ _ck -> (! {[@expl:type invariant] inv_T _1} any) ] | s1 = -{resolve_T _1}- s2 | s2 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l () | & _1: t_T = _1 ]) [ return (result: ()) -> (! return {result}) ]
 end

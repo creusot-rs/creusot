@@ -1,15 +1,19 @@
 (* <peano::PeanoInt as std::cmp::PartialEq> *)
 
-use creusot.prelude.Any
-use creusot.int.UInt64
+use creusot.prelude.Any as Any
+use creusot.int.UInt64 as UInt64
 
 type t_PeanoInt = { f0: UInt64.t }
+
+function deep_model_u64 [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+meta "rewrite_def" function deep_model_u64
 
 meta "compute_max_steps" 1000000
 
 meta "select_lsinst" "all"
 
 let eq_PeanoInt (self: t_PeanoInt) (other: t_PeanoInt) (return (x: bool)) = (! bb0
-  [ bb0 = s0 [ s0 = [ &_ret <- self.f0 = other.f0 ] s1 | s1 = return {_ret} ] ]
+  [ bb0 = s0 [ s0 = [ &_ret <- deep_model_u64 self.f0 = deep_model_u64 other.f0 ] s1 | s1 = return {_ret} ] ]
   [ & _ret: bool = Any.any_l () | & self: t_PeanoInt = self | & other: t_PeanoInt = other ])
   [ return (result: bool) -> {[@stop_split] [@expl:eq ensures] result = (self = other)} (! return {result}) ]

@@ -1,11 +1,15 @@
 module M_init_join
-  use creusot.prelude.MutBorrow
-  use creusot.int.Int32
-  use creusot.prelude.Any
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use creusot.int.Int32 as Int32
+  use creusot.prelude.Any as Any
 
   predicate resolve_refmut_i32 [@inline:trivial] (_1: MutBorrow.t Int32.t) = _1.final = _1.current
 
   meta "rewrite_def" predicate resolve_refmut_i32
+
+  function deep_model_i32 [@inline:trivial] (self: Int32.t) : int = Int32.to_int self
+
+  meta "rewrite_def" function deep_model_i32
 
   meta "compute_max_steps" 1000000
 
@@ -39,7 +43,7 @@ module M_init_join
     | bb3 = s0
       [ s0 = [ &y <- { y with current = 5: Int32.t } ] s1
       | s1 = -{resolve_refmut_i32 y}- s2
-      | s2 = [ &_14 <- x = (5: Int32.t) ] s3
+      | s2 = [ &_14 <- deep_model_i32 x = deep_model_i32 (5: Int32.t) ] s3
       | s3 = any [ br0 -> {_14 = false} (! bb5) | br1 -> {_14} (! bb4) ] ]
     | bb4 = return {_ret}
     | bb5 = {[@expl:panic requires false] false} any ]
@@ -57,7 +61,7 @@ module M_init_join
     | & _14: bool = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
 end
 module M_maybe_uninit
-  use creusot.prelude.Any
+  use creusot.prelude.Any as Any
 
   type t_T
 

@@ -1,10 +1,10 @@
 module M_is_all_odd
-  use creusot.slice.Slice64
-  use creusot.int.Int64
-  use creusot.prelude.MutBorrow
-  use creusot.prelude.Any
-  use seq.Seq
-  use int.Int
+  use creusot.slice.Slice64 as Slice64
+  use creusot.int.Int64 as Int64
+  use import creusot.prelude.MutBorrow as MutBorrow
+  use import int.Int as Int
+  use creusot.prelude.Any as Any
+  use seq.Seq as Seq
 
   type t_Iter_i64
 
@@ -160,8 +160,12 @@ module M_is_all_odd
       (! return {result}) ]
 end
 module M_is_odd
-  use creusot.int.Int64
-  use creusot.prelude.Any
+  use creusot.int.Int64 as Int64
+  use creusot.prelude.Any as Any
+
+  function deep_model_i64 [@inline:trivial] (self: Int64.t) : int = Int64.to_int self
+
+  meta "rewrite_def" function deep_model_i64
 
   predicate is_odd (a: Int64.t) = Int64.bw_and a (1: Int64.t) <> (0: Int64.t)
 
@@ -172,7 +176,7 @@ module M_is_odd
   let is_odd'0 (x: Int64.t) (return (x'0: bool)) = (! bb0
     [ bb0 = s0
       [ s0 = [ &_4 <- Int64.bw_and x (1: Int64.t) ] s1
-      | s1 = [ &_ret <- _4 <> (0: Int64.t) ] s2
+      | s1 = [ &_ret <- deep_model_i64 _4 <> deep_model_i64 (0: Int64.t) ] s2
       | s2 = return {_ret} ] ] [ & _ret: bool = Any.any_l () | & x: Int64.t = x | & _4: Int64.t = Any.any_l () ])
     [ return (result: bool) -> {[@stop_split] [@expl:is_odd ensures] result = is_odd x} (! return {result}) ]
 end

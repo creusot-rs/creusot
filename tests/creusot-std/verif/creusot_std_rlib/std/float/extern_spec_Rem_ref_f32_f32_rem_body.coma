@@ -1,0 +1,42 @@
+use creusot.float.Float32 as Float32
+use creusot.prelude.Any as Any
+use creusot.float.Float32Logic as Float32Logic
+use real.Real as Real
+use real.FromInt as FromInt
+use real.Truncate as Truncate
+
+function rem_F32Logic (self: Float32Logic.t) (other: Float32Logic.t) : Float32Logic.t
+
+axiom rem_F32Logic_spec:
+  forall self: Float32Logic.t, other: Float32Logic.t [rem_F32Logic self other]. Float32Logic.is_nan self
+      \/ Float32Logic.is_nan other \/ Float32Logic.is_infinite self \/ Float32Logic.is_zero other
+    -> Float32Logic.is_nan (rem_F32Logic self other)
+
+axiom rem_F32Logic_spec'0:
+  forall self: Float32Logic.t, other: Float32Logic.t [rem_F32Logic self other]. Float32Logic.t'isFinite self
+      /\ Float32Logic.is_infinite other -> rem_F32Logic self other = self
+
+axiom rem_F32Logic_spec'1:
+  forall self: Float32Logic.t, other: Float32Logic.t [rem_F32Logic self other]. Float32Logic.t'isFinite self
+      /\ Float32Logic.t'isFinite other /\ not Float32Logic.is_zero other
+    -> Float32Logic.t'isFinite (rem_F32Logic self other)
+    /\ Float32Logic.t'real (rem_F32Logic self other)
+      = Real.(-) (Float32Logic.t'real self) (Real.(*) (Float32Logic.t'real other) (FromInt.from_int (Truncate.truncate (Real.(/) (Float32Logic.t'real self) (Float32Logic.t'real other)))))
+    /\ Float32Logic.is_negative (rem_F32Logic self other) = Float32Logic.is_negative self
+
+let rem_f32 (self: Float32.t) (other: Float32.t) (return (x: Float32.t)) = any
+  [ return (result: Float32.t) -> {[@stop_split] [@expl:rem ensures] Float32.to_logic result
+    = rem_F32Logic (Float32.to_logic self) (Float32.to_logic other)}
+    (! return {result}) ]
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+let extern_spec_Rem__ref_f32_f32_rem_body (self_: Float32.t) (rhs: Float32.t) (return (x: Float32.t)) = (! bb0
+  [ bb0 = s0 [ s0 = rem_f32 {self_} {rhs} (fun (_x: Float32.t) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
+  [ & _ret: Float32.t = Any.any_l () | & self_: Float32.t = self_ | & rhs: Float32.t = rhs ])
+  [ return (result: Float32.t) ->
+  {[@stop_split] [@expl:extern_spec_Rem__ref_f32_f32_rem_body ensures] Float32.to_logic result
+    = rem_F32Logic (Float32.to_logic self_) (Float32.to_logic rhs)}
+    (! return {result}) ]

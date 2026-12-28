@@ -1,7 +1,7 @@
 module M_add
-  use creusot.int.UInt64
-  use creusot.prelude.Any
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
 
   constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
 
@@ -18,21 +18,29 @@ module M_add
     [ return (result: UInt64.t) -> (! return {result}) ]
 end
 module M_bool_eq
-  use creusot.prelude.Any
+  use creusot.prelude.Any as Any
+
+  predicate deep_model_bool [@inline:trivial] (self: bool) = self
+
+  meta "rewrite_def" predicate deep_model_bool
 
   meta "compute_max_steps" 1000000
 
   meta "select_lsinst" "all"
 
   let bool_eq (a: bool) (b: bool) (return (x: bool)) = (! bb0
-    [ bb0 = s0 [ s0 = [ &_ret <- a = b ] s1 | s1 = return {_ret} ] ]
+    [ bb0 = s0 [ s0 = [ &_ret <- deep_model_bool a = deep_model_bool b ] s1 | s1 = return {_ret} ] ]
     [ & _ret: bool = Any.any_l () | & a: bool = a | & b: bool = b ])
     [ return (result: bool) -> {[@stop_split] [@expl:bool_eq ensures] result = (a = b)} (! return {result}) ]
 end
 module M_division
-  use creusot.int.UInt64
-  use creusot.prelude.Any
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
 
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
 
@@ -47,7 +55,7 @@ module M_division
     (! bb0
     [ bb0 = s0
       [ s0 = [ &_6 <- y ] s1
-      | s1 = [ &_7 <- _6 = (0: UInt64.t) ] s2
+      | s1 = [ &_7 <- deep_model_usize _6 = deep_model_usize (0: UInt64.t) ] s2
       | s2 = {[@expl:division by zero] not _7} s3
       | s3 = UInt64.div {x} {_6} (fun (_x: UInt64.t) -> [ &_ret <- _x ] s4)
       | s4 = return {_ret} ] ]
@@ -58,10 +66,14 @@ module M_division
     | & _7: bool = Any.any_l () ]) [ return (result: UInt64.t) -> (! return {result}) ]
 end
 module M_expression
-  use creusot.int.UInt64
-  use creusot.prelude.Any
-  use int.ComputerDivision
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+  use int.ComputerDivision as ComputerDivision
+
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
 
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
 
@@ -81,16 +93,16 @@ module M_expression
     (! bb0
     [ bb0 = s0
       [ s0 = [ &_14 <- y ] s1
-      | s1 = [ &_15 <- _14 = (0: UInt64.t) ] s2
+      | s1 = [ &_15 <- deep_model_usize _14 = deep_model_usize (0: UInt64.t) ] s2
       | s2 = {[@expl:division by zero] not _15} s3
       | s3 = UInt64.div {x} {_14} (fun (_x: UInt64.t) -> [ &_12 <- _x ] s4)
       | s4 = UInt64.mul {_12} {z} (fun (_x: UInt64.t) -> [ &_11 <- _x ] s5)
       | s5 = [ &_20 <- y ] s6
-      | s6 = [ &_21 <- _20 = (0: UInt64.t) ] s7
+      | s6 = [ &_21 <- deep_model_usize _20 = deep_model_usize (0: UInt64.t) ] s7
       | s7 = {[@expl:division by zero] not _21} s8
       | s8 = UInt64.div {x} {_20} (fun (_x: UInt64.t) -> [ &_18 <- _x ] s9)
       | s9 = UInt64.mul {_18} {z} (fun (_x: UInt64.t) -> [ &_17 <- _x ] s10)
-      | s10 = [ &_ret <- _11 = _17 ] s11
+      | s10 = [ &_ret <- deep_model_usize _11 = deep_model_usize _17 ] s11
       | s11 = return {_ret} ] ]
     [ & _ret: bool = Any.any_l ()
     | & x: UInt64.t = x
@@ -107,9 +119,13 @@ module M_expression
     [ return (result: bool) -> {[@stop_split] [@expl:expression ensures] result} (! return {result}) ]
 end
 module M_modulus
-  use creusot.int.UInt64
-  use creusot.prelude.Any
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
+
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
 
   predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
 
@@ -124,7 +140,7 @@ module M_modulus
     (! bb0
     [ bb0 = s0
       [ s0 = [ &_6 <- y ] s1
-      | s1 = [ &_7 <- _6 = (0: UInt64.t) ] s2
+      | s1 = [ &_7 <- deep_model_usize _6 = deep_model_usize (0: UInt64.t) ] s2
       | s2 = {[@expl:remainder by zero] not _7} s3
       | s3 = UInt64.rem {x} {_6} (fun (_x: UInt64.t) -> [ &_ret <- _x ] s4)
       | s4 = return {_ret} ] ]
@@ -135,9 +151,9 @@ module M_modulus
     | & _7: bool = Any.any_l () ]) [ return (result: UInt64.t) -> (! return {result}) ]
 end
 module M_multiply
-  use creusot.int.UInt64
-  use creusot.prelude.Any
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
 
   constant const_MAX: UInt64.t = 18446744073709551615: UInt64.t
 
@@ -153,8 +169,8 @@ module M_multiply
     [ return (result: UInt64.t) -> (! return {result}) ]
 end
 module M_primitive_comparison
-  use creusot.prelude.Any
-  use creusot.int.UInt64
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt64 as UInt64
 
   type t_X = { a: UInt64.t }
 
@@ -168,9 +184,9 @@ module M_primitive_comparison
       (! return {result}) ]
 end
 module M_sub
-  use creusot.int.UInt64
-  use creusot.prelude.Any
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
+  use import int.Int as Int
 
   predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
 

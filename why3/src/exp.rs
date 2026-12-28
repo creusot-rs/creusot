@@ -743,6 +743,7 @@ impl Exp {
             Exp::FunLiteral(_) => Atom,
             Exp::Match(_, _) => Match,
             Exp::IfThenElse(_, _, _) => IfLet,
+            Exp::Const(Constant::IntDigits10(i)) if i.starts_with('-') => Prefix,
             Exp::Const(_) => Atom,
             Exp::UnaryOp(UnOp::Neg | UnOp::FloatNeg, _) => Prefix,
             Exp::UnaryOp(UnOp::Not, _) => Not,

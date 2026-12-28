@@ -1,9 +1,9 @@
 module M_binary_search
-  use creusot.int.UInt64
-  use creusot.int.UInt32
-  use creusot.prelude.Any
-  use seq.Seq
-  use int.Int
+  use creusot.int.UInt64 as UInt64
+  use import int.Int as Int
+  use creusot.int.UInt32 as UInt32
+  use creusot.prelude.Any as Any
+  use seq.Seq as Seq
 
   type t_Vec_u32_Global
 
@@ -19,6 +19,10 @@ module M_binary_search
     [ return (result: UInt64.t) -> {[@stop_split] [@expl:len ensures] UInt64.t'int result
       = Seq.length (view_Vec_u32_Global self)}
       (! return {result}) ]
+
+  function deep_model_usize [@inline:trivial] (self: UInt64.t) : int = UInt64.t'int self
+
+  meta "rewrite_def" function deep_model_usize
 
   type t_Result_usize_usize = Ok UInt64.t | Err UInt64.t
 
@@ -44,6 +48,10 @@ module M_binary_search
     {[@stop_split] [@expl:index ensures] has_value_usize index (view_Vec_u32_Global self) result}
       (! return {result}) ]
 
+  function deep_model_u32 [@inline:trivial] (self: UInt32.t) : int = UInt32.t'int self
+
+  meta "rewrite_def" function deep_model_u32
+
   predicate sorted_range (s: Seq.seq UInt32.t) (l: int) (u: int) =
     forall i: int, j: int. l <= i /\ i < j /\ j < u -> UInt32.le (Seq.get s i) (Seq.get s j)
 
@@ -60,7 +68,7 @@ module M_binary_search
     (! bb0
     [ bb0 = s0
       [ s0 = len_u32 {arr} (fun (_x: UInt64.t) -> [ &_18 <- _x ] s1)
-      | s1 = [ &_17 <- _18 = (0: UInt64.t) ] s2
+      | s1 = [ &_17 <- deep_model_usize _18 = deep_model_usize (0: UInt64.t) ] s2
       | s2 = any [ br0 -> {_17 = false} (! bb3) | br1 -> {_17} (! bb2) ] ]
     | bb2 = s0 [ s0 = [ &_ret <- Err (0: UInt64.t) ] s1 | s1 = return {_ret} ]
     | bb3 = s0
@@ -74,15 +82,15 @@ module M_binary_search
             /\ UInt64.t'int i < Seq.length (view_Vec_u32_Global arr)
           -> UInt32.lt elem (index_Vec_u32_Global arr (UInt64.t'int i))}
         (! s0)
-        [ s0 = [ &_40 <- UInt64.gt size (1: UInt64.t) ] s1
+        [ s0 = [ &_40 <- Int.(<) (deep_model_usize (1: UInt64.t)) (deep_model_usize size) ] s1
         | s1 = any [ br0 -> {_40 = false} (! bb13) | br1 -> {_40} (! bb7) ] ]
         [ bb7 = s0
-          [ s0 = [ &_44 <- (2: UInt64.t) = (0: UInt64.t) ] s1
+          [ s0 = [ &_44 <- deep_model_usize (2: UInt64.t) = deep_model_usize (0: UInt64.t) ] s1
           | s1 = {[@expl:division by zero] not _44} s2
           | s2 = UInt64.div {size} {2: UInt64.t} (fun (_x: UInt64.t) -> [ &half <- _x ] s3)
           | s3 = UInt64.add {base} {half} (fun (_x: UInt64.t) -> [ &mid <- _x ] s4)
           | s4 = index_Vec_u32_Global'0 {arr} {mid} (fun (_x: UInt32.t) -> [ &_51 <- _x ] s5)
-          | s5 = [ &_49 <- UInt32.gt _51 elem ] s6
+          | s5 = [ &_49 <- Int.(<) (deep_model_u32 elem) (deep_model_u32 _51) ] s6
           | s6 = any [ br0 -> {_49 = false} (! bb11) | br1 -> {_49} (! bb10) ] ]
         | bb10 = s0 [ s0 = [ &_48 <- base ] s1 | s1 = bb12 ]
         | bb11 = s0 [ s0 = [ &_48 <- mid ] s1 | s1 = bb12 ]
@@ -93,11 +101,12 @@ module M_binary_search
     | bb13 = s0
       [ s0 = index_Vec_u32_Global'0 {arr} {base} (fun (_x: UInt32.t) -> [ &_58 <- _x ] s1)
       | s1 = [ &cmp <- _58 ] s2
-      | s2 = [ &_61 <- cmp = elem ] s3
+      | s2 = [ &_61 <- deep_model_u32 cmp = deep_model_u32 elem ] s3
       | s3 = any [ br0 -> {_61 = false} (! bb16) | br1 -> {_61} (! bb15) ] ]
     | bb15 = s0 [ s0 = [ &_ret <- Ok base ] s1 | s1 = return {_ret} ]
     | bb16 = s0
-      [ s0 = [ &_65 <- UInt32.lt cmp elem ] s1 | s1 = any [ br0 -> {_65 = false} (! bb18) | br1 -> {_65} (! bb17) ] ]
+      [ s0 = [ &_65 <- Int.(<) (deep_model_u32 cmp) (deep_model_u32 elem) ] s1
+      | s1 = any [ br0 -> {_65 = false} (! bb18) | br1 -> {_65} (! bb17) ] ]
     | bb17 = s0
       [ s0 = UInt64.add {base} {1: UInt64.t} (fun (_x: UInt64.t) -> [ &_68 <- _x ] s1)
       | s1 = [ &_ret <- Err _68 ] s2

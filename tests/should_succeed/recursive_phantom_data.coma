@@ -1,0 +1,56 @@
+module M_direct
+  use creusot.prelude.Any as Any
+
+  type t_Direct = { f0: () }
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let direct (return (x: t_Direct)) = (! bb0
+    [ bb0 = s0 [ s0 = [ &_2 <- () ] s1 | s1 = [ &_ret <- { f0 = _2 } ] s2 | s2 = return {_ret} ] ]
+    [ & _ret: t_Direct = Any.any_l () | & _2: () = Any.any_l () ])
+    [ return (result: t_Direct) -> {[@stop_split] [@expl:direct ensures] result = { f0 = () }} (! return {result}) ]
+end
+module M_next
+  use creusot.int.UInt64 as UInt64
+  use creusot.prelude.Any as Any
+  use creusot.int.UInt32 as UInt32
+
+  type t_Id_Node = { id: UInt64.t; phantom: () }
+
+  type t_Option_Id_Node = None | Some t_Id_Node
+
+  type t_Node = { elem: UInt32.t; next: t_Option_Id_Node }
+
+  let elim_Some (_x: t_Option_Id_Node) (return (f0: t_Id_Node)) = any
+    [ _k (f0: t_Id_Node) -> {Some f0 = _x} (! return {f0})
+    | _chk -> (! {[@expl:elim Some] match _x with
+        | Some _ -> true
+        | _ -> false
+        end}
+      any) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let next'0 (node: t_Node) (return (x: UInt64.t)) = (! bb0
+    [ bb0 = s0
+      [ s0 = [ &_4 <- node.next ] s1
+      | s1 = any [ br0 -> {_4 = None} (! bb4) | br1 (x0: t_Id_Node) -> {_4 = Some x0} (! bb3) ] ]
+    | bb3 = s0
+      [ s0 = elim_Some {_4} (fun (r0: t_Id_Node) -> [ &next'0 <- r0 ] s1)
+      | s1 = [ &_ret <- next'0.id ] s2
+      | s2 = return {_ret} ]
+    | bb4 = s0 [ s0 = [ &_ret <- 0: UInt64.t ] s1 | s1 = return {_ret} ] ]
+    [ & _ret: UInt64.t = Any.any_l ()
+    | & node: t_Node = node
+    | & _4: t_Option_Id_Node = Any.any_l ()
+    | & next'0: t_Id_Node = Any.any_l () ])
+    [ return (result: UInt64.t) -> {[@stop_split] [@expl:next ensures] match node.next with
+        | None -> result = (0: UInt64.t)
+        | Some next'0 -> result = next'0.id
+        end}
+      (! return {result}) ]
+end
