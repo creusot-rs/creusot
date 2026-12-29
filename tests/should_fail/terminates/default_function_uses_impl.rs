@@ -1,8 +1,9 @@
 extern crate creusot_std;
 use creusot_std::prelude::*;
 
+// The definition of `m` is visible by the impl.
 pub trait Tr {
-    #[logic]
+    #[logic(open)]
     #[ensures(false)]
     fn m() {
         f::<Self>()

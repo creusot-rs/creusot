@@ -497,7 +497,7 @@ fn walk_type<'tcx, E>(
                 )
             });
             path.push((ty, None)); // Pass the current type to f (for more precise errors)
-            for trait_impl in proof_tree_nodes(ctx.tcx, typing_env, clauses) {
+            for trait_impl in proof_tree_nodes(ctx.tcx, typing_env, clauses, |_| ()) {
                 f(TypeNode::TraitImpl(trait_impl), path)?;
             }
             path.pop();

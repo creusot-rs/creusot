@@ -29,6 +29,8 @@
 //! Default function in traits, as well as `impl` blocks marked with `default`, are
 //! special-cased when handling logical functions: see the documentation in
 //! [`ImplDefaultTransparent`] for more details.
+//!
+//! Some default functions are checked in the trait instead: see [`is_checked_in_trait`].
 // FIXME:
 // There are still cycles that are not detected in logic function, because of builtins.
 // For example, calling `inv(x)` does not add an arc going to `x.invariant()`.
@@ -37,10 +39,10 @@
 use crate::{
     backend::is_trusted_item,
     contracts_items::{
-        has_variant_clause, is_logic, is_loop_variant, is_no_translate, is_pearlite,
+        has_variant_clause, is_logic, is_loop_variant, is_no_translate, is_pearlite, is_sealed,
         is_trusted_ghost, is_trusted_terminates,
     },
-    ctx::{HasTyCtxt as _, TranslationCtx},
+    ctx::{HasTyCtxt as _, Opacity, TranslationCtx},
     resolution::{ImplSelection, ImplSource_, TraitResolved, select_trait_impl},
     translation::pearlite::{
         Ident, Literal, Pattern, Term, TermKind,
@@ -342,11 +344,14 @@ impl<'tcx> BuildFunctionsGraph<'tcx> {
     }
 
     /// Process the dependency from `node` to `fun_id`.
+    ///
+    /// If `node` is a default function in `trait Tr`, then `self_bound` is `Self: Tr`.
     fn function_dep(
         &mut self,
         ctx: &TranslationCtx<'tcx>,
         node: graph::NodeIndex,
         typing_env: TypingEnv<'tcx>,
+        self_bound: Option<TraitRef<'tcx>>,
         mut fun_id: DefId,
         mut subst: GenericArgs<'tcx>,
         span: Span,
@@ -358,6 +363,7 @@ impl<'tcx> BuildFunctionsGraph<'tcx> {
             (fun_id, subst) = def;
         }
 
+        let caller_id = self.graph[node].def_id;
         let called_node: Option<graph::NodeIndex>;
         // FIXME don't compute this if unneeded
         let mut bounds: Vec<ty::Clause<'tcx>> = EarlyBinder::bind(
@@ -376,6 +382,39 @@ impl<'tcx> BuildFunctionsGraph<'tcx> {
                 bounds = EarlyBinder::bind(ctx.tcx, bnds.clone())
                     .instantiate(ctx.tcx, subst.rebase_onto(ctx.tcx, ctx.parent(fun_id), impl_args))
                     .skip_normalization();
+            }
+            // `Self::fun_id()` in a default function: this may call the default definition of `fun_id`.
+            TraitResolved::UnknownFound
+            | TraitResolved::Instance { impl_: ImplSource_::Param, .. } // `fun_id` is sealed
+                if let Some(self_bound) = self_bound
+                    && ctx.trait_of_assoc(fun_id) == Some(self_bound.def_id) =>
+            {
+                let trait_ref = TraitRef::from_assoc(ctx.tcx, self_bound.def_id, subst);
+                if trait_ref != self_bound {
+                    // This should never happen in correct programs: the bound `trait_ref` would fail
+                    // the recursive trait check (we do not support specialization).
+                    ctx.dcx().span_delayed_bug(
+                        span,
+                        format!("unexpected trait `{trait_ref:?}`, instead of `{self_bound:?}`"),
+                    );
+                }
+                // We need an edge to the default definition of `fun_id` if:
+                // - it is checked in the trait, since the impls do not check it again, or
+                // - it is sealed, since this is always the definition that is called, or
+                // - this is a self-call: we need the self-loop to check the variant.
+                if is_checked_in_trait(ctx, fun_id)
+                    || is_sealed(ctx.tcx, fun_id)
+                    || fun_id == caller_id
+                {
+                    called_node = Some(self.insert_node(GraphNode::function(fun_id)));
+                } else {
+                    // The impls see the definition of `fun_id`, or `fun_id` is allowed to loop
+                    called_node = None;
+                }
+                // `Self: Tr` is only used to select `fun_id`
+                bounds.retain(|bound| {
+                    bound.as_trait_clause().map(|b| b.skip_binder().trait_ref) != Some(self_bound)
+                });
             }
             TraitResolved::Instance { .. } | TraitResolved::NotATraitItem => {
                 called_node = Some(self.insert_node(GraphNode::function(fun_id)))
@@ -400,9 +439,38 @@ impl<'tcx> BuildFunctionsGraph<'tcx> {
             let kind = if is_call { DepKind::Call(span) } else { DepKind::NonCall(span) };
             self.update_edge(node, called_node, kind);
         }
-        for impl_id in proof_tree_nodes(ctx.tcx, typing_env, bounds) {
+        let forbidden_bound = if is_checked_in_trait(ctx, caller_id) { self_bound } else { None };
+        let mut uses_forbidden_bound = false;
+        let impls = proof_tree_nodes(ctx.tcx, typing_env, bounds, |hypothesis| {
+            if Some(hypothesis) == forbidden_bound {
+                uses_forbidden_bound = true;
+            } else if let Some(TraitRef { def_id, .. }) = forbidden_bound
+                && def_id == hypothesis.def_id
+            {
+                // This should never happen in correct programs: the definition of the trait
+                // cannot mention itself, because it would fail the recursive trait check.
+                ctx.dcx().span_delayed_bug(
+                    span,
+                    format!("unexpected hypothesis `{hypothesis:?}`, instead of `{self_bound:?}`"),
+                );
+            }
+        });
+        for impl_id in impls {
             let item_node = self.insert_node(GraphNode::impl_(impl_id));
             self.graph.update_edge(node, item_node, DepKind::GenericBound(fun_id, span));
+        }
+        if uses_forbidden_bound {
+            let caller = ctx.def_path_str(caller_id);
+            let callee = ctx.def_path_str(fun_id);
+            let trait_ = ctx.def_path_str(self_bound.unwrap().def_id);
+            ctx.error(
+                span,
+                format!("The default function `{caller}` cannot use `Self: {trait_}` to call `{callee}`"),
+            )
+            .with_note(format!(
+                "`{callee}` might call `{caller}`, and the impls of `{trait_}` cannot detect this recursion"
+            ))
+            .emit();
         }
     }
 
@@ -508,7 +576,7 @@ impl<'tcx> BuildFunctionsGraph<'tcx> {
             let actual_args = EarlyBinder::bind(ctx.tcx, generic_args)
                 .instantiate(ctx.tcx, func_impl_args)
                 .skip_normalization();
-            self.function_dep(ctx, node, typing_env, called_id, actual_args, call_span, true);
+            self.function_dep(ctx, node, typing_env, None, called_id, actual_args, call_span, true);
         }
         (node, &self.default_functions_bounds[&node])
     }
@@ -522,6 +590,43 @@ fn has_specialized_default(ctx: &TranslationCtx, impl_id: LocalDefId, item_id: D
         // The method is logic
         && is_pearlite(ctx.tcx, item_id)
         && ctx.is_transparent_from(item_id, impl_id.to_def_id())
+}
+
+/// There are two modes to handle the traversal of default method definitions:
+///
+/// - Either this is an open logic definition, in which case we specialize this definition of the
+///   method at every impl, and the generic definition of the method can be (almost) ignored.
+///
+///   We ACTUALLY don't ignore it, because this default method can be recursive, and we need to
+///   detect this recursion, in order to make sure that we check its variant. So we do also traverse
+///   the default method definition, but in a context where we allow uses of the constraint
+///   `Self: Trait`, and no edge will point to this method, unless it is sealed (edges point to the
+///   specialized versions). Hence, the only relevant edges added by this traversal are self-loops
+///   and edges to sealed methods: this is the recursion that does not depend on the impl.
+///
+/// - Otherwise, we cannot be sure that all the impls will be able to use the specialized traversal.
+///   We switch to a different mode, where we consider that the default method is defined before the
+///   trait, so that the constraint `Self: Trait` is not available, except for directly calling
+///   another method `Self::x()`. The impls that do not redefine the default method point to its
+///   definition. Anything else that calls the default method has to have the full bound
+///   `Self: Trait`. In particular, any call from the methods of these impls creates a loop.
+///
+/// This function returns `true` for the second mode.
+fn is_checked_in_trait(ctx: &TranslationCtx, item_id: DefId) -> bool {
+    let Some(trait_id) = ctx.trait_of_assoc(item_id) else { return false };
+    if !ctx.defaultness(item_id).has_value() {
+        return false;
+    }
+    if !is_pearlite(ctx.tcx, item_id) {
+        return ctx.sig(item_id).contract.purity.is_terminates();
+    }
+    match *ctx.opacity(item_id) {
+        Opacity::Opaque => true,
+        // All the impls see the definition if it is visible wherever the trait is.
+        Opacity::Transparent(vis) => {
+            vis.partial_cmp(ctx.visibility(trait_id), ctx.tcx).is_none_or(|ord| ord.is_lt())
+        }
+    }
 }
 
 impl CallGraph {
@@ -571,8 +676,13 @@ impl CallGraph {
             let deps = &mut vec![];
             FunctionDeps { def_id, thir, ctx, terminates, deps }.visit_expr(&thir[expr]);
 
+            let self_bound = tcx.trait_of_assoc(def_id).map(|trait_id| {
+                let args = erased_identity_for_item(tcx, trait_id);
+                TraitRef::new_from_args(tcx, trait_id, args)
+            });
             for &(fun_id, args, span, is_call) in deps.iter() {
-                build_call_graph.function_dep(ctx, node, typing_env, fun_id, args, span, is_call);
+                build_call_graph
+                    .function_dep(ctx, node, typing_env, self_bound, fun_id, args, span, is_call);
             }
         }
 
@@ -931,10 +1041,14 @@ fn trait_refs_of_clauses<'tcx>(
 }
 
 /// Return all the trait impls that appear in the proof trees of `clauses`.
+///
+/// `on_hypothesis` is called on the bounds that are not proved by a known impl: they are proved by a
+/// hypothesis, or implied by one.
 pub(crate) fn proof_tree_nodes<'tcx>(
     tcx: TyCtxt<'tcx>,
     typing_env: TypingEnv<'tcx>,
     clauses: impl IntoIterator<Item = ty::Clause<'tcx>>,
+    mut on_hypothesis: impl FnMut(TraitRef<'tcx>),
 ) -> Vec<DefId> {
     let mut nodes = Vec::new();
     let mut predicates: Vec<_> = trait_refs_of_clauses(tcx, clauses).collect();
@@ -947,6 +1061,7 @@ pub(crate) fn proof_tree_nodes<'tcx>(
             continue;
         };
         let ImplSelection::Found(source) = select_trait_impl(tcx, typing_env, trait_ref) else {
+            on_hypothesis(trait_ref);
             continue;
         };
         match source {
@@ -959,7 +1074,7 @@ pub(crate) fn proof_tree_nodes<'tcx>(
                     .skip_normalization();
                 predicates.extend(trait_refs_of_clauses(tcx, bounds));
             }
-            ImplSource::Param(_) => (),
+            ImplSource::Param(_) => on_hypothesis(trait_ref),
             ImplSource::Builtin(..)
                 if trait_ref.def_id == tcx.lang_items().clone_trait().unwrap() =>
             {
