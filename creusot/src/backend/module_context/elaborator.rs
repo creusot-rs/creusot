@@ -496,8 +496,9 @@ impl<'a, 'ctx, 'tcx> Expander<'a, 'ctx, 'tcx> {
         let is_self = Dependency::Item(def_id, subst) == names.source_item();
         if is_self {
             pre_sig.contract.ensures = vec![];
+        } else {
+            sig_add_type_invariant_spec(ctx, typing_env, names.source_id(), &mut pre_sig, def_id);
         }
-        sig_add_type_invariant_spec(ctx, typing_env, names.source_id(), &mut pre_sig, def_id);
         let sig = lower_logic_sig(ctx, &names, name, &pre_sig, def_id);
 
         let opaque = is_self
