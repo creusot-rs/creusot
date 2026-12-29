@@ -7,6 +7,25 @@ pub struct MapInv<I: Iterator, F> {
     pub produced: Snapshot<Seq<I::Item>>,
 }
 
+/// The method [`map_inv`](MapInvExt::map_inv) of iterators.
+pub trait MapInvExt: IteratorSpec {
+    #[check(ghost)]
+    #[requires(forall<e, i2> self.produces(Seq::singleton(e), i2) && inv(e) ==>
+                    func.precondition((e, Snapshot::new(Seq::empty()))))]
+    #[requires(MapInv::<Self, F>::reinitialize())]
+    #[requires(MapInv::<Self, F>::preservation(self, func))]
+    #[ensures(result == MapInv { iter: self, func, produced: Snapshot::new(Seq::empty())})]
+    fn map_inv<B, F>(self, func: F) -> MapInv<Self, F>
+    where
+        Self: Sized,
+        F: FnMut(Self::Item, Snapshot<Seq<Self::Item>>) -> B,
+    {
+        MapInv { iter: self, func, produced: snapshot! {Seq::empty()} }
+    }
+}
+
+impl<I: IteratorSpec> MapInvExt for I {}
+
 impl<I: IteratorSpec, B, F: FnMut(I::Item, Snapshot<Seq<I::Item>>) -> B> IteratorSpec
     for MapInv<I, F>
 {

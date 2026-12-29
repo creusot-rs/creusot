@@ -17,6 +17,16 @@ predicate inv_F (_1: t_F)
 
 predicate produces_Self (self: t_Self) (visited: Seq.seq t_Item) (o: t_Self)
 
+function produces_trans_Self (a: t_Self) (ab: Seq.seq t_Item) (b: t_Self) (bc: Seq.seq t_Item) (c: t_Self) : ()
+
+axiom produces_trans_Self_spec:
+  forall a: t_Self, ab: Seq.seq t_Item, b: t_Self, bc: Seq.seq t_Item, c: t_Self. produces_Self a ab b
+    -> produces_Self b bc c -> produces_Self a (Seq.(++) ab bc) c
+
+function produces_refl_Self (self: t_Self) : ()
+
+axiom produces_refl_Self_spec: forall self: t_Self. produces_Self self (Seq.empty: Seq.seq t_Item) self
+
 predicate inv_Item (_1: t_Item)
 
 type tup2_Item_Snapshot_Seq_Item = { f0: t_Item; f1: Seq.seq t_Item }
@@ -111,7 +121,12 @@ axiom is_empty_log_Item_def: forall self: Seq.seq t_Item [is_empty_log_Item self
 axiom is_empty_log_Item_spec: forall self: Seq.seq t_Item [is_empty_log_Item self]. is_empty_log_Item self
     = (self = (Seq.empty: Seq.seq t_Item))
 
-predicate preservation_inv_Self (iter'0: t_Self) (func'0: t_F) (produced'0: Seq.seq t_Item)
+predicate preservation_inv_Self (iter'0: t_Self) (func'0: t_F) (produced'0: Seq.seq t_Item) =
+  forall s: Seq.seq t_Item, e1: t_Item, e2: t_Item, f: MutBorrow.t t_F, b: t_B, i: t_Self. hist_inv_F func'0 f.current
+    -> inv_Seq_Item s /\ inv_Item e1 /\ inv_Item e2 /\ inv_refmut_F f
+    -> produces_Self iter'0 (Seq.snoc (Seq.snoc s e1) e2) i
+    -> postcondition_mut_F f.current { f0 = e1; f1 = Seq.(++) produced'0 s } f.final b
+    -> precondition_F f.final { f0 = e2; f1 = Seq.snoc (Seq.(++) produced'0 s) e1 }
 
 axiom preservation_inv_Self_spec:
   forall iter'0: t_Self, func'0: t_F, produced'0: Seq.seq t_Item [preservation_inv_Self iter'0 func'0 produced'0]. is_empty_log_Item produced'0
