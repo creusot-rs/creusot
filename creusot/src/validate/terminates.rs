@@ -107,11 +107,12 @@ pub(crate) fn validate_terminates(ctx: &TranslationCtx) -> RecursiveCalls {
 
     // Detect simple recursion
     for fun_index in call_graph.node_indices() {
-        let def_id = call_graph.node_weight(fun_index).unwrap().def_id();
+        let node = call_graph.node_weight(fun_index).unwrap();
+        let def_id = node.def_id();
         let Some(self_edge) = call_graph.find_edge(fun_index, fun_index) else {
             continue;
         };
-        assert!(def_id.is_local());
+        assert!(node.is_local_or_specialized());
         let span = match call_graph.remove_edge(self_edge).unwrap() {
             DepKind::Call(span) => span,
             DepKind::NonCall(span) => {
@@ -157,10 +158,10 @@ pub(crate) fn validate_terminates(ctx: &TranslationCtx) -> RecursiveCalls {
         // - Insert the recursive call in `recursive_calls`
         // - do not report an error here :)
 
-        // find a root as a local function
+        // find a root as a function which is local, or specialized for a local impl
         let Some(root_idx) = cycle.iter().position(|n| {
-            let id = call_graph.node_weight(*n).unwrap().def_id();
-            id.is_local() && ctx.def_kind(id).is_fn_like()
+            let node = call_graph.node_weight(*n).unwrap();
+            node.is_local_or_specialized() && ctx.def_kind(node.def_id()).is_fn_like()
         }) else {
             continue;
         };
@@ -292,6 +293,11 @@ impl GraphNode {
         self.def_id
     }
 
+    /// The definition is in the current crate, or it is specialized for an impl of the current crate.
+    fn is_local_or_specialized(&self) -> bool {
+        self.def_id.is_local() || matches!(self.kind, GraphNodeKind::ImplDefaultTransparent { .. })
+    }
+
     fn function(def_id: DefId) -> Self {
         Self { def_id, kind: GraphNodeKind::Function }
     }
@@ -362,14 +368,9 @@ impl<'tcx> BuildFunctionsGraph<'tcx> {
         .skip_normalization();
         match res {
             TraitResolved::Instance { impl_: ImplSource_::Impl(impl_defid, impl_args), .. }
-                if ctx.impl_of_assoc(fun_id) != Some(impl_defid) && // The method is defined in an ancestor
-                    is_pearlite(ctx.tcx, fun_id) && // The method is logic
-                    let Some(impl_ldid) = impl_defid.as_local() && // The impl is local
-                    ctx.is_transparent_from(fun_id, impl_defid) =>
+                if let Some(impl_ldid) = impl_defid.as_local() // The impl is local
+                    && has_specialized_default(ctx, impl_ldid, fun_id) =>
             {
-                // If we are calling a known method, and this method has been defined in an ancestor of the impl
-                // we found, and this method is logic and transparent from this impl and this impl is local, then use a
-                // specialized default node
                 let (node, bnds) = self.visit_specialized_default_function(ctx, impl_ldid, fun_id);
                 called_node = Some(node);
                 bounds = EarlyBinder::bind(ctx.tcx, bnds.clone())
@@ -434,12 +435,11 @@ impl<'tcx> BuildFunctionsGraph<'tcx> {
     ///   Here the implementation `<i32 as Tr>` generates an additional node in the
     ///   termination graph, which is "`f` but specialized in `impl Tr for i32`".
     ///
-    /// We use this function, so that only those specialization that are actually called are visited.
+    /// This should only be called if [`has_specialized_default`] holds.
     ///
     /// # Returns
     ///
-    /// - `None` if the conditions outlined earlier are not fulfilled
-    /// - `Some(id)` else, where `id` is the index of the new specialized node in the graph.
+    /// The index of the specialized node in the graph, and the bounds that should hold when calling it.
     fn visit_specialized_default_function(
         &mut self,
         ctx: &TranslationCtx<'tcx>,
@@ -514,6 +514,16 @@ impl<'tcx> BuildFunctionsGraph<'tcx> {
     }
 }
 
+/// Whether the method `item_id`, used by the impl `impl_id`, should be represented by a specialized node
+/// (see [`GraphNodeKind::ImplDefaultTransparent`]).
+fn has_specialized_default(ctx: &TranslationCtx, impl_id: LocalDefId, item_id: DefId) -> bool {
+    // The method is defined in an ancestor of the impl
+    ctx.impl_of_assoc(item_id) != Some(impl_id.to_def_id())
+        // The method is logic
+        && is_pearlite(ctx.tcx, item_id)
+        && ctx.is_transparent_from(item_id, impl_id.to_def_id())
+}
+
 impl CallGraph {
     /// Build the call graph of all functions appearing in the current crate,
     /// exclusively for the purpose of termination checking.
@@ -576,8 +586,17 @@ impl CallGraph {
                         let leaf_def = ancestors.leaf_def(tcx, item).unwrap();
                         let impl_node =
                             build_call_graph.insert_node(GraphNode::impl_(impl_id.to_def_id()));
-                        let item_node =
-                            build_call_graph.insert_node(GraphNode::function(leaf_def.item.def_id));
+                        let leaf_id = leaf_def.item.def_id;
+                        let item_node = if leaf_def.item.defaultness(tcx).has_value()
+                            && has_specialized_default(ctx, impl_id, leaf_id)
+                        {
+                            // The body of the default method may use the impl.
+                            build_call_graph
+                                .visit_specialized_default_function(ctx, impl_id, leaf_id)
+                                .0
+                        } else {
+                            build_call_graph.insert_node(GraphNode::function(leaf_id))
+                        };
                         build_call_graph.graph.update_edge(
                             impl_node,
                             item_node,
