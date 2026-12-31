@@ -1,0 +1,176 @@
+module M_generic_program
+  use creusot.prelude.Any as Any
+
+  type t_T
+
+  predicate inv_T (_1: t_T)
+
+  predicate invariant_ref_T [@inline:trivial] (self: t_T) = inv_T self
+
+  meta "rewrite_def" predicate invariant_ref_T
+
+  predicate inv_ref_T [@inline:trivial] (_1: t_T) = invariant_ref_T _1
+
+  meta "rewrite_def" predicate inv_ref_T
+
+  predicate precondition_program (self: ()) (args: t_T)
+
+  axiom precondition_fndef: forall args: t_T [precondition_program () args]. (let self = args in inv_ref_T self)
+      -> precondition_program () args
+
+  predicate postcondition_program (self: ()) (args: t_T) (result: ())
+
+  axiom postcondition_fndef:
+    forall args: t_T, result: () [postcondition_program () args result]. postcondition_program () args result
+      -> (let self = args in true)
+
+  predicate postcondition_once_program (self: ()) (args: t_T) (result: ()) = postcondition_program self args result
+
+  meta "rewrite_def" predicate postcondition_once_program
+
+  let program_T (self: t_T) (return (x: ())) = {[@stop_split] [@expl:program requires] precondition_program () self}
+    any
+    [ return (result: ()) -> {[@stop_split] [@expl:program ensures] postcondition_once_program () self result}
+      (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let generic_program_P (x: t_T) (return (x'0: ())) =
+  {[@stop_split] [@expl:generic_program 'x' type invariant] inv_ref_T x}
+    (! bb0
+    [ bb0 = s0 [ s0 = program_T {x} (fun (_x: ()) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l () | & x: t_T = x ]) [ return (result: ()) -> (! return {result}) ]
+end
+module M_sized
+  use creusot.prelude.Any as Any
+
+  type t_T
+
+  predicate inv_T (_1: t_T)
+
+  predicate invariant_ref_T [@inline:trivial] (self: t_T) = inv_T self
+
+  meta "rewrite_def" predicate invariant_ref_T
+
+  predicate inv_ref_T [@inline:trivial] (_1: t_T) = invariant_ref_T _1
+
+  meta "rewrite_def" predicate inv_ref_T
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let sized_T (_1: t_T) (return (x: ())) = {[@stop_split] [@expl:sized '_1' type invariant] inv_ref_T _1}
+    (! bb0
+    [ bb0 = return {_ret} ] [ & _ret: () = Any.any_l () ]) [ return (result: ()) -> (! return {result}) ]
+end
+module M_trait_Tr__calls_sealed
+  type t_Self
+
+  function sealed_Self (self: t_Self) : int = 1
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  constant self : t_Self
+
+  function calls_sealed_Self (self: t_Self) : int
+
+  goal vc_calls_sealed_Self: [@stop_split] [@expl:calls_sealed ensures] sealed_Self self = 1
+end
+module M_trait_Tr__program
+  use creusot.prelude.Any as Any
+
+  type t_Self
+
+  predicate inv_Self (_1: t_Self)
+
+  predicate invariant_ref_Self [@inline:trivial] (self: t_Self) = inv_Self self
+
+  meta "rewrite_def" predicate invariant_ref_Self
+
+  predicate inv_ref_Self [@inline:trivial] (_1: t_Self) = invariant_ref_Self _1
+
+  meta "rewrite_def" predicate inv_ref_Self
+
+  let generic_program_P (x: t_Self) (return (x'0: ())) =
+  {[@stop_split] [@expl:generic_program 'x' type invariant] inv_ref_Self x}
+    any [ return (result: ()) -> (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let program_Self (self: t_Self) (return (x: ())) =
+  {[@stop_split] [@expl:program 'self' type invariant] inv_ref_Self self}
+    (! bb0
+    [ bb0 = s0 [ s0 = generic_program_P {self} (fun (_x: ()) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l () | & self: t_Self = self ]) [ return (result: ()) -> (! return {result}) ]
+end
+module M_trait_Tr__recursive
+  use import int.Int as Int
+
+  type t_Self
+
+  predicate ge_log_Int [@inline:trivial] (self: int) (other: int) = other <= self
+
+  meta "rewrite_def" predicate ge_log_Int
+
+  predicate gt_log_Int [@inline:trivial] (self: int) (other: int) = other < self
+
+  meta "rewrite_def" predicate gt_log_Int
+
+  predicate well_founded_relation_Int [@inline:trivial] (self: int) (other: int) =
+    ge_log_Int self 0 /\ gt_log_Int self other
+
+  meta "rewrite_def" predicate well_founded_relation_Int
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  constant self : t_Self
+
+  constant n : int
+
+  function recursive_Self (self: t_Self) (n: int) : int
+
+  goal vc_recursive_Self: if n <= 0 then
+      [@stop_split] [@expl:recursive ensures] ge_log_Int n 0 -> 0 = n
+    else
+      ([@expl:variant decreases] well_founded_relation_Int n (n - 1))
+      /\ (([@stop_split] [@expl:recursive ensures] ge_log_Int (n - 1) 0 -> recursive_Self self (n - 1) = n - 1)
+      -> ([@stop_split] [@expl:recursive ensures] ge_log_Int n 0 -> recursive_Self self (n - 1) + 1 = n))
+
+end
+module M_trait_Tr__sized
+  use creusot.prelude.Any as Any
+
+  type t_Self
+
+  predicate inv_Self (_1: t_Self)
+
+  predicate invariant_ref_Self [@inline:trivial] (self: t_Self) = inv_Self self
+
+  meta "rewrite_def" predicate invariant_ref_Self
+
+  predicate inv_ref_Self [@inline:trivial] (_1: t_Self) = invariant_ref_Self _1
+
+  meta "rewrite_def" predicate inv_ref_Self
+
+  let sized_Self (_1: t_Self) (return (x: ())) = {[@stop_split] [@expl:sized '_1' type invariant] inv_ref_Self _1}
+    any [ return (result: ()) -> (! return {result}) ]
+
+  meta "compute_max_steps" 1000000
+
+  meta "select_lsinst" "all"
+
+  let sized_Self'0 (self: t_Self) (return (x: ())) =
+  {[@stop_split] [@expl:sized 'self' type invariant] inv_ref_Self self}
+    (! bb0
+    [ bb0 = s0 [ s0 = sized_Self {self} (fun (_x: ()) -> [ &_ret <- _x ] s1) | s1 = return {_ret} ] ]
+    [ & _ret: () = Any.any_l () | & self: t_Self = self ]) [ return (result: ()) -> (! return {result}) ]
+end

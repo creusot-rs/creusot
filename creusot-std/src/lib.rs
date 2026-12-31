@@ -142,7 +142,7 @@ mod base_prelude {
     pub use crate::std::{
         char::CharExt as _,
         float::{F32Ext as _, F64Ext as _},
-        iter::{SkipExt as _, TakeExt as _},
+        iter::{MapInvExt as _, SkipExt as _, TakeExt as _},
         num::NumExt as _,
         ops::{FnExt as _, FnMutExt as _, FnOnceExt as _, RangeInclusiveExt as _},
         option::OptionExt as _,

@@ -29,7 +29,7 @@ pub use filter::FilterExt;
 pub use filter_map::FilterMapExt;
 pub use fuse::FusedIteratorSpec;
 pub use map::MapExt;
-pub use map_inv::MapInv;
+pub use map_inv::{MapInv, MapInvExt};
 pub use rev::RevExt;
 pub use skip::SkipExt;
 pub use take::TakeExt;
@@ -51,20 +51,6 @@ pub trait IteratorSpec: Iterator {
     #[requires(b.produces(bc, c))]
     #[ensures(a.produces(ab.concat(bc), c))]
     fn produces_trans(a: Self, ab: Seq<Self::Item>, b: Self, bc: Seq<Self::Item>, c: Self);
-
-    #[check(ghost)]
-    #[requires(forall<e, i2> self.produces(Seq::singleton(e), i2) && inv(e) ==>
-                    func.precondition((e, Snapshot::new(Seq::empty()))))]
-    #[requires(MapInv::<Self, F>::reinitialize())]
-    #[requires(MapInv::<Self, F>::preservation(self, func))]
-    #[ensures(result == MapInv { iter: self, func, produced: Snapshot::new(Seq::empty())})]
-    fn map_inv<B, F>(self, func: F) -> MapInv<Self, F>
-    where
-        Self: Sized,
-        F: FnMut(Self::Item, Snapshot<Seq<Self::Item>>) -> B,
-    {
-        MapInv { iter: self, func, produced: snapshot! {Seq::empty()} }
-    }
 }
 
 pub trait ExactSizeIteratorSpec: ExactSizeIterator + IteratorSpec {
